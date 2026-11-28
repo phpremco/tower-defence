@@ -21,12 +21,24 @@ namespace Game.Hero
         /// <summary>Scales the time the hero's ranged weapon needs to reload.</summary>
         [SerializeField] [Range(0.1f, 1f)] private float _reloadMultiplier = 1f;
 
+        [Tooltip("Creatures one cut of the blade hits (Wide Slash): the one he aims at and the next nearest their goal within his reach. One: a single target, as without the perk.")]
+        [SerializeField] [Min(1)] private int _meleeTargets = 1;
+
+        [Tooltip("Scales the reach of the blade: a wider sweep reaches further.")]
+        [SerializeField] [Min(1f)] private float _meleeReachMultiplier = 1f;
+
+        [Tooltip("The share of the blade's damage every creature after the first takes from one cut.")]
+        [SerializeField] [Range(0f, 1f)] private float _extraTargetShare = 1f;
+
         public string Id => name;
         public string DisplayName => Loc.Get(_displayName);
         public HeroPerkSlot Slot => _slot;
         public string Description => Loc.Get(_description);
         public float RangedIntervalMultiplier => _rangedIntervalMultiplier;
         public float ReloadMultiplier => _reloadMultiplier;
+        public int MeleeTargets => _meleeTargets;
+        public float MeleeReachMultiplier => _meleeReachMultiplier;
+        public float ExtraTargetShare => _extraTargetShare;
 
         private void OnValidate()
         {

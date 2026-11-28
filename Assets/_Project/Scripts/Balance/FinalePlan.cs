@@ -29,10 +29,11 @@ namespace Game.Balance
     public static class FinalePlan
     {
         /// <summary>
-        /// Crystal Plains' research budget: its six towers' research upgrades (6 x 96) plus base, gates and commander (172).
-        /// The later continents get their budgets with their content.
+        /// Crystal Plains' research budget: its seven towers' research upgrades (7 x 96; the Acid Sprayer's are budgeted
+        /// before the tower is built, S5 Pre-A) plus base, gates and commander (172). The later continents get their
+        /// budgets with their content.
         /// </summary>
-        public const int CrystalPlainsResearchBudget = 748;
+        public const int CrystalPlainsResearchBudget = 844;
 
         public static readonly PlannedTower[] PlannedTowers =
         {

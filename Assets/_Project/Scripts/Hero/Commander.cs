@@ -28,8 +28,16 @@ namespace Game.Hero
         private float _strikeCooldown;
         private float _reviveRemaining;
         private HeroPerkModifiers _perks = HeroPerkModifiers.None;
+
+        // The most creatures one cut can go through, whatever a perk asks.
+        private const int MaxSlashTargets = 8;
+        private readonly ITargetable[] _slashed = new ITargetable[MaxSlashTargets];
         private HeroGear _gear;
         private HeroAbilityState[] _abilities = new HeroAbilityState[0];
+
+        // The level's structures, for an ability that mends the guns around him (Field Repair); null in a fixture without them.
+        private StructureRegistry _structures;
+        private readonly List<IStructure> _mended = new List<IStructure>();
         private int _shotsFired;
         private float _reloadRemaining;
         private HeroFlight _flight;
@@ -84,6 +92,9 @@ namespace Game.Hero
         /// <summary>Seconds left on the ranged weapon's reload; zero while it has shots.</summary>
         public float ReloadRemaining => _reloadRemaining;
 
+        /// <summary>How far the blade reaches, with a perk that widens its sweep.</summary>
+        public float MeleeReach => _definition.Weapon != null ? _definition.Weapon.Reach * _perks.MeleeReachMultiplier : 0f;
+
         /// <summary>Seconds between two shots of the ranged weapon with the perks applied.</summary>
         public float RangedInterval => _definition.RangedWeapon != null ? _definition.RangedWeapon.AttackInterval * _perks.RangedIntervalMultiplier : 0f;
 
@@ -110,6 +121,9 @@ namespace Game.Hero
         /// <summary>Raised with the enemy's position and the weapon used whenever the hero attacks.</summary>
         public event Action<Vector3, HeroWeaponDefinition> Struck;
 
+        /// <summary>Raised after a cut of a widened blade (Wide Slash) with the number of creatures it went through. Views only.</summary>
+        public event Action<int> Slashed;
+
         /// <summary>
         /// Raised with the weapon when the hero takes it in hand to fight (the first strike of an engagement, or a change of
         /// weapon); its first blow or shot follows the weapon's draw time later.
@@ -124,6 +138,15 @@ namespace Game.Hero
 
         /// <summary>Raised with the slot, the ability and the hero's position whenever an ability is used.</summary>
         public event Action<int, HeroAbilityDefinition, Vector3> AbilityUsed;
+
+        /// <summary>
+        /// Raised once per gun a Field Repair mended, with where the hero stands and where the gun is: one weld beam each
+        /// for the view. The gate he guards is not among them (its own view shows the repair, as for the gate repair).
+        /// </summary>
+        public event Action<Vector3, Vector3> StructureMended;
+
+        /// <summary>Gives the hero the level's structures, so an ability can reach the guns around him. Without them Field Repair mends only what he guards.</summary>
+        public void SetStructures(StructureRegistry structures) => _structures = structures;
 
         /// <summary>Raised with the reload time when the ranged weapon runs dry and starts to reload.</summary>
         public event Action<float> Reloading;
@@ -182,13 +205,21 @@ namespace Game.Hero
             var states = new HeroAbilityState[definitions.Length];
             for (int i = 0; i < definitions.Length; i++)
             {
-                HeroAbilityDefinition ability = definitions[i];
+                // An upgraded ability takes its predecessor's place in the same slot, so the HUD and the input never move.
+                HeroAbilityDefinition ability = Upgraded(definitions[i], perks);
                 bool open = ability != null && (ability.RequiresPerk == null || Contains(perks, ability.RequiresPerk));
                 states[i] = open ? new HeroAbilityState(ability) : null;
             }
 
             return states;
         }
+
+        /// <summary>
+        /// The ability a slot really holds: the listed one, or what it is upgraded to once its perk is owned
+        /// (HeroAbilityDefinition.UpgradedBy; Gate Repair becomes Field Repair). One step: an upgrade is not upgraded again.
+        /// </summary>
+        public static HeroAbilityDefinition Upgraded(HeroAbilityDefinition ability, IReadOnlyCollection<HeroPerkDefinition> perks) =>
+            ability != null && ability.UpgradedBy != null && ability.UpgradedTo != null && Contains(perks, ability.UpgradedBy) ? ability.UpgradedTo : ability;
 
         private static bool Contains(IReadOnlyCollection<HeroPerkDefinition> perks, HeroPerkDefinition perk)
         {
@@ -268,7 +299,7 @@ namespace Game.Hero
         public bool CanUse(int slot)
         {
             HeroAbilityState state = AbilityAt(slot);
-            return state != null && !IsDown && !IsFlying && state.Ready && HeroAbilityEffects.CanApply(state.Definition, _posts[_postIndex].Guarded, !IsWalking);
+            return state != null && !IsDown && !IsFlying && state.Ready && HeroAbilityEffects.CanApply(state.Definition, _posts[_postIndex].Guarded, !IsWalking, transform.position, _structures);
         }
 
         /// <summary>Uses the ability in a slot when it can; the caller has paid its price already.</summary>
@@ -280,9 +311,15 @@ namespace Game.Hero
             }
 
             HeroAbilityState state = _abilities[slot];
-            HeroAbilityEffects.Apply(state.Definition, transform.position, _targets, _buffer, _posts[_postIndex].Guarded);
+            HeroAbilityEffects.Apply(state.Definition, transform.position, _targets, _buffer, _posts[_postIndex].Guarded, _structures, _mended);
             state.Begin();
             AbilityUsed?.Invoke(slot, state.Definition, transform.position);
+            for (int i = 0; i < _mended.Count; i++)
+            {
+                StructureMended?.Invoke(transform.position, _mended[i].Position);
+            }
+
+            _mended.Clear();
             Changed?.Invoke();
             return true;
         }
@@ -461,7 +498,7 @@ namespace Game.Hero
         private bool StrikeOnce()
         {
             HeroWeaponDefinition weapon = _definition.Weapon;
-            ITargetable target = _targets.FindBest(transform.position, weapon.Reach, weapon.Targets);
+            ITargetable target = _targets.FindBest(transform.position, MeleeReach, weapon.Targets);
             bool ranged = false;
             if (target == null && _definition.RangedWeapon != null)
             {
@@ -491,6 +528,11 @@ namespace Game.Hero
             // Without a tower as source his blow counts as a blast, as it did before: it still reaches a hidden boss in part.
             Hits.Deal(target, weapon.Damage * _damageMultiplier, weapon.Profile);
             Struck?.Invoke(target.Position, weapon);
+            if (!ranged)
+            {
+                SlashOthers(weapon, target);
+            }
+
             _strikeCooldown = Cadence.Rearm(_strikeCooldown, ranged ? RangedInterval : weapon.AttackInterval);
             _drawnRemaining = weapon.StayDrawnSeconds;
             if (ranged)
@@ -499,6 +541,35 @@ namespace Game.Hero
             }
 
             return true;
+        }
+
+        // Wide Slash: the same cut goes on through the next creatures nearest their goal within his reach, each at the
+        // perk's share of the blade. The registry passes over the ones already cut, so nothing is sorted or allocated.
+        private void SlashOthers(HeroWeaponDefinition blade, ITargetable first)
+        {
+            int wanted = Mathf.Min(_perks.MeleeTargets, _slashed.Length);
+            if (wanted <= 1)
+            {
+                return;
+            }
+
+            _slashed[0] = first;
+            int bodies = 1;
+            float damage = blade.Damage * _damageMultiplier * _perks.ExtraTargetShare;
+            while (bodies < wanted)
+            {
+                ITargetable next = _targets.FindBest(transform.position, MeleeReach, blade.Targets, _slashed, bodies);
+                if (next == null)
+                {
+                    break;
+                }
+
+                Hits.Deal(next, damage, blade.Profile);
+                _slashed[bodies++] = next;
+            }
+
+            System.Array.Clear(_slashed, 0, bodies);
+            Slashed?.Invoke(bodies);
         }
 
         // A weapon fires only once it is in hand: the first strike of an engagement (or with the other weapon) starts the

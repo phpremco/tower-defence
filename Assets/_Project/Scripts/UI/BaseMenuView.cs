@@ -10,8 +10,10 @@ namespace Game.UI
     /// <summary>
     /// The base panel in the bottom-right corner, always in view: one card per drone kind with its job across the top
     /// (round 60, Remco: "not clear which drone does what"), its picture, its price and how many are out, greyed out when
-    /// money is short or that kind is at its limit. A click buys. The card holding the focus, or else the one under the
-    /// mouse, is described in a box over the panel: the drone's name and what it does.
+    /// drone energy is short or that kind is at its limit. A click buys. The card holding the focus, or else the one
+    /// under the mouse, is described in a box over the panel: the drone's name, what it does and what it costs.
+    /// Across the top of the panel runs the energy bar (round 88t): drones are paid with drone energy, which builds
+    /// up by itself during the level, never with money; a notch on the bar marks the price of each kind.
     /// On a gamepad, confirming on the base's doorstep focuses the panel (the stick then walks the cards, A buys,
     /// B leaves), which is what <see cref="LevelContext.BaseMenuOpen"/> means. Only reads LevelContext.
     /// A level that offers no drones yet shows no panel. While a dialogue that introduces a drone kind plays (and for a
@@ -44,9 +46,21 @@ namespace Game.UI
         private static readonly Color TextColor = new Color(0.9f, 0.95f, 1f);
         private static readonly Color HeaderColor = new Color(0.7f, 0.8f, 0.95f);
         private static readonly Color Unavailable = new Color(0.5f, 0.5f, 0.55f);
-        private static readonly Color TooExpensive = new Color(1f, 0.5f, 0.45f);
         private static readonly Color CardTint = new Color(0.16f, 0.26f, 0.42f);
         private static readonly Color Backdrop = new Color(0.05f, 0.09f, 0.18f, 0.9f);
+
+        // The energy bar across the top of the panel: the colony's cool cyan, never the gold of money.
+        private const float EnergyRow = 34f;
+        private const float EnergyGap = 6f;
+        private const float EnergyNotchWidth = 3f;
+        // A notch is a tick on the bar's floor, so it never runs through the number.
+        private const float EnergyNotchHeight = 0.3f;
+        private const int EnergySize = 22;
+        private static readonly Color EnergyColour = new Color(0.45f, 0.92f, 1f);
+        private static readonly Color EnergyFill = new Color(0.1f, 0.46f, 0.68f);
+        private static readonly Color EnergyBack = new Color(0.03f, 0.06f, 0.12f);
+        private static readonly Color EnergyNotch = new Color(0.8f, 0.95f, 1f, 0.75f);
+        private static readonly Color EnergyTextShade = new Color(0f, 0f, 0f, 0.85f);
 
         // The introduction highlight: signal yellow like the colony's markings, breathing so it catches the eye.
         private const float HighlightLingerSeconds = 15f;
@@ -75,6 +89,29 @@ namespace Game.UI
         private GameObject _lastCard;
         private DroneStatusView _status;
         private float _descriptionLift;
+        private RectTransform _energyFill;
+        private Text _energyText;
+        private int _energyShown = -1;
+        private bool _energyNamed;
+        private string _energyHex;
+        private string _shortHex;
+
+        /// <summary>The energy readout on the bar, for checks.</summary>
+        public string EnergyReadout => _energyText != null ? _energyText.text : string.Empty;
+
+        /// <summary>The card of a drone kind, for checks; null when the level does not offer it.</summary>
+        public Button CardOf(DroneDefinition drone)
+        {
+            for (int i = 0; _buttons != null && i < _buttons.Length; i++)
+            {
+                if (_buttons[i].Drone == drone)
+                {
+                    return _buttons[i].Button;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>The strip over the panel that shows what every drone out is doing, for the HUD keep-out.</summary>
         public RectTransform StatusPanel => _status != null ? _status.Panel : null;
@@ -101,7 +138,7 @@ namespace Game.UI
             Build();
             _context.Changed.Subscribe(Refresh);
             _context.DronesChanged.Subscribe(Refresh);
-            _context.Wallet.Changed += OnMoneyChanged;
+            _context.DroneEnergy.Changed += OnEnergyChanged;
             Refresh();
         }
 
@@ -114,16 +151,16 @@ namespace Game.UI
 
             _context.Changed.Unsubscribe(Refresh);
             _context.DronesChanged.Unsubscribe(Refresh);
-            _context.Wallet.Changed -= OnMoneyChanged;
+            _context.DroneEnergy.Changed -= OnEnergyChanged;
         }
 
-        private void OnMoneyChanged(int _) => Refresh();
+        private void OnEnergyChanged(int _) => Refresh();
 
         private void Build()
         {
             DroneDefinition[] drones = _context.Level.Drones;
             float width = drones.Length * CardWidth + Mathf.Max(0, drones.Length - 1) * CardGap + Padding * 2f;
-            float height = HeaderHeight + CardHeight + LabelHeight + Padding * 2f;
+            float height = EnergyRow + EnergyGap + HeaderHeight + CardHeight + LabelHeight + Padding * 2f;
 
             var go = new GameObject("BasePanel", typeof(RectTransform));
             _panel = go.GetComponent<RectTransform>();
@@ -135,11 +172,12 @@ namespace Game.UI
             _panel.sizeDelta = new Vector2(width, height);
 
             UiKit.CreatePanel(_panel, "Backdrop", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Backdrop);
-            _header = CreateLabel(new Vector2(0f, 1f), new Vector2(Padding, -Padding - HeaderHeight * 0.5f), TextAnchor.MiddleLeft, new Vector2(width - Padding * 2f, HeaderHeight), Mathf.Max(HeaderSize, UiKit.ReadableSize));
+            _header = CreateLabel(new Vector2(0f, 1f), new Vector2(Padding, -Padding - EnergyRow - EnergyGap - HeaderHeight * 0.5f), TextAnchor.MiddleLeft, new Vector2(width - Padding * 2f, HeaderHeight), Mathf.Max(HeaderSize, UiKit.ReadableSize));
             _header.rectTransform.pivot = new Vector2(0f, 0.5f);
             _header.text = Loc.Get("base.drones_header");
             _header.color = HeaderColor;
             BuildDescription(width);
+            BuildEnergy(drones);
 
             _buttons = new DroneButton[drones.Length];
             for (int i = 0; i < drones.Length; i++)
@@ -159,6 +197,71 @@ namespace Game.UI
             }
 
             BuildStatus(drones);
+        }
+
+        // The energy bar (round 88t): a dark trough across the top of the panel, a blue fill up to what is in store, a
+        // tick at the price of each kind, and the number in the middle (with the word when the panel is wide enough).
+        private void BuildEnergy(DroneDefinition[] drones)
+        {
+            _energyHex = ColorUtility.ToHtmlStringRGB(EnergyColour);
+            _shortHex = ColorUtility.ToHtmlStringRGB(Unavailable);
+            Image back = Plain(_panel, "Energy", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(Padding, -Padding - EnergyRow), new Vector2(-Padding, -Padding), EnergyBack);
+            Image fill = Plain(back.rectTransform, "Fill", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero, EnergyFill);
+            _energyFill = fill.rectTransform;
+            int cap = _context.DroneEnergy.Cap;
+            for (int i = 0; i < drones.Length && cap > 0; i++)
+            {
+                float at = Mathf.Clamp01(drones[i].EnergyCost / (float)cap);
+                Plain(back.rectTransform, "Price", new Vector2(at, 0f), new Vector2(at, EnergyNotchHeight), new Vector2(-EnergyNotchWidth * 0.5f, 0f), new Vector2(EnergyNotchWidth * 0.5f, 0f), EnergyNotch);
+            }
+
+            var go = new GameObject("Readout", typeof(RectTransform));
+            go.transform.SetParent(back.rectTransform, false);
+            _energyText = go.AddComponent<Text>();
+            _energyText.font = _font;
+            _energyText.fontSize = Mathf.Max(EnergySize, UiKit.ReadableSize);
+            _energyText.alignment = TextAnchor.MiddleCenter;
+            _energyText.color = EnergyColour;
+            _energyText.fontStyle = FontStyle.Bold;
+            _energyText.raycastTarget = false;
+            _energyText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _energyText.verticalOverflow = VerticalWrapMode.Overflow;
+            RectTransform rect = _energyText.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            Shadow shade = go.AddComponent<Shadow>();
+            shade.effectColor = EnergyTextShade;
+            // One card leaves room for the number alone; its description says what the number is.
+            _energyNamed = drones.Length > 1;
+        }
+
+        // A flat block of colour: the skin's panel sprite is a dark plate, which would swallow the bar's fill.
+        private static Image Plain(RectTransform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, Color colour)
+        {
+            var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
+            image.rectTransform.SetParent(parent, false);
+            image.color = colour;
+            image.raycastTarget = false;
+            image.rectTransform.anchorMin = anchorMin;
+            image.rectTransform.anchorMax = anchorMax;
+            image.rectTransform.offsetMin = offsetMin;
+            image.rectTransform.offsetMax = offsetMax;
+            return image;
+        }
+
+        private void RefreshEnergy()
+        {
+            int stored = _context.DroneEnergy.Stored;
+            if (stored == _energyShown)
+            {
+                return;
+            }
+
+            _energyShown = stored;
+            _energyFill.anchorMax = new Vector2(_context.DroneEnergy.Fill, 1f);
+            _energyText.text = _energyNamed ? Loc.Format("base.energy", stored) : Loc.Format("base.energy_short", stored);
         }
 
         // One chip per drone out, over the card of its kind (round 88g).
@@ -379,7 +482,8 @@ namespace Game.UI
             }
 
             DroneDefinition drone = _buttons[card].Drone;
-            _descriptionText.text = Loc.Format("base.drone_description", ColorUtility.ToHtmlStringRGB(_buttons[card].Role.color), drone.DisplayName, drone.Summary);
+            _descriptionText.text = Loc.Format("base.drone_description", ColorUtility.ToHtmlStringRGB(_buttons[card].Role.color), drone.DisplayName, drone.Summary)
+                + "\n" + Loc.Format("base.drone_energy_price", _energyHex, drone.EnergyCost);
         }
 
         // Drones are small, so the picture blows them up and lifts them into the frame the renderer uses for towers.
@@ -431,6 +535,7 @@ namespace Game.UI
                 return;
             }
 
+            RefreshEnergy();
             for (int i = 0; i < _buttons.Length; i++)
             {
                 Refresh(_buttons[i]);
@@ -450,12 +555,14 @@ namespace Game.UI
             int active = _context.ActiveDrones(entry.Drone);
             int max = _context.MaxDrones(entry.Drone);
             bool full = active >= max;
-            bool affordable = _context.Wallet.Money >= entry.Drone.Cost;
-            entry.Button.interactable = affordable && !full;
-            // The picture names the drone; the label only carries what changes: the price and how many are out.
-            entry.Label.text = full ? Loc.Format("base.drone_count_full", active, max) : Loc.Format("base.drone_count", entry.Drone.Cost, active, max);
-            // Grey when the limit is reached, red when there is room but not enough money.
-            entry.Label.color = full ? Unavailable : affordable ? TextColor : TooExpensive;
+            bool affordable = _context.DroneEnergy.CanAfford(entry.Drone.EnergyCost);
+            entry.Button.interactable = _context.CanLaunch(entry.Drone);
+            // The picture names the drone; the label only carries what changes: the price (in the energy bar's cyan
+            // once the store holds it, grey until then) and how many are out.
+            string hex = affordable ? _energyHex : _shortHex;
+            entry.Label.text = full ? Loc.Format("base.drone_count_full", active, max) : Loc.Format("base.drone_count", entry.Drone.EnergyCost, active, max, hex);
+            // Grey when the limit is reached or the energy is still short: the card waits, nothing is wrong.
+            entry.Label.color = full || !affordable ? Unavailable : TextColor;
         }
 
         // A on the base doorstep opens the panel, and that press still counts as "submitted this frame" for the UI: a card

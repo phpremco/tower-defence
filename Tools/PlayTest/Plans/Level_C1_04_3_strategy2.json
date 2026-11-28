@@ -7,118 +7,124 @@
         {
             "Tower": "PulseRifle",
             "X": [
-                29,
-                28,
-                32,
-                29,
-                32,
-                30,
-                36,
+                22,
+                23,
+                23,
+                12,
+                12,
+                12,
+                33,
                 34
             ],
             "Y": [
-                5,
-                6,
-                6,
-                6,
-                5,
-                9,
-                6,
-                6
+                17,
+                17,
+                16,
+                3,
+                0,
+                4,
+                8,
+                11
             ]
         },
         {
             "Tower": "Cannon",
             "X": [
-                29,
-                32,
-                32,
-                36,
-                29,
-                34,
-                28,
-                30
+                22,
+                14,
+                14,
+                23,
+                21,
+                33,
+                14,
+                34
             ],
             "Y": [
-                6,
-                5,
-                6,
-                6,
-                5,
-                10,
-                6,
-                9
+                17,
+                3,
+                0,
+                16,
+                17,
+                8,
+                4,
+                11
             ]
         },
         {
             "Tower": "Laser",
             "X": [
-                28,
-                29,
-                29,
-                28,
-                32,
-                29,
-                35,
-                33
+                23,
+                11,
+                23,
+                12,
+                24,
+                13,
+                33,
+                34
             ],
             "Y": [
-                5,
-                5,
-                6,
-                6,
-                5,
-                9,
-                9,
-                9
+                16,
+                3,
+                17,
+                3,
+                16,
+                3,
+                7,
+                11
             ]
         },
         {
             "Tower": "Rocket",
             "X": [
-                33,
-                34,
-                31,
-                34,
-                32,
-                34
+                35,
+                35,
+                35,
+                35,
+                35,
+                35
             ],
             "Y": [
-                9,
-                6,
-                9,
-                9,
-                9,
-                10
+                7,
+                15,
+                16,
+                8,
+                17,
+                18
             ]
         }
     ],
     "Weights": [
         {
+            "Threat": "swarm",
+            "Tower": "PulseRifle",
+            "Weight": 0.7400708198547363
+        },
+        {
             "Threat": "pack",
-            "Tower": "Laser",
-            "Weight": 0.7818297147750854
+            "Tower": "Cannon",
+            "Weight": 0.731870710849762
         },
         {
             "Threat": "plated",
-            "Tower": "Laser",
-            "Weight": 1.4391577243804932
+            "Tower": "Cannon",
+            "Weight": 1.7197407484054565
         },
         {
             "Threat": "air",
-            "Tower": "Cannon",
-            "Weight": 1.2215584516525269
+            "Tower": "PulseRifle",
+            "Weight": 2.3978447914123535
         }
     ],
-    "UpgradeBias": 1.190000057220459,
-    "TowersBeforeUpgrades": 4,
+    "Types": [],
+    "UpgradeBias": 0.8999999761581421,
+    "TowersBeforeUpgrades": 3,
     "MineCoverBelow": 1.0,
-    "MineOnBoss": true,
+    "MineOnBoss": false,
     "FieldCoverBelow": 1.0,
-    "HarvesterCover": 1.0,
-    "HarvesterShare": 0.30000001192092896,
+    "HarvesterCover": 1.2000000476837158,
+    "HarvesterShare": 0.6000000238418579,
     "RepairDroneWear": 0.05000000074505806,
-    "AttackDroneAfterTowers": 0,
+    "AttackDroneAfterTowers": 6,
     "GateUpgradeBias": 0.0,
     "AllowSell": true
 }

@@ -28,6 +28,15 @@ namespace Game.Boot
         private const float AttackVolume = 0.4f;
         private const float BossAttackVolume = 0.7f;
         private const float ImpactVolume = 0.32f;
+        // Round 88p: the cry of a creature that winds up a blow on a gun, softer than an attack, and how close two may follow.
+        private const float BraceVolume = 0.26f;
+        private const float BossBraceVolume = 0.5f;
+        private const float BraceMinInterval = 0.2f;
+        // Round 88r: what a braced blow is made of is heard on the thing it hit (a sizzle of acid, a crack of charge,
+        // a hiss of lava), under the creature's own impact sound, and never two within this many seconds.
+        private const float ThemeVolume = 0.24f;
+        private const float BossThemeVolume = 0.4f;
+        private const float ThemeMinInterval = 0.15f;
         private const float BoltSpeed = 7f;
         private const float FreezeVolume = 0.25f;
         private const float FreezeMinInterval = 0.3f;
@@ -50,6 +59,9 @@ namespace Game.Boot
 
             /// <summary>True from the early start of the pulse sound until that pulse fires.</summary>
             public bool PulseStarted;
+
+            /// <summary>True from the wind-up of a blow on a gun until that blow lands (round 88p).</summary>
+            public bool Braced;
         }
 
         // One voice asset's families and loops, shared by every creature of that species.
@@ -80,6 +92,9 @@ namespace Game.Boot
             public float LastDeath = float.NegativeInfinity;
         }
 
+        private float _lastBrace = float.NegativeInfinity;
+        private float _lastTheme = float.NegativeInfinity;
+        private readonly SoundFamily[] _themes;
         private readonly SfxPlayer _player;
         private readonly GameObject _host;
         private readonly IReadOnlyList<Enemy> _living;
@@ -107,12 +122,44 @@ namespace Game.Boot
             _bossPulse = ProceduralSfx.BossPulse();
             _minionBurst = ProceduralSfx.MinionBurst();
             _steam = new SoundFamily(library?.SteamBursts);
+            _themes = ThemeSounds(library);
 
             // Creatures without a voice asset: a generic death cry, wings for flyers and heavy steps for bosses.
             _genericWalker = Generic(library?.EnemyDeaths, null, null);
             _genericFlyer = Generic(library?.EnemyDeaths, library?.WingLoops, null);
             _genericBoss = Generic(library?.EnemyDeaths, null, library?.HeavySteps);
             _genericBossFlyer = Generic(library?.EnemyDeaths, library?.LargeWingLoops, null);
+        }
+
+        // One existing sound per strike theme, by the theme's index; a theme without one (teeth, grit) stays with the
+        // creature's own impact sound.
+        private static SoundFamily[] ThemeSounds(SfxLibrary library)
+        {
+            var sounds = new SoundFamily[StrikeLook.Count];
+            sounds[(int)StrikeTheme.Molten] = new SoundFamily(library?.SteamBursts);
+            sounds[(int)StrikeTheme.Arc] = new SoundFamily(library?.TeslaShots);
+            sounds[(int)StrikeTheme.Acid] = new SoundFamily(library?.AcidSizzles);
+            sounds[(int)StrikeTheme.Crystal] = new SoundFamily(library?.DecorSmashes);
+            sounds[(int)StrikeTheme.Ember] = new SoundFamily(library?.SteamBursts);
+            sounds[(int)StrikeTheme.Frost] = new SoundFamily(library?.Freezes);
+            sounds[(int)StrikeTheme.Spore] = new SoundFamily(library?.SteamBursts);
+            return sounds;
+        }
+
+        /// <summary>The sound of a strike theme on the thing it hit, or null when the theme has none (for tests).</summary>
+        public SoundFamily ThemeSound(StrikeTheme theme) => _themes[(int)theme];
+
+        private void PlayTheme(Enemy enemy, bool boss)
+        {
+            SoundFamily sound = _themes[(int)enemy.Definition.StrikeTheme];
+            float now = Time.unscaledTime;
+            if (sound == null || !sound.HasSound || now - _lastTheme < ThemeMinInterval)
+            {
+                return;
+            }
+
+            _lastTheme = now;
+            _player.Play(sound, boss ? BossThemeVolume : ThemeVolume, SfxKind.Creature);
         }
 
         private Voicing Generic(SoundSet deaths, SoundSet wings, SoundSet steps)
@@ -203,7 +250,8 @@ namespace Game.Boot
         // One subscription per instance for its whole life; the definition never changes under a pooled enemy.
         private void Hook(Enemy enemy, Tracker tracker)
         {
-            enemy.Attacked += _ => OnAttacked(enemy);
+            enemy.Attacked += _ => OnAttacked(enemy, tracker);
+            enemy.Braced += (_, seconds) => OnBraced(enemy, tracker);
             enemy.Slowed += OnSlowed;
             if (!enemy.Definition.IsBoss)
             {
@@ -267,10 +315,39 @@ namespace Game.Boot
             _player.Play(pulse, PowerVolume, SfxKind.Priority);
         }
 
-        private void OnAttacked(Enemy enemy)
+        // Round 88p: a creature that winds up a blow on a gun gives its attack cry now, softly, so the blow is heard
+        // coming; the blow itself is then the thud on the gun and its own impact sound. A crowd braces as a few cries.
+        private void OnBraced(Enemy enemy, Tracker tracker)
+        {
+            tracker.Braced = true;
+            float now = Time.unscaledTime;
+            if (now - _lastBrace < BraceMinInterval)
+            {
+                return;
+            }
+
+            _lastBrace = now;
+            bool boss = enemy.Definition.IsBoss;
+            _player.Play(VoicingFor(enemy).Attacks, boss ? BossBraceVolume : BraceVolume, boss ? SfxKind.Hit : SfxKind.Creature);
+        }
+
+        private void OnAttacked(Enemy enemy, Tracker tracker)
         {
             Voicing voicing = VoicingFor(enemy);
             bool boss = enemy.Definition.IsBoss;
+            if (tracker.Braced)
+            {
+                tracker.Braced = false;
+                if (voicing.Impacts.HasSound)
+                {
+                    _player.Play(voicing.Impacts, boss ? BossAttackVolume : ImpactVolume, SfxKind.Creature);
+                }
+
+                PlayTheme(enemy, boss);
+
+                return;
+            }
+
             _player.Play(voicing.Attacks, boss ? BossAttackVolume : AttackVolume, boss ? SfxKind.Hit : SfxKind.Creature);
             if (voicing.Impacts.HasSound)
             {

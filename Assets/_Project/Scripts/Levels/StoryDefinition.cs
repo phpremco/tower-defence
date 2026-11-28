@@ -22,6 +22,9 @@ namespace Game.Levels
         [Tooltip("Dr. Voss's warning the first time a rift opens behind the defence gate (once per save; Remco 2026-11-10).")]
         [SerializeField] private DialogueDefinition _rearNestWarning;
 
+        [Tooltip("Dr. Voss's call the first time the waves of a map of fronts swing from one road to the other (once per save; round 88m).")]
+        [SerializeField] private DialogueDefinition _frontSwingWarning;
+
         [Tooltip("Dr. Voss's gate tips: the in-level gate upgrade and moving the hero to the gate under pressure (once per save; Remco 2026-11-08).")]
         [SerializeField] private GateTip[] _gateTips = new GateTip[0];
 
@@ -45,6 +48,9 @@ namespace Game.Levels
 
         /// <summary>The warning for a nest that joins the road behind the defence gate; null while there is none.</summary>
         public DialogueDefinition RearNestWarning => _rearNestWarning;
+
+        /// <summary>The call of the first swing of the waves' lean to another road; null while there is none.</summary>
+        public DialogueDefinition FrontSwingWarning => _frontSwingWarning;
 
         /// <summary>The gate tips, in the order they are weighed.</summary>
         public System.Collections.Generic.IReadOnlyList<GateTip> GateTips => _gateTips ?? NoTips;

@@ -10,10 +10,10 @@ namespace Game.Enemies
     /// flyers may stop to strike the gates they pass, trail layers drop a patch every so often, and anything can be
     /// slowed or hurried for a while. Has no knowledge of how it looks.
     /// </summary>
-    public sealed class Enemy : MonoBehaviour, ITargetable, ISourcedTarget, IHitBudget, IFamilyMember
+    public sealed class Enemy : MonoBehaviour, ITargetable, ISourcedTarget, IHitBudget, IFamilyMember, IConditionable
     {
         private const float ArrivalDistance = 0.02f;
-        private const float MinSpeedFactor = 0.1f;
+        private const float MinSpeedFactor = Afflictions.MinSpeedFactor;
         private const float MaxSpeedFactor = 3f;
 
         // One cell is kept free in front of a blockade for the hero, so enemies halt just before that cell.
@@ -41,15 +41,28 @@ namespace Game.Enemies
         private float _heldSeconds;
         private float _heldHealthFraction;
         private bool _active;
-        private float _slowFactor = 1f;
-        private float _slowRemaining;
+
+        // Slow, condition and regrowth (S5): one pure class for the creature's whole pooled life, reset in Initialize.
+        private readonly Afflictions _afflictions = new Afflictions();
         private float _hasteFactor = 1f;
         private float _hasteRemaining;
         private float _speedMultiplier = 1f;
         private float _structureDamageMultiplier = 1f;
+
+        // Round 88j: the share of its bite whatever bars the road takes (a level boss lands part of it; the base takes all).
+        private float _gateBiteShare = 1f;
         private bool _rolling;
         private float _rollTimer;
         private int _gateStrikesLeft;
+        private int _gunStrikesLeft;
+        private IStructure _gunTarget;
+        private IStructure _siegeTarget;
+        private bool _siegedThisStep;
+        // Round 88o, a walker: the seconds it still stands after its last blow, and the seconds it still walks on before
+        // it may brace again.
+        private float _strikeRecovery;
+        private float _strikeRest;
+        private readonly System.Collections.Generic.List<IStructure> _gunsInReach = new System.Collections.Generic.List<IStructure>(1);
         private float _sinceTrailDrop;
         private bool _directed;
         private float _concealedShare = -1f;
@@ -108,7 +121,20 @@ namespace Game.Enemies
         public bool IsHasted => _hasteRemaining > 0f;
 
         /// <summary>True while a chilling hit still holds the creature back.</summary>
-        public bool IsSlowed => _slowRemaining > 0f;
+        public bool IsSlowed => _afflictions.IsSlowed;
+
+        /// <summary>True while a film is on it (<see cref="IConditionable"/>): it takes the film's pulses and nothing heals it.</summary>
+        public bool IsConditioned => _afflictions.IsConditioned;
+
+        /// <summary>True while its body is knitting back (a regrowing kind, wounded and left alone).</summary>
+        public bool IsRegrowing => _afflictions.IsRegrowing;
+
+        /// <summary>
+        /// Sets what healing is worth on this creature while a film is on it, for a test or a lab. In play nothing
+        /// calls it: <see cref="Initialize"/> already sets the creature's own value (EnemyDefinition.ConditionHealFactorOr:
+        /// a boss's own factor, else the combat rules'). It takes hold with the next film.
+        /// </summary>
+        public void SetConditionedHealFactor(float factor) => _afflictions.ConditionedHealFactor = factor;
 
         /// <summary>Raised after Initialize, so a view can rebind to the new Health.</summary>
         public event Action<Enemy> Initialized;
@@ -123,11 +149,66 @@ namespace Game.Enemies
         /// <summary>Raised each time this enemy hits a structure, with the place it hit, so a view can play the attack.</summary>
         public event Action<Vector3> Attacked;
 
+        /// <summary>
+        /// Round 88n: the creature has stopped and braces for a blow on a gun at the given place, which lands after the
+        /// given seconds. For the view (a pose, a glow) and for sound; the timing is the logic's own.
+        /// </summary>
+        public event Action<Vector3, float> Braced;
+
+        /// <summary>
+        /// Round 88r: the creature stands at a gate or the base (a walker held up, a flyer over a gate, anything at the
+        /// end of its road) and its next blow lands there after the given seconds. For views only: a boss's blow on a
+        /// gate is drawn coming, as its blow on a gun is.
+        /// </summary>
+        public event Action<Vector3, float> SiegeBraced;
+
+        /// <summary>True while the creature stands at a gate or the base and hits it (round 88r, for views).</summary>
+        public bool IsBesieging => _siegeTarget != null;
+
+        /// <summary>Round 88p: a braced blow has just landed on this gun. For views only (the gun's flinch).</summary>
+        public event Action<IStructure> GunStruck;
+
+        /// <summary>True while the creature stands or hovers still to strike a gun (round 88n).</summary>
+        public bool IsStriking => _strikeRecovery > 0f || (!GunLost() && _gunStrikesLeft > 0);
+
+        // True when the gun it was striking is no target any more: none chosen, wrecked, or gone from the level (sold,
+        // or its object destroyed with a wreck cleared: a structure leaves the registry before its object goes).
+        private bool GunLost() => _gunTarget == null || !_structures.Contains(_gunTarget) || !_gunTarget.IsAlive;
+
         /// <summary>Raised when a roller curls up (true) or unrolls (false).</summary>
         public event Action<bool> RollChanged;
 
         /// <summary>Raised when a slow takes hold on a creature that was moving freely, so audio can play the chill once.</summary>
-        public event Action Slowed;
+        public event Action Slowed
+        {
+            add => _afflictions.Slowed += value;
+            remove => _afflictions.Slowed -= value;
+        }
+
+        /// <summary>
+        /// Raised when a film takes hold (S5 3.4): the health bar shows its film and struck-out plus, the body its view.
+        /// A view must also clear its film, chill and regrowth marks on <see cref="Initialized"/> and
+        /// <see cref="Deactivated"/>: a creature that dies under a film or is pooled gets no ending event.
+        /// </summary>
+        public event Action Conditioned
+        {
+            add => _afflictions.Conditioned += value;
+            remove => _afflictions.Conditioned -= value;
+        }
+
+        /// <summary>Raised when the film's last pulse has landed and healing works again.</summary>
+        public event Action ConditionEnded
+        {
+            add => _afflictions.ConditionEnded += value;
+            remove => _afflictions.ConditionEnded -= value;
+        }
+
+        /// <summary>Raised when the body starts (true) or stops (false) knitting back (S5 3.3): the health bar's glow and chevrons.</summary>
+        public event Action<bool> RegrowthChanged
+        {
+            add => _afflictions.RegrowthChanged += value;
+            remove => _afflictions.RegrowthChanged -= value;
+        }
 
         /// <summary>Raised with the ground position where a trail layer left a fresh patch.</summary>
         public event Action<Enemy, Vector3> TrailDropped;
@@ -167,11 +248,13 @@ namespace Game.Enemies
             float speedMultiplier = 1f,
             EnemyOrigin origin = EnemyOrigin.Gate,
             float progressOffset = 0f,
-            float structureDamageMultiplier = 1f)
+            float structureDamageMultiplier = 1f,
+            float gateBiteShare = 1f)
         {
             _definition = definition;
             _speedMultiplier = speedMultiplier;
             _structureDamageMultiplier = structureDamageMultiplier;
+            _gateBiteShare = gateBiteShare;
             _waypoints = waypoints;
             // Faces along its road from the first frame, so a creature that stands still (the menu guardian) does not
             // keep the default heading and show the player its back.
@@ -194,13 +277,22 @@ namespace Game.Enemies
             _attackCooldown = 0f;
             _heldBlocker = null;
             _heldSeconds = 0f;
-            _slowFactor = 1f;
-            _slowRemaining = 0f;
+            CombatRules rules = definition.Rules;
+            _afflictions.Reset(
+                definition.RegrowPerSecond,
+                definition.RegrowDelay,
+                rules != null ? rules.ConditionPulseSeconds : CombatRules.DefaultConditionPulseSeconds,
+                definition.ConditionHealFactorOr(rules != null ? rules.ConditionedHealFactor : 0f));
             _hasteFactor = 1f;
             _hasteRemaining = 0f;
             _rolling = false;
             _rollTimer = definition.WalkSeconds;
             _gateStrikesLeft = definition.Flies ? definition.GateStrikes : 0;
+            _gunStrikesLeft = definition.GunStrikes;
+            _siegeTarget = null;
+            _gunTarget = null;
+            _strikeRecovery = 0f;
+            _strikeRest = 0f;
             _sinceTrailDrop = 0f;
             _directed = false;
             _concealedShare = -1f;
@@ -239,7 +331,7 @@ namespace Game.Enemies
                 return float.PositiveInfinity;
             }
 
-            return Health.HitToKill(profile.Armour) / share;
+            return Health.HitToKill(Hits.ArmourFactorOf(profile)) / share;
         }
 
         public void TakeDamageFrom(float amount, object source, bool splash, float armourFactor = 1f)
@@ -273,8 +365,21 @@ namespace Game.Enemies
             }
 
             // The event carries what the hit was worth (armour chipped plus body hurt), so a tally sees a light pulse on armour as the fraction it was.
+            // Noted before the hit lands: a killing hit then stops the regrowth (and tells its view) before the death is announced.
+            _afflictions.NoteHit();
             float dealt = Health.TakeDamage(amount, armourFactor);
             DamagedBy?.Invoke(this, source, dealt);
+        }
+
+        /// <summary>Lays a film on it or renews it (<see cref="IConditionable"/>); nothing clings to a warded or hidden creature.</summary>
+        public void ApplyCondition(Condition condition, object source)
+        {
+            if (!_active || _warded || IsConcealed)
+            {
+                return;
+            }
+
+            _afflictions.ApplyCondition(condition, source, Health);
         }
 
         /// <summary>Hands the creature to a boss mechanic (true) or back to its own walk (false).</summary>
@@ -336,18 +441,7 @@ namespace Game.Enemies
                 return;
             }
 
-            bool fresh = _slowRemaining <= 0f;
-            // The strongest slow wins, and a weaker one never shortens a stronger one that is still running.
-            if (_slowRemaining <= 0f || speedFactor <= _slowFactor)
-            {
-                _slowFactor = Mathf.Clamp(speedFactor, MinSpeedFactor, 1f);
-            }
-
-            _slowRemaining = Mathf.Max(_slowRemaining, seconds);
-            if (fresh)
-            {
-                Slowed?.Invoke();
-            }
+            _afflictions.ApplySlow(speedFactor, seconds);
         }
 
         /// <summary>Speeds the creature up for a while; the strongest haste wins, like slows. Slows still apply on top.</summary>
@@ -380,6 +474,8 @@ namespace Game.Enemies
             _directed = false;
             _registry.Remove(this);
             Health.Died -= OnDied;
+            // The film goes with the creature and lets go of the tower that laid it.
+            _afflictions.Release();
             Deactivated?.Invoke(this);
         }
 
@@ -413,11 +509,29 @@ namespace Game.Enemies
         /// <summary>Advances the enemy by a time step. Update calls it with the frame time; tests call it directly.</summary>
         public void Step(float deltaTime)
         {
+            if (!_active)
+            {
+                return;
+            }
+
+            // A film and regrowth run on whatever it does: held at a gate, striking a gun or moved by a boss mechanic.
+            // The slow does not: it keeps the clock it always had and runs down only while the creature walks (CurrentSpeedFactor).
+            _afflictions.Tick(deltaTime, Health, this);
             if (!_active || _directed)
             {
                 return;
             }
 
+            _siegedThisStep = false;
+            Advance(deltaTime);
+            if (!_siegedThisStep)
+            {
+                _siegeTarget = null;
+            }
+        }
+
+        private void Advance(float deltaTime)
+        {
             if (IsHeldByBlockade(deltaTime))
             {
                 // Nothing rolls through a gate: a roller unrolls to bite and starts a fresh walk afterwards.
@@ -434,7 +548,13 @@ namespace Game.Enemies
                 return;
             }
 
-            TryAttackStructure(deltaTime);
+            // Rounds 88n and 88o: a creature has one target at a time. It stands or hovers still at a gun while it
+            // strikes it and never fires in passing.
+            if (IsStrikingGun(deltaTime))
+            {
+                return;
+            }
+
             UpdateRoll(deltaTime);
             // The climb over a bridged gate is laid on top of the walk, so the walk itself stays on the flat route.
             transform.position -= Vector3.up * _bridgeLift;
@@ -485,12 +605,7 @@ namespace Game.Enemies
         private float CurrentSpeedFactor(float deltaTime)
         {
             float roll = _rolling ? _definition.RollSpeedMultiplier : 1f;
-            float slow = 1f;
-            if (_slowRemaining > 0f)
-            {
-                _slowRemaining -= deltaTime;
-                slow = _slowFactor;
-            }
+            float slow = _afflictions.ConsumeSlow(deltaTime);
 
             float haste = 1f;
             if (_hasteRemaining > 0f)
@@ -567,13 +682,15 @@ namespace Game.Enemies
             }
 
             _attackCooldown -= deltaTime;
-            if (_attackCooldown <= 0f)
+            bool struck = _attackCooldown <= 0f;
+            if (struck)
             {
-                blocker.TakeDamage(_definition.BlockadeDamage * _structureDamageMultiplier);
+                blocker.TakeDamage(_definition.BlockadeDamage * _structureDamageMultiplier * (blocker.IsBase ? 1f : _gateBiteShare));
                 Attacked?.Invoke(blocker.Position);
-                _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, _definition.AttackInterval));
+                _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, SiegeTempo(blocker)));
             }
 
+            Besiege(blocker, struck);
             return true;
         }
 
@@ -609,13 +726,19 @@ namespace Game.Enemies
 
             Heading = Flat(gate.Position - transform.position);
             _attackCooldown -= deltaTime;
-            if (_attackCooldown <= 0f)
+            bool struck = _attackCooldown <= 0f;
+            if (struck)
             {
                 float damage = _definition.AttackDamage > 0f ? _definition.AttackDamage : _definition.BlockadeDamage;
                 gate.TakeDamage(damage * _structureDamageMultiplier);
                 Attacked?.Invoke(gate.Position);
                 _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, _definition.AttackInterval));
                 _gateStrikesLeft--;
+            }
+
+            if (_gateStrikesLeft > 0)
+            {
+                Besiege(gate, struck);
             }
 
             return true;
@@ -633,37 +756,124 @@ namespace Game.Enemies
 
             Heading = Flat(target.Position - transform.position);
             _attackCooldown -= deltaTime;
-            if (_attackCooldown <= 0f)
+            bool struck = _attackCooldown <= 0f;
+            if (struck)
             {
                 target.TakeDamage(_definition.BlockadeDamage * _structureDamageMultiplier);
                 Attacked?.Invoke(target.Position);
-                _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, _definition.AttackInterval));
+                _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, SiegeTempo(target)));
+            }
+
+            Besiege(target, struck);
+            return true;
+        }
+
+        // Round 88r, for views only: a creature that stands at a gate or the base tells when its next blow will land,
+        // as it arrives and after every blow, so the blow can be drawn coming. Nothing in the siege itself changes.
+        private void Besiege(IStructure target, bool struck)
+        {
+            _siegedThisStep = true;
+            bool arrived = !ReferenceEquals(target, _siegeTarget);
+            _siegeTarget = target;
+            if ((arrived || struck) && _attackCooldown > 0f)
+            {
+                SiegeBraced?.Invoke(target.Position, _attackCooldown);
+            }
+        }
+
+        // The base has a tempo of its own in data (round 88n for flyers, 88o for walkers); a flyer that ends its route
+        // has nothing else left to hit, so whatever stands there takes that tempo.
+        private float SiegeTempo(IStructure target) => target.IsBase || _definition.Flies ? _definition.BaseSiegeInterval : _definition.AttackInterval;
+
+        // Rounds 88n and 88o: a creature with blows left for the guns stops at the nearest gun in its reach and strikes
+        // it, one blow per interval, each braced for first. While it stands it hits nothing else and gets no nearer the
+        // base: a gun it attacks costs it time under the guns. A flyer has its blows for its whole flight and flies on
+        // when they are spent or the gun is down. A walker has them per stop: after the last one it recovers on the
+        // spot, then walks on for a rest before it may brace again, at the same gun or the next. Until these rounds a
+        // creature fired at the nearest structure in passing, every interval for its whole way, at full speed.
+        private bool IsStrikingGun(float deltaTime)
+        {
+            if (_strikeRecovery > 0f)
+            {
+                _strikeRecovery -= deltaTime;
+                if (_strikeRecovery > 0f)
+                {
+                    return true;
+                }
+
+                WalkOn();
+                return false;
+            }
+
+            if (_gunStrikesLeft <= 0 || _definition.GunDamage <= 0f)
+            {
+                _gunTarget = null;
+                return false;
+            }
+
+            if (GunLost())
+            {
+                _gunTarget = null;
+                if (_strikeRest > 0f)
+                {
+                    _strikeRest -= deltaTime;
+                    return false;
+                }
+
+                _structures.FindNearest(transform.position, _definition.StructureReach, 1, _gunsInReach, openOnly: true);
+                _gunTarget = _gunsInReach.Count > 0 ? _gunsInReach[0] : null;
+                _gunsInReach.Clear();
+                if (_gunTarget == null)
+                {
+                    return false;
+                }
+
+                // It stops, braces and aims before the first blow lands.
+                _attackCooldown = _definition.StrikeWindUp;
+                Braced?.Invoke(_gunTarget.Position, _attackCooldown);
+            }
+
+            Heading = Flat(_gunTarget.Position - transform.position);
+            _attackCooldown -= deltaTime;
+            if (_attackCooldown <= 0f)
+            {
+                _gunTarget.TakeDamage(_definition.GunDamage * _structureDamageMultiplier);
+                Attacked?.Invoke(_gunTarget.Position);
+                GunStruck?.Invoke(_gunTarget);
+                _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, _definition.GunStrikeInterval));
+                _gunStrikesLeft--;
+                if (_gunStrikesLeft > 0 && !GunLost())
+                {
+                    Braced?.Invoke(_gunTarget.Position, _attackCooldown);
+                    return true;
+                }
+
+                _attackCooldown = 0f;
+                _gunTarget = null;
+                if (_definition.Flies)
+                {
+                    // Spent, or the gun is down: it flies on at once (the last blow's recovery is the flight itself);
+                    // with blows left it looks for the next gun on its next step.
+                    return false;
+                }
+
+                _strikeRecovery = _definition.StrikeRecovery;
+                if (_strikeRecovery <= 0f)
+                {
+                    WalkOn();
+                    return false;
+                }
             }
 
             return true;
         }
 
-        private void TryAttackStructure(float deltaTime)
+        // A walker's stop is over: it has its blows again for the next one and walks for its rest first.
+        private void WalkOn()
         {
-            if (_definition.AttackDamage <= 0f)
-            {
-                return;
-            }
-
-            _attackCooldown -= deltaTime;
-            if (_attackCooldown > 0f)
-            {
-                return;
-            }
-
-            // The style's reach is for the guns beside the road; a gate, the base or the hero is met at the creature's own range.
-            IStructure target = _structures.FindNearest(transform.position, _definition.StructureReach, _definition.AttackRange);
-            if (target != null)
-            {
-                target.TakeDamage(_definition.AttackDamage * _structureDamageMultiplier);
-                Attacked?.Invoke(target.Position);
-                _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, _definition.AttackInterval));
-            }
+            _strikeRecovery = 0f;
+            _gunStrikesLeft = _definition.GunStrikes;
+            _strikeRest = _definition.StrikeRest;
         }
 
         private Vector3 Flat(Vector3 direction)

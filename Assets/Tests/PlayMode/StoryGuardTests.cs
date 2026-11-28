@@ -123,6 +123,8 @@ namespace Game.Tests
             context.CombineRequested.Raise();
             if (drone != null)
             {
+                // The energy is there, so only the box can be what holds the launch back.
+                context.DroneEnergy.Add(drone.EnergyCost);
                 context.DroneRequested.Raise(drone);
             }
 

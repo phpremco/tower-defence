@@ -20,6 +20,7 @@ MonoBehaviour:
   _maxHealth: 40
   _rechargeSeconds: 12
   _cost: 100
+  _energyCost: 100
   _maxActive: 3
   _repairPerSecond: 8
   _harvestSeconds: 4

@@ -12,6 +12,9 @@ namespace Game.Core
         [Tooltip("Share of a hit that works on an armour pool. One strips it point for point, under one only chips it, over one is made for it.")]
         [Range(0f, 3f)] public float Armour;
 
+        [Tooltip("True: a hit of this type goes through an armour pool onto the body and leaves the pool as it was (the Railgun's slug). The Armour share above is then not read.")]
+        public bool BypassesArmour;
+
         [Tooltip("Share of a hit that lands on a creature in the air. Zero: this kind of damage never reaches the sky (no weapon of the type may aim up).")]
         [Range(0f, 1f)] public float Air;
 

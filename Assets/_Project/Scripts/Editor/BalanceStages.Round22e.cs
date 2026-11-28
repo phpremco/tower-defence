@@ -63,11 +63,14 @@ namespace Game.Editor
                         continue;
                     }
 
+                    LevelInput input = loaded.Model.InputFor(index, d);
                     StrategySearchResult result = StrategySearch.Run(new PlanSearchInput
                     {
                         LevelKey = map.Level.name,
                         Difficulty = d,
-                        Level = loaded.Model.InputFor(index, d),
+                        Level = input,
+                        MaxTowerTypes = rules.PlanTowerTypeCap,
+                        RoleGuns = PlanRoles.RoleGuns(map.Level, loaded.Catalog.Difficulties[d], input.Towers, RoleMatrix.Rules()),
                         Waves = Waves(loaded.Model, map.Level, loaded.Catalog.Difficulties[d]),
                         Stats = loaded.Model.Difficulties[d],
                         Judge = judge,
@@ -177,6 +180,14 @@ namespace Game.Editor
                 {
                     result.Top[i].Strategy.Name = $"{level.name}_{difficulty}_strategy{i + 1}";
                     toWrite.Add(result.Top[i].Strategy);
+                }
+
+                // S5 round C: and the best of them once more without its favourite gun (StrategySearch.WithoutFavourite).
+                StrategySpec variant = result.Top.Count > 0 ? StrategySearch.WithoutFavourite(result.Input, result.Top[0].Strategy, result.Top[0].Outcome.Plan) : null;
+                if (variant != null)
+                {
+                    variant.Name = $"{level.name}_{difficulty}_strategy{toWrite.Count + 1}";
+                    toWrite.Add(variant);
                 }
             }
 

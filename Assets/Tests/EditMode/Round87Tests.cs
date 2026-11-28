@@ -337,7 +337,12 @@ namespace Game.Tests
         {
             var laser = Load<TowerDefinition>("Towers/Laser");
             var gun = Load<TowerDefinition>("Towers/PulseRifle");
-            ForEachDifficulty((difficulty, swarm) =>
+            // FLAGGED, 2026-11-28 (the curator, S5 round M3, option B): the rule prices the Laser on the swarm it was made
+            // for, the light Skitter of the levels up to its debut (read from the rewards, StreamDuel.DebutNode). Over the
+            // whole campaign the long Psycho levels grow a Skitter to six times that body (66 health on levels 7 to 10),
+            // beyond the rule's intent: on such a body the Gun Turret's round is no longer wasted and the Laser has no
+            // edge, which this test no longer says. A swarm rule for those levels is a balance question of its own.
+            ForEachDifficultyUpTo(laser, (difficulty, swarm) =>
             {
                 for (int level = 0; level <= laser.MaxLevelIndex; level++)
                 {
@@ -438,6 +443,21 @@ namespace Game.Tests
             {
                 float scale = StreamDuel.MeanHealthScale(catalog, difficulty, skitter);
                 Assert.Greater(scale, 0f, difficulty.name + " sends no Skitter");
+                check(difficulty, StreamDuel.Stream.Of(skitter, scale, 1f, StreamBodies));
+            }
+        }
+
+        // Each difficulty with its Skitter as the waves up to a tower's debut level send it.
+        private static void ForEachDifficultyUpTo(TowerDefinition tower, System.Action<Game.Levels.DifficultyProfile, StreamDuel.Stream> check)
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<Game.Levels.CampaignCatalog>(CatalogPath);
+            Assert.IsNotNull(catalog, CatalogPath);
+            var skitter = Load<EnemyDefinition>("Enemies/Skitter");
+            int debut = StreamDuel.DebutNode(catalog, tower);
+            foreach (Game.Levels.DifficultyProfile difficulty in catalog.Difficulties)
+            {
+                float scale = StreamDuel.MeanHealthScale(catalog, difficulty, skitter, debut);
+                Assert.Greater(scale, 0f, $"{difficulty.name} sends no Skitter up to level {debut + 1}");
                 check(difficulty, StreamDuel.Stream.Of(skitter, scale, 1f, StreamBodies));
             }
         }

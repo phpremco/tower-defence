@@ -16164,3 +16164,114 @@ check, not a measurement. `Tools/PlayTest/pressure_r88g_records.txt`.
 2. **The second repair drone no longer idles** while the first holds the only damaged gun; it goes to the base or a
    wrecked base turret. Good, or should it wait near the guns?
 3. **The strip says Working / Flying / Charging / Idle.** Should "Working" name the job (the gun it is on)?
+
+## Round 88i: forward defence on Shard Ridge, an experiment on one level (2026-11-24)
+
+Remco's playtest: on Shard Ridge every ground gun stood in one block at (11-14,10-11), where the two roads had met,
+before the last two gates near the base; the gates far from the base were decoys. He approved a design for this level
+only: no gates near the base, hardly any build ground round it, gates mid-road with ground round them, two roads that
+meet near the base with a gate each, and no money for holding a gate. The rules are in Docs/LEVEL_GUIDE.md ("Forward
+defence", experimental). **The map is built and holds its rules; the waves were not touched and the bots do not win
+it. Read "What the bots say" before Remco plays.**
+
+### The map (Level_C1_03, 40 x 22 as before)
+
+- **Long road**, 108 cells (was 109): the same three legs two rows up, (0,20) (35,20) (35,14) (5,14) (5,11) (39,11).
+  **South track**, 48 cells (was 46): (0,2) (29,2) (29,11), then the last ten cells of the long road. They meet at
+  (29,11): 91 % of the long road, 79 % of the south track, ten cells before the base (was (10,9): 71 % / 37 %).
+  The track and the long road's last leg lie seven rows apart and the two gate groups eleven: no ground gun reaches both roads.
+- **Five gates in two groups** (were four): (20,14), (14,14), (8,14) at 52 %, 57 % and 63 % of the long road, and
+  (18,2), (24,2) at 38 % and 50 % of the south track. Build cells within 4 of them: 11, 22, 24 and 26, 15. The first
+  try had one gate at 46 % and one at 62 % of the long road and one on the track; the gate at 46 % stood alone and the
+  two-front bot ignored it, so the gates now stand together, six cells apart, inside one kill zone a road.
+- **The approach**, the last 19 cells of each road (18 % of the long road): no gate, and no build cell within 4 cells
+  of its road but four emergency spots, (34,12) (35,12) (34,9) (35,9). The closed ground is 134 cleared cells
+  (`LevelDefinition.ClearedCells`, new: open ground without a tower, a rock or a build pad) and the sand flats south
+  of the road. The first version marked the closed ground with rock; the formations stood in a row between the camera
+  and the road, so it became open ground.
+- The three ore nodes lie in the closed ground, (33,6) (37,13) (25,7): the harvester's flight stays short. The flight
+  routes, the stone nest (top right), the plaza at the junction and the theme are as they were. 318 build cells in all.
+- Start money: Easy 192, Medium 140, Hard 400 (Remco's pin, unchanged), **Psycho 920** (was the curator's 560, which
+  Remco could not beat; 1000 was "quite easily doable", "a tiny bit less" asked; pinned in `start_money_pins.txt`).
+  None of the four is measured on the new map.
+
+### What the bots say (Hard and Psycho, health x1, seeds 1 and 2 unless said; `pressure_r88i*.txt`)
+
+| Player | Map | Hard | Psycho |
+| --- | --- | --- | --- |
+| skilled (the search's best strategy: every gun at one gate) | 3 gates | lost at wave 5, 5 | lost at 9, 10 |
+| sensible | 3 gates | lost at 4, 4 | lost at 10, 10 |
+| hand strategy, guns woven over both fronts (`strategy7`) | 3 gates | lost at 10, 16 | lost at 13, 14 |
+| the same, start money 520 / 1000 | 3 gates | lost at 10 | lost at 14 |
+| the same, start money 640 / 1200 | 3 gates | lost at 15, 15 | lost at 14, 14 |
+| the same, creature health x0.5 / x0.64 / x0.8 | 3 gates | lost on all | won 2 of 2 at x0.5 only |
+| the same | 5 gates (the map as delivered) | lost at 10, 13 | lost at 14, 13 |
+
+- **One block no longer wins**, which is the point of the design: the old winning play dies at wave 4 or 5 on Hard.
+- **Two fronts hold, then break at once.** The hand strategy keeps the base whole until wave 9 to 12 with three or four
+  guns, then loses most of the base in one wave (Hard wave 10, the Core Wisp boss: 639 of 700; wave 13: 675; Psycho
+  waves 13 and 14: 350 to 670). Behind a broken front nothing stands but the base, as designed, so one failed wave is the level.
+- **It is not start money** (640 / 1200 loses as late and as surely) **and on Hard not the creatures' health** (lost at half).
+- **Why, as far as two seeds say:** (1) the waves were solved for one shared kill zone, and they send whole waves down
+  one road and split others over both (`r88i_roads.cs`: Hard 65/0 on wave 6, 0/22 on wave 3, 41/43 on wave 10), so each
+  front has to hold what the one block held; (2) the plan search, the paper model and the bots know one defence gate
+  (`LevelGeometry.DefenceGate`): the search puts every gun there ("falls w2" on all four difficulties,
+  `plans_summary_r88i.txt`) and the adaptive bot spends by that paper (three guns standing at wave 9 on Hard).
+  The bot is a poor judge of this map; a person may do better, but nothing here shows the level can be won.
+
+### Checks
+
+- **Compile:** clean in the stage and in the open editor (no errors; the one warning, CS0618 in `BalanceProbeTests.cs`,
+  was there before).
+- **Validator:** `Level_C1_03` 0 errors, in the stage and in the open editor (`r88i_probe.cs`).
+- **EditMode, on the stage's editor, 49 classes of levels and maps: 433 tests, 432 passed, 1 skipped, 0 failed**
+  (`r88i_tests.sh`; the skip is in `Round66Tests`). New: `Round88iTests` (8). No test hard-coded Shard Ridge's old
+  geometry; none had to change. `DecorClearanceTests` failed once on the way (a sand flat's bounds reached into the
+  base's footprint) and set the rule that the approach's sand keeps nine cells from the base. The full suite was not run.
+- **Stills** (stage, game camera, looked at zoomed in), `Logs/r88i/`: `map.png`, `approach.png`,
+  `gates_long_road.png`, `gates_south.png`. All three legs and the track are in full view, the three gates stand in a
+  row on the middle leg with the hero at the first, the two gates on the track, the plaza at the junction ten cells
+  before the base, open dark ground round the base with the ore nodes in it and sand flats to the south-west.
+
+### Not done / known
+
+- **Waves, bosses, calibration:** untouched and not re-solved (`r88b_restamp.sh` was not run: it solves the waves). The
+  calibration's input hash moved with the map and the start money (stale). A re-solve would read Shard Ridge as two
+  fronts by the model's own rule (shared trunk 21 %, under 35 %) and ease its waves; the model's one defence gate stays wrong for it.
+- **Plans and picks:** `Tools/PlayTest/Plans/Level_C1_03_*` are the new search's (three strategies a difficulty, none
+  holds on paper) plus the hand-written `strategy7` for Hard and Psycho. The old map's strategies 4 to 6 were deleted
+  from the project (their cells are road now). `skilled_picks.txt` was not touched: its lines for Shard Ridge name
+  strategies that are gone (Easy 6, Medium 4) or not measured; no skilled reading of this level is valid until a picks batch.
+- **Closed ground reads like open ground at rest:** no rock, no pad shading, and the placement highlight skips it. The
+  four emergency spots are not marked. Nothing tells the player in words that the last stretch cannot be built on.
+- `LevelDefinition` has a new serialized list (`_clearedCells`); the other level assets get an empty line for it the
+  next time they are saved. `TerrainPainter.cs` changed (two lines), so the next full generator run bakes every
+  level's ground again (same pictures, minutes of work).
+- Easy and Medium were not played by any bot. No PlayMode test was added. `Docs/GAME_DESIGN.md` was not touched.
+
+### Files
+
+- New code: `Balance/Layout/ForwardDefenceSpec.cs`, `Tests/EditMode/Round88iTests.cs`.
+- Changed code: `Balance/Layout/LayoutSpec`, `RoadLayout`, `RoadGenerator` (`BuildForward`, `CloseApproach`),
+  `LayoutChecks` (`CheckForward`); `Levels/LevelDefinition` (`ClearedCells`), `BuildGrid`, `TerrainPainter`,
+  `LevelValidator` (`HasOwnGate`, cleared cells); `Editor/ProjectGenerator.Templates` (cleared cells, ore in the
+  approach, the relayout line), `ProjectGenerator.Terrain` (mine candidates, bake hash), `LevelSpecs.Crystal` (C1_03).
+- Changed data: `Levels/Level_C1_03.asset`, `Art/Terrain/Level_C1_03_albedo.png` and `_emission.png`.
+- Tools: `r88i_relayout.sh`, `r88i_stills.sh`, `r88i_tests.sh`, `r88i_probe.cs`, `r88i_roads.cs`, `r88i_view.cs`,
+  `dump_map.cs` (cleared cells as `o`), `start_money_pins.txt`, `r88e_start_money_arg.txt`, the plans above,
+  `plans_summary_r88i.txt`, `pressure_r88i*.txt` (reports and records). Docs: LEVEL_GUIDE ("Forward defence"),
+  COMMANDS ("Round 88i"), this section.
+
+### For Remco to play
+
+- **Shard Ridge on Medium first**, then Hard (400) and Psycho (920): build round the three gates on the middle leg
+  and round the two gates on the south track. Does forward defence feel like the smart play, and can the level be won?
+
+### Questions for Remco
+
+1. **Two fronts with these waves:** if the level cannot be won, should the waves be solved again for two fronts, or
+   should the two gate groups move within reach of one block of guns (forward, but one front)?
+2. **Gate groups** (three and two gates, six cells apart) or single gates?
+3. **The closed ground round the base** is plain open ground. Should it show that it cannot be built on (rock, a
+   marking, a line from Voss), and should the four emergency spots be marked?
+4. **Hard 400** is his number from the old map: keep it for the new one?

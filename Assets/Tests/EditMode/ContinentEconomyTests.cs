@@ -11,7 +11,7 @@ namespace Game.Tests
     public sealed class ContinentEconomyTests
     {
         private static readonly BalanceRules Rules = BalanceRules.Default;
-        private const int CrystalBudget = 748;
+        private const int CrystalBudget = 844;
         private const int CrystalPower = 186;
         private const double PowerTolerance = 0.06;
 
@@ -27,10 +27,12 @@ namespace Game.Tests
         [Test]
         public void CrystalPlains_PaysTheSpecNumbers()
         {
-            Assert.AreEqual(6, ContinentEconomy.Research(CrystalBudget, 0, Rules), "level 1 on Easy");
+            Assert.AreEqual(7, ContinentEconomy.Research(CrystalBudget, 0, Rules), "level 1 on Easy");
             Assert.AreEqual(7, ContinentEconomy.Research(CrystalBudget, 5, Rules), "level 6 on Easy");
-            Assert.AreEqual(12, ContinentEconomy.Research(CrystalBudget, 19, Rules), "the finale on Easy");
-            Assert.AreEqual(30, (int)(ContinentEconomy.Research(CrystalBudget, 0, Rules) * Rules.ResearchMultipliers[3]), "level 1 on Crazy is 6 x 5");
+            Assert.AreEqual(8, ContinentEconomy.Research(CrystalBudget, 6, Rules), "level 7 on Easy");
+            Assert.AreEqual(10, ContinentEconomy.Research(CrystalBudget, 18, Rules), "level 19 on Easy");
+            Assert.AreEqual(13, ContinentEconomy.Research(CrystalBudget, 19, Rules), "the finale on Easy");
+            Assert.AreEqual(35, (int)(ContinentEconomy.Research(CrystalBudget, 0, Rules) * Rules.ResearchMultipliers[3]), "level 1 on Crazy is 7 x 5");
         }
 
         [Test]
@@ -96,12 +98,16 @@ namespace Game.Tests
             Assert.AreEqual(10 * 11 + 10 * 6, crazy.ResearchEarned, "A1 on all four difficulties plus A2 on the three below Psycho");
             PlayerState first = Progression.StateAt(campaign, 0, Progression.EndGameDifficulty, new[] { "Rifle" }, upgrades, Rules);
             Assert.AreEqual(10 * 6, first.ResearchEarned, "the first level on Psycho: its own research on Easy, Medium and Hard, nothing more");
-            // The curator (round 22f): a Hard or Psycho player has cleared the level itself before, so its own reward is in hand;
-            // an Easy or Medium player tries it for the first time and has not earned it yet.
-            Assert.IsTrue(first.OwnedTowers.Contains("Laser"), "the level's own reward, earned on the lower difficulties");
-            Assert.IsTrue(Progression.StateAt(campaign, 0, 2, new[] { "Rifle" }, upgrades, Rules).OwnedTowers.Contains("Laser"), "a Hard player cleared the level on Medium first");
-            Assert.IsFalse(Progression.StateAt(campaign, 0, 0, new[] { "Rifle" }, upgrades, Rules).OwnedTowers.Contains("Laser"), "an Easy player has not beaten the level yet");
-            Assert.IsFalse(Progression.StateAt(campaign, 0, 1, new[] { "Rifle" }, upgrades, Rules).OwnedTowers.Contains("Laser"), "a Medium player has not beaten the level yet");
+            // Changed 2026-11-27 (S5 round C5, the curator): the roster is a first-time player's on every difficulty, so the
+            // level's own reward weapon is never in hand (round 22f gave it to the Hard and Psycho player).
+            for (int d = 0; d < 4; d++)
+            {
+                Assert.IsFalse(Progression.StateAt(campaign, 0, d, new[] { "Rifle" }, upgrades, Rules).OwnedTowers.Contains("Laser"), "the level's own reward is not owned on difficulty " + d);
+            }
+
+            Assert.IsTrue(Progression.OwnsRewardOf(0, 1), "the reward of the level before");
+            Assert.IsFalse(Progression.OwnsRewardOf(1, 1), "never the level's own");
+            Assert.IsFalse(Progression.OwnsRewardOf(2, 1), "nor a later level's");
             PlayerState hard = Progression.StateAt(campaign, 1, 2, new[] { "Rifle" }, upgrades, Rules);
             Assert.AreEqual(10 * 5 + 10 * 2, hard.ResearchEarned, "a Hard player: the level before on Medium and Hard, the level itself on Medium");
             for (int d = 0; d < 4; d++)

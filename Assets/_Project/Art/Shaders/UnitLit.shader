@@ -18,6 +18,7 @@ Shader "Game/UnitLit"
         _BumpMap ("Normal map", 2D) = "bump" {}
         _EmissionColor ("Emission", Color) = (0, 0, 0, 1)
         _EmissionMap ("Emission map", 2D) = "white" {}
+        _EmissionHeat ("Strike heat on the brightest glow (0 at rest)", Float) = 0
         _RimColor ("Rim colour", Color) = (0.55, 0.8, 1, 1)
         _RimPower ("Rim power", Range(0.5, 8)) = 2.4
         _RimStrength ("Rim strength", Range(0, 3)) = 0.55
@@ -70,7 +71,12 @@ Shader "Game/UnitLit"
         half _OcclusionStrength;
         half _DetailNormalScale;
         half _DetailNormalScale2;
+        half _EmissionHeat;
         CBUFFER_END
+
+        // The share of the emission map's full brightness from which a strike's heat starts, and where it is whole.
+        #define HEAT_FROM 0.6h
+        #define HEAT_FULL 0.95h
 
         TEXTURE2D(_MaskMap);
         SAMPLER(sampler_MaskMap);
@@ -202,6 +208,10 @@ Shader "Game/UnitLit"
                 surfaceData.smoothness = _Smoothness;
                 surfaceData.occlusion = 1;
                 surfaceData.emission = SampleEmission(input.uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));
+                // A strike heats only what already glows brightest (the cores of cracks and veins): the dim spill of the
+                // emission map over plates and skin stays at rest, so the body keeps its own colours (round 88q).
+                half glowPeak = max(surfaceData.emission.r, max(surfaceData.emission.g, surfaceData.emission.b)) / max(max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b)), 0.0001h);
+                surfaceData.emission *= 1.0h + _EmissionHeat * smoothstep(HEAT_FROM, HEAT_FULL, glowPeak);
                 surfaceData.normalTS = SampleNormal(input.uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap), _BumpScale);
 
                 // The albedo already carries the baked occlusion, so the mask's share only shapes the ambient light.

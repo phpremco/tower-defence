@@ -16,7 +16,7 @@ MonoBehaviour:
   _targets: 3
   _levels:
   - Cost: 220
-    Damage: 80
+    Damage: 40
     Range: 6
     FireInterval: 2.2
     HealthBonus: 0
@@ -26,8 +26,11 @@ MonoBehaviour:
     StepName: 
     Step: 0
     SplashTargets: 0
+    ConditionShare: 0
+    ConditionSeconds: 0
+    ConditionCap: 0
   - Cost: 95
-    Damage: 132
+    Damage: 66
     Range: 6
     FireInterval: 2.2
     HealthBonus: 36
@@ -37,8 +40,11 @@ MonoBehaviour:
     StepName: data.tower.Railgun.levels.1.stepName
     Step: 1
     SplashTargets: 0
+    ConditionShare: 0
+    ConditionSeconds: 0
+    ConditionCap: 0
   - Cost: 140
-    Damage: 132
+    Damage: 66
     Range: 6
     FireInterval: 1.32
     HealthBonus: 36
@@ -48,6 +54,9 @@ MonoBehaviour:
     StepName: data.tower.Railgun.levels.2.stepName
     Step: 2
     SplashTargets: 0
+    ConditionShare: 0
+    ConditionSeconds: 0
+    ConditionCap: 0
   _projectileSpeed: 40
   _splashRadius: 0
   _splashTargets: 0

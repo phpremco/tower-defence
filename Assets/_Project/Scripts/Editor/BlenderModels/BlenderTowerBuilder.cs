@@ -102,6 +102,52 @@ namespace Game.Editor
             return built;
         }
 
+        /// <summary>
+        /// Syncs and rebuilds only the named towers' rows (S5 M2: the Acid Sprayer) and points those definitions at the
+        /// result; every other tower's art stays as it is. Returns how many wear a model.
+        /// </summary>
+        public static int RebuildOnly(params string[] towers)
+        {
+            var wanted = new HashSet<string>(towers);
+            var assets = new List<string>();
+            IReadOnlyDictionary<string, string[]> tiers = BlenderTowerCatalog.TierFiles();
+            foreach (BlenderTowerEntry entry in BlenderTowerCatalog.Towers)
+            {
+                if (entry.Tower != null && wanted.Contains(entry.Tower))
+                {
+                    assets.Add(entry.Asset);
+                }
+            }
+
+            BlenderSync.Sync(assets, tiers);
+            ModelArtDefinition wreck = BuildWreck();
+            GameObject star = AssetDatabase.LoadAssetAtPath<GameObject>($"{BlenderArtBuilder.AssetFolder(BlenderTowerCatalog.StarAsset)}/{BlenderTowerCatalog.StarAsset}.fbx");
+            int assigned = 0;
+            foreach (BlenderTowerEntry entry in BlenderTowerCatalog.Towers)
+            {
+                if (entry.Tower == null || !wanted.Contains(entry.Tower))
+                {
+                    continue;
+                }
+
+                TowerArtDefinition art = Build(entry, wreck, star);
+                var tower = AssetDatabase.LoadAssetAtPath<TowerDefinition>($"{TowerDataFolder}/{entry.Tower}.asset");
+                if (art == null || tower == null)
+                {
+                    continue;
+                }
+
+                var so = new SerializedObject(tower);
+                so.FindProperty("_art").objectReferenceValue = art;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(tower);
+                assigned++;
+            }
+
+            AssetDatabase.SaveAssets();
+            return assigned;
+        }
+
         /// <summary>Points every catalogued tower definition at its art; returns how many wear a model.</summary>
         public static int ApplyToTowers(IReadOnlyDictionary<string, TowerArtDefinition> art)
         {

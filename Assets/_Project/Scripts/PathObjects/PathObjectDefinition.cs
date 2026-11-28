@@ -41,6 +41,25 @@ namespace Game.PathObjects
         /// <summary>Seconds the object lasts. Zero means until it is used up.</summary>
         [SerializeField] [Min(0f)] private float _lifetime;
 
+        [Header("Roller with a gun (the R.A.T.); zero is off, so every other roller drives as it always did")]
+        [Tooltip("Damage of one shot at the creature nearest its goal within the shot range. Zero: it has no gun.")]
+        [SerializeField] [Min(0f)] private float _shotDamage;
+        [Tooltip("Seconds between two shots.")]
+        [SerializeField] [Min(0f)] private float _shotInterval;
+        [Tooltip("Cells its gun reaches.")]
+        [SerializeField] [Min(0f)] private float _shotRange;
+        [Tooltip("What its shots are made of (its ram has the damage type above).")]
+        [SerializeField] private DamageType _shotDamageType = DamageType.Bullet;
+        [System.NonSerialized] private ProfileCache _shotProfileCache;
+        [Tooltip("Seconds it is inert after it is placed (the carrier drone brings it in): it does not move, ram or shoot.")]
+        [SerializeField] [Min(0f)] private float _dropSeconds;
+        [Tooltip("It never drives past the foremost creature within this many cells: it keeps that creature's pace and escorts the head of a leak. Zero: it drives through everything.")]
+        [SerializeField] [Min(0f)] private float _paceRange;
+        [Tooltip("Seconds in all it may be held back by a leader (walking at its pace or standing with it at a gate). When they are spent it drives through to the end of its road, so it never stands on the road as a turret for good. Needed with a pace range.")]
+        [SerializeField] [Min(0f)] private float _escortSeconds;
+        [Tooltip("Seconds it stays at the end of its road as a turret before it is used up. Zero: used up on arrival.")]
+        [SerializeField] [Min(0f)] private float _parkSeconds;
+
         [SerializeField] private Color _color = new Color(1f, 0.6f, 0.2f);
         [SerializeField] private PathObjectLook _look;
         [Tooltip("The imported (Blender) model with its clips; empty keeps the procedural look.")]
@@ -70,6 +89,49 @@ namespace Game.PathObjects
         public bool Burns => _burns;
         public float Speed => _speed;
         public float Lifetime => _lifetime;
+
+        /// <summary>True for a roller that carries a gun: all three of its shot numbers are set.</summary>
+        public bool HasGun => _shotDamage > 0f && _shotInterval > 0f && _shotRange > 0f;
+        public float ShotDamage => _shotDamage;
+        public float ShotInterval => _shotInterval;
+        public float ShotRange => _shotRange;
+        public DamageType ShotDamageType => _shotDamageType;
+
+        /// <summary>What a shot of its gun is worth against armour and in the air, from the rule table.</summary>
+        public DamageProfile ShotProfile => _shotProfileCache.Get(_rules, _shotDamageType, this);
+        public float DropSeconds => _dropSeconds;
+        public float PaceRange => _paceRange;
+        public float EscortSeconds => _escortSeconds;
+        public float ParkSeconds => _parkSeconds;
+
+        /// <summary>Null when the roller's extras make sense, otherwise what is wrong (for validation and the level validator).</summary>
+        public string RollerProblem()
+        {
+            bool anyShot = _shotDamage > 0f || _shotInterval > 0f || _shotRange > 0f;
+            if (anyShot && !HasGun)
+            {
+                return "has a gun with a damage, an interval or a range missing.";
+            }
+
+            if (_kind != PathObjectKind.Roller && (anyShot || _dropSeconds > 0f || _paceRange > 0f || _escortSeconds > 0f || _parkSeconds > 0f))
+            {
+                return "is no roller but has a roller's gun, drop, pace range, escort time or park time.";
+            }
+
+            if ((_paceRange > 0f) != (_escortSeconds > 0f))
+            {
+                return _paceRange > 0f
+                    ? "keeps a leader's pace without an escort time: it would never hold back (an escort without a limit is a turret that never leaves)."
+                    : "has an escort time without a pace range: it keeps nobody's pace.";
+            }
+
+            if (_parkSeconds > 0f && !HasGun)
+            {
+                return "parks at the end of its road without a gun: it would stand there and do nothing.";
+            }
+
+            return null;
+        }
         public Color Color => _color;
         public PathObjectLook Look => _look;
         public ModelArtDefinition Art => _art;
@@ -80,6 +142,13 @@ namespace Game.PathObjects
         private void OnValidate()
         {
             _profileCache.Clear();
+            _shotProfileCache.Clear();
+            string roller = RollerProblem();
+            if (roller != null)
+            {
+                Debug.LogWarning($"Path object '{name}' {roller}", this);
+            }
+
             if (_damage > 0f && _rules == null)
             {
                 Debug.LogWarning($"Path object '{name}' has no combat rules: its damage would land in full on everything.", this);

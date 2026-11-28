@@ -57,6 +57,8 @@ namespace Game.Levels
                     return trigger.Enemy != null && trigger.Enemy == evt.Enemy;
                 case StoryTriggerKind.FirstUse:
                     return trigger.PathObject != null && trigger.PathObject == evt.PathObject;
+                case StoryTriggerKind.RouteChanged:
+                    return trigger.PathIndex == evt.PathIndex;
                 case StoryTriggerKind.BossSpawn:
                 case StoryTriggerKind.BossDefeated:
                     return trigger.Enemy == null || trigger.Enemy == evt.Enemy;

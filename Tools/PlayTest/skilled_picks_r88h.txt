@@ -1,0 +1,601 @@
+Measured with: bot 4:afa5bc01; data eca2fa32; game code f5f51791
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 150 of 183 curves monotone = 82.0%  ->  FAIL
+  strategy1     30 of 36  curves (83%); 7 of 108 steps drop by more than the tolerance
+  strategy2     32 of 36  curves (89%); 5 of 108 steps drop by more than the tolerance
+  strategy3     24 of 30  curves (80%); 6 of 90 steps drop by more than the tolerance
+  strategy4     19 of 27  curves (70%); 9 of 81 steps drop by more than the tolerance
+  strategy5     23 of 27  curves (85%); 4 of 81 steps drop by more than the tolerance
+  strategy6     22 of 27  curves (81%); 6 of 81 steps drop by more than the tolerance
+  the same check on other scores (all rungs): P 150 of 183; A 150 of 183; R+D (furthest creature) 144 of 183; D 162 of 183; won/lost 170 of 183
+  curves that are not monotone (P per multiple, the drops marked):
+    Landing Site Hard     strategy1    seed 2: 0.9:1.32L 1:1.33L 1.12:1.34L 1.25:1.26L!  (worst drop -0.081)
+    Landing Site Hard     strategy3    seed 2: 0.9:1.32L 1:1.33L 1.12:1.34L 1.25:1.26L!  (worst drop -0.081)
+    Landing Site Psycho   strategy1    seed 1: 0.9:1.25L 1:1.26L 1.12:1.34L 1.25:1.24L!  (worst drop -0.099)
+    Landing Site Psycho   strategy3    seed 1: 0.9:0.19 1:1.25L 1.12:1.26L 1.25:1.24L!  (worst drop -0.024)
+    Landing Site Psycho   strategy3    seed 2: 0.9:1.24L 1:1.21L! 1.12:1.22L 1.25:1.26L  (worst drop -0.027)
+    Landing Site Psycho   strategy4    seed 1: 0.9:1.31L 1:1.30L 1.12:1.31L 1.25:1.28L!  (worst drop -0.032)
+    Landing Site Psycho   strategy4    seed 2: 0.9:1.32L 1:1.31L 1.12:1.31L 1.25:1.27L!  (worst drop -0.043)
+    Glass Meadows Psycho  strategy1    seed 1: 0.9:1.18L 1:1.30L 1.12:1.27L! 1.25:1.28L  (worst drop -0.023)
+    Shard Ridge Hard      strategy4    seed 3: 0.9:0.52 1:0.53 1.12:0.66 1.25:0.55!  (worst drop -0.108)
+    Fault Line Hard       strategy2    seed 2: 0.9:0.84 1:0.92 1.12:0.88! 1.25:1.82L  (worst drop -0.037)
+    Fault Line Hard       strategy3    seed 3: 0.9:0.86 1:1.51 1.12:0.91! 1.25:1.81L  (worst drop -0.600)
+    Fault Line Hard       strategy4    seed 2: 0.9:1.80L 1:1.77L! 1.12:1.80L 1.25:1.80L  (worst drop -0.031)
+    Fault Line Hard       strategy4    seed 3: 0.9:0.85 1:0.87 1.12:1.83L 1.25:1.80L!  (worst drop -0.033)
+    Fault Line Hard       strategy5    seed 2: 0.9:0.84 1:1.08 1.12:1.81L 1.25:1.79L!  (worst drop -0.022)
+    Fault Line Hard       strategy5    seed 3: 0.9:0.85 1:1.80L 1.12:1.85L 1.25:1.81L!  (worst drop -0.043)
+    Fault Line Psycho     strategy4    seed 2: 0.9:1.78L 1:1.80L 1.12:0.80! 1.25:0.80  (worst drop -1.009)
+    Fault Line Psycho     strategy6    seed 3: 0.9:1.76L 1:0.80! 1.12:1.81L 1.25:1.82L  (worst drop -0.955)
+    Quartz Flats Hard     strategy2    seed 1: 0.9:0.24 1:1.24L 1.12:0.32! 1.25:0.34  (worst drop -0.918)
+    Quartz Flats Hard     strategy3    seed 2: 0.9:1.27L 1:0.28! 1.12:0.38 1.25:0.46  (worst drop -0.990)
+    Quartz Flats Hard     strategy6    seed 3: 0.9:0.29 1:0.34 1.12:0.44 1.25:0.33!  (worst drop -0.113)
+    Quartz Flats Psycho   strategy1    seed 2: 0.9:0.30 1:1.22L 1.12:0.62! 1.25:1.24  (worst drop -0.601)
+    Quartz Flats Psycho   strategy1    seed 3: 0.9:1.29L 1:0.48! 1.12:1.30L 1.25:0.60!  (worst drop -0.805)
+    Quartz Flats Psycho   strategy2    seed 1: 0.9:0.83 1:0.38! 1.12:1.22L 1.25:0.35!  (worst drop -0.867)
+    Quartz Flats Psycho   strategy2    seed 2: 0.9:0.23 1:0.22 1.12:1.29L 1.25:0.24!  (worst drop -1.045)
+    Quartz Flats Psycho   strategy4    seed 1: 0.9:0.36 1:1.21L 1.12:0.51! 1.25:0.40!  (worst drop -0.709)
+    Quartz Flats Psycho   strategy4    seed 3: 0.9:0.28 1:0.35 1.12:1.21L 1.25:0.44!  (worst drop -0.779)
+    Quartz Flats Psycho   strategy5    seed 1: 0.9:0.70 1:1.21L 1.12:1.21L 1.25:0.45!  (worst drop -0.755)
+    Quartz Flats Psycho   strategy6    seed 1: 0.9:0.37 1:0.79 1.12:0.37! 1.25:0.25!  (worst drop -0.423)
+    Quartz Flats Psycho   strategy6    seed 2: 0.9:0.22 1:0.21 1.12:1.21L 1.25:0.36!  (worst drop -0.850)
+    Quartz Flats Psycho   strategy6    seed 3: 0.9:0.22 1:0.33 1.12:0.23! 1.25:0.33  (worst drop -0.105)
+    Crysium Vein Hard     strategy3    seed 3: 0.9:1.60L 1:1.56L! 1.12:1.60L 1.25:1.60L  (worst drop -0.039)
+    Crysium Vein Hard     strategy5    seed 3: 0.9:0.60 1:1.60L 1.12:1.29! 1.25:1.61L  (worst drop -0.310)
+    Crysium Vein Psycho   strategy1    seed 3: 0.9:0.71 1:0.65! 1.12:0.70 1.25:1.29  (worst drop -0.059)
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  
+  Landing Site Hard
+  Landing Site Psycho
+  Glass Meadows Hard
+  Glass Meadows Psycho
+  Shard Ridge Hard
+  Shard Ridge Psycho
+  Fault Line Hard
+  Fault Line Psycho
+  Quartz Flats Hard
+  Quartz Flats Psycho
+  Crysium Vein Hard
+  Crysium Vein Psycho
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  strategy1                         strategy2                         strategy3                         strategy4                         strategy5                         strategy6                         
+  Landing Site Hard     1.334 (1.274-1.334) 0/3           1.303 (1.291-1.312) 0/3           1.334 (1.274-1.334) 0/3           -                                 -                                 -
+  Landing Site Psycho   1.279 (1.256-1.317) 0/3           1.373 (1.311-1.390) 0/3           1.212 (1.211-1.247) 0/3           1.303 (1.302-1.308) 0/3           0.130 (0.129-1.207) 2/3           1.310 (1.296-1.318) 0/3
+  Glass Meadows Hard    1.103 (1.096-1.104) 0/3           1.106 (1.097-1.106) 0/3           -                                 -                                 -                                 -
+  Glass Meadows Psycho  1.287 (1.208-1.296) 0/3           1.101 (1.098-1.123) 0/3           -                                 -                                 -                                 -
+  Shard Ridge Hard      0.522 (0.520-0.522) 3/3           0.524 (0.524-0.527) 3/3           0.529 (0.525-0.532) 3/3           0.528 (0.524-0.528) 3/3           0.527 (0.524-0.527) 3/3           0.521 (0.521-0.522) 3/3
+  Shard Ridge Psycho    0.538 (0.535-0.543) 3/3           0.543 (0.543-0.544) 3/3           0.539 (0.536-0.542) 3/3           0.533 (0.522-0.534) 3/3           0.532 (0.524-0.536) 3/3           0.519 (0.517-0.520) 3/3
+  Fault Line Hard       0.933 (0.923-1.783) 2/3           1.772 (0.921-1.799) 1/3           1.513 (0.857-1.772) 2/3           1.765 (0.866-1.786) 1/3           1.779 (1.077-1.803) 1/3           1.780 (1.778-1.815) 0/3
+  Fault Line Psycho     0.799 (0.798-0.803) 3/3           0.790 (0.789-0.797) 3/3           0.799 (0.797-0.805) 3/3           0.796 (0.793-1.805) 2/3           0.803 (0.801-0.805) 3/3           0.803 (0.798-1.807) 2/3
+  Quartz Flats Hard     0.293 (0.269-0.338) 3/3           0.256 (0.240-1.241) 2/3           0.303 (0.276-0.316) 3/3           0.300 (0.270-0.415) 3/3           0.332 (0.305-0.402) 3/3           0.309 (0.246-0.340) 3/3
+  Quartz Flats Psycho   0.483 (0.470-1.223) 2/3           0.381 (0.223-1.216) 2/3           0.233 (0.232-0.468) 3/3           0.346 (0.329-1.214) 2/3           0.211 (0.211-1.206) 2/3           0.333 (0.209-0.792) 3/3
+  Crysium Vein Hard     0.580 (0.576-0.583) 3/3           0.602 (0.587-1.564) 2/3           0.598 (0.581-1.559) 2/3           0.600 (0.585-0.609) 3/3           1.577 (0.604-1.601) 1/3           0.571 (0.570-0.572) 3/3
+  Crysium Vein Psycho   0.859 (0.652-0.958) 3/3           0.742 (0.717-0.880) 3/3           0.836 (0.706-0.881) 3/3           1.131 (1.058-1.737) 2/3           0.847 (0.642-0.988) 3/3           1.713 (1.322-1.734) 1/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  strategy1
+    Landing Site Hard     x0.9 1.31 (1.29-1.32) 0/3 | x1 1.33 (1.27-1.33) 0/3 | x1.12 1.34 (1.28-1.35) 0/3 | x1.25 1.30 (1.26-1.36) 0/3
+    Landing Site Psycho   x0.9 1.25 (1.22-1.30) 0/3 | x1 1.28 (1.26-1.32) 0/3 | x1.12 1.32 (1.30-1.34) 0/3 | x1.25 1.30 (1.24-1.32) 0/3
+    Glass Meadows Hard    x0.9 0.11 (0.04-1.09) 2/3 | x1 1.10 (1.10-1.10) 0/3 | x1.12 1.10 (1.09-1.15) 0/3 | x1.25 1.16 (1.15-1.16) 0/3
+    Glass Meadows Psycho  x0.9 1.18 (1.12-1.22) 0/3 | x1 1.29 (1.21-1.30) 0/3 | x1.12 1.29 (1.27-1.30) 0/3 | x1.25 1.28 (1.28-1.30) 0/3
+    Shard Ridge Hard      x0.9 0.52 (0.51-0.52) 3/3 | x1 0.52 (0.52-0.52) 3/3 | x1.12 0.53 (0.53-0.53) 3/3 | x1.25 0.55 (0.54-0.56) 3/3
+    Shard Ridge Psycho    x0.9 0.53 (0.53-0.53) 3/3 | x1 0.54 (0.53-0.54) 3/3 | x1.12 0.55 (0.54-0.55) 3/3 | x1.25 0.60 (0.60-0.60) 3/3
+    Fault Line Hard       x0.9 0.84 (0.83-0.85) 3/3 | x1 0.93 (0.92-1.78) 2/3 | x1.12 1.78 (0.92-1.80) 1/3 | x1.25 1.81 (1.79-1.82) 0/3
+    Fault Line Psycho     x0.9 0.80 (0.79-0.80) 3/3 | x1 0.80 (0.80-0.80) 3/3 | x1.12 0.81 (0.81-0.82) 3/3 | x1.25 0.83 (0.81-0.86) 3/3
+    Quartz Flats Hard     x0.9 0.26 (0.24-0.28) 3/3 | x1 0.29 (0.27-0.34) 3/3 | x1.12 0.44 (0.41-0.44) 3/3 | x1.25 0.61 (0.54-1.39) 2/3
+    Quartz Flats Psycho   x0.9 0.48 (0.30-1.29) 2/3 | x1 0.48 (0.47-1.22) 2/3 | x1.12 0.70 (0.62-1.30) 2/3 | x1.25 1.24 (0.60-1.30) 2/3
+    Crysium Vein Hard     x0.9 0.57 (0.57-0.58) 3/3 | x1 0.58 (0.58-0.58) 3/3 | x1.12 0.59 (0.58-0.59) 3/3 | x1.25 0.59 (0.59-0.59) 3/3
+    Crysium Vein Psycho   x0.9 0.71 (0.62-0.91) 3/3 | x1 0.86 (0.65-0.96) 3/3 | x1.12 1.06 (0.70-1.13) 3/3 | x1.25 1.29 (1.25-1.36) 3/3
+  strategy2
+    Landing Site Hard     x0.9 1.30 (1.29-1.30) 0/3 | x1 1.30 (1.29-1.31) 0/3 | x1.12 1.31 (1.29-1.31) 0/3 | x1.25 1.31 (1.29-1.32) 0/3
+    Landing Site Psycho   x0.9 1.31 (1.31-1.37) 0/3 | x1 1.37 (1.31-1.39) 0/3 | x1.12 1.38 (1.31-1.39) 0/3 | x1.25 1.42 (1.34-1.45) 0/3
+    Glass Meadows Hard    x0.9 0.25 (0.06-1.10) 2/3 | x1 1.11 (1.10-1.11) 0/3 | x1.12 1.10 (1.10-1.15) 0/3 | x1.25 1.16 (1.15-1.16) 0/3
+    Glass Meadows Psycho  x0.9 1.08 (0.80-1.09) 1/3 | x1 1.10 (1.10-1.12) 0/3 | x1.12 1.14 (1.14-1.15) 0/3 | x1.25 1.19 (1.17-1.26) 0/3
+    Shard Ridge Hard      x0.9 0.52 (0.52-0.52) 3/3 | x1 0.52 (0.52-0.53) 3/3 | x1.12 0.53 (0.53-0.54) 3/3 | x1.25 0.54 (0.54-0.55) 3/3
+    Shard Ridge Psycho    x0.9 0.53 (0.53-0.54) 3/3 | x1 0.54 (0.54-0.54) 3/3 | x1.12 0.54 (0.54-0.55) 3/3 | x1.25 0.56 (0.55-0.57) 3/3
+    Fault Line Hard       x0.9 0.96 (0.84-1.46) 3/3 | x1 1.77 (0.92-1.80) 1/3 | x1.12 1.78 (0.88-1.79) 1/3 | x1.25 1.80 (1.80-1.82) 0/3
+    Fault Line Psycho     x0.9 0.79 (0.78-0.79) 3/3 | x1 0.79 (0.79-0.80) 3/3 | x1.12 0.80 (0.80-0.83) 3/3 | x1.25 0.82 (0.80-0.84) 3/3
+    Quartz Flats Hard     x0.9 0.24 (0.24-0.25) 3/3 | x1 0.26 (0.24-1.24) 2/3 | x1.12 0.26 (0.26-0.32) 3/3 | x1.25 0.34 (0.31-1.29) 2/3
+    Quartz Flats Psycho   x0.9 0.33 (0.23-0.83) 3/3 | x1 0.38 (0.22-1.22) 2/3 | x1.12 1.22 (1.22-1.29) 0/3 | x1.25 0.35 (0.24-1.38) 2/3
+    Crysium Vein Hard     x0.9 0.60 (0.58-0.60) 3/3 | x1 0.60 (0.59-1.56) 2/3 | x1.12 1.60 (0.59-1.61) 1/3 | x1.25 1.62 (0.60-1.65) 1/3
+    Crysium Vein Psycho   x0.9 0.69 (0.66-0.80) 3/3 | x1 0.74 (0.72-0.88) 3/3 | x1.12 0.85 (0.83-0.99) 3/3 | x1.25 1.02 (0.93-1.07) 3/3
+  strategy3
+    Landing Site Hard     x0.9 1.31 (1.29-1.32) 0/3 | x1 1.33 (1.27-1.33) 0/3 | x1.12 1.34 (1.28-1.35) 0/3 | x1.25 1.30 (1.26-1.36) 0/3
+    Landing Site Psycho   x0.9 1.20 (0.19-1.24) 1/3 | x1 1.21 (1.21-1.25) 0/3 | x1.12 1.22 (1.21-1.26) 0/3 | x1.25 1.25 (1.24-1.26) 0/3
+    Shard Ridge Hard      x0.9 0.52 (0.52-0.52) 3/3 | x1 0.53 (0.53-0.53) 3/3 | x1.12 0.54 (0.54-0.54) 3/3 | x1.25 0.55 (0.55-0.61) 3/3
+    Shard Ridge Psycho    x0.9 0.53 (0.52-0.53) 3/3 | x1 0.54 (0.54-0.54) 3/3 | x1.12 0.55 (0.54-0.56) 3/3 | x1.25 0.60 (0.57-1.00) 3/3
+    Fault Line Hard       x0.9 0.86 (0.83-1.56) 3/3 | x1 1.51 (0.86-1.77) 2/3 | x1.12 0.91 (0.88-1.78) 2/3 | x1.25 1.80 (1.79-1.81) 0/3
+    Fault Line Psycho     x0.9 0.79 (0.79-0.80) 3/3 | x1 0.80 (0.80-0.81) 3/3 | x1.12 0.81 (0.81-0.84) 3/3 | x1.25 0.85 (0.82-1.80) 2/3
+    Quartz Flats Hard     x0.9 0.27 (0.26-1.27) 2/3 | x1 0.30 (0.28-0.32) 3/3 | x1.12 0.38 (0.36-0.45) 3/3 | x1.25 0.46 (0.45-1.34) 2/3
+    Quartz Flats Psycho   x0.9 0.22 (0.21-0.37) 3/3 | x1 0.23 (0.23-0.47) 3/3 | x1.12 0.35 (0.33-0.60) 3/3 | x1.25 0.51 (0.51-0.81) 3/3
+    Crysium Vein Hard     x0.9 0.60 (0.59-1.60) 2/3 | x1 0.60 (0.58-1.56) 2/3 | x1.12 1.60 (1.60-1.61) 0/3 | x1.25 1.61 (1.60-1.64) 0/3
+    Crysium Vein Psycho   x0.9 0.74 (0.65-0.79) 3/3 | x1 0.84 (0.71-0.88) 3/3 | x1.12 0.90 (0.78-1.14) 3/3 | x1.25 1.05 (0.88-1.28) 3/3
+  strategy4
+    Landing Site Psycho   x0.9 1.32 (1.31-1.32) 0/3 | x1 1.30 (1.30-1.31) 0/3 | x1.12 1.31 (1.30-1.31) 0/3 | x1.25 1.28 (1.27-1.31) 0/3
+    Shard Ridge Hard      x0.9 0.52 (0.52-0.52) 3/3 | x1 0.53 (0.52-0.53) 3/3 | x1.12 0.58 (0.53-0.66) 3/3 | x1.25 0.62 (0.55-0.64) 3/3
+    Shard Ridge Psycho    x0.9 0.52 (0.52-0.53) 3/3 | x1 0.53 (0.52-0.53) 3/3 | x1.12 0.54 (0.54-0.54) 3/3 | x1.25 0.58 (0.54-0.59) 3/3
+    Fault Line Hard       x0.9 1.57 (0.85-1.80) 2/3 | x1 1.77 (0.87-1.79) 1/3 | x1.12 1.80 (1.78-1.83) 0/3 | x1.25 1.80 (1.78-1.80) 0/3
+    Fault Line Psycho     x0.9 0.79 (0.79-1.78) 2/3 | x1 0.80 (0.79-1.80) 2/3 | x1.12 0.83 (0.80-1.74) 2/3 | x1.25 1.82 (0.80-1.82) 1/3
+    Quartz Flats Hard     x0.9 0.25 (0.24-0.30) 3/3 | x1 0.30 (0.27-0.41) 3/3 | x1.12 0.55 (0.40-0.65) 3/3 | x1.25 1.10 (0.80-1.21) 3/3
+    Quartz Flats Psycho   x0.9 0.28 (0.23-0.36) 3/3 | x1 0.35 (0.33-1.21) 2/3 | x1.12 0.51 (0.43-1.21) 2/3 | x1.25 0.44 (0.40-0.44) 3/3
+    Crysium Vein Hard     x0.9 0.59 (0.59-0.60) 3/3 | x1 0.60 (0.59-0.61) 3/3 | x1.12 1.58 (0.66-1.60) 1/3 | x1.25 1.61 (0.67-1.65) 1/3
+    Crysium Vein Psycho   x0.9 1.03 (0.95-1.73) 2/3 | x1 1.13 (1.06-1.74) 2/3 | x1.12 1.23 (1.19-1.74) 2/3 | x1.25 1.56 (1.44-1.74) 2/3
+  strategy5
+    Landing Site Psycho   x0.9 0.13 (0.13-0.13) 3/3 | x1 0.13 (0.13-1.21) 2/3 | x1.12 1.16 (0.13-1.21) 1/3 | x1.25 1.21 (1.21-1.21) 0/3
+    Shard Ridge Hard      x0.9 0.52 (0.52-0.52) 3/3 | x1 0.53 (0.52-0.53) 3/3 | x1.12 0.54 (0.53-0.54) 3/3 | x1.25 0.57 (0.54-1.56) 2/3
+    Shard Ridge Psycho    x0.9 0.53 (0.52-0.53) 3/3 | x1 0.53 (0.52-0.54) 3/3 | x1.12 0.54 (0.54-0.54) 3/3 | x1.25 0.55 (0.55-0.56) 3/3
+    Fault Line Hard       x0.9 0.84 (0.83-0.85) 3/3 | x1 1.78 (1.08-1.80) 1/3 | x1.12 1.81 (1.79-1.85) 0/3 | x1.25 1.80 (1.79-1.81) 0/3
+    Fault Line Psycho     x0.9 0.79 (0.79-0.80) 3/3 | x1 0.80 (0.80-0.81) 3/3 | x1.12 0.81 (0.81-0.84) 3/3 | x1.25 0.83 (0.82-0.84) 3/3
+    Quartz Flats Hard     x0.9 0.29 (0.26-0.30) 3/3 | x1 0.33 (0.31-0.40) 3/3 | x1.12 0.40 (0.37-0.50) 3/3 | x1.25 0.48 (0.47-0.60) 3/3
+    Quartz Flats Psycho   x0.9 0.22 (0.21-0.70) 3/3 | x1 0.21 (0.21-1.21) 2/3 | x1.12 1.21 (0.21-1.21) 1/3 | x1.25 1.21 (0.45-1.21) 1/3
+    Crysium Vein Hard     x0.9 0.60 (0.59-0.60) 3/3 | x1 1.58 (0.60-1.60) 1/3 | x1.12 1.29 (0.60-1.61) 2/3 | x1.25 1.61 (1.58-1.62) 1/3
+    Crysium Vein Psycho   x0.9 0.78 (0.63-0.89) 3/3 | x1 0.85 (0.64-0.99) 3/3 | x1.12 0.97 (0.67-1.13) 3/3 | x1.25 1.08 (0.88-1.26) 3/3
+  strategy6
+    Landing Site Psycho   x0.9 1.31 (1.30-1.32) 0/3 | x1 1.31 (1.30-1.32) 0/3 | x1.12 1.31 (1.30-1.31) 0/3 | x1.25 1.32 (1.31-1.32) 0/3
+    Shard Ridge Hard      x0.9 0.52 (0.52-0.52) 3/3 | x1 0.52 (0.52-0.52) 3/3 | x1.12 0.53 (0.52-0.54) 3/3 | x1.25 0.54 (0.53-0.73) 3/3
+    Shard Ridge Psycho    x0.9 0.51 (0.51-0.52) 3/3 | x1 0.52 (0.52-0.52) 3/3 | x1.12 0.53 (0.53-0.53) 3/3 | x1.25 0.54 (0.53-0.54) 3/3
+    Fault Line Hard       x0.9 0.83 (0.82-0.83) 3/3 | x1 1.78 (1.78-1.82) 0/3 | x1.12 1.79 (1.77-1.80) 0/3 | x1.25 1.79 (1.77-1.81) 0/3
+    Fault Line Psycho     x0.9 1.76 (0.80-1.81) 1/3 | x1 0.80 (0.80-1.81) 2/3 | x1.12 1.81 (1.80-1.81) 0/3 | x1.25 1.81 (1.81-1.82) 0/3
+    Quartz Flats Hard     x0.9 0.24 (0.24-0.29) 3/3 | x1 0.31 (0.25-0.34) 3/3 | x1.12 0.36 (0.35-0.44) 3/3 | x1.25 0.44 (0.33-0.44) 3/3
+    Quartz Flats Psycho   x0.9 0.22 (0.22-0.37) 3/3 | x1 0.33 (0.21-0.79) 3/3 | x1.12 0.37 (0.23-1.21) 2/3 | x1.25 0.33 (0.25-0.36) 3/3
+    Crysium Vein Hard     x0.9 0.56 (0.56-0.57) 3/3 | x1 0.57 (0.57-0.57) 3/3 | x1.12 0.58 (0.58-0.58) 3/3 | x1.25 0.58 (0.58-0.60) 3/3
+    Crysium Vein Psycho   x0.9 1.58 (1.19-1.73) 2/3 | x1 1.71 (1.32-1.73) 1/3 | x1.12 1.72 (1.52-1.73) 1/3 | x1.25 1.73 (1.72-1.74) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  strategy1   Landing Site Hard     A 0.334 (0.274-0.334)  D 1.00 (1.00-1.00)  leaked 0.017 (0.001-0.033)
+  strategy1   Landing Site Psycho   A 0.279 (0.256-0.317)  D 1.00 (1.00-1.00)  leaked 0.010 (0.000-0.016)
+  strategy1   Glass Meadows Hard    A 0.103 (0.096-0.104)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy1   Glass Meadows Psycho  A 0.287 (0.208-0.296)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy1   Shard Ridge Hard      A 0.522 (0.520-0.522)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.002)
+  strategy1   Shard Ridge Psycho    A 0.538 (0.535-0.543)  D 0.00 (0.00-0.00)  leaked 0.002 (0.000-0.003)
+  strategy1   Fault Line Hard       A 0.838 (0.783-0.843)  D 0.10 (0.08-1.00)  leaked 0.110 (0.028-0.112)
+  strategy1   Fault Line Psycho     A 0.799 (0.798-0.803)  D 0.00 (0.00-0.00)  leaked 0.079 (0.077-0.085)
+  strategy1   Quartz Flats Hard     A 0.248 (0.243-0.269)  D 0.05 (0.00-0.09)  leaked 0.052 (0.051-0.055)
+  strategy1   Quartz Flats Psycho   A 0.231 (0.223-0.249)  D 0.25 (0.22-1.00)  leaked 0.044 (0.043-0.061)
+  strategy1   Crysium Vein Hard     A 0.580 (0.576-0.583)  D 0.00 (0.00-0.00)  leaked 0.016 (0.016-0.016)
+  strategy1   Crysium Vein Psycho   A 0.603 (0.601-0.604)  D 0.26 (0.05-0.36)  leaked 0.061 (0.057-0.062)
+  strategy2   Landing Site Hard     A 0.303 (0.291-0.312)  D 1.00 (1.00-1.00)  leaked 0.017 (0.002-0.034)
+  strategy2   Landing Site Psycho   A 0.373 (0.311-0.390)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Glass Meadows Hard    A 0.106 (0.097-0.106)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Glass Meadows Psycho  A 0.101 (0.098-0.123)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Shard Ridge Hard      A 0.524 (0.524-0.527)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.002)
+  strategy2   Shard Ridge Psycho    A 0.543 (0.543-0.544)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.001)
+  strategy2   Fault Line Hard       A 0.799 (0.772-0.838)  D 1.00 (0.08-1.00)  leaked 0.033 (0.020-0.110)
+  strategy2   Fault Line Psycho     A 0.790 (0.789-0.797)  D 0.00 (0.00-0.00)  leaked 0.080 (0.077-0.080)
+  strategy2   Quartz Flats Hard     A 0.241 (0.240-0.256)  D 0.00 (0.00-1.00)  leaked 0.054 (0.049-0.073)
+  strategy2   Quartz Flats Psycho   A 0.222 (0.216-0.223)  D 0.16 (0.00-1.00)  leaked 0.044 (0.039-0.062)
+  strategy2   Crysium Vein Hard     A 0.587 (0.564-0.602)  D 0.00 (0.00-1.00)  leaked 0.016 (0.013-0.020)
+  strategy2   Crysium Vein Psycho   A 0.615 (0.612-0.620)  D 0.13 (0.10-0.27)  leaked 0.047 (0.043-0.054)
+  strategy3   Landing Site Hard     A 0.334 (0.274-0.334)  D 1.00 (1.00-1.00)  leaked 0.017 (0.001-0.033)
+  strategy3   Landing Site Psycho   A 0.212 (0.211-0.247)  D 1.00 (1.00-1.00)  leaked 0.014 (0.002-0.029)
+  strategy3   Shard Ridge Hard      A 0.529 (0.525-0.532)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.002)
+  strategy3   Shard Ridge Psycho    A 0.539 (0.536-0.542)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.001)
+  strategy3   Fault Line Hard       A 0.837 (0.772-0.843)  D 0.67 (0.02-1.00)  leaked 0.109 (0.032-0.120)
+  strategy3   Fault Line Psycho     A 0.799 (0.797-0.805)  D 0.00 (0.00-0.00)  leaked 0.079 (0.078-0.084)
+  strategy3   Quartz Flats Hard     A 0.266 (0.236-0.271)  D 0.04 (0.03-0.05)  leaked 0.053 (0.052-0.054)
+  strategy3   Quartz Flats Psycho   A 0.216 (0.216-0.217)  D 0.02 (0.02-0.25)  leaked 0.039 (0.039-0.043)
+  strategy3   Crysium Vein Hard     A 0.581 (0.559-0.598)  D 0.00 (0.00-1.00)  leaked 0.015 (0.013-0.016)
+  strategy3   Crysium Vein Psycho   A 0.612 (0.609-0.629)  D 0.22 (0.10-0.25)  leaked 0.056 (0.053-0.058)
+  strategy4   Landing Site Psycho   A 0.303 (0.302-0.308)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy4   Shard Ridge Hard      A 0.528 (0.524-0.528)  D 0.00 (0.00-0.00)  leaked 0.002 (0.000-0.004)
+  strategy4   Shard Ridge Psycho    A 0.533 (0.522-0.534)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  strategy4   Fault Line Hard       A 0.786 (0.765-0.836)  D 1.00 (0.03-1.00)  leaked 0.038 (0.030-0.107)
+  strategy4   Fault Line Psycho     A 0.796 (0.793-0.805)  D 0.00 (0.00-1.00)  leaked 0.079 (0.011-0.079)
+  strategy4   Quartz Flats Hard     A 0.262 (0.245-0.262)  D 0.04 (0.03-0.15)  leaked 0.057 (0.055-0.062)
+  strategy4   Quartz Flats Psycho   A 0.217 (0.214-0.219)  D 0.13 (0.11-1.00)  leaked 0.044 (0.044-0.060)
+  strategy4   Crysium Vein Hard     A 0.600 (0.585-0.607)  D 0.00 (0.00-0.00)  leaked 0.016 (0.016-0.019)
+  strategy4   Crysium Vein Psycho   A 0.620 (0.611-0.737)  D 0.52 (0.44-1.00)  leaked 0.066 (0.065-0.214)
+  strategy5   Landing Site Psycho   A 0.130 (0.129-0.207)  D 0.00 (0.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy5   Shard Ridge Hard      A 0.527 (0.524-0.527)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.002)
+  strategy5   Shard Ridge Psycho    A 0.532 (0.524-0.536)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  strategy5   Fault Line Hard       A 0.803 (0.779-0.837)  D 1.00 (0.24-1.00)  leaked 0.029 (0.005-0.110)
+  strategy5   Fault Line Psycho     A 0.803 (0.801-0.805)  D 0.00 (0.00-0.00)  leaked 0.084 (0.076-0.089)
+  strategy5   Quartz Flats Hard     A 0.242 (0.242-0.243)  D 0.09 (0.06-0.16)  leaked 0.063 (0.061-0.065)
+  strategy5   Quartz Flats Psycho   A 0.211 (0.206-0.211)  D 0.00 (0.00-1.00)  leaked 0.040 (0.040-0.053)
+  strategy5   Crysium Vein Hard     A 0.601 (0.577-0.604)  D 1.00 (0.00-1.00)  leaked 0.014 (0.004-0.016)
+  strategy5   Crysium Vein Psycho   A 0.633 (0.633-0.642)  D 0.21 (0.00-0.35)  leaked 0.052 (0.047-0.053)
+  strategy6   Landing Site Psycho   A 0.310 (0.296-0.318)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy6   Shard Ridge Hard      A 0.521 (0.521-0.522)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.002)
+  strategy6   Shard Ridge Psycho    A 0.519 (0.517-0.520)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.001)
+  strategy6   Fault Line Hard       A 0.780 (0.778-0.815)  D 1.00 (1.00-1.00)  leaked 0.030 (0.029-0.030)
+  strategy6   Fault Line Psycho     A 0.803 (0.798-0.807)  D 0.00 (0.00-1.00)  leaked 0.076 (0.021-0.089)
+  strategy6   Quartz Flats Hard     A 0.245 (0.244-0.246)  D 0.07 (0.00-0.10)  leaked 0.058 (0.051-0.062)
+  strategy6   Quartz Flats Psycho   A 0.209 (0.206-0.212)  D 0.13 (0.00-0.58)  leaked 0.045 (0.040-0.057)
+  strategy6   Crysium Vein Hard     A 0.571 (0.570-0.572)  D 0.00 (0.00-0.00)  leaked 0.012 (0.012-0.013)
+  strategy6   Crysium Vein Psycho   A 0.713 (0.604-0.734)  D 1.00 (0.72-1.00)  leaked 0.184 (0.063-0.219)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<0.9' / '>1.25' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  strategy1
+    Landing Site Hard     median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Landing Site Psycho   median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Glass Meadows Hard    median 0.95   pooled 0.95   per seed: 0.95 0.95 <0.9                       spread 0% (n=2)
+    Glass Meadows Psycho  median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Shard Ridge Hard      median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Shard Ridge Psycho    median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Fault Line Hard       median 1.05   pooled 1.05   per seed: 0.95 1.05 1.18                       spread 24% (n=3)
+    Fault Line Psycho     median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Quartz Flats Hard     median >1.25  pooled >1.25  per seed: >1.25 1.17 >1.25                     spread -
+    Quartz Flats Psycho   median 0.94   pooled 1.13   per seed: 1.13 0.94 <0.9                       spread 19% (n=2)
+    Crysium Vein Hard     median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Crysium Vein Psycho   median 1.15   pooled 1.15   per seed: 1.15 1.11 1.21                       spread 9% (n=3)
+  strategy2
+    Landing Site Hard     median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Landing Site Psycho   median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Glass Meadows Hard    median 0.94   pooled 0.94   per seed: <0.9 0.95 0.94                       spread 1% (n=2)
+    Glass Meadows Psycho  median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Shard Ridge Hard      median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Shard Ridge Psycho    median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Fault Line Hard       median 0.94   pooled 0.94   per seed: <0.9 1.18 0.94                       spread 25% (n=2)
+    Fault Line Psycho     median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Quartz Flats Hard     median 1.18   pooled >1.25  per seed: 0.95 >1.25 1.18                      spread 25% (n=2)
+    Quartz Flats Psycho   median 0.94   pooled 1.05   per seed: <0.9 1.06 0.94                       spread 12% (n=2)
+    Crysium Vein Hard     median 1.06   pooled 1.06   per seed: >1.25 1.06 0.95                      spread 12% (n=2)
+    Crysium Vein Psycho   median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+  strategy3
+    Landing Site Hard     median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Landing Site Psycho   median <0.9   pooled <0.9   per seed: 0.95 <0.9 <0.9                       spread -
+    Shard Ridge Hard      median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Shard Ridge Psycho    median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Fault Line Hard       median 0.97   pooled 0.97   per seed: <0.9 1.18 0.97                       spread 21% (n=2)
+    Fault Line Psycho     median >1.25  pooled >1.25  per seed: 1.18 >1.25 >1.25                     spread -
+    Quartz Flats Hard     median 1.17   pooled >1.25  per seed: >1.25 <0.9 1.17                      spread -
+    Quartz Flats Psycho   median >1.25  pooled >1.25  per seed: 1.20 >1.25 >1.25                     spread -
+    Crysium Vein Hard     median 1.06   pooled 1.06   per seed: 1.06 1.06 <0.9                       spread 0% (n=2)
+    Crysium Vein Psycho   median >1.25  pooled >1.25  per seed: >1.25 >1.25 1.12                     spread -
+  strategy4
+    Landing Site Psycho   median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Shard Ridge Hard      median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Shard Ridge Psycho    median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Fault Line Hard       median <0.9   pooled <0.9   per seed: <0.9 <0.9 1.06                       spread -
+    Fault Line Psycho     median 1.06   pooled 1.18   per seed: 1.06 <0.9 1.18                       spread 12% (n=2)
+    Quartz Flats Hard     median 1.17   pooled 1.17   per seed: 1.24 1.15 1.17                       spread 8% (n=3)
+    Quartz Flats Psycho   median 1.05   pooled >1.25  per seed: 0.94 >1.25 1.05                      spread 12% (n=2)
+    Crysium Vein Hard     median 1.06   pooled 1.06   per seed: >1.25 1.06 1.06                      spread 0% (n=2)
+    Crysium Vein Psycho   median 0.98   pooled 0.98   per seed: 0.98 1.06 <0.9                       spread 8% (n=2)
+  strategy5
+    Landing Site Psycho   median 1.06   pooled 1.06   per seed: 1.06 0.95 1.18                       spread 25% (n=3)
+    Shard Ridge Hard      median >1.25  pooled >1.25  per seed: >1.25 >1.25 1.18                     spread -
+    Shard Ridge Psycho    median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Fault Line Hard       median 0.95   pooled 0.95   per seed: 0.95 1.04 0.95                       spread 10% (n=3)
+    Fault Line Psycho     median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Quartz Flats Hard     median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Quartz Flats Psycho   median 1.06   pooled 1.06   per seed: 0.90 1.06 1.18                       spread 31% (n=3)
+    Crysium Vein Hard     median 0.95   pooled 0.95   per seed: 1.19 0.95 0.95                       spread 25% (n=3)
+    Crysium Vein Psycho   median >1.25  pooled >1.25  per seed: 1.13 >1.25 >1.25                     spread -
+  strategy6
+    Landing Site Psycho   median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Shard Ridge Hard      median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Shard Ridge Psycho    median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Fault Line Hard       median 0.95   pooled 0.95   per seed: 0.95 0.95 0.95                       spread 0% (n=3)
+    Fault Line Psycho     median <0.9   pooled <0.9   per seed: 1.06 <0.9 <0.9                       spread -
+    Quartz Flats Hard     median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Quartz Flats Psycho   median 1.06   pooled >1.25  per seed: 0.98 1.06 >1.25                      spread 8% (n=2)
+    Crysium Vein Hard     median >1.25  pooled >1.25  per seed: >1.25 >1.25 >1.25                    spread -
+    Crysium Vein Psycho   median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x0.9   x1     x1.12  x1.25  H50
+  strategy1   Landing Site Hard     0/3    0/3    0/3    0/3    <0.9
+  strategy1   Landing Site Psycho   0/3    0/3    0/3    0/3    <0.9
+  strategy1   Glass Meadows Hard    2/3    0/3    0/3    0/3    0.92
+  strategy1   Glass Meadows Psycho  0/3    0/3    0/3    0/3    <0.9
+  strategy1   Shard Ridge Hard      3/3    3/3    3/3    3/3    >1.25
+  strategy1   Shard Ridge Psycho    3/3    3/3    3/3    3/3    >1.25
+  strategy1   Fault Line Hard       3/3    2/3    1/3    0/3    1.06
+  strategy1   Fault Line Psycho     3/3    3/3    3/3    3/3    >1.25
+  strategy1   Quartz Flats Hard     3/3    3/3    3/3    2/3    >1.25
+  strategy1   Quartz Flats Psycho   2/3    2/3    2/3    2/3    >1.25
+  strategy1   Crysium Vein Hard     3/3    3/3    3/3    3/3    >1.25
+  strategy1   Crysium Vein Psycho   3/3    3/3    3/3    3/3    >1.25
+  strategy2   Landing Site Hard     0/3    0/3    0/3    0/3    <0.9
+  strategy2   Landing Site Psycho   0/3    0/3    0/3    0/3    <0.9
+  strategy2   Glass Meadows Hard    2/3    0/3    0/3    0/3    0.92
+  strategy2   Glass Meadows Psycho  1/3    0/3    0/3    0/3    <0.9
+  strategy2   Shard Ridge Hard      3/3    3/3    3/3    3/3    >1.25
+  strategy2   Shard Ridge Psycho    3/3    3/3    3/3    3/3    >1.25
+  strategy2   Fault Line Hard       3/3    1/3    1/3    0/3    0.97
+  strategy2   Fault Line Psycho     3/3    3/3    3/3    3/3    >1.25
+  strategy2   Quartz Flats Hard     3/3    2/3    3/3    2/3    >1.25
+  strategy2   Quartz Flats Psycho   3/3    2/3    0/3    2/3    1.03
+  strategy2   Crysium Vein Hard     3/3    2/3    1/3    1/3    1.06
+  strategy2   Crysium Vein Psycho   3/3    3/3    3/3    3/3    >1.25
+  strategy3   Landing Site Hard     0/3    0/3    0/3    0/3    <0.9
+  strategy3   Landing Site Psycho   1/3    0/3    0/3    0/3    <0.9
+  strategy3   Shard Ridge Hard      3/3    3/3    3/3    3/3    >1.25
+  strategy3   Shard Ridge Psycho    3/3    3/3    3/3    3/3    >1.25
+  strategy3   Fault Line Hard       3/3    2/3    2/3    0/3    1.15
+  strategy3   Fault Line Psycho     3/3    3/3    3/3    2/3    >1.25
+  strategy3   Quartz Flats Hard     2/3    3/3    3/3    2/3    >1.25
+  strategy3   Quartz Flats Psycho   3/3    3/3    3/3    3/3    >1.25
+  strategy3   Crysium Vein Hard     2/3    2/3    0/3    0/3    1.03
+  strategy3   Crysium Vein Psycho   3/3    3/3    3/3    3/3    >1.25
+  strategy4   Landing Site Psycho   0/3    0/3    0/3    0/3    <0.9
+  strategy4   Shard Ridge Hard      3/3    3/3    3/3    3/3    >1.25
+  strategy4   Shard Ridge Psycho    3/3    3/3    3/3    3/3    >1.25
+  strategy4   Fault Line Hard       2/3    1/3    0/3    0/3    0.95
+  strategy4   Fault Line Psycho     2/3    2/3    2/3    1/3    1.18
+  strategy4   Quartz Flats Hard     3/3    3/3    3/3    3/3    >1.25
+  strategy4   Quartz Flats Psycho   3/3    2/3    2/3    3/3    >1.25
+  strategy4   Crysium Vein Hard     3/3    3/3    1/3    1/3    1.09
+  strategy4   Crysium Vein Psycho   2/3    2/3    2/3    2/3    >1.25
+  strategy5   Landing Site Psycho   3/3    2/3    1/3    0/3    1.06
+  strategy5   Shard Ridge Hard      3/3    3/3    3/3    2/3    >1.25
+  strategy5   Shard Ridge Psycho    3/3    3/3    3/3    3/3    >1.25
+  strategy5   Fault Line Hard       3/3    1/3    0/3    0/3    0.97
+  strategy5   Fault Line Psycho     3/3    3/3    3/3    3/3    >1.25
+  strategy5   Quartz Flats Hard     3/3    3/3    3/3    3/3    >1.25
+  strategy5   Quartz Flats Psycho   3/3    2/3    1/3    1/3    1.06
+  strategy5   Crysium Vein Hard     3/3    1/3    2/3    1/3    0.97
+  strategy5   Crysium Vein Psycho   3/3    3/3    3/3    3/3    >1.25
+  strategy6   Landing Site Psycho   0/3    0/3    0/3    0/3    <0.9
+  strategy6   Shard Ridge Hard      3/3    3/3    3/3    3/3    >1.25
+  strategy6   Shard Ridge Psycho    3/3    3/3    3/3    3/3    >1.25
+  strategy6   Fault Line Hard       3/3    0/3    0/3    0/3    0.95
+  strategy6   Fault Line Psycho     1/3    2/3    0/3    0/3    <0.9
+  strategy6   Quartz Flats Hard     3/3    3/3    3/3    3/3    >1.25
+  strategy6   Quartz Flats Psycho   3/3    3/3    2/3    3/3    >1.25
+  strategy6   Crysium Vein Hard     3/3    3/3    3/3    3/3    >1.25
+  strategy6   Crysium Vein Psycho   2/3    1/3    1/3    0/3    0.95
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  strategy1   Landing Site Hard       9   9   9  10   8  10  41  74  35  81  67  35
+                                    base hit: w12 3/3
+  strategy1   Landing Site Psycho     8   8   8   9  84  10  43  45  27  36  25  12
+                                    base hit: w11 2/3, w12 2/3
+  strategy1   Glass Meadows Hard      0   0   0   3   2   5   8   2   8  66  23   7
+                                    base hit: w12 3/3
+  strategy1   Glass Meadows Psycho    0   0   0   2   7   9  74  10  51  45  42   .
+                                    base hit: w11 3/3, w12 1/3
+  strategy1   Shard Ridge Hard       56  45  33  36  42  56  41  51  43  68  64  64  53  69  64  50
+                                    base hit: never
+  strategy1   Shard Ridge Psycho     57  45  47  51  32  68  53  38  48  65  64  61  50  66  69  53
+                                    base hit: never
+  strategy1   Fault Line Hard        90  81  78  81  83  87  83  80  80  91  86  86  79  83  88  89
+                                    base hit: w8 2/3, w13 1/3, w14 1/3, w16 3/3
+  strategy1   Fault Line Psycho      90  78  79  81  88  71  79  76  80  85  86  78  74  78  76  83
+                                    base hit: never
+  strategy1   Quartz Flats Hard       8   7   8  45   8  43   7  30  10  39  60  37  38  19   7  36  12
+                                    base hit: w14 2/3, w15 1/3
+  strategy1   Quartz Flats Psycho     6   6   6  41  10  38   6  29  10  34  52  32  44  19  10  36  14
+                                    base hit: w14 3/3, w17 1/3
+  strategy1   Crysium Vein Hard      73  64  38  47  50  72  41  58  49  55  74  71  51  65  58  57  58  63
+                                    base hit: never
+  strategy1   Crysium Vein Psycho    68  57  43  45  51  54  91  60  81  64  63  69  51  60  62  39  66  62
+                                    base hit: w11 2/3, w12 2/3
+  strategy2   Landing Site Hard       8   9   9  10   8  10  41  74  19  78  69  30
+                                    base hit: w12 3/3
+  strategy2   Landing Site Psycho     9   9   8  10  67  26  37  40  46  14   .   .
+                                    base hit: w9 1/3, w10 2/3, w11 1/3
+  strategy2   Glass Meadows Hard      0   2   0   4   3   5   8   2   8  65  23   7
+                                    base hit: w12 3/3
+  strategy2   Glass Meadows Psycho    0   0   0   2   6   6   7   2   8  61  17  14
+                                    base hit: w12 3/3
+  strategy2   Shard Ridge Hard       59  46  32  37  40  62  43  49  42  68  63  63  54  67  65  47
+                                    base hit: never
+  strategy2   Shard Ridge Psycho     56  45  47  50  32  67  52  38  50  66  65  61  52  66  68  53
+                                    base hit: never
+  strategy2   Fault Line Hard        90  81  78  81  83  87  83  80  80  94  88  83  80  81  69  34
+                                    base hit: w8 2/3, w13 2/3, w14 2/3, w15 1/3, w16 3/3
+  strategy2   Fault Line Psycho      87  75  78  79  85  72  78  77  78  85  84  78  74  77  76  83
+                                    base hit: never
+  strategy2   Quartz Flats Hard       8   8   8  45   8  42   7  29   9  39  60  37  37  21   7  36  11
+                                    base hit: w16 1/3, w17 1/3
+  strategy2   Quartz Flats Psycho     5   3   5  40   9  38   6  29  10  33  52  32  44  16   9  35  14
+                                    base hit: w14 2/3, w16 1/3, w17 1/3
+  strategy2   Crysium Vein Hard      72  64  36  46  49  71  45  59  51  56  75  83  51  66  62  66  59  64
+                                    base hit: w16 1/3, w17 1/3, w18 1/3
+  strategy2   Crysium Vein Psycho    69  61  44  47  52  57  90  60  81  62  64  70  53  60  64  42  69  64
+                                    base hit: w11 2/3, w12 2/3
+  strategy3   Landing Site Hard       9   9   9  10   8  10  41  74  35  81  67  35
+                                    base hit: w12 3/3
+  strategy3   Landing Site Psycho     7   7   7   8  11  10  39  60  16  23  58  18
+                                    base hit: w12 3/3
+  strategy3   Shard Ridge Hard       61  47  35  40  40  59  42  50  42  68  65  63  54  68  65  50
+                                    base hit: never
+  strategy3   Shard Ridge Psycho     55  45  46  50  34  68  52  38  50  65  65  61  49  66  70  49
+                                    base hit: never
+  strategy3   Fault Line Hard        90  81  78  81  83  87  83  80  80  90  87  85  78  80  87  89
+                                    base hit: w8 2/3, w13 1/3, w14 1/3, w16 2/3
+  strategy3   Fault Line Psycho      87  75  78  79  86  79  79  80  80  84  84  79  74  78  76  83
+                                    base hit: never
+  strategy3   Quartz Flats Hard       6   4   6  45   5  42   7  29   8  39  60  43  38  40  24  36  11
+                                    base hit: w14 2/3, w15 2/3
+  strategy3   Quartz Flats Psycho     7   4   5  39   9  37   6  28  10  32  52  30  44  12   7  34  14
+                                    base hit: w14 3/3
+  strategy3   Crysium Vein Hard      70  64  37  45  49  71  44  58  51  56  75  83  51  67  62  63  57  61
+                                    base hit: w16 1/3, w17 1/3, w18 1/3
+  strategy3   Crysium Vein Psycho    71  60  43  45  53  56  92  59  82  64  62  70  53  60  65  40  69  63
+                                    base hit: w11 2/3, w12 2/3
+  strategy4   Landing Site Psycho     8   8   8   9  74  11  40  35  38  24   5   .
+                                    base hit: w11 3/3
+  strategy4   Shard Ridge Hard       61  47  35  40  40  58  41  48  41  68  65  66  52  68  65  47
+                                    base hit: never
+  strategy4   Shard Ridge Psycho     55  44  45  51  30  66  51  38  49  65  63  59  50  65  69  52
+                                    base hit: never
+  strategy4   Fault Line Hard        90  81  77  80  83  88  83  82  78  91  85  82  78  81  61  59
+                                    base hit: w8 2/3, w10 1/3, w13 1/3, w14 2/3, w15 1/3, w16 2/3
+  strategy4   Fault Line Psycho      87  75  78  79  85  72  78  78  78  85  83  78  74  78  77  83
+                                    base hit: w13 1/3
+  strategy4   Quartz Flats Hard       5   5   6  44   5  42   7  30   9  40  60  38  38  46  20  37  11
+                                    base hit: w14 2/3, w15 1/3
+  strategy4   Quartz Flats Psycho     6   4   5  39   9  38   5  28   9  33  52  30  44  13   7  35  13
+                                    base hit: w14 3/3, w17 1/3
+  strategy4   Crysium Vein Hard      73  64  38  48  53  71  44  59  49  55  75  83  51  66  63  65  59  65
+                                    base hit: w16 1/3
+  strategy4   Crysium Vein Psycho    67  60  44  47  55  56  91  62  81  63  66  70  53  59  64  41  68  61
+                                    base hit: w11 2/3, w12 3/3
+  strategy5   Landing Site Psycho     8   9   8   8  11  10  39  11  10  21  11   9
+                                    base hit: w12 1/3
+  strategy5   Shard Ridge Hard       59  48  35  41  41  56  41  49  42  68  65  65  53  68  65  48
+                                    base hit: never
+  strategy5   Shard Ridge Psycho     57  45  47  49  34  66  51  38  48  65  64  60  49  64  65  51
+                                    base hit: never
+  strategy5   Fault Line Hard        89  80  77  81  83  85  83  81  80  90  89  84  78  82  80  64
+                                    base hit: w8 2/3, w13 1/3, w14 1/3, w16 2/3
+  strategy5   Fault Line Psycho      88  75  79  80  87  78  79  77  79  85  86  78  74  77  76  83
+                                    base hit: never
+  strategy5   Quartz Flats Hard       6   6   7  45  10  44   7  30   7  44  60  36  38  15   9  36   9
+                                    base hit: w14 2/3, w15 2/3
+  strategy5   Quartz Flats Psycho     7   4   5  39   9  37   5  27   8  32  52  30  42  10   6  34  13
+                                    base hit: w14 1/3, w17 1/3
+  strategy5   Crysium Vein Hard      73  64  38  48  53  71  44  59  51  55  75  83  50  67  68  68  51  43
+                                    base hit: w16 1/3, w17 2/3, w18 1/3
+  strategy5   Crysium Vein Psycho    74  62  47  47  53  57  92  60  82  66  67  70  54  62  68  45  71  64
+                                    base hit: w11 2/3, w12 1/3
+  strategy6   Landing Site Psycho     9   8   9   9  78  13  41  36  39  25   5   .
+                                    base hit: w11 3/3
+  strategy6   Shard Ridge Hard       60  47  35  39  40  57  41  49  41  68  62  63  54  68  64  48
+                                    base hit: never
+  strategy6   Shard Ridge Psycho     48  40  41  49  33  67  48  36  49  66  66  61  50  64  63  48
+                                    base hit: never
+  strategy6   Fault Line Hard        90  80  77  80  79  82  82  74  76  94  88  83  79  86  70  27
+                                    base hit: w8 2/3, w13 3/3, w14 3/3, w16 3/3
+  strategy6   Fault Line Psycho      88  75  77  79  87  70  79  76  79  86  84  80  75  77  78  83
+                                    base hit: w13 1/3
+  strategy6   Quartz Flats Hard       8   8   8  45   9  43   7  30   8  41  60  38  38  16  11  37  11
+                                    base hit: w14 1/3, w15 2/3
+  strategy6   Quartz Flats Psycho     4   4   4  40   9  38   5  27   9  32  51  30  42  11   6  33  12
+                                    base hit: w14 2/3, w17 1/3
+  strategy6   Crysium Vein Hard      69  63  37  44  47  69  43  59  52  55  74  71  50  65  55  58  58  62
+                                    base hit: never
+  strategy6   Crysium Vein Psycho    67  59  46  47  54  57  91  61  75  57  63  41   .   .   .   .   .   .
+                                    base hit: w11 2/3, w12 3/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  strategy1   Landing Site Hard     lost w12/12; built 6, upgrades 6, left 20, earned 974, repairs 341
+                                    w1 build Cannon@5,14; w1 build PulseRifle@9,6; w1 upgrade@9,6; w3 upgrade@9,6; w4 build PulseRifle@11,6; w5 upgrade@11,6; w7 build Cannon@21,18; w8 upgrade@11,6; w9 build PulseRifle@9,3; w9 upgrade@9,3; w10 build PulseRifle@12,7; w10 upgrade@12,7
+  strategy1   Landing Site Psycho   lost w12/12; built 10, upgrades 9, left 29, earned 1252, repairs 183
+                                    w1 build Cannon@11,6; w1 build PulseRifle@9,6; w1 build PulseRifle@9,3; w1 build PulseRifle@10,6; w1 build PulseRifle@12,7; w1 upgrade@10,6; w1 upgrade@10,6; w1 upgrade@12,7; w1 upgrade@12,7; w1 upgrade@9,6; w1 upgrade@9,6; w3 upgrade@9,3
+  strategy1   Glass Meadows Hard    lost w12/12; built 6, upgrades 8, left 67, earned 1222, repairs 435
+                                    w1 build Cannon@1,13; w1 build PulseRifle@1,15; w1 upgrade@1,15; w2 upgrade@1,15; w4 build PulseRifle@1,14; w5 upgrade@1,14; w6 build PulseRifle@4,15; w7 upgrade@4,15; w7 build PulseRifle@4,13; w8 upgrade@4,13; w8 upgrade@4,13; w9 build Cannon@16,20
+  strategy1   Glass Meadows Psycho  lost w11/12; built 10, upgrades 11, left 36, earned 1463, repairs 214
+                                    w1 build Cannon@32,16; w1 build PulseRifle@1,15; w1 upgrade@1,15; w1 upgrade@1,15; w1 build Cannon@4,15; w1 build PulseRifle@1,14; w1 upgrade@1,14; w1 upgrade@1,14; w1 build PulseRifle@1,13; w1 upgrade@1,13; w1 upgrade@1,13; w2 build PulseRifle@7,6
+  strategy1   Shard Ridge Hard      won w16/16; built 10, upgrades 12, left 138, earned 1957, repairs 165
+                                    w1 build Cannon@12,10; w1 upgrade@12,10; w1 build Laser@11,10; w1 upgrade@11,10; w3 build PulseRifle@12,11; w7 drone HarvestDrone@0,0; w8 build Rocket@34,10; w10 build Rocket@33,10; w10 upgrade@12,11; w10 upgrade@12,11; w11 upgrade@34,10; w12 build PulseRifle@13,11
+  strategy1   Shard Ridge Psycho    won w16/16; built 18, upgrades 22, left 76, earned 2845, repairs 223
+                                    w1 build Cannon@12,10; w1 gate gates@16,8; w1 upgrade@12,10; w1 upgrade@12,10; w1 build PulseRifle@11,11; w1 upgrade@11,11; w1 upgrade@11,11; w1 build PulseRifle@12,11; w1 drone HarvestDrone@0,0; w1 upgrade@12,11; w1 upgrade@12,11; w2 build PulseRifle@13,11
+  strategy1   Fault Line Hard       lost w16/16; built 10, upgrades 8, left 68, earned 1268, repairs 168
+                                    w1 build Cannon@32,6; w1 build Rocket@34,9; w1 gate gates@33,8; w1 build PulseRifle@29,6; w6 upgrade@32,6; w8 drone HarvestDrone@0,0; w9 upgrade@29,6; w10 build PulseRifle@29,5; w11 build Rocket@34,10; w13 upgrade@34,9; w13 upgrade@29,5; w13 build PulseRifle@28,6
+  strategy1   Fault Line Psycho     won w16/16; built 13, upgrades 23, left 122, earned 2655, repairs 32
+                                    w1 build Cannon@32,6; w1 build Rocket@33,9; w1 upgrade@32,6; w1 build PulseRifle@29,5; w1 drone HarvestDrone@0,0; w1 upgrade@29,5; w1 upgrade@29,5; w1 upgrade@32,6; w1 build PulseRifle@29,6; w3 build Rocket@34,6; w4 drone RepairDrone@0,0; w5 upgrade@29,6
+  strategy1   Quartz Flats Hard     won w17/17; built 13, upgrades 18, left 44, earned 2515, repairs 308
+                                    w1 build Cannon@3,11; w1 build Rocket@34,3; w1 build PulseRifle@7,13; w1 drone HarvestDrone@0,0; w2 upgrade@7,13; w3 build PulseRifle@3,15; w4 upgrade@3,15; w5 drone RepairDrone@0,0; w6 build PulseRifle@7,11; w7 upgrade@34,3; w7 upgrade@7,11; w9 build Cannon@30,5
+  strategy1   Quartz Flats Psycho   won w17/17; built 15, upgrades 24, left 94, earned 3535, repairs 895
+                                    w1 build Cannon@6,11; w1 build Rocket@34,3; w1 build PulseRifle@7,11; w1 drone HarvestDrone@0,0; w1 upgrade@7,11; w1 upgrade@7,11; w1 build PulseRifle@7,13; w1 upgrade@7,13; w1 upgrade@7,13; w1 build Laser@6,12; w1 upgrade@6,12; w1 upgrade@6,12
+  strategy1   Crysium Vein Hard     won w18/18; built 11, upgrades 19, left 64, earned 2671, repairs 29
+                                    w1 build Cannon@12,10; w1 build PulseRifle@12,11; w1 build PulseRifle@13,10; w1 drone HarvestDrone@0,0; w1 upgrade@13,10; w4 build Rocket@36,10; w4 upgrade@12,11; w5 upgrade@13,10; w7 field SlowField@41,9; w7 upgrade@12,10; w8 upgrade@36,10; w9 upgrade@12,11
+  strategy1   Crysium Vein Psycho   won w18/18; built 12, upgrades 20, left 34, earned 3574, repairs 333
+                                    w1 build Cannon@12,10; w1 build Rocket@36,10; w1 build Cannon@13,10; w1 drone HarvestDrone@0,0; w1 build Cannon@14,7; w1 build Rocket@36,7; w1 build Laser@13,11; w1 build Rocket@34,10; w1 upgrade@13,11; w2 build PulseRifle@12,11; w3 upgrade@12,11; w4 upgrade@12,11
+  strategy2   Landing Site Hard     lost w12/12; built 8, upgrades 8, left 5, earned 990, repairs 191
+                                    w1 build Cannon@12,2; w1 build PulseRifle@9,3; w1 build PulseRifle@9,6; w3 build PulseRifle@5,14; w4 upgrade@9,6; w5 build PulseRifle@10,6; w7 build Cannon@21,18; w8 upgrade@10,6; w8 upgrade@10,6; w9 upgrade@9,3; w9 upgrade@5,14; w10 build PulseRifle@11,2
+  strategy2   Landing Site Psycho   lost w10/12; built 7, upgrades 9, left 15, earned 1092, repairs 216
+                                    w1 build Cannon@5,14; w1 build PulseRifle@9,3; w1 upgrade@9,3; w1 upgrade@9,3; w1 build PulseRifle@11,6; w1 upgrade@11,6; w1 upgrade@11,6; w1 build PulseRifle@10,6; w1 upgrade@10,6; w1 upgrade@10,6; w1 build PulseRifle@11,2; w3 upgrade@11,2
+  strategy2   Glass Meadows Hard    lost w12/12; built 6, upgrades 9, left 36, earned 1236, repairs 386
+                                    w1 build Cannon@4,13; w1 build PulseRifle@1,15; w1 upgrade@1,15; w2 upgrade@1,15; w4 build PulseRifle@1,14; w5 upgrade@1,14; w6 build PulseRifle@4,15; w6 upgrade@4,15; w7 build PulseRifle@1,13; w8 upgrade@1,13; w8 upgrade@4,15; w9 build Cannon@16,20
+  strategy2   Glass Meadows Psycho  lost w12/12; built 12, upgrades 19, left 174, earned 2515, repairs 551
+                                    w1 build Cannon@1,15; w1 build PulseRifle@4,15; w1 upgrade@4,15; w1 upgrade@4,15; w1 build PulseRifle@4,13; w1 upgrade@4,13; w1 upgrade@4,13; w1 build Laser@0,15; w1 upgrade@0,15; w1 build PulseRifle@1,14; w1 upgrade@1,14; w4 upgrade@1,14
+  strategy2   Shard Ridge Hard      won w16/16; built 10, upgrades 15, left 182, earned 1957, repairs 51
+                                    w1 build Cannon@12,10; w1 build PulseRifle@12,11; w1 upgrade@12,11; w1 upgrade@12,10; w1 upgrade@12,11; w1 build PulseRifle@13,11; w6 drone HarvestDrone@0,0; w7 upgrade@13,11; w8 build Rocket@32,10; w10 build Rocket@33,10; w10 drone RepairDrone@0,0; w11 upgrade@32,10
+  strategy2   Shard Ridge Psycho    won w16/16; built 20, upgrades 23, left 29, earned 2846, repairs 144
+                                    w1 build Cannon@13,10; w1 build PulseRifle@13,11; w1 build PulseRifle@12,11; w1 drone HarvestDrone@0,0; w1 gate gates@16,8; w1 upgrade@13,11; w1 upgrade@13,11; w1 upgrade@12,11; w1 upgrade@12,11; w1 upgrade@13,10; w1 upgrade@13,10; w2 build PulseRifle@11,11
+  strategy2   Fault Line Hard       lost w16/16; built 9, upgrades 9, left 10, earned 1215, repairs 126
+                                    w1 build Cannon@32,6; w1 build Rocket@34,9; w1 gate gates@33,8; w1 build PulseRifle@29,6; w6 upgrade@32,6; w8 drone HarvestDrone@0,0; w9 upgrade@29,6; w10 build PulseRifle@28,6; w11 build Rocket@33,9; w13 upgrade@34,9; w13 upgrade@28,6; w13 build PulseRifle@29,5
+  strategy2   Fault Line Psycho     won w16/16; built 12, upgrades 19, left 180, earned 2655, repairs 160
+                                    w1 build Cannon@29,6; w1 build Rocket@33,9; w1 upgrade@29,6; w1 build PulseRifle@29,5; w1 drone HarvestDrone@0,0; w1 upgrade@29,5; w1 upgrade@29,5; w1 upgrade@29,6; w1 build PulseRifle@28,6; w3 build Rocket@34,6; w4 drone RepairDrone@0,0; w5 upgrade@28,6
+  strategy2   Quartz Flats Hard     lost w17/17; built 10, upgrades 17, left 17, earned 2274, repairs 353
+                                    w1 build Cannon@3,11; w1 build Rocket@34,3; w1 build PulseRifle@7,11; w1 drone HarvestDrone@0,0; w2 upgrade@7,11; w3 build PulseRifle@3,15; w5 upgrade@7,11; w5 upgrade@3,15; w6 upgrade@34,3; w7 upgrade@3,15; w7 build PulseRifle@3,16; w9 build Cannon@30,5
+  strategy2   Quartz Flats Psycho   won w17/17; built 21, upgrades 25, left 19, earned 3535, repairs 568
+                                    w1 build Cannon@3,11; w1 build Rocket@34,3; w1 build PulseRifle@3,15; w1 drone HarvestDrone@0,0; w1 build PulseRifle@7,11; w1 upgrade@7,11; w1 upgrade@7,11; w1 upgrade@3,15; w1 upgrade@3,15; w1 build Laser@6,12; w1 upgrade@6,12; w1 upgrade@6,12
+  strategy2   Crysium Vein Hard     won w18/18; built 17, upgrades 27, left 24, earned 2671, repairs 104
+                                    w1 build Cannon@12,10; w1 build PulseRifle@12,11; w1 build PulseRifle@13,10; w1 drone HarvestDrone@0,0; w1 upgrade@13,10; w2 build PulseRifle@13,11; w5 build Rocket@36,10; w5 drone RepairDrone@0,0; w7 field SlowField@41,9; w7 upgrade@12,10; w8 upgrade@36,10; w9 upgrade@13,10
+  strategy2   Crysium Vein Psycho   won w18/18; built 17, upgrades 21, left 14, earned 3574, repairs 32
+                                    w1 build Cannon@14,11; w1 build Rocket@36,10; w1 build PulseRifle@14,7; w1 drone HarvestDrone@0,0; w1 gate gates@17,8; w1 upgrade@14,7; w1 upgrade@14,7; w1 upgrade@14,11; w1 upgrade@14,11; w1 build PulseRifle@12,10; w2 build Rocket@36,11; w4 drone RepairDrone@0,0
+  strategy3   Landing Site Hard     lost w12/12; built 6, upgrades 6, left 20, earned 974, repairs 341
+                                    w1 build Cannon@5,14; w1 build PulseRifle@9,6; w1 upgrade@9,6; w3 upgrade@9,6; w4 build PulseRifle@11,6; w5 upgrade@11,6; w7 build Cannon@21,18; w8 upgrade@11,6; w9 build PulseRifle@9,3; w9 upgrade@9,3; w10 build PulseRifle@12,7; w10 upgrade@12,7
+  strategy3   Landing Site Psycho   lost w12/12; built 14, upgrades 10, left 42, earned 1995, repairs 480
+                                    w1 build Cannon@11,2; w1 build Cannon@11,6; w1 build Cannon@12,2; w1 build PulseRifle@9,3; w1 upgrade@9,3; w1 upgrade@9,3; w1 build PulseRifle@9,6; w1 upgrade@9,6; w1 upgrade@9,6; w4 upgrade@11,6; w6 build Cannon@21,18; w7 upgrade@12,2
+  strategy3   Shard Ridge Hard      won w16/16; built 11, upgrades 13, left 265, earned 1957, repairs 81
+                                    w1 build Cannon@12,10; w1 build PulseRifle@13,11; w1 build PulseRifle@11,11; w1 drone HarvestDrone@0,0; w1 upgrade@13,11; w2 upgrade@11,11; w4 gate gates@16,8; w5 upgrade@13,11; w6 upgrade@12,10; w8 build Rocket@32,10; w9 build Rocket@33,10; w10 drone RepairDrone@0,0
+  strategy3   Shard Ridge Psycho    won w16/16; built 19, upgrades 24, left 188, earned 2846, repairs 393
+                                    w1 build Cannon@13,10; w1 gate gates@16,8; w1 build PulseRifle@12,11; w1 upgrade@12,11; w1 upgrade@12,11; w1 build PulseRifle@13,11; w1 drone HarvestDrone@0,0; w1 upgrade@13,11; w1 upgrade@13,11; w1 build PulseRifle@11,11; w1 upgrade@11,11; w1 upgrade@11,11
+  strategy3   Fault Line Hard       lost w16/16; built 10, upgrades 8, left 79, earned 1228, repairs 113
+                                    w1 build Cannon@32,6; w1 build Rocket@34,9; w1 gate gates@33,8; w1 build PulseRifle@29,6; w6 upgrade@32,6; w8 drone HarvestDrone@0,0; w9 upgrade@29,6; w10 build PulseRifle@29,5; w11 build Rocket@32,9; w13 upgrade@34,9; w13 upgrade@29,5; w13 build PulseRifle@32,5
+  strategy3   Fault Line Psycho     won w16/16; built 12, upgrades 20, left 166, earned 2655, repairs 174
+                                    w1 build Cannon@29,6; w1 build Rocket@34,6; w1 build PulseRifle@29,5; w1 drone HarvestDrone@0,0; w1 upgrade@29,5; w1 upgrade@29,5; w1 upgrade@29,6; w1 upgrade@29,6; w1 build PulseRifle@28,6; w3 build Rocket@33,9; w4 drone RepairDrone@0,0; w5 upgrade@28,6
+  strategy3   Quartz Flats Hard     won w17/17; built 10, upgrades 15, left 103, earned 2515, repairs 592
+                                    w1 build Cannon@3,16; w1 build Rocket@34,3; w1 build PulseRifle@7,11; w1 drone HarvestDrone@0,0; w2 build PulseRifle@7,13; w3 upgrade@7,11; w5 upgrade@7,11; w6 upgrade@7,13; w6 upgrade@34,3; w7 upgrade@7,13; w7 build PulseRifle@3,15; w9 build Cannon@30,5
+  strategy3   Quartz Flats Psycho   won w17/17; built 17, upgrades 27, left 14, earned 3535, repairs 409
+                                    w1 build Cannon@3,11; w1 build Rocket@34,4; w1 build PulseRifle@7,11; w1 drone HarvestDrone@0,0; w1 upgrade@7,11; w1 upgrade@7,11; w1 build PulseRifle@7,10; w1 upgrade@7,10; w1 upgrade@7,10; w1 build PulseRifle@3,15; w1 upgrade@3,15; w1 upgrade@3,15
+  strategy3   Crysium Vein Hard     won w18/18; built 16, upgrades 25, left 42, earned 2671, repairs 106
+                                    w1 build Cannon@12,10; w1 build PulseRifle@12,11; w1 build PulseRifle@13,10; w1 drone HarvestDrone@0,0; w1 upgrade@13,10; w2 build PulseRifle@14,11; w5 build Rocket@36,10; w5 drone RepairDrone@0,0; w7 field SlowField@41,9; w7 upgrade@12,10; w8 upgrade@36,10; w9 upgrade@14,11
+  strategy3   Crysium Vein Psycho   won w18/18; built 13, upgrades 22, left 28, earned 3574, repairs 191
+                                    w1 build Cannon@12,10; w1 build Rocket@36,10; w1 gate gates@17,8; w1 upgrade@12,10; w1 build PulseRifle@12,11; w1 drone HarvestDrone@0,0; w1 upgrade@12,11; w1 upgrade@12,11; w1 build PulseRifle@13,10; w1 build Rocket@36,7; w1 upgrade@13,10; w1 upgrade@13,10
+  strategy4   Landing Site Psycho   lost w11/12; built 8, upgrades 9, left 15, earned 1170, repairs 187
+                                    w1 build Cannon@11,6; w1 build PulseRifle@9,6; w1 build PulseRifle@9,3; w1 build PulseRifle@11,2; w1 gate gates@14,4; w1 build PulseRifle@10,6; w1 upgrade@10,6; w1 upgrade@10,6; w1 upgrade@9,6; w1 upgrade@9,6; w2 upgrade@11,2; w3 upgrade@9,3
+  strategy4   Shard Ridge Hard      won w16/16; built 12, upgrades 13, left 55, earned 1957, repairs 46
+                                    w1 build Cannon@12,10; w1 build PulseRifle@13,11; w1 build PulseRifle@11,11; w1 drone HarvestDrone@0,0; w1 upgrade@13,11; w2 upgrade@11,11; w4 gate gates@16,8; w5 upgrade@13,11; w6 upgrade@12,10; w7 upgrade@11,11; w8 build Rocket@32,10; w10 build Rocket@33,10
+  strategy4   Shard Ridge Psycho    won w16/16; built 17, upgrades 23, left 184, earned 2846, repairs 254
+                                    w1 build Cannon@13,10; w1 build Laser@11,10; w1 build Laser@12,10; w1 drone HarvestDrone@0,0; w1 upgrade@12,10; w1 upgrade@12,10; w1 upgrade@11,10; w1 upgrade@11,10; w1 upgrade@13,10; w2 build PulseRifle@12,11; w3 upgrade@12,11; w5 upgrade@12,11
+  strategy4   Fault Line Hard       lost w16/16; built 11, upgrades 7, left 24, earned 1245, repairs 217
+                                    w1 build Cannon@32,6; w1 build Rocket@34,10; w1 gate gates@33,8; w1 build PulseRifle@29,6; w6 upgrade@32,6; w8 drone HarvestDrone@0,0; w9 upgrade@29,6; w10 build PulseRifle@32,5; w11 build Rocket@33,9; w12 upgrade@32,5; w13 build PulseRifle@29,5; w13 upgrade@29,5
+  strategy4   Fault Line Psycho     won w16/16; built 13, upgrades 22, left 151, earned 2655, repairs 99
+                                    w1 build Cannon@29,6; w1 build Rocket@33,9; w1 upgrade@29,6; w1 build PulseRifle@29,5; w1 drone HarvestDrone@0,0; w1 upgrade@29,5; w1 upgrade@29,5; w1 upgrade@29,6; w1 build PulseRifle@28,6; w3 build Rocket@34,6; w4 drone RepairDrone@0,0; w5 upgrade@28,6
+  strategy4   Quartz Flats Hard     won w17/17; built 12, upgrades 17, left 34, earned 2515, repairs 354
+                                    w1 build Cannon@3,15; w1 build Rocket@33,3; w1 build Laser@6,12; w3 drone HarvestDrone@0,0; w5 build Cannon@3,11; w6 build PulseRifle@7,11; w7 upgrade@33,3; w7 upgrade@7,11; w9 build Cannon@30,5; w9 build Rocket@32,3; w10 build Rocket@34,3; w11 drone RepairDrone@0,0
+  strategy4   Quartz Flats Psycho   lost w17/17; built 15, upgrades 27, left 54, earned 3334, repairs 78
+                                    w1 build Cannon@3,11; w1 build Rocket@34,3; w1 build PulseRifle@7,13; w1 drone HarvestDrone@0,0; w1 build PulseRifle@7,11; w1 upgrade@7,11; w1 upgrade@7,11; w1 upgrade@7,13; w1 upgrade@7,13; w1 build PulseRifle@3,16; w1 build PulseRifle@7,10; w1 upgrade@7,10
+  strategy4   Crysium Vein Hard     won w18/18; built 17, upgrades 24, left 9, earned 2671, repairs 169
+                                    w1 build Cannon@12,10; w1 build PulseRifle@12,11; w1 build PulseRifle@13,10; w1 drone HarvestDrone@0,0; w1 build PulseRifle@13,11; w4 build Rocket@36,10; w5 drone RepairDrone@0,0; w6 upgrade@13,10; w7 upgrade@12,10; w8 upgrade@36,10; w9 build PulseRifle@14,7; w9 upgrade@14,7
+  strategy4   Crysium Vein Psycho   won w18/18; built 13, upgrades 24, left 79, earned 3574, repairs 120
+                                    w1 build Cannon@13,11; w1 build Rocket@36,7; w1 gate gates@17,8; w1 upgrade@13,11; w1 gate gates@17,8; w1 build PulseRifle@12,10; w1 drone HarvestDrone@0,0; w1 upgrade@12,10; w1 upgrade@12,10; w1 upgrade@13,11; w3 build PulseRifle@12,11; w5 build Rocket@36,10
+  strategy5   Landing Site Psycho   won w12/12; built 10, upgrades 14, left 53, earned 2391, repairs 97
+                                    w1 build Cannon@12,6; w1 build Cannon@13,2; w1 build Cannon@11,2; w1 build Cannon@12,2; w1 gate gates@14,4; w1 build Cannon@12,7; w2 build PulseRifle@9,3; w3 upgrade@9,3; w5 upgrade@9,3; w6 build Cannon@21,18; w6 upgrade@12,6; w7 upgrade@12,7
+  strategy5   Shard Ridge Hard      won w16/16; built 11, upgrades 14, left 145, earned 1957, repairs 46
+                                    w1 build Cannon@12,11; w1 build PulseRifle@13,11; w1 build PulseRifle@11,11; w1 drone HarvestDrone@0,0; w1 upgrade@13,11; w2 upgrade@11,11; w4 gate gates@16,8; w5 upgrade@13,11; w6 upgrade@12,11; w7 upgrade@11,11; w8 build Rocket@32,10; w10 build Rocket@33,10
+  strategy5   Shard Ridge Psycho    won w16/16; built 18, upgrades 23, left 159, earned 2846, repairs 25
+                                    w1 build Cannon@13,10; w1 build PulseRifle@12,10; w1 upgrade@12,10; w1 upgrade@12,10; w1 upgrade@13,10; w1 upgrade@13,10; w1 build PulseRifle@12,11; w1 drone HarvestDrone@0,0; w1 upgrade@12,11; w1 upgrade@12,11; w1 build PulseRifle@11,11; w1 upgrade@11,11
+  strategy5   Fault Line Hard       lost w14/16; built 8, upgrades 6, left 32, earned 1094, repairs 184
+                                    w1 build Cannon@29,6; w1 build Rocket@34,9; w1 gate gates@33,8; w1 build PulseRifle@28,6; w6 upgrade@29,6; w8 drone HarvestDrone@0,0; w9 upgrade@28,6; w10 build PulseRifle@29,5; w11 build Rocket@33,9; w12 upgrade@29,5; w13 build PulseRifle@32,5; w13 upgrade@32,5
+  strategy5   Fault Line Psycho     won w16/16; built 10, upgrades 18, left 191, earned 2655, repairs 135
+                                    w1 build Cannon@29,6; w1 build Rocket@34,6; w1 build PulseRifle@29,5; w1 drone HarvestDrone@0,0; w1 build Cannon@32,6; w1 build Rocket@33,9; w1 upgrade@29,5; w1 upgrade@29,5; w1 upgrade@32,6; w1 build PulseRifle@28,6; w4 drone RepairDrone@0,0; w4 upgrade@28,6
+  strategy5   Quartz Flats Hard     won w17/17; built 12, upgrades 17, left 44, earned 2515, repairs 223
+                                    w1 build Cannon@3,11; w1 build Rocket@34,4; w1 build Laser@6,12; w3 drone HarvestDrone@0,0; w5 build Cannon@7,11; w7 upgrade@34,4; w7 upgrade@6,12; w8 build Cannon@3,15; w9 build Cannon@30,5; w10 build Rocket@34,3; w11 build Rocket@33,3; w12 drone RepairDrone@0,0
+  strategy5   Quartz Flats Psycho   lost w17/17; built 15, upgrades 24, left 43, earned 3342, repairs 70
+                                    w1 build Cannon@3,11; w1 build Rocket@33,3; w1 build PulseRifle@7,11; w1 drone HarvestDrone@0,0; w1 upgrade@7,11; w1 upgrade@7,11; w1 build PulseRifle@7,13; w1 upgrade@7,13; w1 upgrade@7,13; w1 build PulseRifle@7,10; w1 upgrade@7,10; w1 upgrade@7,10
+  strategy5   Crysium Vein Hard     won w18/18; built 14, upgrades 22, left 33, earned 2671, repairs 275
+                                    w1 build Cannon@12,10; w1 build PulseRifle@13,11; w1 build PulseRifle@12,11; w1 drone HarvestDrone@0,0; w1 build PulseRifle@13,10; w4 build Rocket@36,11; w5 drone RepairDrone@0,0; w6 upgrade@13,10; w7 field SlowField@41,9; w7 upgrade@12,10; w8 upgrade@36,11; w9 upgrade@13,10
+  strategy5   Crysium Vein Psycho   won w18/18; built 20, upgrades 12, left 59, earned 3574, repairs 108
+                                    w1 build Cannon@12,10; w1 build Rocket@36,11; w1 gate gates@17,8; w1 build Cannon@13,10; w1 drone HarvestDrone@0,0; w1 build Cannon@14,7; w1 build Rocket@36,7; w1 build Cannon@12,11; w1 build Rocket@34,10; w3 drone RepairDrone@0,0; w5 build PulseRifle@13,11; w5 upgrade@13,11
+  strategy6   Landing Site Psycho   lost w11/12; built 10, upgrades 12, left 2, earned 1184, repairs 60
+                                    w1 build Cannon@12,2; w1 build PulseRifle@11,2; w1 upgrade@11,2; w1 upgrade@11,2; w1 build PulseRifle@9,6; w1 upgrade@9,6; w1 upgrade@9,6; w1 build PulseRifle@10,6; w1 upgrade@10,6; w1 upgrade@10,6; w1 build PulseRifle@9,3; w3 upgrade@9,3
+  strategy6   Shard Ridge Hard      won w16/16; built 14, upgrades 16, left 196, earned 1957, repairs 175
+                                    w1 build Cannon@12,10; w1 build PulseRifle@11,11; w1 build PulseRifle@13,11; w1 drone HarvestDrone@0,0; w1 upgrade@13,11; w2 upgrade@11,11; w3 upgrade@13,11; w5 build PulseRifle@14,11; w5 upgrade@14,11; w5 build PulseRifle@12,11; w7 upgrade@12,10; w8 build Rocket@33,10
+  strategy6   Shard Ridge Psycho    won w16/16; built 22, upgrades 12, left 168, earned 2845, repairs 75
+                                    w1 build Cannon@11,10; w1 build Cannon@12,10; w1 build Cannon@13,10; w1 drone HarvestDrone@0,0; w1 build Cannon@13,11; w1 build Cannon@33,11; w1 build Cannon@12,11; w1 build Cannon@11,11; w1 build PulseRifle@14,11; w3 drone RepairDrone@0,0; w3 upgrade@14,11; w5 upgrade@14,11
+  strategy6   Fault Line Hard       lost w16/16; built 14, upgrades 10, left 14, earned 1464, repairs 106
+                                    w1 build Cannon@29,6; w1 build Rocket@34,9; w1 build PulseRifle@32,6; w4 drone HarvestDrone@0,0; w5 upgrade@32,6; w5 build PulseRifle@29,5; w6 upgrade@29,5; w7 build PulseRifle@28,6; w7 upgrade@28,6; w9 build Rocket@33,9; w10 drone RepairDrone@0,0; w11 upgrade@32,6
+  strategy6   Fault Line Psycho     won w16/16; built 13, upgrades 22, left 244, earned 2655, repairs 141
+                                    w1 build Cannon@29,6; w1 build Rocket@33,9; w1 build PulseRifle@29,5; w1 drone HarvestDrone@0,0; w1 build PulseRifle@28,6; w1 build Rocket@34,6; w1 upgrade@29,5; w1 upgrade@29,5; w1 upgrade@28,6; w1 upgrade@28,6; w1 build PulseRifle@32,6; w1 upgrade@32,6
+  strategy6   Quartz Flats Hard     won w17/17; built 12, upgrades 17, left 55, earned 2515, repairs 355
+                                    w1 build Cannon@6,11; w1 build Rocket@34,4; w1 build PulseRifle@7,11; w1 drone HarvestDrone@0,0; w2 upgrade@7,11; w3 build PulseRifle@7,13; w5 build Cannon@3,11; w6 build PulseRifle@3,15; w7 upgrade@34,4; w7 upgrade@3,15; w8 upgrade@6,11; w9 build Cannon@30,5
+  strategy6   Quartz Flats Psycho   won w17/17; built 17, upgrades 25, left 64, earned 3535, repairs 157
+                                    w1 build Cannon@3,15; w1 build Rocket@34,3; w1 build PulseRifle@7,11; w1 drone HarvestDrone@0,0; w1 upgrade@7,11; w1 upgrade@7,11; w1 build PulseRifle@7,13; w1 upgrade@7,13; w1 upgrade@7,13; w1 build Laser@6,13; w1 upgrade@6,13; w1 upgrade@6,13
+  strategy6   Crysium Vein Hard     won w18/18; built 12, upgrades 16, left 66, earned 2671, repairs 95
+                                    w1 build Cannon@12,10; w1 build Laser@13,11; w1 build Laser@13,10; w4 drone HarvestDrone@0,0; w6 build Rocket@36,10; w7 build PulseRifle@12,11; w8 upgrade@12,10; w9 build Rocket@36,11; w10 build Cannon@14,7; w11 upgrade@12,11; w11 upgrade@12,11; w12 upgrade@14,7
+  strategy6   Crysium Vein Psycho   lost w12/18; built 6, upgrades 7, left 81, earned 1582, repairs 124
+                                    w1 build Cannon@14,11; w1 build Rocket@36,7; w1 build PulseRifle@12,10; w1 drone HarvestDrone@0,0; w1 gate gates@17,8; w1 upgrade@12,10; w1 upgrade@12,10; w1 upgrade@14,11; w1 upgrade@14,11; w1 gate gates@17,8; w3 build PulseRifle@12,11; w5 build Rocket@34,10
+
+Cost: 732 runs, 359 machine minutes of play (29 s a run), 0 reference runs for the typical scripts; 1 batches, 77 wall-clock minutes in all.
+  batch 1795480022: 216 units on 6 workers, 76.8 min

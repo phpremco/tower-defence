@@ -167,7 +167,12 @@ base.alert_under_attack = BASE UNDER ATTACK!
 base.drones_header = Drones
 base.new_tag = NEW
 base.drone_description = <b><color=#{0}>{1}</color></b>\n{2}
-base.drone_count = {0}   {1}/{2}
+# {0} the price in drone energy, {3} its colour (cyan once affordable, grey until then)
+base.drone_count = <color=#{3}>{0}</color>   {1}/{2}
+# Drone energy (round 88t): builds up during a level and buys drones. Not money, and not the upgrade screen's Power.
+base.energy = Energy {0}
+base.energy_short = {0}
+base.drone_energy_price = <color=#{0}>Costs {1} energy</color>, no money. Energy builds up by itself during the level.
 base.drone_count_full = max {0}/{1}
 # The state of a drone on the strip over the Drones panel (round 88g); at most 8 letters, the width of a card
 drone.state.idle = Idle
@@ -184,6 +189,7 @@ story.entry_play_cutscene = Play cutscene: {0}
 story.entry_shot = Shot {0}: {1}
 story.entry_dialogue = {0}: {1}
 story.entry_rear_nest = First rift behind a gate: {0}
+story.entry_front_swing = First swing to the other road: {0}
 story.entry_gate_tip = Gate tip ({0}): {1}
 story.entry_high_ground = First tower in a level with high ground: {0}
 story.entry_upgrade_screen = First visit to the upgrade screen: {0}

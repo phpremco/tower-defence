@@ -79,6 +79,45 @@ namespace Game.Balance
         /// <summary>Opening waves that never carry a surprise, per difficulty.</summary>
         public int[] SurpriseFreeWaves = { 4, 3, 2, 2 };
 
+        /// <summary>
+        /// A map of fronts (round 88m, <see cref="WaveScriptSpec.SplitFronts"/>): the share of a wave's walkers that moves
+        /// off the even split onto the front the wave leans on, per difficulty (0.2 is 70 / 30 on two fronts). Bodies and
+        /// coins are the script's whatever the lean; a front with less ground than the largest takes less of it
+        /// (<see cref="WaveScriptSpec.FrontGround"/>). Zero deals every wave evenly, as rounds 88j to 88l did.
+        /// </summary>
+        public float[] FrontLean = { 0f, 0.1f, 0.2f, 0.3f };
+
+        /// <summary>
+        /// The share of the difficulty's lean a swarm takes (round 88n). A swarm is the wave that asks the most ground
+        /// guns of a front, by its bodies and not by its health, so a full lean made it a wave of another size: 121 of
+        /// 175 Skitters on one front of Crysium Vein on Hard, 150 of 219 on its south track on Psycho, where every bot
+        /// run of round 88m lost the level. A swarm still takes its turn in the runs, so the other waves lean as they did;
+        /// zero deals it evenly.
+        /// </summary>
+        public float SwarmLean = 0.5f;
+
+        /// <summary>Leaning waves in a row on one front before the lean swings to the other, per difficulty.</summary>
+        public int[] LeanRun = { 3, 3, 2, 2 };
+
+        /// <summary>
+        /// Round 88n, positional raids on a map of fronts whose flight routes each cross a front
+        /// (<see cref="WaveScriptSpec.AirRouteFronts"/>): the share of a raid's flyers that moves off the even split onto
+        /// the route the raid leans on, per difficulty (0.2 is 70 / 30). The raids take turns on the routes, and a leaning
+        /// raid rides a full ground wave that leans on the front under its route (<see cref="WaveGrammar.RaidLeanOn"/>).
+        /// Zero splits every raid evenly over a thin ground stream, as before. Hard leans as little as Medium (60 / 40)
+        /// until the rule has been played by a person: Remco lost Shard Ridge on Hard to its raids before they leaned.
+        /// </summary>
+        public float[] RaidLean = { 0f, 0.1f, 0.1f, 0.2f };
+
+        /// <summary>
+        /// Round 88o: the share of a full ground wave a leaning raid rides, per difficulty. At one the ground under a
+        /// raid is a plain wave of its place (round 88n), and the raids come late, where a plain wave is at its
+        /// heaviest, with the flyers on top: Fault Line's last raid on Medium was the heaviest ground wave of the level
+        /// (2226 health against 2075 for its swarm) and the sensible bot lost there or to the boss behind it. Medium
+        /// and Hard ride less; Psycho rides the full wave. Never less than a plain raid's thin stream.
+        /// </summary>
+        public float[] RaidGround = { 1f, 0.7f, 0.75f, 1f };
+
         /// <summary>A flank needs a level that has run this share of its waves: the second road is first met by the plain streams.</summary>
         public float FlankFrom = 0.35f;
 
@@ -122,6 +161,14 @@ namespace Game.Balance
         public float SurpriseShareFor(int difficulty) => At(SurpriseShare, difficulty);
 
         public float MultiRoadShareFor(int difficulty) => At(MultiRoadShare, difficulty);
+
+        public float FrontLeanFor(int difficulty) => At(FrontLean, difficulty);
+
+        public float RaidLeanFor(int difficulty) => At(RaidLean, difficulty);
+
+        public float RaidGroundFor(int difficulty) => RaidGround == null || RaidGround.Length == 0 ? 1f : At(RaidGround, difficulty);
+
+        public int LeanRunFor(int difficulty) => At(LeanRun, difficulty);
 
         public int SurpriseSpacingFor(int difficulty) => At(SurpriseSpacing, difficulty);
 

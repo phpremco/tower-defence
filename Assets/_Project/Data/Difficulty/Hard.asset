@@ -27,3 +27,8 @@ MonoBehaviour:
   _bossEscortShare: 1
   _escortWorth: 0.65
   _raidStartGuns: 1
+  _platedHealth: 1.3
+  _droneEnergyStart: 0
+  _droneEnergyPerSecond: 0.5
+  _droneEnergyPerWave: 10
+  _droneEnergyCap: 250

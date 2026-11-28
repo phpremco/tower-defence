@@ -32,8 +32,6 @@ namespace Game.Editor
         private const string DebugAssetPath = "Assets/_Project/Settings/PlaytestSettings.asset";
         private const string UnlockAssetPath = DataRoot + "/Unlocks/UnlockTable.asset";
 
-        // Money a mining node holds; with three nodes a level, the harvest drones earn a bounded sum, not a stream.
-        private const int MineStock = 140;
 
         // A downed hero is gone long enough to hurt: two minutes, shown as a countdown in the HUD.
         private const float HeroReviveSeconds = 120f;
@@ -143,6 +141,10 @@ namespace Game.Editor
 
         private static StepSpec Stronger(string name, float supportScale, int cost) => new StepSpec(name, TowerStep.Support, supportScale, cost);
 
+        /// <summary>The film after the step (S5 3.4): its share of the body a second, how long it clings and its ceiling per second.</summary>
+        private static StepSpec Film(string name, int cost, float share, float seconds, float cap) =>
+            new StepSpec(name, TowerStep.Condition, 0f, cost, new TowerLevel { ConditionShare = share, ConditionSeconds = seconds, ConditionCap = cap });
+
         /// <summary>A structure's refit (a gate, the base's turret): the whole next level, several things at once.</summary>
         private static StepSpec Refit(string name, TowerLevel level) => new StepSpec(name, TowerStep.Refit, 0f, level.Cost, level);
 
@@ -174,6 +176,11 @@ namespace Game.Editor
                         break;
                     case TowerStep.Support:
                         level.SupportScale = step.Value;
+                        break;
+                    case TowerStep.Condition:
+                        level.ConditionShare = step.Refit.ConditionShare;
+                        level.ConditionSeconds = step.Refit.ConditionSeconds;
+                        level.ConditionCap = step.Refit.ConditionCap;
                         break;
                 }
 
@@ -277,6 +284,9 @@ namespace Game.Editor
                 element.FindPropertyRelative("SlowSeconds").floatValue = levels[i].SlowSeconds;
                 element.FindPropertyRelative("SupportScale").floatValue = levels[i].SupportScale;
                 element.FindPropertyRelative("SplashTargets").intValue = levels[i].SplashTargets;
+                element.FindPropertyRelative("ConditionShare").floatValue = levels[i].ConditionShare;
+                element.FindPropertyRelative("ConditionSeconds").floatValue = levels[i].ConditionSeconds;
+                element.FindPropertyRelative("ConditionCap").floatValue = levels[i].ConditionCap;
                 if (names)
                 {
                     element.FindPropertyRelative("StepName").stringValue = levels[i].StepName ?? string.Empty;
@@ -306,6 +316,8 @@ namespace Game.Editor
             so.FindProperty("_bossEscortShare").floatValue = sheet.BossEscort;
             so.FindProperty("_escortWorth").floatValue = sheet.EscortWorth;
             so.FindProperty("_raidStartGuns").floatValue = RaidStartGunsOf(sheet.Id);
+            so.FindProperty("_platedHealth").floatValue = PlatedHealthOf(sheet.Id);
+            StampDroneEnergy(so, sheet.Id);
             so.ApplyModifiedPropertiesWithoutUndo();
             return profile;
         }
@@ -347,6 +359,7 @@ namespace Game.Editor
             var so = new SerializedObject(theme);
             so.FindProperty("_backgroundColor").colorValue = p.Background;
             so.FindProperty("_groundColor").colorValue = p.Ground;
+            so.FindProperty("_groundLift").floatValue = p.GroundLift > 0f ? p.GroundLift : 1f;
             so.FindProperty("_pathColor").colorValue = p.Path;
             so.FindProperty("_slotColor").colorValue = p.Slot;
             so.FindProperty("_baseColor").colorValue = p.Base;
@@ -429,11 +442,14 @@ namespace Game.Editor
         private const float HeroRepairDroneStep = 0.25f;
         private const float HeroArmourStep = 0.05f;
 
-        private static void AddTowerUpgrades(List<UpgradeDefinition> all, TowerDefinition tower, float costScale)
+        private static void AddTowerUpgrades(List<UpgradeDefinition> all, TowerDefinition tower, float costScale) =>
+            AddTowerUpgrades(all, tower.Id, tower.DisplayName, costScale);
+
+        private static void AddTowerUpgrades(List<UpgradeDefinition> all, string towerId, string towerName, float costScale)
         {
-            all.Add(CreateUpgrade($"{tower.Id}_Damage", "Damage", UpgradeTarget.TowerDamage, Tiers(5f * costScale), 0.1f, tower.Id, tower.DisplayName));
-            all.Add(CreateUpgrade($"{tower.Id}_Range", "Range", UpgradeTarget.TowerRange, Tiers(5f * costScale), 0.05f, tower.Id, tower.DisplayName));
-            all.Add(CreateUpgrade($"{tower.Id}_FireRate", "Fire rate", UpgradeTarget.TowerFireRate, Tiers(6f * costScale), 0.1f, tower.Id, tower.DisplayName));
+            all.Add(CreateUpgrade($"{towerId}_Damage", "Damage", UpgradeTarget.TowerDamage, Tiers(5f * costScale), 0.1f, towerId, towerName));
+            all.Add(CreateUpgrade($"{towerId}_Range", "Range", UpgradeTarget.TowerRange, Tiers(5f * costScale), 0.05f, towerId, towerName));
+            all.Add(CreateUpgrade($"{towerId}_FireRate", "Fire rate", UpgradeTarget.TowerFireRate, Tiers(6f * costScale), 0.1f, towerId, towerName));
         }
 
         // Ten tiers priced from the first one by the rules' cost curve (round 66): the first three are the old three tiers
@@ -469,6 +485,19 @@ namespace Game.Editor
             foreach (TowerDefinition tower in towers)
             {
                 AddTowerUpgrades(all, tower, 1f);
+            }
+
+            // Towers a continent's budget plans for before they are built (LevelSpecs.Planned): the same three upgrades,
+            // until the tower itself is in the list above.
+            foreach (PlannedUpgradeTower[] continent in LevelSpecs.Planned)
+            {
+                foreach (PlannedUpgradeTower planned in continent)
+                {
+                    if (!System.Array.Exists(towers, tower => tower.Id == planned.Id))
+                    {
+                        AddTowerUpgrades(all, planned.Id, planned.DisplayName, 1f);
+                    }
+                }
             }
 
             // A hybrid is worth two towers, so its permanent upgrades cost more research.
@@ -556,11 +585,11 @@ namespace Game.Editor
             switch (drone.Kind)
             {
                 case DroneKind.Repair:
-                    return "Bought with money in the level. Flies to the most damaged tower, gate or base and repairs it.";
+                    return "Launched with drone energy in the level. Flies to the most damaged tower, gate or base and repairs it.";
                 case DroneKind.Harvest:
-                    return "Bought with money in the level. Mines the ore nodes and carries the money home.";
+                    return "Launched with drone energy in the level. Mines the ore nodes and carries the money home.";
                 default:
-                    return "Bought with money in the level. Hunts the enemy furthest down the road and shoots it from the air.";
+                    return "Launched with drone energy in the level. Hunts the enemy furthest down the road and shoots it from the air.";
             }
         }
 
@@ -568,14 +597,15 @@ namespace Game.Editor
         {
             var upgrade = LoadOrCreate<UpgradeDefinition>($"{DataRoot}/Upgrades/{id}.asset");
             var so = new SerializedObject(upgrade);
-            so.FindProperty("_displayName").stringValue = displayName;
+            // A text that already has its table key keeps the key, so a step run without the Localisation step leaves it be.
+            so.FindProperty("_displayName").stringValue = LocalisationTables.KeyOrText(upgrade, "_displayName", displayName);
             so.FindProperty("_droneId").stringValue = droneId;
             so.FindProperty("_target").enumValueIndex = (int)target;
             so.FindProperty("_bonusPerLevel").floatValue = bonus;
             so.FindProperty("_towerId").stringValue = towerId;
-            so.FindProperty("_groupName").stringValue = groupName;
+            so.FindProperty("_groupName").stringValue = LocalisationTables.KeyOrText(upgrade, "_groupName", groupName);
             so.FindProperty("_currency").enumValueIndex = (int)currency;
-            so.FindProperty("_groupDescription").stringValue = description;
+            so.FindProperty("_groupDescription").stringValue = LocalisationTables.KeyOrText(upgrade, "_groupDescription", description);
             SerializedProperty array = so.FindProperty("_costs");
             array.arraySize = costs.Length;
             for (int i = 0; i < costs.Length; i++)
@@ -617,6 +647,8 @@ namespace Game.Editor
                 KeeperShader("UnitLit_Emission", Game.Core.SurfaceMaterials.UnitShaderName, "_EMISSION"),
                 KeeperShader("UnitLit_Normal", Game.Core.SurfaceMaterials.UnitShaderName, "_NORMALMAP"),
                 KeeperShader("UnitLit_EmissionNormal", Game.Core.SurfaceMaterials.UnitShaderName, "_EMISSION", "_NORMALMAP"),
+                // S5 M4f: the additive glow cards (strike marks, rings, pools, the liquid's glow sheet).
+                KeeperShader("GlowAdditive", Game.Core.GlowDecal.AdditiveShaderName),
             };
         }
 

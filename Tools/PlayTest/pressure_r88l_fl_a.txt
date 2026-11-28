@@ -1,0 +1,198 @@
+Measured with: bot 4:7716355e; data 9eda5693; game code 06c2d50d
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Fault Line Easy       13.2% (abs 0.097, n=2)
+  Fault Line Medium     2.6% (abs 0.016, n=2)
+  Fault Line Hard       0.7% (abs 0.012, n=2)
+  Fault Line Psycho     0.1% (abs 0.002, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         strategy4                         strategy5                         
+  Fault Line Easy       0.735 (0.686-0.783) 2/2           1.388 (1.387-1.390) 0/2           0.338 (0.335-0.340) 2/2           0.338 (0.335-0.340) 2/2           1.344 (1.335-1.353) 0/2           0.403 (0.389-0.417) 2/2
+  Fault Line Medium     0.616 (0.608-0.624) 2/2           1.798 (1.786-1.809) 0/2           0.762 (0.717-0.807) 2/2           0.768 (0.717-0.820) 2/2           -                                 -
+  Fault Line Hard       1.663 (1.657-1.670) 0/2           1.527 (1.507-1.547) 0/2           1.527 (1.507-1.547) 0/2           1.546 (1.504-1.588) 0/2           -                                 -
+  Fault Line Psycho     1.551 (1.550-1.552) 0/2           1.541 (1.519-1.563) 0/2           1.552 (1.549-1.556) 0/2           1.595 (1.580-1.610) 0/2           1.539 (1.536-1.541) 0/2           1.564 (1.561-1.567) 0/2
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Fault Line Easy       x1 0.73 (0.69-0.78) 2/2
+    Fault Line Medium     x1 0.62 (0.61-0.62) 2/2
+    Fault Line Hard       x1 1.66 (1.66-1.67) 0/2
+    Fault Line Psycho     x1 1.55 (1.55-1.55) 0/2
+  strategy1
+    Fault Line Easy       x1 1.39 (1.39-1.39) 0/2
+    Fault Line Medium     x1 1.80 (1.79-1.81) 0/2
+    Fault Line Hard       x1 1.53 (1.51-1.55) 0/2
+    Fault Line Psycho     x1 1.54 (1.52-1.56) 0/2
+  strategy2
+    Fault Line Easy       x1 0.34 (0.33-0.34) 2/2
+    Fault Line Medium     x1 0.76 (0.72-0.81) 2/2
+    Fault Line Hard       x1 1.53 (1.51-1.55) 0/2
+    Fault Line Psycho     x1 1.55 (1.55-1.56) 0/2
+  strategy3
+    Fault Line Easy       x1 0.34 (0.33-0.34) 2/2
+    Fault Line Medium     x1 0.77 (0.72-0.82) 2/2
+    Fault Line Hard       x1 1.55 (1.50-1.59) 0/2
+    Fault Line Psycho     x1 1.59 (1.58-1.61) 0/2
+  strategy4
+    Fault Line Easy       x1 1.34 (1.34-1.35) 0/2
+    Fault Line Psycho     x1 1.54 (1.54-1.54) 0/2
+  strategy5
+    Fault Line Easy       x1 0.40 (0.39-0.42) 2/2
+    Fault Line Psycho     x1 1.56 (1.56-1.57) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Fault Line Easy       A 0.306 (0.306-0.306)  D 0.43 (0.38-0.48)  leaked 0.159 (0.158-0.160)
+  sensible    Fault Line Medium     A 0.379 (0.376-0.382)  D 0.24 (0.23-0.25)  leaked 0.174 (0.155-0.193)
+  sensible    Fault Line Hard       A 0.663 (0.657-0.670)  D 1.00 (1.00-1.00)  leaked 0.014 (0.000-0.029)
+  sensible    Fault Line Psycho     A 0.551 (0.550-0.552)  D 1.00 (1.00-1.00)  leaked 0.018 (0.016-0.019)
+  strategy1   Fault Line Easy       A 0.388 (0.387-0.390)  D 1.00 (1.00-1.00)  leaked 0.135 (0.133-0.137)
+  strategy1   Fault Line Medium     A 0.798 (0.786-0.809)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy1   Fault Line Hard       A 0.527 (0.507-0.547)  D 1.00 (1.00-1.00)  leaked 0.017 (0.013-0.020)
+  strategy1   Fault Line Psycho     A 0.541 (0.519-0.563)  D 1.00 (1.00-1.00)  leaked 0.009 (0.007-0.012)
+  strategy2   Fault Line Easy       A 0.338 (0.335-0.340)  D 0.00 (0.00-0.00)  leaked 0.150 (0.147-0.153)
+  strategy2   Fault Line Medium     A 0.426 (0.423-0.430)  D 0.34 (0.29-0.38)  leaked 0.185 (0.184-0.185)
+  strategy2   Fault Line Hard       A 0.527 (0.507-0.547)  D 1.00 (1.00-1.00)  leaked 0.017 (0.013-0.020)
+  strategy2   Fault Line Psycho     A 0.552 (0.549-0.556)  D 1.00 (1.00-1.00)  leaked 0.010 (0.009-0.012)
+  strategy3   Fault Line Easy       A 0.338 (0.335-0.340)  D 0.00 (0.00-0.00)  leaked 0.150 (0.147-0.153)
+  strategy3   Fault Line Medium     A 0.427 (0.423-0.431)  D 0.34 (0.29-0.39)  leaked 0.189 (0.186-0.193)
+  strategy3   Fault Line Hard       A 0.546 (0.504-0.588)  D 1.00 (1.00-1.00)  leaked 0.018 (0.017-0.020)
+  strategy3   Fault Line Psycho     A 0.595 (0.580-0.610)  D 1.00 (1.00-1.00)  leaked 0.016 (0.004-0.027)
+  strategy4   Fault Line Easy       A 0.344 (0.335-0.353)  D 1.00 (1.00-1.00)  leaked 0.147 (0.147-0.147)
+  strategy4   Fault Line Psycho     A 0.539 (0.536-0.541)  D 1.00 (1.00-1.00)  leaked 0.011 (0.005-0.017)
+  strategy5   Fault Line Easy       A 0.379 (0.375-0.384)  D 0.02 (0.01-0.03)  leaked 0.148 (0.147-0.150)
+  strategy5   Fault Line Psycho     A 0.564 (0.561-0.567)  D 1.00 (1.00-1.00)  leaked 0.010 (0.009-0.011)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Fault Line Easy       median >1     pooled <1     per seed: >1 >1                                spread -
+    Fault Line Medium     median >1     pooled <1     per seed: >1 >1                                spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy1
+    Fault Line Easy       median <1     pooled <1     per seed: <1 <1                                spread -
+    Fault Line Medium     median <1     pooled <1     per seed: <1 <1                                spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy2
+    Fault Line Easy       median >1     pooled <1     per seed: >1 >1                                spread -
+    Fault Line Medium     median >1     pooled <1     per seed: >1 >1                                spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy3
+    Fault Line Easy       median >1     pooled <1     per seed: >1 >1                                spread -
+    Fault Line Medium     median >1     pooled <1     per seed: >1 >1                                spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy4
+    Fault Line Easy       median <1     pooled <1     per seed: <1 <1                                spread -
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy5
+    Fault Line Easy       median >1     pooled <1     per seed: >1 >1                                spread -
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Fault Line Easy        21  20  20  21  21  21  27  23  24  51  27  23  49  32  24  85
+                                    base hit: w16 2/2
+  sensible    Fault Line Medium      23  25  23  23  26  49  24  27  57  34  40  53  27  40  58  77
+                                    base hit: w13 2/2, w16 2/2
+  sensible    Fault Line Hard        23  25  62  41  26  65  62  75  67  15   .   .   .   .   .   .
+                                    base hit: w4 1/2, w10 2/2
+  sensible    Fault Line Psycho      21  20  50  37  85  43  41  65  66  54  59  50  27   .   .   .
+                                    base hit: w10 2/2, w11 1/2, w12 1/2, w13 2/2, w14 1/2
+  strategy1   Fault Line Easy        26  28  28  29  31  32  30  33  33  55  32  31  72  41  32  87
+                                    base hit: w16 2/2
+  strategy1   Fault Line Medium      67  69  64  59  60  66  28   .   .   .   .   .   .   .   .   .
+                                    base hit: w5 2/2, w6 2/2, w7 2/2, w8 1/2
+  strategy1   Fault Line Hard        37  34  59  47  32  73  35  59  61  53  36  53  24   .   .   .
+                                    base hit: w7 2/2, w11 1/2, w12 1/2, w13 1/2, w15 1/2
+  strategy1   Fault Line Psycho      20  20  50  36  85  47  57  66  63  64  53  72  46  34   .   .
+                                    base hit: w10 1/2, w13 2/2, w14 2/2, w15 1/2
+  strategy2   Fault Line Easy        22  22  21  22  24  23  27  31  27  48  33  32  53  34  34  87
+                                    base hit: never
+  strategy2   Fault Line Medium      37  30  25  25  29  58  35  30  67  37  47  54  31  42  57  78
+                                    base hit: w10 1/2, w13 1/2, w16 2/2
+  strategy2   Fault Line Hard        37  34  59  47  32  73  35  59  61  53  36  53  24   .   .   .
+                                    base hit: w7 2/2, w11 1/2, w12 1/2, w13 1/2, w15 1/2
+  strategy2   Fault Line Psycho      22  17  40  31  87  36  39  61  60  35  42  14   .   .   .   .
+                                    base hit: w10 2/2, w11 2/2, w12 2/2
+  strategy3   Fault Line Easy        22  22  21  22  24  23  27  31  27  48  33  32  53  34  34  87
+                                    base hit: never
+  strategy3   Fault Line Medium      37  30  25  25  29  58  35  30  67  37  47  54  31  42  57  79
+                                    base hit: w10 1/2, w13 1/2, w16 2/2
+  strategy3   Fault Line Hard        37  34  59  47  32  73  42  59  62  46  36  42   .   .   .   .
+                                    base hit: w7 2/2, w10 1/2, w11 1/2, w12 1/2, w15 1/2
+  strategy3   Fault Line Psycho      22  21  47  33  88  38  52  68  64  38  39   .   .   .   .   .
+                                    base hit: w10 2/2, w11 2/2, w13 1/2
+  strategy4   Fault Line Easy        22  22  21  22  24  23  27  30  26  49  28  29  63  44  34  87
+                                    base hit: w16 2/2
+  strategy4   Fault Line Psycho      22  23  52  35  83  45  44  59  59  63  48  51  40  37   .   .
+                                    base hit: w13 1/2, w14 2/2
+  strategy5   Fault Line Easy        33  30  28  31  29  31  33  32  27  53  33  32  53  40  34  88
+                                    base hit: w16 2/2
+  strategy5   Fault Line Psycho      21  19  43  30  87  34  38  58  62  38  48  24   .   .   .   .
+                                    base hit: w10 2/2, w11 2/2, w12 2/2
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Fault Line Easy       won w16/16; built 9, upgrades 5, left 127, earned 1161, repairs 34
+                                    w1 build PulseRifle@23,17; w1 build PulseRifle@14,3; w1 build Cannon@22,18; w8 build Cannon@15,3; w9 build Rocket@34,11; w10 upgrade@23,17; w11 upgrade@14,3; w12 build PulseRifle@13,3; w13 upgrade@13,3; w14 upgrade@22,18; w15 build PulseRifle@23,18; w15 upgrade@23,18
+  sensible    Fault Line Medium     won w16/16; built 7, upgrades 4, left 154, earned 1175, repairs 60
+                                    w1 build PulseRifle@23,17; w1 build PulseRifle@14,3; w1 build Cannon@22,18; w5 build Rocket@34,11; w6 upgrade@23,17; w7 upgrade@14,3; w11 build Cannon@15,3; w13 build Rocket@35,11; w13 upgrade@22,18; w15 upgrade@34,11; w16 build Rocket@35,8
+  sensible    Fault Line Hard       lost w10/16; built 5, upgrades 2, left 65, earned 609, repairs 60
+                                    w1 build PulseRifle@23,17; w1 build PulseRifle@14,3; w1 build Cannon@22,18; w4 build Rocket@34,11; w7 build Rocket@35,11; w7 upgrade@23,17; w8 upgrade@14,3
+  sensible    Fault Line Psycho     lost w14/16; built 13, upgrades 4, left 104, earned 1702, repairs 345
+                                    w1 build PulseRifle@23,17; w1 build PulseRifle@14,3; w1 build Cannon@22,18; w1 build Laser@23,18; w1 build Laser@13,3; w1 build Laser@24,17; w2 build Rocket@34,11; w2 upgrade@23,17; w3 upgrade@14,3; w5 build Rocket@35,11; w7 build Cannon@15,3; w8 build Cannon@22,18
+  strategy1   Fault Line Easy       lost w16/16; built 4, upgrades 3, left 14, earned 1001, repairs 100
+                                    w1 build Cannon@14,0; w1 build Cannon@23,17; w6 build Rocket@34,11; w11 drone HarvestDrone@0,0; w12 upgrade@34,11; w13 gate gates@20,16; w14 upgrade@23,17; w15 upgrade@34,11; w16 build Rocket@35,11
+  strategy1   Fault Line Medium     lost w7/16; built 3, upgrades 0, left 109, earned 386, repairs 0
+                                    w1 build Cannon@34,8; w1 build Rocket@34,11; w3 build PulseRifle@22,18
+  strategy1   Fault Line Hard       lost w15/16; built 10, upgrades 10, left 27, earned 1162, repairs 260
+                                    w1 build Cannon@14,0; w1 build Rocket@34,11; w2 build PulseRifle@22,18; w6 drone HarvestDrone@0,0; w7 upgrade@22,18; w7 upgrade@22,18; w8 upgrade@34,11; w9 build PulseRifle@12,0; w9 upgrade@12,0; w9 build PulseRifle@23,17; w10 upgrade@23,17; w10 build PulseRifle@12,3
+  strategy1   Fault Line Psycho     lost w14/16; built 12, upgrades 9, left 8, earned 1668, repairs 509
+                                    w1 build Cannon@14,3; w1 build Rocket@34,11; w1 build Laser@23,17; w1 drone HarvestDrone@0,0; w1 build Laser@12,3; w1 build Rocket@35,11; w2 upgrade@23,17; w3 upgrade@12,3; w4 drone RepairDrone@0,0; w5 upgrade@34,11; w6 build PulseRifle@12,0; w6 upgrade@12,0
+  strategy2   Fault Line Easy       won w16/16; built 4, upgrades 4, left 138, earned 1161, repairs 60
+                                    w1 build Cannon@14,0; w1 build PulseRifle@22,18; w1 upgrade@22,18; w6 build Rocket@34,11; w11 drone HarvestDrone@0,0; w12 upgrade@34,11; w12 gate gates@20,16; w13 upgrade@22,18; w15 upgrade@34,11; w16 build Rocket@35,11; w16 drone RepairDrone@0,0
+  strategy2   Fault Line Medium     won w16/16; built 12, upgrades 6, left 61, earned 1175, repairs 80
+                                    w1 build Cannon@14,0; w1 build Rocket@34,8; w2 build PulseRifle@22,18; w8 drone HarvestDrone@0,0; w9 build PulseRifle@12,0; w10 upgrade@22,18; w10 upgrade@12,0; w11 build PulseRifle@23,17; w11 upgrade@23,17; w12 build PulseRifle@12,3; w13 upgrade@12,3; w13 build PulseRifle@23,18
+  strategy2   Fault Line Hard       lost w15/16; built 10, upgrades 10, left 19, earned 1155, repairs 260
+                                    w1 build Cannon@14,0; w1 build Rocket@34,11; w2 build PulseRifle@22,18; w6 drone HarvestDrone@0,0; w7 upgrade@22,18; w7 upgrade@22,18; w8 upgrade@34,11; w9 build PulseRifle@12,0; w9 upgrade@12,0; w9 build PulseRifle@23,17; w10 upgrade@23,17; w10 build PulseRifle@12,3
+  strategy2   Fault Line Psycho     lost w12/16; built 7, upgrades 10, left 21, earned 1354, repairs 221
+                                    w1 build Cannon@14,4; w1 build Rocket@34,11; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@22,18; w1 build Rocket@35,11; w1 build PulseRifle@23,18; w1 upgrade@22,18; w1 upgrade@23,18; w2 upgrade@12,0; w2 upgrade@22,18; w3 upgrade@34,11
+  strategy3   Fault Line Easy       won w16/16; built 4, upgrades 4, left 138, earned 1161, repairs 60
+                                    w1 build Cannon@14,0; w1 build PulseRifle@22,18; w1 upgrade@22,18; w6 build Rocket@34,11; w11 drone HarvestDrone@0,0; w12 upgrade@34,11; w12 gate gates@20,16; w13 upgrade@22,18; w15 upgrade@34,11; w16 build Rocket@35,11; w16 drone RepairDrone@0,0
+  strategy3   Fault Line Medium     won w16/16; built 11, upgrades 6, left 181, earned 1175, repairs 80
+                                    w1 build Cannon@14,0; w1 build Rocket@34,8; w2 build PulseRifle@22,18; w8 drone HarvestDrone@0,0; w9 build PulseRifle@12,0; w10 upgrade@22,18; w10 upgrade@12,0; w11 build PulseRifle@23,17; w11 upgrade@23,17; w12 build PulseRifle@12,3; w13 upgrade@12,3; w13 build PulseRifle@23,18
+  strategy3   Fault Line Hard       lost w15/16; built 6, upgrades 7, left 67, earned 1163, repairs 459
+                                    w1 build Cannon@14,0; w1 build Rocket@34,11; w2 build PulseRifle@22,18; w6 drone HarvestDrone@0,0; w7 upgrade@22,18; w7 upgrade@22,18; w8 upgrade@34,11; w9 build PulseRifle@23,17; w9 upgrade@23,17; w10 build PulseRifle@12,3; w10 upgrade@12,3; w11 drone RepairDrone@0,0
+  strategy3   Fault Line Psycho     lost w13/16; built 11, upgrades 7, left 47, earned 1504, repairs 341
+                                    w1 build Cannon@14,0; w1 build Rocket@34,11; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@22,18; w1 build Rocket@35,11; w1 build PulseRifle@23,17; w2 drone AttackDrone@0,0; w3 upgrade@23,17; w3 upgrade@22,18; w4 build PulseRifle@23,18; w4 upgrade@23,18
+  strategy4   Fault Line Easy       lost w16/16; built 5, upgrades 4, left 6, earned 1158, repairs 192
+                                    w1 build Cannon@14,0; w1 build PulseRifle@22,18; w1 upgrade@22,18; w6 build Rocket@34,11; w8 build PulseRifle@23,17; w11 build Rocket@35,11; w12 gate gates@20,16; w13 upgrade@23,17; w15 upgrade@34,11; w16 upgrade@35,11
+  strategy4   Fault Line Psycho     lost w14/16; built 12, upgrades 9, left 21, earned 1751, repairs 378
+                                    w1 build Cannon@22,18; w1 build Rocket@35,11; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@12,3; w1 build Rocket@34,11; w1 upgrade@12,3; w1 upgrade@12,3; w1 upgrade@12,0; w3 build Cannon@14,0; w4 build Cannon@23,17; w5 build Cannon@14,3
+  strategy5   Fault Line Easy       won w16/16; built 5, upgrades 4, left 57, earned 1161, repairs 60
+                                    w1 build Cannon@14,0; w1 gate gates@20,16; w6 build Rocket@34,11; w8 build PulseRifle@22,18; w12 drone HarvestDrone@0,0; w12 upgrade@34,11; w13 upgrade@22,18; w14 build PulseRifle@12,0; w15 build Rocket@35,11; w16 drone RepairDrone@0,0; w16 upgrade@35,11; w16 upgrade@34,11
+  strategy5   Fault Line Psycho     lost w12/16; built 9, upgrades 8, left 7, earned 1371, repairs 320
+                                    w1 build Cannon@14,0; w1 build Rocket@34,11; w1 gate gates@20,16; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@22,18; w1 build Rocket@35,11; w1 upgrade@22,18; w2 build PulseRifle@23,18; w2 upgrade@23,18; w3 upgrade@12,0; w4 upgrade@22,18
+
+Cost: 40 runs, 11 machine minutes of play (16 s a run), 0 reference runs for the typical scripts; 1 batches, 7 wall-clock minutes in all.
+  batch 1795597437: 40 units on 2 workers, 6.8 min

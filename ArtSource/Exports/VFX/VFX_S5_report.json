@@ -1,0 +1,75 @@
+{
+ "round": "S5",
+ "script": "Tools/Blender/build_vfx_s5.py",
+ "textures": {
+  "Reagent_Splash": {
+   "kind": "flipbook",
+   "rows": 6,
+   "cols": 6,
+   "frames": 36,
+   "fps": 40,
+   "loop": false,
+   "cell": [
+    256,
+    256
+   ],
+   "lifetime": 0.9,
+   "pivot": [
+    0.5,
+    0.34
+   ],
+   "channels": "premultiplied RGB in the reagent colours, A alpha",
+   "blend": "Alpha blend premultiplied (One, OneMinusSrcAlpha); no tint needed (white)",
+   "tint": "pre-coloured: pale yellow-white (1, 0.94, 0.6) to deep sulphur (0.66, 0.55, 0.2)",
+   "notes": "Pivot = splash origin (U 0.5, V 0.34 from the bottom). Camera-facing.",
+   "channel_shader_tints": {
+    "dark": [
+     0.66,
+     0.55,
+     0.2
+    ],
+    "bright": [
+     1.0,
+     0.94,
+     0.6
+    ],
+    "note": "the same look from Acid_Splash.png with the existing channel shader"
+   },
+   "file": "Reagent_Splash.png",
+   "size": [
+    1536,
+    1536
+   ],
+   "bytes": 407364,
+   "low_bytes": 147279
+  },
+  "Reagent_Steam": {
+   "kind": "flipbook",
+   "rows": 6,
+   "cols": 6,
+   "frames": 36,
+   "fps": 30,
+   "loop": false,
+   "cell": [
+    128,
+    128
+   ],
+   "lifetime": 1.2,
+   "pivot": [
+    0.5,
+    0.14
+   ],
+   "channels": "RGB steam colour (straight, cyan-white), A density",
+   "blend": "Alpha blend (soft particles) or additive at 0.5 for a hot look",
+   "tint": "pre-coloured cyan-white; white tint",
+   "notes": "Camera-facing, random flip in U, start size 0.7-1.0 world units; pivot = where it leaves the surface.",
+   "file": "Reagent_Steam.png",
+   "size": [
+    768,
+    768
+   ],
+   "bytes": 165588,
+   "low_bytes": 66761
+  }
+ }
+}

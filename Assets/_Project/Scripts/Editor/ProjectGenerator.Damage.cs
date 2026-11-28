@@ -32,6 +32,7 @@ namespace Game.Editor
             { "Towers/Tesla", DamageType.Arc },
             { "Towers/StormRifle", DamageType.Arc },
             { "Towers/Railgun", DamageType.Piercing },
+            { "Towers/AcidSprayer", DamageType.Acid },
             { "Hero/Weapon_Blaster", DamageType.Bullet },
             { "Hero/Weapon_EnergySword", DamageType.Blade },
             { "Hero/Abilities/Ability_Shockwave", DamageType.Explosive },
@@ -57,8 +58,51 @@ namespace Game.Editor
             Rule(DamageType.Arc, 0.2f, 0.4f, "Lightning runs over plates instead of through them, like the other light fire, and thins out on its way up."),
             Rule(DamageType.Burn, 0.5f, 0f, "Fire heats armour at half. It burns on the ground."),
             Rule(DamageType.Ram, 0.5f, 0f, "A ram dents armour at half. It drives on the ground."),
-            Rule(DamageType.Piercing, 1.5f, 0.5f, "A slug is made for armour: it works on plates better than on the body. One slow shot is a poor way to hunt flyers."),
+            // S5 3.4: the sprayer's reagent and its film. The film is a share of the body, so its armour share only says how it fares while plates stand.
+            Rule(DamageType.Acid, 0.5f, 0f, "Reagent eats plates at half and clings to what walks. It never reaches the sky."),
+            // S5 decision D3: the slug does not strip plate better, it ignores it. The armour share is not read for a bypass.
+            Bypass(DamageType.Piercing, 0.5f, "A slug goes through the plates: it lands on the body and leaves the armour for the Cannon to strip. One slow shot is a poor way to hunt flyers."),
         };
+
+        // Duels between two towers of one role (S5 decision D3, the paper gate before level 13): the Railgun must be the
+        // answer to heavy plate that walks loose, the Cannon to plate that bunches. Both are anti-armour guns, so the
+        // per-trait reference fights cannot tell them apart.
+        private static readonly RoleDuel[] RoleDuels =
+        {
+            new RoleDuel
+            {
+                Winner = "Railgun", Loser = "Cannon", Enemy = "Bulwark", Count = 3, Spacing = 2.5f, Moving = true, Margin = 1.3f,
+                Reason = "Bulwarks a blast apart: a shell strips one plate at a time, a slug needs none of it.",
+            },
+            new RoleDuel
+            {
+                Winner = "Cannon", Loser = "Railgun", Enemy = "Bulwark", Count = 4, Spacing = 0.5f, Moving = false, Margin = 1f,
+                Reason = "Four Bulwarks bunched at a gate: one blast strips several plates, a slug still kills one body at a time.",
+            },
+            new RoleDuel
+            {
+                Winner = "Cannon", Loser = "Railgun", Enemy = "Cragback", Count = 2, Spacing = 0.6f, Moving = false, Margin = 1f,
+                Reason = "Two Cragbacks at a gate, the plate of levels 1 to 12: a slug that kills a light plated body outright must not make the Railgun the gun of every replay.",
+            },
+            // S5 decision D4: the Acid Sprayer must not be the best swarm gun. Held against the gun made for each
+            // crowd on that crowd's own reference fight: the sprayer clears at most 0.6 of what they clear per coin.
+            new RoleDuel
+            {
+                Winner = "Laser", Loser = "AcidSprayer", Enemy = "Skitter", Count = 12, Spacing = 1.5f, Moving = true, Margin = SprayerCrowdMargin,
+                Reason = "A dozen Skitters: a film of a share of eleven points is nothing; the sprayer is no swarm gun.",
+            },
+            new RoleDuel
+            {
+                Winner = "Tesla", Loser = "AcidSprayer", Enemy = "Oozer", Count = 5, Spacing = 0.5f, Moving = false, Margin = SprayerCrowdMargin,
+                Reason = "Five Oozers at a gate: the chain takes the queue at once, the sprayer marks them one by one.",
+            },
+        };
+
+        // "By a clear margin (0.6)" (S5 3.4): the crowd's own gun clears 1 / 0.6 times what the sprayer clears.
+        private const float SprayerCrowdMargin = 1f / 0.6f;
+
+        /// <summary>The Regrowing row's margin at every moment (curator, 2026-11-28 after M3); level 1 is held higher by RoundM4Tests.</summary>
+        public const float RegrowingMargin = 1.15f;
 
         // The family table (round 87, Remco: "a bonus against certain enemies, e.g. energy enemies"): what a damage type is
         // worth on what a creature is made of. Only the pairs that differ from one are listed; the factor multiplies the
@@ -70,6 +114,13 @@ namespace Game.Editor
             {
                 Type = DamageType.Beam, Family = CreatureFamily.Energy, Factor = 1.5f,
                 Reason = "A beam feeds straight into an energy body and overloads it.",
+            },
+            // S5 round B (spec 3.1): the Tesla arrives at level 9 and chains through anything bunched; an energy body
+            // swallows half of an arc, so the Wisp stays the Laser's.
+            new FamilyRule
+            {
+                Type = DamageType.Arc, Family = CreatureFamily.Energy, Factor = 0.5f,
+                Reason = "An energy body soaks up half of an arc: charge into charge.",
             },
         };
 
@@ -109,7 +160,20 @@ namespace Game.Editor
             Scenario(EnemyTraits.Armoured, "Cragback", 2, 0.6f, false, 2f, "Two Cragbacks at a gate: light fire chips the plates, shells and slugs break them."),
             Scenario(EnemyTraits.Airborne, "Skyray", 4, 0.8f, true, 2f, "A wing of four Skyrays: only the sky guns land in full."),
             Scenario(EnemyTraits.Fast, "Roller", 1, 1f, true, 1.15f, "One Roller at speed: an unguided shell lands where it was."),
+            // S5 round B, the Tesla's own fight (level 9): a pack that is bunched and running. A blast would take it at a
+            // gate, but an unguided shell lands where the pack was; a chain jumps through it wherever it runs.
+            Scenario(BunchedRunners, "Prowler", 6, 0.5f, true, 1.15f, "Six Prowlers bunched and running: a shell lands behind the pack, a chain runs through it."),
+            // S5 3.3 and 3.4, the sprayer's own fight (level 16). The curator's ruling of 2026-11-28 (round M3): the film
+            // at 5.5 % a second (8 % from "Stronger reagent") so the sprayer wins this by about 1.5 over the Gun Turret
+            // at level 1; measured 1.499 (RoundM4Tests holds level 1 at 1.45). S5 M4, the ruling after M3: steps of 50
+            // and 70 coins, 12 % from "Stronger reagent", a ceiling that grows with the tower's level (30 / 75 / 150)
+            // and the permanent damage upgrade on the film's rate; the row's target is 1.15 at all three moments
+            // (measured 1.499 / 1.159 / 1.167 over the Gun Turret).
+            Scenario(EnemyTraits.Regrowing, "Lichenhide", 3, 2f, true, RegrowingMargin, "Three Lichenhides two cells apart: the film eats a share of each big body at once and nothing knits back under it."),
         };
+
+        /// <summary>The traits of the Tesla's reference fight: a group a blast would take, at a runner's speed.</summary>
+        public const EnemyTraits BunchedRunners = EnemyTraits.Mob | EnemyTraits.Fast;
 
         private const float SwarmHealthMost = 40f;
         private const float ToughHealthLeast = 250f;
@@ -131,6 +195,10 @@ namespace Game.Editor
         private static DamageRule Rule(DamageType type, float armour, float air, string reason) =>
             new DamageRule { Type = type, Armour = armour, Air = air, Reason = reason };
 
+        // A type whose hits go through an armour pool onto the body; its armour share is written as one and never read.
+        private static DamageRule Bypass(DamageType type, float air, string reason) =>
+            new DamageRule { Type = type, Armour = 1f, BypassesArmour = true, Air = air, Reason = reason };
+
         private static RoleScenario Scenario(EnemyTraits trait, string enemy, int count, float spacing, bool moving, float margin, string reason) =>
             new RoleScenario { Trait = trait, Enemy = enemy, Count = count, Spacing = spacing, Moving = moving, Margin = margin, Reason = reason };
 
@@ -147,6 +215,7 @@ namespace Game.Editor
                 SerializedProperty row = damage.GetArrayElementAtIndex(i);
                 row.FindPropertyRelative("Type").enumValueIndex = (int)DamageRules[i].Type;
                 row.FindPropertyRelative("Armour").floatValue = DamageRules[i].Armour;
+                row.FindPropertyRelative("BypassesArmour").boolValue = DamageRules[i].BypassesArmour;
                 row.FindPropertyRelative("Air").floatValue = DamageRules[i].Air;
                 row.FindPropertyRelative("Reason").stringValue = DamageRules[i].Reason;
             }
@@ -185,6 +254,21 @@ namespace Game.Editor
                 row.FindPropertyRelative("Moving").boolValue = RoleScenarios[i].Moving;
                 row.FindPropertyRelative("Margin").floatValue = RoleScenarios[i].Margin;
                 row.FindPropertyRelative("Reason").stringValue = RoleScenarios[i].Reason;
+            }
+
+            SerializedProperty duels = so.FindProperty("_duels");
+            duels.arraySize = RoleDuels.Length;
+            for (int i = 0; i < RoleDuels.Length; i++)
+            {
+                SerializedProperty row = duels.GetArrayElementAtIndex(i);
+                row.FindPropertyRelative("Winner").stringValue = RoleDuels[i].Winner;
+                row.FindPropertyRelative("Loser").stringValue = RoleDuels[i].Loser;
+                row.FindPropertyRelative("Enemy").stringValue = RoleDuels[i].Enemy;
+                row.FindPropertyRelative("Count").intValue = RoleDuels[i].Count;
+                row.FindPropertyRelative("Spacing").floatValue = RoleDuels[i].Spacing;
+                row.FindPropertyRelative("Moving").boolValue = RoleDuels[i].Moving;
+                row.FindPropertyRelative("Margin").floatValue = RoleDuels[i].Margin;
+                row.FindPropertyRelative("Reason").stringValue = RoleDuels[i].Reason;
             }
 
             so.FindProperty("_swarmHealth").floatValue = SwarmHealthMost;

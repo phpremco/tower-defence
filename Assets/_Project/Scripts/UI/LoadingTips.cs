@@ -42,6 +42,7 @@ namespace Game.UI
             AddTip(story.HighGroundTip, later);
             AddTip(story.UpgradeScreenTip, later);
             AddTip(story.RearNestWarning, later);
+            AddTip(story.FrontSwingWarning, later);
             tips.AddRange(later);
             return tips;
         }

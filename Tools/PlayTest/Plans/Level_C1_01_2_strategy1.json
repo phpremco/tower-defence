@@ -8,22 +8,22 @@
             "Tower": "PulseRifle",
             "X": [
                 9,
-                11,
                 9,
-                12,
+                5,
                 11,
                 10,
-                5,
+                12,
+                11,
                 31
             ],
             "Y": [
-                6,
-                6,
                 3,
-                7,
-                2,
                 6,
                 14,
+                2,
+                6,
+                7,
+                6,
                 14
             ]
         },
@@ -32,69 +32,58 @@
             "X": [
                 5,
                 11,
-                11,
                 12,
                 12,
                 12,
                 13,
+                11,
                 31
             ],
             "Y": [
                 14,
                 6,
-                2,
-                6,
-                2,
                 7,
                 2,
-                14
-            ]
-        },
-        {
-            "Tower": "Laser",
-            "X": [
-                8,
-                9,
-                12,
-                10,
-                11,
-                9,
-                6,
-                30
-            ],
-            "Y": [
-                6,
-                6,
-                6,
-                6,
                 6,
                 2,
-                14,
+                2,
                 14
             ]
         }
     ],
     "Weights": [
         {
-            "Threat": "air",
+            "Threat": "swarm",
             "Tower": "PulseRifle",
-            "Weight": 0.5571224093437195
+            "Weight": 1.820146918296814
+        },
+        {
+            "Threat": "pack",
+            "Tower": "Cannon",
+            "Weight": 0.7397087216377258
+        },
+        {
+            "Threat": "air",
+            "Tower": "Cannon",
+            "Weight": 2.3852901458740234
         },
         {
             "Threat": "boss",
             "Tower": "Cannon",
-            "Weight": 0.7783341407775879
+            "Weight": 1.1453967094421387
         }
     ],
-    "UpgradeBias": 0.9800000190734863,
-    "TowersBeforeUpgrades": 1,
+    "Types": [],
+    "ReadsFamilies": true,
+    "UpgradeBias": 1.4500000476837158,
+    "TowersBeforeUpgrades": 2,
     "MineCoverBelow": 1.0,
     "MineOnBoss": true,
-    "FieldCoverBelow": 0.0,
+    "FieldCoverBelow": 1.0,
     "HarvesterCover": 0.0,
-    "HarvesterShare": 0.30000001192092896,
-    "RepairDroneWear": 0.05000000074505806,
-    "AttackDroneAfterTowers": 0,
+    "HarvesterShare": 0.6000000238418579,
+    "RepairDroneWear": 9.0,
+    "AttackDroneAfterTowers": 12,
     "GateUpgradeBias": 0.0,
     "AllowSell": false
 }

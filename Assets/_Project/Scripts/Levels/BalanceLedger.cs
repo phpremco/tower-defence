@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Game.Balance;
+using Game.Combat;
+using Game.Core;
 using Game.Economy;
 using Game.Enemies;
 using Game.Towers;
@@ -15,6 +17,47 @@ namespace Game.Levels
     /// </summary>
     public static class BalanceLedger
     {
+        // The pace under the guns where it differs from the walk (0 = the walk): a pack that rages runs faster there,
+        // and a walker that stops to strike guns (round 88o) loses the time of its stops on the share of the road
+        // where a gun is in its reach (BalanceRules.GroundStrikeCover).
+        private static float FightSpeedOf(EnemyDefinition enemy)
+        {
+            float rage = enemy.Rages ? enemy.RageSpeedMultiplier : 1f;
+            float stops = enemy.StopSeconds > 0f ? 1f + BalanceRules.Default.GroundStrikeCover * enemy.StopSeconds / enemy.StrikeRest : 1f;
+            return enemy.Rages || stops > 1f ? enemy.AverageSpeed * rage / stops : 0f;
+        }
+
+        // A weapon's factor per creature family by the family's number, or null when every family takes the hit as it is.
+        private static float[] FamilyFactorsOf(DamageProfile profile)
+        {
+            var families = (CreatureFamily[])System.Enum.GetValues(typeof(CreatureFamily));
+            float[] factors = null;
+            foreach (CreatureFamily family in families)
+            {
+                float factor = profile.Against(family);
+                if (Mathf.Approximately(factor, 1f))
+                {
+                    continue;
+                }
+
+                factors = factors ?? NewFactors(families.Length);
+                factors[(int)family] = factor;
+            }
+
+            return factors;
+        }
+
+        private static float[] NewFactors(int count)
+        {
+            var factors = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                factors[i] = 1f;
+            }
+
+            return factors;
+        }
+
         public static EnemyStats Stats(EnemyDefinition enemy)
         {
             var stats = new EnemyStats
@@ -25,14 +68,21 @@ namespace Game.Levels
                 // An ice armour that soaks part of each hit counts as that much more health to burn through.
                 Health = enemy.MaxHealth * (enemy.Boss != null ? enemy.Boss.EffectiveHealthFactor() : 1f),
                 Armor = enemy.Armor,
+                RegrowPerSecond = enemy.RegrowPerSecond,
+                RegrowDelay = enemy.RegrowDelay,
+                ArmourRegrowPerSecond = enemy.IsBoss ? ArmourRegrowOf(enemy.Abilities) : 0f,
+                ConditionHealFactor = enemy.OwnConditionHealFactor,
                 Speed = enemy.AverageSpeed,
-                FightSpeed = enemy.Rages ? enemy.AverageSpeed * enemy.RageSpeedMultiplier : 0f,
+                FightSpeed = FightSpeedOf(enemy),
                 Reward = enemy.Reward,
                 BaseDamage = enemy.BaseDamage,
                 AttackDamage = enemy.AttackDamage,
                 AttackInterval = enemy.AttackInterval,
                 BlockadeDamage = enemy.BlockadeDamage,
+                BaseSiegeInterval = enemy.Flies ? enemy.BaseSiegeInterval : 0f,
+                StrikeSeconds = enemy.StrikeSeconds,
                 IsBoss = enemy.IsBoss,
+                Family = (int)enemy.Family,
                 MechanicLossSeconds = enemy.Boss != null ? enemy.Boss.FirepowerLossSeconds() : 0f,
                 IsContinentBoss = enemy.Boss != null,
             };
@@ -47,6 +97,21 @@ namespace Game.Levels
             }
 
             return stats;
+        }
+
+        // Armour a boss's Regrow powers give back a second while its plate is damaged: each one's armour per pulse over its interval.
+        private static float ArmourRegrowOf(BossAbilityDefinition[] abilities)
+        {
+            float perSecond = 0f;
+            foreach (BossAbilityDefinition ability in abilities)
+            {
+                if (ability != null && ability.Kind == BossAbilityKind.Regrow && ability.Interval > 0f)
+                {
+                    perSecond += ability.Damage / ability.Interval;
+                }
+            }
+
+            return perSecond;
         }
 
         // A boss's own health factors per difficulty, or null when it lists none (so every difficulty takes the plain share).
@@ -129,7 +194,10 @@ namespace Game.Levels
             {
                 TowerLevel level = tower.GetLevel(i);
                 // The cap the game fires with at this level (Tower.Shoot reads the same accessor).
-                levels[i] = new TowerLevelStats(level.Cost, level.Damage, level.Range, level.FireInterval, level.SlowFactor, level.HealthBonus, tower.SplashTargetsAt(i));
+                levels[i] = new TowerLevelStats(level.Cost, level.Damage, level.Range, level.FireInterval, level.SlowFactor, level.HealthBonus, tower.SplashTargetsAt(i))
+                {
+                    ConditionShare = level.ConditionShare, ConditionSeconds = level.ConditionSeconds, ConditionCap = level.ConditionCap,
+                };
             }
 
             return new TowerStats
@@ -138,7 +206,8 @@ namespace Game.Levels
                 Targets = (int)tower.Targets,
                 Splash = tower.SplashRadius,
                 AirFactor = tower.Profile.Air,
-                ArmourFactor = tower.Profile.Armour,
+                ArmourFactor = Hits.ArmourFactorOf(tower.Profile),
+                FamilyFactors = FamilyFactorsOf(tower.Profile),
                 SplashTargets = tower.SplashTargetsAt(0),
                 SellRefund = tower.SellRefundFraction,
                 IsSupport = tower.IsSupport,
@@ -164,6 +233,11 @@ namespace Game.Levels
             BossHealth = difficulty.BossHealthShare,
             BossEscort = difficulty.BossEscortShare,
             EscortWorth = difficulty.EscortWorth,
+            PlatedHealth = difficulty.PlatedHealth,
+            DroneEnergyStart = difficulty.DroneEnergyStart,
+            DroneEnergyPerSecond = difficulty.DroneEnergyPerSecond,
+            DroneEnergyPerWave = difficulty.DroneEnergyPerWave,
+            DroneEnergyCap = difficulty.DroneEnergyCap,
         };
 
         public static UpgradeStats Stats(UpgradeDefinition upgrade)
@@ -310,6 +384,7 @@ namespace Game.Levels
             }
 
             LevelGeometry geometry = LevelGeometry.Build(roads, flights, gates, defence, spots, level.CellSize);
+            geometry.SetFronts(Fronts(shape, roads, gates));
             foreach (Cell spot in spots)
             {
                 float multiplier = TerrainBalance.RangeMultiplier(level, new Vector2Int(spot.X, spot.Y));
@@ -320,6 +395,47 @@ namespace Game.Levels
             }
 
             return geometry;
+        }
+
+        // Round 88j: a map with no gate on the stretch its roads share and gates of its own on every road is held front by
+        // front: each road's first gate is a defence gate. Any shared gate, or a road without one, leaves the one defence gate.
+        private static List<(Cell Gate, int Gates, int[] Paths)> Fronts(LevelShape shape, List<RoadInput> roads, List<Cell> gates)
+        {
+            var fronts = new List<(Cell Gate, int Gates, int[] Paths)>();
+            if (roads.Count < 2)
+            {
+                return fronts;
+            }
+
+            foreach (RoadInput road in roads)
+            {
+                int first = -1;
+                int count = 0;
+                for (int i = 0; i < shape.Gates.Count && i < gates.Count; i++)
+                {
+                    if (shape.Gates[i].OnTrunk)
+                    {
+                        return new List<(Cell Gate, int Gates, int[] Paths)>();
+                    }
+
+                    if (shape.Gates[i].PathIndex != road.PathIndex)
+                    {
+                        continue;
+                    }
+
+                    count++;
+                    first = first < 0 || shape.Gates[i].Progress < shape.Gates[first].Progress ? i : first;
+                }
+
+                if (first < 0)
+                {
+                    return new List<(Cell Gate, int Gates, int[] Paths)>();
+                }
+
+                fronts.Add((gates[first], count, new[] { road.PathIndex }));
+            }
+
+            return fronts;
         }
 
         /// <summary>The gadgets a level sells, as the plan model prices them.</summary>
@@ -364,9 +480,10 @@ namespace Game.Levels
                     Id = drone.name,
                     Role = drone.Kind == Game.Drones.DroneKind.Harvest ? DroneRole.Harvest : drone.Kind == Game.Drones.DroneKind.Repair ? DroneRole.Repair : drone.Kind == Game.Drones.DroneKind.Attack ? DroneRole.Attack : DroneRole.Other,
                     Cost = drone.Cost,
+                    EnergyCost = drone.EnergyCost,
                     Dps = drone.FireInterval > 0f ? drone.Damage / drone.FireInterval : 0f,
                     Targets = (int)drone.Targets,
-                    ArmourFactor = drone.Profile.Armour,
+                    ArmourFactor = Hits.ArmourFactorOf(drone.Profile),
                     AirFactor = drone.Profile.Air,
                     RepairPerSecond = drone.RepairPerSecond,
                 });
@@ -437,6 +554,12 @@ namespace Game.Levels
                 raidStartMoney[d] = StartMoneyRule.BeyondBase(level, difficulties[d]);
             }
 
+            var startEnergy = new int[difficulties.Count];
+            for (int d = 0; d < startEnergy.Length; d++)
+            {
+                startEnergy[d] = StartEnergyRule.For(level, difficulties[d]);
+            }
+
             var campaign = new CampaignLevel
             {
                 Continent = continent,
@@ -461,10 +584,10 @@ namespace Game.Levels
                 Key = campaign.Key,
                 StartingMoney = level.StartingMoney,
                 RaidStartMoney = raidStartMoney,
+                StartEnergy = startEnergy,
                 HealthScale = level.EnemyHealthScale,
                 Shape = Shape(level),
                 MineCount = level.MineCells.Length,
-                MineStock = level.MineStock,
                 Harvest = level.HarvestDrone != null,
                 SecondRoad = SecondRoad(level),
                 GateHealth = gateHealth,
@@ -481,6 +604,11 @@ namespace Game.Levels
             });
             if (level.HarvestDrone != null)
             {
+                // Round 88t: nobody pays this any more (a drone costs energy), but the wave ledger keeps taking the
+                // harvester's old money worth off the ore. It now stands for the wait: the ledger opens the mines at
+                // BalanceRules.MinesOpenFromWave, while the energy for a harvester is there two to six waves later, and
+                // the ore missed in that wait is about this sum (Tools/PlayTest/r88t_status_section.md). Counting the ore
+                // exactly means solving every wave again; the plan model (PlanEvaluator) does count it exactly.
                 model.HarvesterCost = level.HarvestDrone.Cost;
             }
 
@@ -498,27 +626,36 @@ namespace Game.Levels
                     GuardShare = level.Hero.GuardShare,
                     Blocks = !level.Hero.Flies,
                     ReviveSeconds = level.Hero.ReviveSeconds,
-                    BladeArmourFactor = level.Hero.Weapon.Profile.Armour,
-                    GunArmourFactor = level.Hero.RangedWeapon != null ? level.Hero.RangedWeapon.Profile.Armour : 1f,
+                    BladeArmourFactor = Hits.ArmourFactorOf(level.Hero.Weapon.Profile),
+                    GunArmourFactor = level.Hero.RangedWeapon != null ? Hits.ArmourFactorOf(level.Hero.RangedWeapon.Profile) : 1f,
                     GunAirFactor = level.Hero.RangedWeapon != null ? level.Hero.RangedWeapon.Profile.Air : 1f,
                     RegenPerSecond = level.Hero.RegenPerSecond,
                     RegenDelaySeconds = level.Hero.RegenDelaySeconds,
                 };
                 foreach (Game.Hero.HeroAbilityDefinition ability in level.Hero.Abilities)
                 {
+                    // Field Repair (S5 3.7) takes the gate repair's slot once its perk is owned: the plan model's burst.
+                    if (ability != null && ability.UpgradedBy != null && ability.UpgradedTo != null && ability.UpgradedTo.Kind == Game.Hero.HeroAbilityKind.FieldRepair)
+                    {
+                        model.Hero.FieldRepair = new FieldRepairStats
+                        {
+                            PerkId = ability.UpgradedBy.Id, Fraction = ability.UpgradedTo.Fraction, Cooldown = ability.UpgradedTo.Cooldown, Cost = ability.UpgradedTo.MoneyCost,
+                        };
+                    }
+
                     // The pulse is the one ability that kills; the gate repair is the plan model's repair step.
                     if (ability != null && ability.Kind == Game.Hero.HeroAbilityKind.Shockwave && ability.RequiresPerk == null)
                     {
                         model.Hero.PulseDamage = ability.Damage;
                         model.Hero.PulseCooldown = ability.Cooldown;
-                        model.Hero.PulseArmourFactor = ability.Profile.Armour;
+                        model.Hero.PulseArmourFactor = Hits.ArmourFactorOf(ability.Profile);
                     }
                 }
                 foreach (Game.Hero.HeroPerkDefinition perk in level.Hero.Perks)
                 {
                     if (perk != null)
                     {
-                        model.Hero.Perks.Add(new HeroPerkStats { Id = perk.Id, IntervalMultiplier = perk.RangedIntervalMultiplier, ReloadMultiplier = perk.ReloadMultiplier });
+                        model.Hero.Perks.Add(new HeroPerkStats { Id = perk.Id, IntervalMultiplier = perk.RangedIntervalMultiplier, ReloadMultiplier = perk.ReloadMultiplier, MeleeTargets = perk.MeleeTargets, ExtraTargetShare = perk.ExtraTargetShare });
                     }
                 }
             }

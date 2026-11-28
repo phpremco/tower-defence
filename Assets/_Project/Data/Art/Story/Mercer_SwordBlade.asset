@@ -26,10 +26,13 @@ MonoBehaviour:
   _lodScreenHeight: 0.04
   _upperBodyBone: 
   _displayExposure: 1
+  _turnSeconds: 0.08
   _deathFade: {x: 0, y: 0}
   _embers: 0
   _bleeds: 0
   _shedBones: []
+  _vents: {fileID: 0}
+  _beamSockets: []
   _emissionSets: []
   _deathEmissionSet: 
   _clips: []

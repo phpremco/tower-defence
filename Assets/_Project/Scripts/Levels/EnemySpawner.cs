@@ -194,7 +194,7 @@ namespace Game.Levels
             }
 
             Vector3 start = clearance.ColonyRigPosition;
-            Vector3[] route = OffRoadRoute.Build(_context.Level, start, out float progress);
+            Vector3[] route = WayToRoad(start, definition.Flies, out float progress);
             Launch(definition, route, 0f, EnemyOrigin.Ground, progress);
             return true;
         }
@@ -210,9 +210,14 @@ namespace Game.Levels
             }
 
             Vector3 start = _context.Level.Grid.CellToWorld(entrance.Cell);
-            Vector3[] route = OffRoadRoute.Build(_context.Level, start, out float progress);
+            Vector3[] route = WayToRoad(start, definition.Flies, out float progress);
             Launch(definition, route, FlightHeight(definition), EnemyOrigin.Ground, progress);
         }
+
+        // The way of a creature that starts off the road. A walker joins no road that is closed on this wave (S5,
+        // RouteSchedule: a crust not broken yet, a fallen span); a flyer's way is drawn as ever, no seal stops it.
+        private Vector3[] WayToRoad(Vector3 start, bool flies, out float progress) =>
+            OffRoadRoute.Build(_context.Level, start, out progress, flies ? null : _context.Routes);
 
         // Out of the pool nearest the given cell, in open liquid, then straight for the nearest road.
         private void SpawnFromPool(EnemyDefinition definition, TerrainKind kind, Vector2Int near)
@@ -226,7 +231,7 @@ namespace Game.Levels
 
             Vector2Int cell = _liquids.SurfaceCell(pool, _random.Next());
             Vector3 start = _context.Level.Grid.CellToWorld(cell);
-            Vector3[] route = OffRoadRoute.Build(_context.Level, start, out float progress);
+            Vector3[] route = WayToRoad(start, definition.Flies, out float progress);
             EnemyOrigin origin = kind == TerrainKind.Water ? EnemyOrigin.Water : kind == TerrainKind.Lava ? EnemyOrigin.Lava : kind == TerrainKind.Ice ? EnemyOrigin.Ice : kind == TerrainKind.Bog ? EnemyOrigin.Bog : kind == TerrainKind.Rift ? EnemyOrigin.Rift : EnemyOrigin.Quicksand;
             Launch(definition, route, FlightHeight(definition), origin, progress);
         }
@@ -258,7 +263,7 @@ namespace Game.Levels
 
             ElementNest chosen = nests[index];
             Vector3 start = _context.Level.Grid.CellToWorld(chosen.Cell);
-            Vector3[] route = OffRoadRoute.Build(_context.Level, start, out float progress);
+            Vector3[] route = WayToRoad(start, definition.Flies, out float progress);
             if (definition.Flies)
             {
                 route = FlightRoute(definition, route);
@@ -306,7 +311,7 @@ namespace Game.Levels
                 return;
             }
 
-            Vector3[] route = OffRoadRoute.Build(_context.Level, point, out float progress);
+            Vector3[] route = WayToRoad(point, definition.Flies, out float progress);
             Launch(definition, route, FlightHeight(definition), EnemyOrigin.Rift, progress);
         }
 
@@ -321,7 +326,7 @@ namespace Game.Levels
                 return null;
             }
 
-            Vector3[] route = OffRoadRoute.Build(_context.Level, point, out float progress);
+            Vector3[] route = WayToRoad(point, definition.Flies, out float progress);
             route[0] = new Vector3(point.x, 0f, point.z);
             return Launch(definition, route, 0f, EnemyOrigin.Lava, progress);
         }
@@ -484,7 +489,7 @@ namespace Game.Levels
             enemy.Initialize(
                 definition,
                 route,
-                escortHealth >= 0f ? escortHealth : ordinary * (definition.IsBoss && definition.Boss == null ? WaveBossHealthScale : 1f) * (definition.Boss != null ? difficulty.BossHealthShare * definition.Boss.HealthOn(difficulty.name) : 1f),
+                escortHealth >= 0f ? escortHealth : ordinary * difficulty.PlatedHealthFor(definition) * (definition.IsBoss && definition.Boss == null ? WaveBossHealthScale : 1f) * (definition.Boss != null ? difficulty.BossHealthShare * definition.Boss.HealthOn(difficulty.name) : 1f),
                 bountyShare,
                 height,
                 _context.Targets,
@@ -492,7 +497,8 @@ namespace Game.Levels
                 1f + Range(-SpeedVariation, SpeedVariation),
                 origin,
                 progress,
-                difficulty.StructureDamageMultiplier);
+                difficulty.StructureDamageMultiplier,
+                EscortRule.Binds(definition) ? BalanceRules.Default.BossGateShare : escortHealth >= 0f ? BalanceRules.Default.EscortGateShare : 1f);
             if (!definition.Flies && definition.GroundBody)
             {
                 float half = BodyHalf(definition);
@@ -727,6 +733,8 @@ namespace Game.Levels
             if (enemy.Definition.IsBoss)
             {
                 _context.BossesAlive = Mathf.Max(0, _context.BossesAlive - 1);
+                // The HUD drops the boss's name the moment it is gone.
+                _context.Changed.Raise();
             }
         }
     }

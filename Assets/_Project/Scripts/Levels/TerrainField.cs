@@ -166,7 +166,7 @@ namespace Game.Levels
         private void FillMasks(LevelDefinition level)
         {
             GridMap grid = level.Grid;
-            TerrainMap map = level.Terrain;
+            TerrainMap map = level.ViewTerrain;
             HashSet<Vector2Int> nearPlateau = CellsNearPlateau(map);
 
             for (int iz = 0; iz < Nz; iz++)

@@ -1,0 +1,110 @@
+{
+    "Level": "Level_C1_01",
+    "Difficulty": 3,
+    "Name": "Level_C1_01_3_strategy13",
+    "Family": "searched",
+    "Spots": [
+        {
+            "Tower": "PulseRifle",
+            "X": [
+                9,
+                9,
+                11,
+                11,
+                31,
+                12,
+                10,
+                5
+            ],
+            "Y": [
+                3,
+                6,
+                2,
+                6,
+                14,
+                7,
+                6,
+                14
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                11,
+                11,
+                12,
+                31,
+                12,
+                13,
+                5,
+                12
+            ],
+            "Y": [
+                2,
+                6,
+                2,
+                14,
+                7,
+                2,
+                14,
+                6
+            ]
+        },
+        {
+            "Tower": "Laser",
+            "X": [
+                8,
+                10,
+                11,
+                9,
+                12,
+                6,
+                30,
+                9
+            ],
+            "Y": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                14,
+                14,
+                2
+            ]
+        }
+    ],
+    "Weights": [
+        {
+            "Threat": "swarm",
+            "Tower": "Cannon",
+            "Weight": 2.34240984916687
+        },
+        {
+            "Threat": "air",
+            "Tower": "Cannon",
+            "Weight": 2.3179404735565186
+        },
+        {
+            "Threat": "boss",
+            "Tower": "Laser",
+            "Weight": 0.758587121963501
+        },
+        {
+            "Threat": "pack",
+            "Tower": "Cannon",
+            "Weight": 2.4110162258148193
+        }
+    ],
+    "UpgradeBias": 1.2000000476837158,
+    "TowersBeforeUpgrades": 3,
+    "MineCoverBelow": 1.2999999523162842,
+    "MineOnBoss": true,
+    "FieldCoverBelow": 1.2000000476837158,
+    "HarvesterCover": 1.5,
+    "HarvesterShare": 0.5,
+    "RepairDroneWear": 0.05000000074505806,
+    "AttackDroneAfterTowers": 8,
+    "GateUpgradeBias": 0.0,
+    "AllowSell": true
+}

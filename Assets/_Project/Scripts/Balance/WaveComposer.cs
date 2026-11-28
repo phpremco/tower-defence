@@ -203,7 +203,7 @@ namespace Game.Balance
         private static WaveSpec Compose(WaveScriptSpec script, IReadOnlyDictionary<string, EnemyStats> enemies, int difficulty, int number, float health, int secondRoad, BalanceRules rules, TraitGrowth growth)
         {
             var random = new Random(Seed(script.Key, difficulty, number - 1));
-            float budget = script.BudgetOf(number);
+            float budget = script.BudgetOf(number, difficulty);
             var wave = new WaveSpec { HealthMultiplier = health };
             List<GroupSpec> result = wave.Groups;
             BossSpec boss = BossOn(script, difficulty, number);
@@ -220,10 +220,26 @@ namespace Game.Balance
             // The main roads this wave's front comes down (round 82): the grammar's choice per wave and difficulty.
             MainRoads roads = WaveGrammar.RoadsOn(script, enemies, difficulty, number, secondRoad, rules);
             wave.Roads = roads;
-            var fill = new FillContext(script, enemies, rules, difficulty, number, secondRoad, random, growth, LanesOf(roads, secondRoad));
+            int[] lanes = LanesOf(roads, secondRoad, script.ExtraRoads);
+            // Round 88m: a wave of a split map may lean on one front (WaveGrammar.LeanOn): the same bodies, dealt unevenly.
+            // Round 88n: a raid that leans on a flight route rides a ground wave that leans on the front under it.
+            // S5: only a wave that walks every road of the map leans (both of two, all three of three): a lean names a
+            // front by its place among the level's roads, and a wave the level wrote onto fewer roads is its own plan.
+            bool everyRoad = lanes.Length >= 2 && lanes.Length == WaveGrammar.RoadCount(script, secondRoad);
+            WaveLean raidLean = pattern == WavePattern.AirRaid && everyRoad ? WaveGrammar.RaidLeanOn(script, difficulty, number, grammar) : WaveLean.None;
+            WaveLean lean = !everyRoad ? WaveLean.None
+                : raidLean.Leans ? WaveGrammar.RaidGroundLean(script, difficulty, number, secondRoad, rules)
+                : WaveGrammar.LeanOn(script, difficulty, number, secondRoad, rules);
+            if (lean.Leans)
+            {
+                wave.LeanPath = lanes[lean.Lane];
+                wave.LeanShare = lean.Share;
+            }
+
+            var fill = new FillContext(script, enemies, rules, difficulty, number, secondRoad, random, growth, lanes, lean);
             // An authored surprise is what the level writes; the front gives up what it costs, so the wave is no bigger for it.
             var authored = new List<GroupSpec>();
-            float hiddenBudget = surprise == SurpriseKind.Authored ? Math.Min(budget, FillAuthored(authored, script.SurpriseFor(number, difficulty), fill))
+            float hiddenBudget = surprise == SurpriseKind.Authored ? Math.Min(budget * script.AuthoredShare, FillAuthored(authored, script.SurpriseFor(number, difficulty), fill))
                 : surprise != SurpriseKind.None ? budget * grammar.SurpriseShareFor(difficulty) : 0f;
             float frontBudget = budget - hiddenBudget;
             // The creatures at the gate, on a clock of their own until the grammar has cut them into clusters.
@@ -240,8 +256,8 @@ namespace Game.Balance
                     shortfall = FillTankEscort(front, frontBudget, open, fill);
                     break;
                 case WavePattern.AirRaid:
-                    AddFlyers(result, flyer, budget * AirShare * script.AirRaidScaleFor(difficulty) * growth.Air, 0f, script.FlyerInterval, rules);
-                    shortfall = Fill(front, frontBudget * AirGroundShare, open, 1f, fill);
+                    AddFlyers(result, flyer, budget * AirShare * script.AirRaidScaleFor(difficulty) * growth.Air, 0f, script.FlyerInterval, rules, raidLean);
+                    shortfall = Fill(front, frontBudget * RaidGroundShare(raidLean, difficulty, rules), open, 1f, fill);
                     break;
                 case WavePattern.ComboSwarm:
                     shortfall = Fill(front, frontBudget, open, grammar.ComboTempo, fill, 0f, 0f);
@@ -351,7 +367,9 @@ namespace Game.Balance
                 Count = 1,
                 Interval = 1f,
                 Delay = delay,
-                Path = route == BossRoute.SecondRoad && secondRoad >= 0 ? secondRoad : Road,
+                Path = route == BossRoute.SecondRoad && secondRoad >= 0 ? secondRoad
+                    : route == BossRoute.ThirdRoad && secondRoad >= 0 && script.ExtraRoads != null && script.ExtraRoads.Length > 0 ? script.ExtraRoads[0]
+                    : Road,
                 Source = route == BossRoute.Entrance ? WaveLoad.EntranceSource : 0,
             });
 
@@ -426,7 +444,7 @@ namespace Game.Balance
             int floor = script.FlyingTroopFloorFor(difficulty);
             foreach (TroopSpec troop in script.Troops)
             {
-                if (troop.FirstWave <= number && troop.MinDifficulty <= difficulty && difficulty <= troop.MaxDifficulty && (troop.Source != 0) == pools
+                if (troop.FirstWave <= number && (troop.LastWave <= 0 || number <= troop.LastWave) && troop.MinDifficulty <= difficulty && difficulty <= troop.MaxDifficulty && (troop.Source != 0) == pools
                     && (number >= floor || !(Get(enemies, troop.Enemy)?.Flies ?? false)))
                 {
                     list.Add(troop);
@@ -473,9 +491,10 @@ namespace Game.Balance
         // What every fill of one wave shares: the script and its difficulty, the wave, the roads and the wave's own dice.
         private readonly struct FillContext
         {
-            public FillContext(WaveScriptSpec script, IReadOnlyDictionary<string, EnemyStats> enemies, BalanceRules rules, int difficulty, int number, int secondRoad, Random random, TraitGrowth growth, int[] lanes)
+            public FillContext(WaveScriptSpec script, IReadOnlyDictionary<string, EnemyStats> enemies, BalanceRules rules, int difficulty, int number, int secondRoad, Random random, TraitGrowth growth, int[] lanes, WaveLean lean)
             {
                 Lanes = lanes;
+                Dealt = script.SplitFronts ? new LaneDeal(lanes, lean, rules) : null;
                 Script = script;
                 Enemies = enemies;
                 Rules = rules;
@@ -497,16 +516,102 @@ namespace Game.Balance
 
             /// <summary>The ground lanes the wave's front walks in on.</summary>
             public int[] Lanes { get; }
+
+            /// <summary>
+            /// Round 88k, a map of fronts (<see cref="WaveScriptSpec.SplitFronts"/>): the creatures of each kind already
+            /// dealt to each lane by this fill and the ones before it, so every front gets its share of every kind. Null on
+            /// every other map, where the clusters take turns on the lanes as they always did.
+            /// </summary>
+            public LaneDeal Dealt { get; }
+        }
+
+        // What a map of fronts has dealt to each lane so far, and the share of every kind each lane is owed: equal
+        // shares (round 88k), or the heavy front's share and the rest on a wave that leans (round 88m). Any number
+        // of lanes (S5: three on a map of three fronts).
+        private sealed class LaneDeal
+        {
+            private readonly int[] _lanes;
+            private readonly float[] _shares;
+            private readonly float[] _threat;
+            private readonly BalanceRules _rules;
+
+            public LaneDeal(int[] lanes, WaveLean lean, BalanceRules rules)
+            {
+                _lanes = lanes;
+                _rules = rules;
+                _threat = new float[lanes.Length];
+                if (lean.Leans && lanes.Length >= 2 && lean.Lane < lanes.Length)
+                {
+                    // The heavy front its share, the others the rest alike (the one other front of a map of two).
+                    _shares = new float[lanes.Length];
+                    for (int i = 0; i < _shares.Length; i++)
+                    {
+                        _shares[i] = i == lean.Lane ? lean.Share : (1f - lean.Share) / (lanes.Length - 1);
+                    }
+                }
+            }
+
+            public Dictionary<(EnemyStats Enemy, int Lane), int> Had { get; } = new Dictionary<(EnemyStats Enemy, int Lane), int>();
+
+            /// <summary>The threat of so many of a kind: what a leaning wave deals by (round 88n).</summary>
+            public float ThreatOf(EnemyStats enemy, int count) => count * Threat.Of(enemy, _rules);
+
+            /// <summary>The threat dealt to a lane so far, all kinds together.</summary>
+            public float ThreatOn(int lane) => _threat[Array.IndexOf(_lanes, lane)];
+
+            public void AddThreat(int lane, float threat) => _threat[Array.IndexOf(_lanes, lane)] += threat;
+
+            /// <summary>True on a wave that leans on one front.</summary>
+            public bool Leans => _shares != null;
+
+            /// <summary>The share of every kind this lane is owed.</summary>
+            public float ShareOf(int lane)
+            {
+                int index = Array.IndexOf(_lanes, lane);
+                return _shares != null && index >= 0 ? _shares[index] : 1f / Math.Max(1, _lanes.Length);
+            }
         }
 
         private static readonly int[] FirstRoadOnly = { Road };
 
-        // The ground lanes of a choice of main roads: path indices, the first road before the second.
-        private static int[] LanesOf(MainRoads roads, int secondRoad)
+        // The ground lanes of a choice of main roads: path indices, the first road before the second, the script's
+        // extra roads after them (S5). A road the level does not have is not a lane; a choice that names none of the
+        // level's roads walks the first.
+        private static int[] LanesOf(MainRoads roads, int secondRoad, int[] extraRoads)
         {
             bool second = secondRoad >= 0 && (roads & MainRoads.Second) != 0;
-            bool first = !second || (roads & MainRoads.First) != 0;
-            return first && second ? new[] { Road, secondRoad } : second ? new[] { secondRoad } : FirstRoadOnly;
+            int extras = 0;
+            for (int i = 0; secondRoad >= 0 && extraRoads != null && i < extraRoads.Length; i++)
+            {
+                extras += (roads & WaveGrammar.RoadAt(2 + i)) != 0 ? 1 : 0;
+            }
+
+            if (extras == 0)
+            {
+                bool first = !second || (roads & MainRoads.First) != 0;
+                return first && second ? new[] { Road, secondRoad } : second ? new[] { secondRoad } : FirstRoadOnly;
+            }
+
+            var lanes = new List<int>(2 + extras);
+            if ((roads & MainRoads.First) != 0)
+            {
+                lanes.Add(Road);
+            }
+
+            if (second)
+            {
+                lanes.Add(secondRoad);
+            }
+
+            for (int i = 0; i < extraRoads.Length; i++)
+            {
+                if ((roads & WaveGrammar.RoadAt(2 + i)) != 0)
+                {
+                    lanes.Add(extraRoads[i]);
+                }
+            }
+
+            return lanes.ToArray();
         }
 
         // The groups of a surprise: the rift's troops out of their nests (one troop, one nest; several troops may open several
@@ -517,7 +622,7 @@ namespace Game.Balance
         {
             bool rift = surprise == SurpriseKind.Rift;
             List<TroopSpec> troops = Unlocked(fill.Script, fill.Enemies, fill.Number, fill.Difficulty, rift);
-            var plain = new FillContext(fill.Script, fill.Enemies, fill.Rules, fill.Difficulty, fill.Number, fill.SecondRoad, fill.Random, TraitGrowth.None, fill.Lanes);
+            var plain = new FillContext(fill.Script, fill.Enemies, fill.Rules, fill.Difficulty, fill.Number, fill.SecondRoad, fill.Random, TraitGrowth.None, fill.Lanes, WaveLean.None);
             float shortfall = Fill(hidden, budget, troops, 1f, plain, 0f, TroopStagger, rift ? null : new[] { fill.SecondRoad });
             return shortfall + DropLoneWalkers(hidden, fill.Rules);
         }
@@ -632,7 +737,7 @@ namespace Game.Balance
             // The dice only pick lanes and cluster patterns, never a number of creatures.
             // The roads only place the creatures, so any lane will do for a head count (and the road choice asks for the
             // surprise plan, which is being made here).
-            var fill = new FillContext(script, enemies, rules, difficulty, number, secondRoad, new Random(0), TraitGrowth.None, FirstRoadOnly);
+            var fill = new FillContext(script, enemies, rules, difficulty, number, secondRoad, new Random(0), TraitGrowth.None, FirstRoadOnly, WaveLean.None);
             var hidden = new List<GroupSpec>();
             FillSurprise(hidden, surprise, script.BudgetOf(number) * rules.Grammar.SurpriseShareFor(difficulty), fill);
             int heads = 0;
@@ -667,10 +772,25 @@ namespace Game.Balance
                 return 0f;
             }
 
-            float shortfall = Fill(front, budget * HeavyShare, new List<TroopSpec> { heavy }, 1f, fill);
             List<TroopSpec> others = Without(open, heavy);
             var escort = new List<GroupSpec>();
-            shortfall += Fill(escort, budget * (1f - HeavyShare), others, fill.Rules.Grammar.EscortTempo, fill);
+            float shortfall = 0f;
+            // A map of fronts (round 88k) deals the escort first: a pack of the tanks' own kind walks in it, whole, and the
+            // tanks then go to the front the pack did not take. Every other map fills the tanks first, as it always did,
+            // and so does a wave that leans (round 88n): it deals by threat, the heaviest first, so the tanks go to the
+            // heavy front and the escort's bodies make up the other front's share after them.
+            bool escortFirst = fill.Dealt != null && !fill.Dealt.Leans;
+            if (escortFirst)
+            {
+                shortfall += Fill(escort, budget * (1f - HeavyShare), others, fill.Rules.Grammar.EscortTempo, fill);
+            }
+
+            shortfall += Fill(front, budget * HeavyShare, new List<TroopSpec> { heavy }, 1f, fill);
+            if (!escortFirst)
+            {
+                shortfall += Fill(escort, budget * (1f - HeavyShare), others, fill.Rules.Grammar.EscortTempo, fill);
+            }
+
             WaveTimeline.Shift(escort, EscortLag(heavy, others, fill));
             front.AddRange(escort);
             return shortfall;
@@ -720,6 +840,10 @@ namespace Game.Balance
             }
 
             int order = 0;
+            // Each troop's groups in a list of its own, added in the roster's order; the gate troops are cut into clusters
+            // after the loop, so that a map of fronts can deal its packs before its loose bodies (ScatterAll).
+            var parts = new List<List<GroupSpec>>();
+            var streams = new List<Stream>();
             foreach (TroopSpec troop in troops)
             {
                 EnemyStats enemy = Get(enemies, troop.Enemy);
@@ -762,20 +886,94 @@ namespace Game.Balance
                 // Round 68: plated troops that have grown past their grace window close ranks (packs at the gate, a tight file from
                 // a nest), so a blast catches several and light fire, one target at a time, falls behind.
                 bool ranks = enemy.Armor > 0f && growth.Armour > 1f;
+                var part = new List<GroupSpec>();
+                parts.Add(part);
                 if (troop.Source == 0)
                 {
-                    Scatter(group, fill.Random.Next(0, 1000), lanes != null && !enemy.Flies ? lanes : LanesFor(enemy, fill.Lanes), output, ranks ? Math.Max(troop.Pack, GrownPack) : troop.Pack, troop.Loose && !ranks);
+                    streams.Add(new Stream(group, fill.Random.Next(0, 1000), lanes != null && !enemy.Flies ? lanes : LanesFor(enemy, fill.Lanes), part, ranks ? Math.Max(troop.Pack, GrownPack) : troop.Pack, troop.Loose && !ranks));
                 }
                 else
                 {
                     group.Interval *= ranks ? PackInnerIntervalShare : 1f;
-                    output.Add(group);
+                    part.Add(group);
                 }
 
                 order++;
             }
 
+            ScatterAll(streams, fill.Dealt);
+            foreach (List<GroupSpec> part in parts)
+            {
+                output.AddRange(part);
+            }
+
             return shortfall;
+        }
+
+        // One gate troop of a fill, waiting to be cut into clusters over its lanes.
+        private readonly struct Stream
+        {
+            public Stream(GroupSpec group, int seed, int[] lanes, List<GroupSpec> output, int pack, bool loose)
+            {
+                Group = group;
+                Seed = seed;
+                Lanes = lanes;
+                Output = output;
+                Pack = pack;
+                Loose = loose;
+            }
+
+            public GroupSpec Group { get; }
+            public int Seed { get; }
+            public int[] Lanes { get; }
+            public List<GroupSpec> Output { get; }
+            public int Pack { get; }
+            public bool Loose { get; }
+        }
+
+        // Cuts the gate troops of a fill into clusters. On a map of fronts (round 88k) the packs are dealt first, whole,
+        // and the troops that walk loose after them, body by body: so what a pack puts on one front the loose bodies of
+        // the same kind make up on the other.
+        private static void ScatterAll(List<Stream> streams, LaneDeal dealt)
+        {
+            if (dealt != null && dealt.Leans)
+            {
+                ScatterHeaviestFirst(streams, dealt);
+                return;
+            }
+
+            for (int pass = 0; pass < 2; pass++)
+            {
+                foreach (Stream stream in streams)
+                {
+                    bool packsFirst = dealt != null && stream.Pack > 0;
+                    if (packsFirst == (pass == 0))
+                    {
+                        Scatter(stream.Group, stream.Seed, stream.Lanes, stream.Output, stream.Pack, stream.Loose, dealt);
+                    }
+                }
+            }
+        }
+
+        // A wave that leans deals by threat (round 88n, DealLeaning), so the troops go in the order of what one of their
+        // clusters weighs, the heaviest first: one plated walker can be half a wave, and dealt last it rides on top of a
+        // front that already has its share (Shard Ridge Hard wave 7: 87 % on a front that is owed 70 %). The lighter
+        // bodies after it make up the other front's share. The roster's order breaks a tie; the dice were cast before.
+        private static void ScatterHeaviestFirst(List<Stream> streams, LaneDeal dealt)
+        {
+            var order = new List<int>();
+            for (int i = 0; i < streams.Count; i++)
+            {
+                order.Add(i);
+            }
+
+            float Lump(int i) => dealt.ThreatOf(streams[i].Group.Enemy, Math.Max(1, streams[i].Pack));
+            order.Sort((a, b) => Lump(a) != Lump(b) ? Lump(b).CompareTo(Lump(a)) : a.CompareTo(b));
+            foreach (int i in order)
+            {
+                Stream stream = streams[i];
+                Scatter(stream.Group, stream.Seed, stream.Lanes, stream.Output, stream.Pack, stream.Loose, dealt);
+            }
         }
 
         private static float Weight(TroopSpec troop, float bias, IReadOnlyDictionary<string, EnemyStats> enemies, BalanceRules rules) =>
@@ -818,8 +1016,23 @@ namespace Game.Balance
             return enemy.EffectiveHealth <= lightest * SwarmHealthShare ? bias : 1f;
         }
 
-        // Flyers split over both flight routes, the second route a little behind the first.
-        private static void AddFlyers(List<GroupSpec> output, EnemyStats flyer, float budget, float delay, float interval, BalanceRules rules)
+        // The share of the front's budget a raid's ground stream takes. A raid's walkers are a thin stream under the
+        // flyers; a raid that leans on a route (round 88n) rides a normal ground wave instead. Its creatures walk in with
+        // the raid's multiplier, which has the raid's factor and not the split map's (WaveSolver), so the stream is cut by
+        // the ratio of the two: the same health on the ground as a plain wave of its place would bring, times the share
+        // of that wave the difficulty lets a raid ride (round 88o, WaveGrammarRules.RaidGround).
+        public static float RaidGroundShare(WaveLean raidLean, int difficulty, BalanceRules rules) =>
+            !raidLean.Leans ? AirGroundShare : Math.Max(AirGroundShare, Math.Min(1f, rules.SplitFrontWalkersFor(difficulty) / Math.Max(MinAirFactor, rules.AirFactor)) * rules.Grammar.RaidGroundFor(difficulty));
+
+        // Guards the ratio against a raid factor of nothing.
+        private const float MinAirFactor = 0.01f;
+
+        // Flyers split over both flight routes, the second route a little behind the first; a raid that leans on a
+        // route (round 88n) sends its larger share down that one, first.
+        private static void AddFlyers(List<GroupSpec> output, EnemyStats flyer, float budget, float delay, float interval, BalanceRules rules) =>
+            AddFlyers(output, flyer, budget, delay, interval, rules, WaveLean.None);
+
+        private static void AddFlyers(List<GroupSpec> output, EnemyStats flyer, float budget, float delay, float interval, BalanceRules rules, WaveLean lean)
         {
             if (flyer == null)
             {
@@ -827,31 +1040,57 @@ namespace Game.Balance
             }
 
             int count = Math.Max(1, (int)Math.Round(budget / Threat.Of(flyer, rules)));
-            int north = (count + 1) / 2;
-            output.Add(new GroupSpec { Enemy = flyer, Count = north, Interval = interval, Delay = delay, Path = NorthAirRoute });
-            if (count - north > 0)
+            int first = lean.Leans ? Math.Min(count, Math.Max((count + 1) / 2, (int)Math.Round(count * lean.Share))) : (count + 1) / 2;
+            int firstRoute = lean.Leans && lean.Lane == 1 ? SouthAirRoute : NorthAirRoute;
+            output.Add(new GroupSpec { Enemy = flyer, Count = first, Interval = interval, Delay = delay, Path = firstRoute });
+            if (count - first > 0)
             {
-                output.Add(new GroupSpec { Enemy = flyer, Count = count - north, Interval = interval, Delay = delay + TroopStagger, Path = SouthAirRoute });
+                output.Add(new GroupSpec { Enemy = flyer, Count = count - first, Interval = interval, Delay = delay + TroopStagger, Path = firstRoute == NorthAirRoute ? SouthAirRoute : NorthAirRoute });
             }
         }
 
         private static int[] LanesFor(EnemyStats enemy, int[] lanes) => enemy.Flies ? FirstRoadOnly : lanes;
 
         // Cuts one stream into clusters that take turns on the lanes; a cluster of n claims n stream intervals.
-        private static void Scatter(GroupSpec group, int seed, int[] lanes, List<GroupSpec> output, int pack, bool loose = false)
+        private static void Scatter(GroupSpec group, int seed, int[] lanes, List<GroupSpec> output, int pack, bool loose = false, LaneDeal dealt = null)
         {
             if (loose && pack <= 0)
             {
-                Single(group, seed, lanes, output);
+                Single(group, seed, lanes, output, dealt);
                 return;
             }
 
             int[] pattern = pack > 0 ? new[] { pack, pack + 1, pack, pack + 2 } : ClusterPatterns[seed % ClusterPatterns.Length];
             float inner = Math.Max(ClusterMinInterval, group.Interval * (pack > 0 ? PackInnerIntervalShare : ClusterInnerIntervalShare));
-            int remaining = group.Count;
-            int step = 0;
-            float offset = 0f;
+            if (dealt != null && lanes.Length > 1 && pack <= 0)
+            {
+                // A map of fronts: every front its share of the troop, cut into clusters on its own lane at the lane's
+                // share of the rate (as a loose troop takes turns, Single), so the troop takes as long as it did.
+                int[] shares = Shares(lanes, seed, group.Enemy, group.Count, dealt);
+                for (int l = 0; l < lanes.Length; l++)
+                {
+                    Clusters(group, shares[l], pattern, inner, LaneInterval(group.Interval, lanes, l, dealt), l * group.Interval, seed, new[] { lanes[l] }, output, null);
+                }
 
+                return;
+            }
+
+            Clusters(group, group.Count, pattern, inner, group.Interval, 0f, seed, lanes, output, dealt);
+        }
+
+        // The spacing of a troop on one of its lanes: the lanes' share of the rate, so the troop takes as long as it would
+        // on one road; on a wave that leans (round 88m) the heavy lane's stream is as much denser as its share is larger.
+        private static float LaneInterval(float interval, int[] lanes, int index, LaneDeal dealt) =>
+            dealt != null && dealt.Leans ? interval / Math.Max(MinLaneShare, dealt.ShareOf(lanes[index])) : interval * lanes.Length;
+
+        // Guards the spacing of a lane that a lean leaves almost nothing.
+        private const float MinLaneShare = 0.1f;
+
+        // The clusters of one stream: sizes from the pattern, each a cluster's worth of stream intervals behind the last.
+        private static void Clusters(GroupSpec group, int count, int[] pattern, float inner, float spacing, float offset, int seed, int[] lanes, List<GroupSpec> output, LaneDeal dealt)
+        {
+            int remaining = count;
+            int step = 0;
             while (remaining > 0)
             {
                 int size = Math.Min(pattern[step % pattern.Length], remaining);
@@ -863,22 +1102,38 @@ namespace Game.Balance
                     Delay = group.Delay,
                     Source = group.Source,
                     Stagger = offset,
-                    Path = lanes[(seed + step) % lanes.Length],
+                    Path = Deal(lanes, seed + step, group.Enemy, size, dealt),
                 });
 
-                offset += size * group.Interval;
+                offset += size * spacing;
                 remaining -= size;
                 step++;
             }
         }
 
+        // How many of a troop each lane gets on a map of fronts: body by body to the lane that has had the fewest of
+        // the kind (Deal), so the lanes end level whatever the packs before them did.
+        private static int[] Shares(int[] lanes, int seed, EnemyStats enemy, int count, LaneDeal dealt)
+        {
+            var shares = new int[lanes.Length];
+            for (int i = 0; i < count; i++)
+            {
+                int lane = Deal(lanes, seed + i, enemy, 1, dealt);
+                shares[Array.IndexOf(lanes, lane)]++;
+            }
+
+            return shares;
+        }
+
         // A loose troop walks in one at a time, each a whole interval behind the last, taking turns on the lanes: one group per
         // lane at the lanes' share of the rate, offset so the walkers alternate.
-        private static void Single(GroupSpec group, int seed, int[] lanes, List<GroupSpec> output)
+        private static void Single(GroupSpec group, int seed, int[] lanes, List<GroupSpec> output, LaneDeal dealt = null)
         {
+            int[] shares = dealt != null && lanes.Length > 1 ? Shares(lanes, seed, group.Enemy, group.Count, dealt) : null;
             for (int l = 0; l < lanes.Length; l++)
             {
-                int count = group.Count / lanes.Length + (l < group.Count % lanes.Length ? 1 : 0);
+                int lane = lanes[(seed + l) % lanes.Length];
+                int count = shares != null ? shares[Array.IndexOf(lanes, lane)] : group.Count / lanes.Length + (l < group.Count % lanes.Length ? 1 : 0);
                 if (count <= 0)
                 {
                     continue;
@@ -888,13 +1143,83 @@ namespace Game.Balance
                 {
                     Enemy = group.Enemy,
                     Count = count,
-                    Interval = group.Interval * lanes.Length,
+                    Interval = LaneInterval(group.Interval, lanes, Array.IndexOf(lanes, lane), dealt),
                     Delay = group.Delay,
                     Source = group.Source,
                     Stagger = l * group.Interval,
-                    Path = lanes[(seed + l) % lanes.Length],
+                    Path = lane,
                 });
             }
+        }
+
+        // The lane a cluster walks in on: the lanes in turns, and on a map of fronts (round 88k) the lane that has had the
+        // fewest of this kind so far, the turn breaking a tie. Clusters differ in size and a wave fills a kind more than
+        // once (the tanks, then the escort), so turns alone put seven of nine Cragbacks of a last wave on one front of
+        // Shard Ridge: a front holds its half of the guns and has to meet its half of every kind, the plated ones first.
+        private static int Deal(int[] lanes, int turn, EnemyStats enemy, int size, LaneDeal dealt)
+        {
+            int lane = lanes[turn % lanes.Length];
+            if (dealt == null || lanes.Length < 2)
+            {
+                return lane;
+            }
+
+            if (dealt.Leans)
+            {
+                return DealLeaning(lanes, turn, enemy, size, dealt);
+            }
+
+            int least = int.MaxValue;
+            for (int i = 0; i < lanes.Length; i++)
+            {
+                int candidate = lanes[(turn + i) % lanes.Length];
+                dealt.Had.TryGetValue((enemy, candidate), out int had);
+                if (had < least)
+                {
+                    least = had;
+                    lane = candidate;
+                }
+            }
+
+            dealt.Had[(enemy, lane)] = least + size;
+            return lane;
+        }
+
+        // A hair, so two lanes owed the same keep the turn's order whatever the float says.
+        private const float OwedEpsilon = 1e-4f;
+
+        // On a wave that leans: the lane that is owed the most threat once the cluster is dealt, its share of all the
+        // threat dealt so far less what it has had, whatever the kind; the turn breaks a tie. Round 88m dealt every kind
+        // by its bodies, and a pack walks in whole: a lone plated pack then rode with the heavy front or against it, and
+        // the announced main push of Shard Ridge on Hard carried anything from 11 % to 87 % of the wave's health where
+        // the rule says 64 to 70 %. By threat (round 88n) the packs are dealt first and the loose bodies after them make
+        // up what a pack left, so the heavy front gets its share of the wave's health; its head count may differ more.
+        private static int DealLeaning(int[] lanes, int turn, EnemyStats enemy, int size, LaneDeal dealt)
+        {
+            float cluster = dealt.ThreatOf(enemy, size);
+            float total = cluster;
+            for (int i = 0; i < lanes.Length; i++)
+            {
+                total += dealt.ThreatOn(lanes[i]);
+            }
+
+            int lane = lanes[turn % lanes.Length];
+            float most = float.NegativeInfinity;
+            for (int i = 0; i < lanes.Length; i++)
+            {
+                int candidate = lanes[(turn + i) % lanes.Length];
+                float owed = dealt.ShareOf(candidate) * total - dealt.ThreatOn(candidate);
+                if (owed > most + OwedEpsilon)
+                {
+                    most = owed;
+                    lane = candidate;
+                }
+            }
+
+            dealt.AddThreat(lane, cluster);
+            dealt.Had.TryGetValue((enemy, lane), out int had);
+            dealt.Had[(enemy, lane)] = had + size;
+            return lane;
         }
     }
 }

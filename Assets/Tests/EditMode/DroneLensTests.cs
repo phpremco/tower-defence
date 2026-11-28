@@ -139,9 +139,8 @@ namespace Game.Tests
             }
 
             float rate = Mined(level, difficulty, drone, waveSeconds * 3f) / (waveSeconds * 3f);
-            int stock = level.MineCells.Length * level.MineStock;
             var text = new StringBuilder();
-            text.Append(Invariant($"{rate:0.00} coins/s, payback {drone.Cost / Mathf.Max(0.01f, rate):0} s ({drone.Cost / Mathf.Max(0.01f, rate) / waveSeconds:0.0} waves of {waveSeconds:0} s), stock {stock} x income {difficulty.IncomeMultiplier:0.##} | net @"));
+            text.Append(Invariant($"{rate:0.00} coins/s, payback {drone.Cost / Mathf.Max(0.01f, rate):0} s ({drone.Cost / Mathf.Max(0.01f, rate) / waveSeconds:0.0} waves of {waveSeconds:0} s), income x{difficulty.IncomeMultiplier:0.##} | net @"));
             int count = starts.Count;
             foreach ((string name, int wave) in new[] { ("w1", 0), ("1/3", count / 3), ("1/2", count / 2), ("2/3", 2 * count / 3), ("last2", Mathf.Max(0, count - LastWaves)) })
             {
@@ -156,29 +155,15 @@ namespace Game.Tests
         private static int Mined(LevelDefinition level, DifficultyProfile difficulty, DroneDefinition drone, float seconds)
         {
             Vector3 home = LevelVisualBuilder.BasePosition(level);
-            var nodes = new List<(float Trip, int Stock)>();
+            float trip = float.MaxValue;
             foreach (Vector2Int cell in level.MineCells)
             {
                 float distance = Vector3.Distance(home, level.Grid.CellToWorld(cell));
-                nodes.Add((2f * distance / Mathf.Max(0.01f, drone.Speed) + drone.HarvestSeconds, level.MineStock));
+                trip = Mathf.Min(trip, 2f * distance / Mathf.Max(0.01f, drone.Speed) + drone.HarvestSeconds);
             }
 
-            nodes.Sort((a, b) => a.Trip.CompareTo(b.Trip));
-            float time = 0f;
-            float earned = 0f;
-            foreach ((float trip, int stock) in nodes)
-            {
-                int left = stock;
-                while (left > 0 && time + trip <= seconds)
-                {
-                    int take = Mathf.Min(drone.HarvestValue, left);
-                    left -= take;
-                    time += trip;
-                    earned += take * difficulty.IncomeMultiplier;
-                }
-            }
-
-            return Mathf.FloorToInt(earned);
+            // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit: the nearest node never runs dry.
+            return Mathf.FloorToInt(Mathf.Floor(seconds / trip) * drone.HarvestValue * difficulty.IncomeMultiplier);
         }
 
         // When each wave starts: its start delay after the previous wave's last spawn (LevelController), and when it ends.

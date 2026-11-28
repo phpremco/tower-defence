@@ -220,11 +220,42 @@ namespace Game.Tests
                 for (int d = 0; d < Difficulties; d++)
                 {
                     int surprises = sets[d].Count(wave => wave.Surprise != SurpriseKind.None);
-                    bool writesItsOwn = spec.Key == "C1_01" || (spec.Key == "C1_02" && d >= medium) || spec.Key == "C1_05";
+                    // S5 M4b (2026-11-28): Basalt Gate (the plate procession), Longshot Mesa (the plug) and Hollow
+                    // Strata (the nests) write their own; Ironback Pass's surprise is its squall.
+                    bool writesItsOwn = spec.Key == "C1_01" || (spec.Key == "C1_02" && d >= medium) || spec.Key == "C1_05" || spec.Key == "C1_07" || spec.Key == "C1_08"
+                        || spec.Key == "C1_11" || spec.Key == "C1_13" || spec.Key == "C1_14"
+                        // S5 M5 (2026-11-28): Ember Shelf writes its files of Fire Larvae.
+                        || spec.Key == "C1_17";
                     if (heavyRiftOnly.Contains(spec.Key))
                     {
                         Assert.AreEqual(d >= medium ? 1 : 0, surprises, $"{spec.Key} difficulty {d}: the level's one written surprise from Medium on, never a default");
                         Assert.AreEqual(surprises, sets[d].Count(wave => wave.Surprise == SurpriseKind.Authored), $"{spec.Key} difficulty {d}");
+                    }
+                    else if (spec.Waves.SplitFronts && !sets[d].Exists(wave => wave.Surprise != SurpriseKind.None))
+                    {
+                        // Curator-approved 2026-11-28 (S5 M5): Corroded Basin on Easy. Two main roads, no nest,
+                        // and Easy does not lean; the default flank's share (12 %) never buys a group of three of its
+                        // roster (Tools/PlayTest/Scripts/rM5_surprise_lab.cs: no wave of 38). Its surprise there is its
+                        // event, the surge, as on a one-road map with an event. Every other difficulty leans.
+                        if (spec.Key == "C1_16" && loaded.Model.Rules.Grammar.FrontLeanFor(d) <= 0f)
+                        {
+                            Assert.IsTrue(spec.Events.Any(e => e.Kind == Game.Levels.LevelEventKind.Surge), $"{spec.Key} difficulty {d}: its surprise is the surge");
+                            continue;
+                        }
+
+                        // Round 88m: a map of fronts without rift troops has no flank where its waves lean; the lean is
+                        // its surprise, and it swings at least once. Where the difficulty does not lean the flank stays.
+                        Assert.Greater(loaded.Model.Rules.Grammar.FrontLeanFor(d), 0f, $"{spec.Key} difficulty {d}: no surprise and no lean");
+                        Assert.IsTrue(sets[d].Exists(wave => wave.LeanPath == 0) && sets[d].Exists(wave => wave.LeanPath > 0), $"{spec.Key} difficulty {d}: the lean visits both fronts");
+                    }
+                    // Curator-approved 2026-11-28 (S5 M4b): only on a map of one road. Ironback Pass has an event, no nest and
+                    // two fronts: where the difficulty leans the lean is its surprise (the branch above), and on Easy,
+                    // which does not lean, the default flank stays as on every other map of fronts.
+                    else if (spec.Events.Length > 0 && spec.Layout.Nests.Length == 0 && !spec.Waves.SplitFronts)
+                    {
+                        // S5 round C: a level without a nest whose surprise is an event of its own (Sparkfield's
+                        // lightning, S5 1.5) has nothing to flank with and writes no wave surprise.
+                        Assert.AreEqual(0, surprises, $"{spec.Key} difficulty {d}: its surprise is the level's event");
                     }
                     else
                     {
@@ -356,21 +387,23 @@ namespace Game.Tests
 
             var errors = new List<string>();
             // Any combination of the level's surprise points in one wave is fine.
-            var fine = new[] { WaveScripts.Surprise(6, WaveScripts.FromNest(1, "Cragback", 1), WaveScripts.FromNest(2, "Shalebat", 5, WavePattern.Swarm)), WaveScripts.Surprise(8) };
+            // S5 round A: a walker without an element may come out of a nest the level names for it (NestAssignment.MaySend);
+            // a flyer without one may not (below).
+            var fine = new[] { WaveScripts.Surprise(6, WaveScripts.FromNest(1, "Cragback", 1), WaveScripts.FromNest(2, "Shalebat", 5, WavePattern.Swarm)), WaveScripts.Surprise(8), WaveScripts.Surprise(9, WaveScripts.FromNest(1, "Skitter", 3)) };
             SurpriseSchedule.Check(level, fine, 17, ById, errors);
             Assert.IsEmpty(errors, string.Join("\n", errors));
 
             var wrong = new[]
             {
                 WaveScripts.Surprise(30, WaveScripts.FromNest(1, "Cragback", 1)),
-                WaveScripts.Surprise(6, WaveScripts.FromNest(9, "Cragback", 1), WaveScripts.FromNest(1, "Skitter", 3), WaveScripts.FromNest(1, "Cragback", 0),
+                WaveScripts.Surprise(6, WaveScripts.FromNest(9, "Cragback", 1), WaveScripts.FromNest(1, "Skyray", 3), WaveScripts.FromNest(1, "Cragback", 0),
                     WaveScripts.DownPath(road, "Skitter", 3), WaveScripts.FromNest(1, "Nobody", 1)),
             };
             SurpriseSchedule.Check(level, wrong, 17, ById, errors);
             Assert.AreEqual(6, errors.Count, string.Join("\n", errors));
             StringAssert.Contains("waves 1 to 17", errors[0]);
             StringAssert.Contains("nest 9 does not exist", errors[1]);
-            StringAssert.Contains("Skitter cannot come out of", errors[2]);
+            StringAssert.Contains("Skyray cannot come out of", errors[2]);
             StringAssert.Contains("empty group", errors[3]);
             StringAssert.Contains("is a main path", errors[4]);
             StringAssert.Contains("unknown creature", errors[5]);
@@ -749,17 +782,19 @@ namespace Game.Tests
         private static Dictionary<string, EnemyStats> CrystalEnemies()
         {
             var enemies = new Dictionary<string, EnemyStats>();
-            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler" })
+            // S5 M4b (2026-11-28): the creatures of levels 11 to 20 joined the list (a script that names a creature
+            // the list lacks composes no group for it, and its written surprise reads as none).
+            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler", "Bulwark", "Stinger", "Lichenhide", "FireLarva" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 20f };
             }
 
-            foreach (string id in new[] { "Shalebat", "Skyray" })
+            foreach (string id in new[] { "Shalebat", "Skyray", "Tidebat", "Dustbat", "Mossbat", "Emberbat" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 40f, Flies = true, Layer = Layer.Air };
             }
 
-            foreach (string id in new[] { "BroodMother", "CoreWisp", "StormMatriarch", "PackAlpha" })
+            foreach (string id in new[] { "BroodMother", "CoreWisp", "StormMatriarch", "PackAlpha", "RollerKing", "CrystalWarlord", "HiveQueen", "AcidEmpress", "SkySovereign", "Gravemaw" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 600f, IsBoss = true };
             }

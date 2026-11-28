@@ -7,89 +7,87 @@
         {
             "Tower": "PulseRifle",
             "X": [
-                12,
-                12,
+                25,
                 13,
+                26,
                 13,
-                14,
-                14,
-                21,
+                27,
+                13,
+                8,
                 36
             ],
             "Y": [
-                10,
-                11,
-                10,
-                11,
-                7,
-                11,
-                11,
-                11
+                17,
+                0,
+                17,
+                3,
+                17,
+                4,
+                13,
+                12
             ]
         },
         {
             "Tower": "Cannon",
             "X": [
-                12,
-                14,
-                13,
-                12,
-                13,
-                14,
-                35,
+                15,
+                25,
+                15,
+                24,
+                8,
+                23,
+                15,
                 36
             ],
             "Y": [
-                10,
-                7,
-                10,
-                11,
-                11,
-                11,
-                11,
-                11
+                3,
+                17,
+                0,
+                17,
+                13,
+                17,
+                4,
+                12
             ]
         },
         {
             "Tower": "Laser",
             "X": [
+                12,
+                23,
                 13,
-                12,
-                11,
-                12,
-                14,
-                35,
-                22,
-                13
+                25,
+                26,
+                36,
+                14
             ],
             "Y": [
-                10,
-                11,
-                10,
-                10,
-                6,
-                10,
-                10,
-                11
+                3,
+                19,
+                3,
+                18,
+                18,
+                12,
+                3
             ]
         },
         {
             "Tower": "Rocket",
             "X": [
-                36,
-                36,
-                34,
-                35,
-                36,
-                35
+                37,
+                37,
+                38,
+                38,
+                37,
+                37
             ],
             "Y": [
-                10,
-                11,
-                10,
-                10,
-                7,
-                11
+                16,
+                17,
+                16,
+                17,
+                18,
+                19
             ]
         }
     ],
@@ -97,28 +95,33 @@
         {
             "Threat": "swarm",
             "Tower": "Cannon",
-            "Weight": 0.5083356499671936
+            "Weight": 0.6008518934249878
         },
         {
             "Threat": "pack",
             "Tower": "PulseRifle",
-            "Weight": 1.1528433561325073
+            "Weight": 2.4153151512145996
         },
         {
             "Threat": "air",
             "Tower": "Cannon",
-            "Weight": 1.0304653644561768
+            "Weight": 1.4462807178497314
+        },
+        {
+            "Threat": "boss",
+            "Tower": "Laser",
+            "Weight": 0.6127906441688538
         }
     ],
-    "UpgradeBias": 1.6100000143051147,
+    "UpgradeBias": 1.690000057220459,
     "TowersBeforeUpgrades": 2,
-    "MineCoverBelow": 0.0,
+    "MineCoverBelow": 1.2999999523162842,
     "MineOnBoss": true,
-    "FieldCoverBelow": 1.0,
-    "HarvesterCover": 1.2000000476837158,
-    "HarvesterShare": 0.6000000238418579,
+    "FieldCoverBelow": 0.0,
+    "HarvesterCover": 1.0,
+    "HarvesterShare": 0.30000001192092896,
     "RepairDroneWear": 9.0,
     "AttackDroneAfterTowers": 8,
-    "GateUpgradeBias": 0.800000011920929,
+    "GateUpgradeBias": 0.0,
     "AllowSell": false
 }

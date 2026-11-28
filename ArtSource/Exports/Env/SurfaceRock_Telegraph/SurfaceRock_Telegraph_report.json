@@ -1,0 +1,42 @@
+{
+  "asset": "SurfaceRock_Telegraph",
+  "game_tris": 1500,
+  "source_tris": 252100,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 195,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.542,
+    "world_per_uv": 6.299376585234725
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 52.5,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 90.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    3.064,
+    3.092,
+    0.866
+  ],
+  "level": "C1_20",
+  "role": "Gravemaw surfacing spot, state Telegraph",
+  "footprint_radius_m": 1.71,
+  "states": "Dormant (from wave 1) -> Telegraph (SurfaceAnnounced) -> Burst (after it surfaced); same pivot and yaw for all three",
+  "emission": "orange (1, 0.42, 0.1) baked; strength ~1 dormant, pulse 2-5 in the telegraph, ~1.5 cooling to 0.5 after the burst",
+  "script": "build_s5_props.py"
+}

@@ -1,0 +1,159 @@
+Measured with: bot 4:381f3d76; data d128081f; game code b37b7587
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Crysium Vein Easy     5.2% (abs 0.018, n=2)
+  Crysium Vein Medium   3.8% (abs 0.056, n=2)
+  Crysium Vein Hard     0.5% (abs 0.007, n=2)
+  Crysium Vein Psycho   4.2% (abs 0.067, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         
+  Crysium Vein Easy     0.350 (0.340-0.359) 2/2           0.373 (0.370-0.375) 2/2           0.922 (0.387-1.458) 1/2           -
+  Crysium Vein Medium   1.472 (1.443-1.500) 0/2           1.422 (1.415-1.429) 0/2           1.422 (1.415-1.429) 0/2           1.422 (1.415-1.429) 0/2
+  Crysium Vein Hard     1.468 (1.465-1.472) 0/2           1.471 (1.438-1.504) 0/2           1.474 (1.474-1.474) 0/2           1.478 (1.476-1.479) 0/2
+  Crysium Vein Psycho   1.597 (1.564-1.631) 0/2           1.554 (1.548-1.560) 0/2           1.151 (0.764-1.539) 1/2           1.550 (1.544-1.556) 0/2
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Crysium Vein Easy     x1 0.35 (0.34-0.36) 2/2
+    Crysium Vein Medium   x1 1.47 (1.44-1.50) 0/2
+    Crysium Vein Hard     x1 1.47 (1.46-1.47) 0/2
+    Crysium Vein Psycho   x1 1.60 (1.56-1.63) 0/2
+  strategy1
+    Crysium Vein Easy     x1 0.37 (0.37-0.38) 2/2
+    Crysium Vein Medium   x1 1.42 (1.42-1.43) 0/2
+    Crysium Vein Hard     x1 1.47 (1.44-1.50) 0/2
+    Crysium Vein Psycho   x1 1.55 (1.55-1.56) 0/2
+  strategy2
+    Crysium Vein Easy     x1 0.92 (0.39-1.46) 1/2
+    Crysium Vein Medium   x1 1.42 (1.42-1.43) 0/2
+    Crysium Vein Hard     x1 1.47 (1.47-1.47) 0/2
+    Crysium Vein Psycho   x1 1.15 (0.76-1.54) 1/2
+  strategy3
+    Crysium Vein Medium   x1 1.42 (1.42-1.43) 0/2
+    Crysium Vein Hard     x1 1.48 (1.48-1.48) 0/2
+    Crysium Vein Psycho   x1 1.55 (1.54-1.56) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Crysium Vein Easy     A 0.350 (0.340-0.359)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  sensible    Crysium Vein Medium   A 0.472 (0.443-0.500)  D 1.00 (1.00-1.00)  leaked 0.011 (0.008-0.013)
+  sensible    Crysium Vein Hard     A 0.468 (0.465-0.472)  D 1.00 (1.00-1.00)  leaked 0.005 (0.002-0.008)
+  sensible    Crysium Vein Psycho   A 0.597 (0.564-0.631)  D 1.00 (1.00-1.00)  leaked 0.137 (0.100-0.175)
+  strategy1   Crysium Vein Easy     A 0.373 (0.370-0.375)  D 0.00 (0.00-0.00)  leaked 0.023 (0.023-0.023)
+  strategy1   Crysium Vein Medium   A 0.422 (0.415-0.429)  D 1.00 (1.00-1.00)  leaked 0.054 (0.051-0.056)
+  strategy1   Crysium Vein Hard     A 0.471 (0.438-0.504)  D 1.00 (1.00-1.00)  leaked 0.020 (0.016-0.024)
+  strategy1   Crysium Vein Psycho   A 0.554 (0.548-0.560)  D 1.00 (1.00-1.00)  leaked 0.081 (0.069-0.093)
+  strategy2   Crysium Vein Easy     A 0.422 (0.387-0.458)  D 0.50 (0.00-1.00)  leaked 0.019 (0.015-0.024)
+  strategy2   Crysium Vein Medium   A 0.422 (0.415-0.429)  D 1.00 (1.00-1.00)  leaked 0.054 (0.051-0.056)
+  strategy2   Crysium Vein Hard     A 0.474 (0.474-0.474)  D 1.00 (1.00-1.00)  leaked 0.019 (0.019-0.019)
+  strategy2   Crysium Vein Psycho   A 0.508 (0.478-0.539)  D 0.64 (0.29-1.00)  leaked 0.060 (0.050-0.070)
+  strategy3   Crysium Vein Medium   A 0.422 (0.415-0.429)  D 1.00 (1.00-1.00)  leaked 0.054 (0.051-0.056)
+  strategy3   Crysium Vein Hard     A 0.478 (0.476-0.479)  D 1.00 (1.00-1.00)  leaked 0.001 (0.001-0.001)
+  strategy3   Crysium Vein Psycho   A 0.550 (0.544-0.556)  D 1.00 (1.00-1.00)  leaked 0.068 (0.067-0.069)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Crysium Vein Easy     median >1     pooled <1     per seed: >1 >1                                spread -
+    Crysium Vein Medium   median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Psycho   median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy1
+    Crysium Vein Easy     median >1     pooled <1     per seed: >1 >1                                spread -
+    Crysium Vein Medium   median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Psycho   median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy2
+    Crysium Vein Easy     median <1     pooled <1     per seed: <1 >1                                spread -
+    Crysium Vein Medium   median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Psycho   median <1     pooled <1     per seed: <1 >1                                spread -
+  strategy3
+    Crysium Vein Medium   median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+    Crysium Vein Psycho   median <1     pooled <1     per seed: <1 <1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Crysium Vein Easy      28  34  28  35  29  35  31  32  43  38  25  43  44  36  48  24  36  41
+                                    base hit: never
+  sensible    Crysium Vein Medium    36  32  31  37  34  36  40  57  46  40  55  54  42  58  60  31   .   .
+                                    base hit: w15 1/2, w16 2/2, w17 1/2
+  sensible    Crysium Vein Hard      30  37  30  37  29  31  30  42  46  32  38  77  43  57  51  35   .   .
+                                    base hit: w16 2/2
+  sensible    Crysium Vein Psycho    21  26  24  29  40  33  88  48  59  51  47   .   .   .   .   .   .   .
+                                    base hit: w10 1/2, w11 2/2, w12 1/2, w13 1/2, w14 1/2
+  strategy1   Crysium Vein Easy      36  36  33  37  31  37  27  34  48  39  29  41  46  36  49  28  39  44
+                                    base hit: never
+  strategy1   Crysium Vein Medium    38  36  36  39  36  36  40  59  46  40  54  49  36  55  51  25  55  26
+                                    base hit: w15 2/2, w16 1/2, w17 1/2, w18 2/2
+  strategy1   Crysium Vein Hard      29  36  28  37  27  34  31  54  47  35  46  88  48  56  47  47   .   .
+                                    base hit: w15 1/2, w16 2/2, w17 1/2
+  strategy1   Crysium Vein Psycho    28  33  25  35  47  36  89  48  53  49  47  81  49  57  74  45   .   .
+                                    base hit: w10 1/2, w11 2/2, w16 2/2
+  strategy2   Crysium Vein Easy      36  35  32  37  34  35  31  36  54  40  33  54  46  38  49  30   .   .
+                                    base hit: w14 1/2, w15 1/2, w16 1/2
+  strategy2   Crysium Vein Medium    38  36  36  39  36  36  40  59  46  40  54  49  36  55  51  25  55  26
+                                    base hit: w15 2/2, w16 1/2, w17 1/2, w18 2/2
+  strategy2   Crysium Vein Hard      23  24  26  28  22  20  29  55  47  32  44  86  47  68  56  46   .   .
+                                    base hit: w16 2/2
+  strategy2   Crysium Vein Psycho    31  39  32  39  55  41  90  54  55  51  48  44  46  50  56  36   .   .
+                                    base hit: w10 1/2, w11 1/2, w16 1/2
+  strategy3   Crysium Vein Medium    38  36  36  39  36  36  40  59  46  40  54  49  36  55  51  25  55  26
+                                    base hit: w15 2/2, w16 1/2, w17 1/2, w18 2/2
+  strategy3   Crysium Vein Hard      29  35  28  37  28  35  30  40  47  34  36  88  46  55  43  47   .   .
+                                    base hit: w15 1/2, w16 2/2
+  strategy3   Crysium Vein Psycho    28  33  25  35  47  37  89  48  55  51  46  83  47  52  63  52   .   .
+                                    base hit: w10 1/2, w11 1/2, w16 2/2
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Crysium Vein Easy     won w18/18; built 13, upgrades 9, left 126, earned 1711, repairs 0
+                                    w1 build PulseRifle@25,17; w1 build PulseRifle@15,3; w1 build Cannon@24,17; w7 upgrade@25,17; w8 build Rocket@36,12; w8 upgrade@15,3; w9 build PulseRifle@14,3; w10 upgrade@14,3; w11 build Rocket@37,12; w12 build PulseRifle@24,18; w14 build Cannon@16,3; w15 upgrade@36,12
+  sensible    Crysium Vein Medium   lost w17/18; built 8, upgrades 4, left 18, earned 1205, repairs 120
+                                    w1 build PulseRifle@25,17; w1 build PulseRifle@15,3; w2 build Cannon@24,17; w7 build Rocket@36,12; w10 build Cannon@16,3; w12 build Rocket@37,12; w13 upgrade@24,17; w14 upgrade@36,12; w15 build Cannon@24,18; w16 build Rocket@37,9; w16 upgrade@25,17; w16 upgrade@15,3
+  sensible    Crysium Vein Hard     lost w16/18; built 14, upgrades 11, left 34, earned 1600, repairs 275
+                                    w1 build PulseRifle@25,17; w1 build PulseRifle@15,3; w1 build Cannon@24,17; w4 upgrade@25,17; w5 upgrade@15,3; w5 build PulseRifle@14,3; w6 upgrade@14,3; w7 build Rocket@36,12; w7 build PulseRifle@24,18; w7 upgrade@24,18; w8 build PulseRifle@16,3; w9 build Cannon@15,0
+  sensible    Crysium Vein Psycho   lost w11/18; built 11, upgrades 4, left 44, earned 1201, repairs 120
+                                    w1 build PulseRifle@25,17; w1 build PulseRifle@15,3; w1 build Cannon@24,17; w1 build Laser@25,18; w1 build Laser@14,3; w1 upgrade@25,17; w2 upgrade@15,3; w3 upgrade@25,18; w4 build Rocket@36,12; w4 build PulseRifle@24,18; w5 upgrade@24,18; w7 build Rocket@37,12
+  strategy1   Crysium Vein Easy     won w18/18; built 8, upgrades 12, left 31, earned 1711, repairs 0
+                                    w1 build Cannon@15,0; w1 build Rocket@36,9; w3 build PulseRifle@13,0; w5 upgrade@13,0; w7 build PulseRifle@13,4; w8 upgrade@36,9; w11 drone RepairDrone@0,0; w12 upgrade@13,0; w12 upgrade@13,4; w14 field SlowField@41,11; w14 upgrade@15,0; w15 build PulseRifle@25,17
+  strategy1   Crysium Vein Medium   lost w18/18; built 17, upgrades 14, left 23, earned 1641, repairs 49
+                                    w1 build Cannon@15,3; w3 build Rocket@36,12; w5 build PulseRifle@25,17; w9 drone HarvestDrone@0,0; w10 upgrade@25,17; w11 build PulseRifle@13,0; w11 upgrade@13,0; w12 build PulseRifle@26,17; w12 upgrade@26,17; w12 build PulseRifle@13,3; w13 upgrade@13,3; w13 build PulseRifle@27,17
+  strategy1   Crysium Vein Hard     lost w17/18; built 13, upgrades 9, left 33, earned 1941, repairs 508
+                                    w1 build Cannon@15,0; w1 build PulseRifle@13,0; w1 build PulseRifle@26,17; w3 drone HarvestDrone@0,0; w4 upgrade@26,17; w6 build Rocket@36,9; w7 field SlowField@41,11; w7 build Cannon@25,17; w8 upgrade@36,9; w9 upgrade@26,17; w10 field SlowField@41,11; w10 build Cannon@24,17
+  strategy1   Crysium Vein Psycho   lost w16/18; built 11, upgrades 14, left 23, earned 2288, repairs 554
+                                    w1 build Cannon@15,0; w1 build Rocket@36,12; w1 build PulseRifle@13,0; w1 upgrade@13,0; w1 upgrade@13,0; w1 build PulseRifle@13,4; w1 upgrade@13,4; w1 build PulseRifle@25,17; w1 upgrade@25,17; w1 upgrade@25,17; w3 sell@13,4; w3 build Rocket@36,9
+  strategy2   Crysium Vein Easy     lost w16/18; built 4, upgrades 4, left 98, earned 1202, repairs 60
+                                    w1 build Cannon@15,0; w1 build Rocket@36,9; w3 build PulseRifle@25,17; w8 drone HarvestDrone@0,0; w9 upgrade@25,17; w10 gate gates@22,16; w11 upgrade@36,9; w12 upgrade@25,17; w14 upgrade@15,0; w15 build Cannon@24,17; w16 drone RepairDrone@0,0; w16 field SlowField@41,11
+  strategy2   Crysium Vein Medium   lost w18/18; built 17, upgrades 14, left 23, earned 1641, repairs 49
+                                    w1 build Cannon@15,3; w3 build Rocket@36,12; w5 build PulseRifle@25,17; w9 drone HarvestDrone@0,0; w10 upgrade@25,17; w11 build PulseRifle@13,0; w11 upgrade@13,0; w12 build PulseRifle@26,17; w12 upgrade@26,17; w12 build PulseRifle@13,3; w13 upgrade@13,3; w13 build PulseRifle@27,17
+  strategy2   Crysium Vein Hard     lost w16/18; built 11, upgrades 8, left 32, earned 1699, repairs 466
+                                    w1 build Cannon@15,0; w1 build Laser@23,19; w2 upgrade@23,19; w3 build PulseRifle@36,12; w4 build PulseRifle@13,0; w6 build Rocket@36,9; w8 field SlowField@41,11; w9 build Rocket@37,9; w10 build PulseRifle@26,17; w10 drone RepairDrone@0,0; w11 upgrade@26,17; w11 upgrade@13,0
+  strategy2   Crysium Vein Psycho   lost w16/18; built 11, upgrades 12, left 61, earned 2356, repairs 666
+                                    w1 build Cannon@25,17; w1 build Rocket@36,12; w1 build Cannon@15,0; w1 drone HarvestDrone@0,0; w1 gate gates@22,16; w1 build PulseRifle@13,0; w3 build Rocket@36,9; w3 upgrade@13,0; w4 upgrade@13,0; w5 build PulseRifle@26,17; w6 sell@26,17; w6 build Rocket@37,9
+  strategy3   Crysium Vein Medium   lost w18/18; built 17, upgrades 14, left 23, earned 1641, repairs 49
+                                    w1 build Cannon@15,3; w3 build Rocket@36,12; w5 build PulseRifle@25,17; w9 drone HarvestDrone@0,0; w10 upgrade@25,17; w11 build PulseRifle@13,0; w11 upgrade@13,0; w12 build PulseRifle@26,17; w12 upgrade@26,17; w12 build PulseRifle@13,3; w13 upgrade@13,3; w13 build PulseRifle@27,17
+  strategy3   Crysium Vein Hard     lost w16/18; built 8, upgrades 12, left 94, earned 1708, repairs 332
+                                    w1 build Cannon@15,0; w1 build PulseRifle@25,17; w1 upgrade@25,17; w1 build PulseRifle@13,3; w4 drone HarvestDrone@0,0; w6 build Rocket@36,12; w7 upgrade@25,17; w7 upgrade@13,3; w8 upgrade@13,3; w8 upgrade@36,12; w9 field SlowField@41,11; w10 upgrade@15,0
+  strategy3   Crysium Vein Psycho   lost w16/18; built 16, upgrades 16, left 13, earned 2355, repairs 680
+                                    w1 build Cannon@15,0; w1 build Rocket@36,12; w1 build PulseRifle@13,0; w1 upgrade@13,0; w1 upgrade@13,0; w1 build PulseRifle@13,3; w1 upgrade@13,3; w1 build PulseRifle@25,17; w1 upgrade@25,17; w1 upgrade@25,17; w3 sell@13,3; w3 build Rocket@36,9
+
+Cost: 30 runs, 12 machine minutes of play (23 s a run), 0 reference runs for the typical scripts; 1 batches, 6 wall-clock minutes in all.
+  batch 1795598566: 30 units on 2 workers, 6.3 min

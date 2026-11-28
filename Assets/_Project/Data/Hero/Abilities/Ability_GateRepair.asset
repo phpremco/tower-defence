@@ -19,15 +19,19 @@ MonoBehaviour:
   _damage: 0
   _radius: 0
   _fraction: 0.4
+  _structureFraction: 0
   _targets: 3
   _damageType: 0
   _rules: {fileID: 0}
   _requiresPerk: {fileID: 0}
+  _upgradedBy: {fileID: 11400000, guid: 29bdad593107ddb49ae75eb0207b8cab, type: 2}
+  _upgradedTo: {fileID: 11400000, guid: 7125e43bb5820ee4d96e2e124b90547b, type: 2}
   _icon: {fileID: 0}
   _tint: {r: 0.35, g: 0.9, b: 0.5, a: 1}
   _sound:
     _clips: []
     _gain: 1
     _pitch: 1
+    _impact: 0
   _impactVfx: {fileID: 0}
   _description: data.heroAbility.Ability_GateRepair.description

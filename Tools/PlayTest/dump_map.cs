@@ -1,6 +1,6 @@
 // Prints every level as text: road rows (=), plazas (P), gates (G), hero stands (H), base (B), spawn (S),
 // raised ground (^), raised ground closed for towers (#), the slope ring round it (/), water (~), lava (*), quicksand (:),
-// blocked cells (X), mines (M) and build cells (.).
+// blocked cells (X), cleared cells that hold no tower and no rock (o, round 88i), mines (M) and build cells (.).
 // Row 0 is at the bottom, as in the game. Run after the generator to check a layout without playing it.
 var sb = new System.Text.StringBuilder();
 foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:LevelDefinition", new[] { "Assets/_Project/Data/Levels" }))
@@ -11,6 +11,7 @@ foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:LevelDefinition"
     Game.Levels.LevelValidator.Validate(level, errors);
     var marks = new System.Collections.Generic.Dictionary<UnityEngine.Vector2Int, char>();
     foreach (UnityEngine.Vector2Int c in level.BlockedCells) marks[c] = 'X';
+    foreach (UnityEngine.Vector2Int c in level.ClearedCells) marks[c] = 'o';
     foreach (UnityEngine.Vector2Int c in level.MineCells) marks[c] = 'M';
     foreach (var kv in level.Terrain.Cells) marks[kv.Key] = kv.Value == Game.Levels.TerrainKind.Raised ? '^' : kv.Value == Game.Levels.TerrainKind.Water ? '~' : kv.Value == Game.Levels.TerrainKind.Lava ? '*' : ':';
     foreach (UnityEngine.Vector2Int c in level.SlopeCells) marks[c] = '/';

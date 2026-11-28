@@ -20,6 +20,12 @@ MonoBehaviour:
   - Pistol_Mag_Quick
   - Sword_Hilt_Wide
   - Sword_Blade_Wide
+  _wideBladeParts:
+  - Sword_Hilt_Wide
+  - Sword_Blade_Wide
+  _plainBladeParts:
+  - Sword_Hilt
+  - Sword_Blade
   _handSocket: Weapon_R
   _holsterSocket: Holster_R
   _backSocket: Back

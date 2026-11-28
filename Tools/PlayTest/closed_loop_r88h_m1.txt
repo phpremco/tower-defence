@@ -1,0 +1,88 @@
+| Cell | Reference rung: seeds won per multiple, break-even (target) | Off, ladder steps | Verdict | Better rungs | Laser against cannon |
+| --- | --- | --- | --- | --- | --- |
+| Landing Site Easy | sensible `3 3 3 3 3 1` x2.09 (x1.66) | +1.9 | more than a step off |  | not played |
+| Landing Site Medium | sensible `3 1 0 0 0 0` x0.95 (x1.18) | -1.9 | more than a step off | best skilled `3 2 0 0 0 0` x1.06 | not played |
+| Landing Site Hard | sensible `2 0 1 0 0 0 0 0` x0.75 (x0.95) | -2.0 | more than a step off | best skilled `0 0 0 0 0 0 0 0` under x0.67 UNDER | not played |
+| Landing Site Psycho | skilled `3 3 3 2 1 0 0 0` x1.06 (x0.95) | +0.9 | accepted |  | not played |
+| Glass Meadows Easy | skilled `3 3 3 1 0 0` x1.66 (x1.66) | +0.0 | accepted |  | not played |
+| Glass Meadows Medium | sensible `3 3 3 3 3 0` x1.48 (x1.18) | +1.9 | more than a step off | best skilled `3 3 3 3 1 0` x1.32 | not played |
+| Glass Meadows Hard | sensible `3 3 3 3 3 2 0 0` x1.32 (x0.95) | +2.8 | more than a step off | best skilled `2 1 2 0 0 0 0 0` x0.75 UNDER | not played |
+| Glass Meadows Psycho | skilled `3 3 1 0 0 0 0 0` x0.85 (x0.95) | -1.0 | accepted |  | not played |
+| Shard Ridge Easy | skilled `3 3 3 3 0 1` x1.86 (x1.66) | +1.0 | accepted |  | not played |
+| Shard Ridge Medium | sensible `3 3 3 3 3 2` over x1.66 (x1.18) | +2.9 (bound) | holds its whole ladder: no reading | best skilled `3 3 2 3 1 0` x1.32 | not played |
+| Shard Ridge Hard | sensible `3 3 3 3 3 0 0 0` x1.18 (x0.95) | +1.9 | more than a step off | best skilled `3 3 3 3 3 3 2 0` x1.48 | not played |
+| Shard Ridge Psycho | skilled `3 3 3 3 3 3 3 0` x1.48 (x0.95) | +3.8 | more than a step off |  | not played |
+| Fault Line Easy | sensible `3 3 3 3 1 0` x1.86 (x1.66) | +1.0 | accepted |  | not played |
+| Fault Line Medium | sensible `3 2 1 0 0 0` x1.06 (x1.18) | -0.9 | accepted | best skilled `2 0 0 0 0 0` x0.95 UNDER | not played |
+| Fault Line Hard | sensible `3 2 2 3 1 0 0 0` x1.06 (x0.95) | +0.9 | accepted | best skilled `3 2 3 2 2 0 0 0` x1.18 | not played |
+| Fault Line Psycho | skilled `3 3 3 3 3 3 0 0` x1.32 (x0.95) | +2.8 | more than a step off |  | not played |
+| Quartz Flats Easy | sensible `3 3 3 3 3 1` x2.09 (x1.66) | +1.9 | more than a step off |  | not played |
+| Quartz Flats Medium | sensible `3 3 1 0 0 0` x1.06 (x1.18) | -0.9 | accepted | best skilled `3 3 3 1 0 0` x1.18 | not played |
+| Quartz Flats Hard | sensible `3 3 3 3 3 2 0 0` x1.32 (x0.95) | +2.8 | more than a step off | best skilled `3 3 3 3 3 3 2 1` x1.48 | not played |
+| Quartz Flats Psycho | skilled `3 3 3 3 3 3 2 0` x1.48 (x0.95) | +3.8 | more than a step off |  | not played |
+| Crysium Vein Easy | sensible `3 3 2 0 0 0` x1.66 (x1.66) | +0.0 | accepted |  | not played |
+| Crysium Vein Medium | sensible `3 3 3 3 3 2` over x1.66 (x1.18) | +2.9 (bound) | holds its whole ladder: no reading | best skilled `3 3 3 3 3 2` over x1.66 | not played |
+| Crysium Vein Hard | sensible `3 3 3 1 1 0 0 0` x0.95 (x0.95) | -0.0 | accepted | best skilled `3 3 3 3 3 3 3 3` over x1.66 | not played |
+| Crysium Vein Psycho | skilled `3 3 3 3 3 3 3 3` over x1.66 (x0.95) | +4.8 (bound) | holds its whole ladder: no reading |  | not played |
+
+| Level | Scalar | Cells measured/target (Easy Medium Hard Psycho) | Factor | New scalar |
+| --- | --- | --- | --- | --- |
+| Landing Site | 0.76 | 1.26 0.80 0.79 1.11 | x0.972 | 0.739 |
+| Glass Meadows | 0.88 | 1.00 1.26 1.39 0.89 | x1.118 | 0.984 |
+| Shard Ridge | 0.76 | 1.12 1.41 1.25 1.56 | x1.324 | 1.006 |
+| Fault Line | 1.04 | 1.12 0.90 1.11 1.39 | x1.118 | 1.162 |
+| Quartz Flats | 0.9 | 1.26 0.90 1.39 1.56 | x1.251 | 1.126 |
+| Crysium Vein | 0.79 | 1.00 1.41 1.00 1.75 | x1.253 | 0.99 |
+
+Gates (frozen 2026-11-20, Tools/PlayTest/closed_loop_thresholds.txt): 45 findings
+  Landing Site Easy: the sensible rung `3 3 3 3 3 1` x2.09, target x1.66: more than a step off
+  Landing Site Easy: the laser and cannon archetypes were not both played
+  Landing Site Medium: the sensible rung `3 1 0 0 0 0` x0.95, target x1.18: more than a step off
+  Landing Site Medium: the laser and cannon archetypes were not both played
+  Landing Site Hard: the sensible rung `2 0 1 0 0 0 0 0` x0.75, target x0.95: more than a step off
+  Landing Site Hard: no better rung reads x1.06 (best skilled `0 0 0 0 0 0 0 0` under x0.67)
+  Landing Site Hard: the laser and cannon archetypes were not both played
+  Landing Site Psycho: the laser and cannon archetypes were not both played
+  Glass Meadows Easy: the laser and cannon archetypes were not both played
+  Glass Meadows Medium: the sensible rung `3 3 3 3 3 0` x1.48, target x1.18: more than a step off
+  Glass Meadows Medium: the laser and cannon archetypes were not both played
+  Glass Meadows Hard: the sensible rung `3 3 3 3 3 2 0 0` x1.32, target x0.95: more than a step off
+  Glass Meadows Hard: no better rung reads x1.06 (best skilled `2 1 2 0 0 0 0 0` x0.75)
+  Glass Meadows Hard: the laser and cannon archetypes were not both played
+  Glass Meadows Psycho: the laser and cannon archetypes were not both played
+  Shard Ridge Easy: the laser and cannon archetypes were not both played
+  Shard Ridge Medium: the sensible rung `3 3 3 3 3 2` over x1.66, target x1.18: holds its whole ladder: no reading
+  Shard Ridge Medium: the laser and cannon archetypes were not both played
+  Shard Ridge Hard: the sensible rung `3 3 3 3 3 0 0 0` x1.18, target x0.95: more than a step off
+  Shard Ridge Hard: the laser and cannon archetypes were not both played
+  Shard Ridge Psycho: the skilled rung `3 3 3 3 3 3 3 0` x1.48, target x0.95: more than a step off
+  Shard Ridge Psycho: the laser and cannon archetypes were not both played
+  Fault Line Easy: the laser and cannon archetypes were not both played
+  Fault Line Medium: no better rung reads x1.06 (best skilled `2 0 0 0 0 0` x0.95)
+  Fault Line Medium: the laser and cannon archetypes were not both played
+  Fault Line Hard: the laser and cannon archetypes were not both played
+  Fault Line Psycho: the skilled rung `3 3 3 3 3 3 0 0` x1.32, target x0.95: more than a step off
+  Fault Line Psycho: the laser and cannon archetypes were not both played
+  Quartz Flats Easy: the sensible rung `3 3 3 3 3 1` x2.09, target x1.66: more than a step off
+  Quartz Flats Easy: the laser and cannon archetypes were not both played
+  Quartz Flats Medium: the laser and cannon archetypes were not both played
+  Quartz Flats Hard: the sensible rung `3 3 3 3 3 2 0 0` x1.32, target x0.95: more than a step off
+  Quartz Flats Hard: the laser and cannon archetypes were not both played
+  Quartz Flats Psycho: the skilled rung `3 3 3 3 3 3 2 0` x1.48, target x0.95: more than a step off
+  Quartz Flats Psycho: the laser and cannon archetypes were not both played
+  Crysium Vein Easy: the laser and cannon archetypes were not both played
+  Crysium Vein Medium: the sensible rung `3 3 3 3 3 2` over x1.66, target x1.18: holds its whole ladder: no reading
+  Crysium Vein Medium: the laser and cannon archetypes were not both played
+  Crysium Vein Hard: the laser and cannon archetypes were not both played
+  Crysium Vein Psycho: the skilled rung `3 3 3 3 3 3 3 3` over x1.66, target x0.95: holds its whole ladder: no reading
+  Crysium Vein Psycho: the laser and cannon archetypes were not both played
+  Landing Site: 96 of 111 lost runs fell in a boss wave (86%, at most 40%, aim 35%)
+  Glass Meadows: 74 of 86 lost runs fell in a boss wave (86%, at most 40%, aim 35%)
+  Shard Ridge: 31 of 53 lost runs fell in a boss wave (58%, at most 40%, aim 35%)
+  Crysium Vein: 26 of 46 lost runs fell in a boss wave (57%, at most 40%, aim 35%)
+
+Per difficulty: the mean residual of its cells once the level's factor is taken off, and BalanceRules.DifficultyScale with it:
+  Easy: x0.962 (-0.3 steps) over 6 levels; DifficultyScale 1.23 -> 1.183
+  Medium: x0.928 (-0.6 steps) over 6 levels; DifficultyScale 1.634 -> 1.517
+  Hard: x0.972 (-0.2 steps) over 6 levels; DifficultyScale 1.074 -> 1.044
+  Psycho: x1.152 (+1.2 steps) over 6 levels; DifficultyScale 1.38 -> 1.590

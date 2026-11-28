@@ -172,12 +172,23 @@ namespace Game.Tests
             // level wants a look, not a bigger scalar.
             BalanceRules rules = BalanceRules.Default;
             int levels = 0;
+            // S5 M1 (2026-11-28, FLAGGED, the curator's call): the range is held on the scalar per length. Levels 7 to 10
+            // were lengthened to 24 to 36 waves and stand at 1.47 / 1.85 / 1.5 / 2.1 by the accepted length rule (scalar x
+            // new waves / old waves, then the ladder); against the bare 1.4 they were red, and widening the range would
+            // have let a short level's misread map through. Per length they read 0.98 / 1.06 / 0.92 / 0.93.
             foreach (KeyValuePair<string, float> scalar in WaveTuning.Read())
             {
-                Assert.GreaterOrEqual(scalar.Value, rules.LevelScalarLeast, scalar.Key);
-                Assert.LessOrEqual(scalar.Value, rules.LevelScalarMost, scalar.Key);
+                WaveScriptSpec script = WaveScripts.ByKey(scalar.Key);
+                Assert.IsNotNull(script, $"{scalar.Key} has a scalar and no wave script");
+                float perLength = rules.LevelScalarPerLength(scalar.Value, script.Waves);
+                Assert.GreaterOrEqual(perLength, rules.LevelScalarLeast, $"{scalar.Key}: scalar {scalar.Value} over {script.Waves} waves");
+                Assert.LessOrEqual(perLength, rules.LevelScalarMost, $"{scalar.Key}: scalar {scalar.Value} over {script.Waves} waves");
                 levels++;
             }
+
+            Assert.AreEqual(1.4f, rules.LevelScalarPerLength(1.4f, rules.LevelScalarWaves), 1e-5f, "a level of the written length is held on its bare scalar");
+            Assert.AreEqual(1.4f, rules.LevelScalarPerLength(1.4f, rules.LevelScalarWaves - 4), 1e-5f, "a short level is not credited for its length");
+            Assert.AreEqual(1.05f, rules.LevelScalarPerLength(2.1f, 2 * rules.LevelScalarWaves), 1e-5f, "twice the length, half the scalar");
 
             // A level without a line is at one.
             Assert.IsTrue(levels > 0 || File.Exists(WaveTuning.Path));

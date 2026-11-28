@@ -30,6 +30,16 @@ namespace Game.Editor
             return starts;
         }
 
+        /// <summary>
+        /// The wave (from 1) in which the level's drone energy first pays for the drone on the difficulty, by the level's
+        /// own clock and its own start energy (<see cref="Game.Balance.DroneEnergyTiming"/>); 0 when it never does.
+        /// </summary>
+        public static int FirstDroneWave(LevelDefinition level, DifficultyProfile difficulty, Game.Drones.DroneDefinition drone)
+        {
+            List<float> starts = Starts(level, difficulty, out float end);
+            return Game.Balance.DroneEnergyTiming.FirstAffordableWave(StartEnergyRule.For(level, difficulty), difficulty.DroneEnergyPerSecond, difficulty.DroneEnergyPerWave, difficulty.DroneEnergyCap, drone.EnergyCost, starts, end);
+        }
+
         /// <summary>Seconds from a wave's first spawn to its last.</summary>
         public static float Span(WaveDefinition wave, DifficultyProfile difficulty)
         {

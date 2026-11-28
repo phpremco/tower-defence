@@ -1,0 +1,97 @@
+Measured with: bot 4:9fecbfa9; data 8be860c8; game code 417448cf
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Shard Ridge Medium    -
+  Shard Ridge Hard      -
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         strategy4                         
+  Shard Ridge Medium    0.524 (0.524-0.524) 1/1           0.330 (0.330-0.330) 1/1           0.381 (0.381-0.381) 1/1           0.498 (0.498-0.498) 1/1           -
+  Shard Ridge Hard      1.369 (1.369-1.369) 0/1           1.839 (1.839-1.839) 0/1           1.400 (1.400-1.400) 0/1           1.393 (1.393-1.393) 0/1           1.358 (1.358-1.358) 0/1
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Shard Ridge Medium    x1 0.52 (0.52-0.52) 1/1
+    Shard Ridge Hard      x1 1.37 (1.37-1.37) 0/1
+  strategy1
+    Shard Ridge Medium    x1 0.33 (0.33-0.33) 1/1
+    Shard Ridge Hard      x1 1.84 (1.84-1.84) 0/1
+  strategy2
+    Shard Ridge Medium    x1 0.38 (0.38-0.38) 1/1
+    Shard Ridge Hard      x1 1.40 (1.40-1.40) 0/1
+  strategy3
+    Shard Ridge Medium    x1 0.50 (0.50-0.50) 1/1
+    Shard Ridge Hard      x1 1.39 (1.39-1.39) 0/1
+  strategy4
+    Shard Ridge Hard      x1 1.36 (1.36-1.36) 0/1
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Shard Ridge Medium    A 0.323 (0.323-0.323)  D 0.20 (0.20-0.20)  leaked 0.081 (0.081-0.081)
+  sensible    Shard Ridge Hard      A 0.369 (0.369-0.369)  D 1.00 (1.00-1.00)  leaked 0.060 (0.060-0.060)
+  strategy1   Shard Ridge Medium    A 0.315 (0.315-0.315)  D 0.02 (0.02-0.02)  leaked 0.018 (0.018-0.018)
+  strategy1   Shard Ridge Hard      A 0.839 (0.839-0.839)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Shard Ridge Medium    A 0.304 (0.304-0.304)  D 0.08 (0.08-0.08)  leaked 0.056 (0.056-0.056)
+  strategy2   Shard Ridge Hard      A 0.400 (0.400-0.400)  D 1.00 (1.00-1.00)  leaked 0.045 (0.045-0.045)
+  strategy3   Shard Ridge Medium    A 0.343 (0.343-0.343)  D 0.15 (0.15-0.15)  leaked 0.048 (0.048-0.048)
+  strategy3   Shard Ridge Hard      A 0.393 (0.393-0.393)  D 1.00 (1.00-1.00)  leaked 0.080 (0.080-0.080)
+  strategy4   Shard Ridge Hard      A 0.358 (0.358-0.358)  D 1.00 (1.00-1.00)  leaked 0.067 (0.067-0.067)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Shard Ridge Medium    median >1     pooled <1     per seed: >1                                   spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1                                   spread -
+  strategy1
+    Shard Ridge Medium    median >1     pooled <1     per seed: >1                                   spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1                                   spread -
+  strategy2
+    Shard Ridge Medium    median >1     pooled <1     per seed: >1                                   spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1                                   spread -
+  strategy3
+    Shard Ridge Medium    median >1     pooled <1     per seed: >1                                   spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1                                   spread -
+  strategy4
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1                                   spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Shard Ridge Medium     22  25  24  26  25  26  27  21  28  25  57  55  34  25  58  40
+                                    base hit: w12 1/1, w13 1/1, w16 1/1
+  sensible    Shard Ridge Hard       23  22  20  20  22  25  27  21  21  83  45  56  47  71  70  18
+                                    base hit: w15 1/1, w16 1/1
+  strategy1   Shard Ridge Medium     23  25  24  26  19  23  22  21  28  26  51  56  34  25  59  40
+                                    base hit: w16 1/1
+  strategy1   Shard Ridge Hard       61  56  20   5   .   .   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w4 1/1
+  strategy2   Shard Ridge Medium     21  22  20  23  19  22  22  20  28  24  53  58  33  25  56  40
+                                    base hit: w12 1/1, w13 1/1, w16 1/1
+  strategy2   Shard Ridge Hard       24  20  22  38  25  27  24  29  37  84  51  62  37  64  70  28
+                                    base hit: w16 1/1
+  strategy3   Shard Ridge Medium     36  35  34  33  27  24  23  21  28  25  54  58  32  22  59  39
+                                    base hit: w12 1/1, w13 1/1, w16 1/1
+  strategy3   Shard Ridge Hard       21  18  19  41  23  25  24  28  37  84  47  58  38  62  70  33
+                                    base hit: w15 1/1, w16 1/1
+  strategy4   Shard Ridge Hard       21  17  19  22  20  21  23  21  22  83  44  55  39  63  72  29
+                                    base hit: w16 1/1
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+
+Cost: 9 runs, 4 machine minutes of play (26 s a run), 0 reference runs for the typical scripts; 1 batches, 3 wall-clock minutes in all.
+  batch 1795633274: 10 units on 2 workers, 3.5 min

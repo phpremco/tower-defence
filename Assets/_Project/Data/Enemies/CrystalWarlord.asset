@@ -22,12 +22,20 @@ MonoBehaviour:
   _baseDamage: 15
   _element: 0
   _family: 0
+  _regrowPerSecond: 0
+  _regrowDelay: 0
   _attackStyle: 5
   _attackDamage: 30
   _blockadeDamage: 90
   _attackRange: 2
   _attackInterval: 1.4
   _gateStrikes: 0
+  _gunStrikes: 1
+  _gunDamage: 0
+  _gunStrikeInterval: 0
+  _strikeWindUp: 0
+  _baseSiegeInterval: 0
+  _strikeRest: 4
   _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
   _turnRate: 60
   _bankDegrees: 28
@@ -47,10 +55,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 145a8ae459bbda34fbaf2aea1cfc8f59, type: 2}
   - {fileID: 11400000, guid: 8ff8cf57b782e6543bbacb179c5a03d1, type: 2}
   - {fileID: 11400000, guid: 03f1b13ea5c16824ba59c96ed1aaf732, type: 2}
+  - {fileID: 11400000, guid: 8da961a5accffdc46bea3dd0f6fcecd8, type: 2}
   _boss: {fileID: 0}
+  _conditionHealFactor: -1
   _color: {r: 0.2, g: 0.45, b: 0.3, a: 1}
   _eyeColor: {r: 1, g: 0.85, b: 0.3, a: 1}
   _accentColor: {r: 0.5, g: 1, b: 1, a: 1}
+  _strikeColor: {r: 1, g: 0.3, b: 0.5, a: 1}
+  _strikeStyle: 3
+  _strikeTheme: 4
   _bloodColor: {r: 0.35, g: 1, b: 0.25, a: 1}
   _scale: 1.6
   _bodyHalfWidth: 1.8

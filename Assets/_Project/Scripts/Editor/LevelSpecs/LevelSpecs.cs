@@ -15,13 +15,27 @@ namespace Game.Editor
         /// <summary>The towers each continent sells, by id; the build bar hides the ones not unlocked yet.</summary>
         public static string[][] Rosters => new[] { CrystalRoster };
 
-        /// <summary>The first continent whose roster has the tower, or -1 for a tower out of the campaign.</summary>
+        /// <summary>Per continent, the towers whose research upgrades are budgeted before the tower itself exists.</summary>
+        public static PlannedUpgradeTower[][] Planned => new[] { CrystalPlanned };
+
+        /// <summary>
+        /// The first continent whose roster has the tower or whose budget plans for it, or -1 for a tower out of the campaign.
+        /// </summary>
         public static int ContinentOfTower(string towerId)
         {
             string[][] rosters = Rosters;
             for (int c = 0; c < rosters.Length; c++)
             {
                 if (System.Array.IndexOf(rosters[c], towerId) >= 0)
+                {
+                    return c;
+                }
+            }
+
+            PlannedUpgradeTower[][] planned = Planned;
+            for (int c = 0; c < planned.Length; c++)
+            {
+                if (System.Array.Exists(planned[c], tower => tower.Id == towerId))
                 {
                     return c;
                 }

@@ -18,9 +18,10 @@ namespace Game.Levels
         /// <summary>
         /// The creature types the HUD's strip has places for. A wave lists no more of its own (a test holds the data to
         /// it), and a brood the wave does not send itself is named only while a place is left: the wave's own creatures
-        /// are what a call brings for certain.
+        /// are what a call brings for certain. Six until S5; eight since, with chips that shrink as a whole before any
+        /// type is folded away (<c>WavePreviewView</c>), so the late levels' rosters need not drop a species to fit.
         /// </summary>
-        public const int Places = 6;
+        public const int Places = 8;
 
         /// <summary>
         /// The creature types of a wave on a difficulty, one entry per type with its groups added up, the ones a player has to

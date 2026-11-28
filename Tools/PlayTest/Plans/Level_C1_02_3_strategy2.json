@@ -7,122 +7,118 @@
         {
             "Tower": "PulseRifle",
             "X": [
-                1,
-                4,
-                4,
-                1,
-                1,
-                4,
+                8,
+                7,
+                5,
+                8,
                 32,
-                7
+                5,
+                1,
+                13
             ],
             "Y": [
+                7,
+                6,
+                6,
+                6,
+                16,
+                7,
                 15,
-                15,
-                13,
-                14,
-                13,
-                14,
+                17
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                8,
+                7,
+                5,
+                5,
+                8,
+                8,
+                32,
+                21
+            ],
+            "Y": [
+                7,
+                6,
+                6,
+                7,
+                11,
+                6,
                 16,
                 6
             ]
         },
         {
-            "Tower": "Cannon",
+            "Tower": "Laser",
             "X": [
-                1,
-                1,
-                4,
-                1,
                 7,
+                8,
+                8,
+                16,
                 4,
-                4,
+                5,
+                9,
                 32
             ],
             "Y": [
-                15,
-                14,
-                15,
-                13,
                 6,
-                14,
-                13,
-                16
-            ]
-        },
-        {
-            "Tower": "Laser",
-            "X": [
-                0,
-                1,
-                1,
-                4,
-                0,
-                4,
+                6,
                 7,
-                31
-            ],
-            "Y": [
-                15,
-                14,
-                15,
-                15,
-                14,
-                14,
-                6,
-                19
+                16,
+                7,
+                7,
+                9,
+                15
             ]
         },
         {
             "Tower": "Rocket",
             "X": [
+                32,
+                33,
                 31,
                 32,
-                32,
-                31,
                 33,
                 31
             ],
             "Y": [
-                14,
+                16,
+                16,
+                16,
                 19,
-                16,
-                16,
-                16,
-                19
+                15,
+                15
             ]
         }
     ],
     "Weights": [
         {
-            "Threat": "swarm",
-            "Tower": "Laser",
-            "Weight": 2.3287506103515625
-        },
-        {
             "Threat": "pack",
             "Tower": "PulseRifle",
-            "Weight": 1.2388935089111328
-        },
-        {
-            "Threat": "air",
-            "Tower": "Cannon",
-            "Weight": 2.0789005756378174
+            "Weight": 1.7054272890090942
         },
         {
             "Threat": "boss",
             "Tower": "Cannon",
-            "Weight": 0.819018542766571
+            "Weight": 2.1856679916381836
+        },
+        {
+            "Threat": "swarm",
+            "Tower": "PulseRifle",
+            "Weight": 0.5326255559921265
         }
     ],
-    "UpgradeBias": 1.4199999570846558,
-    "TowersBeforeUpgrades": 2,
+    "Types": [],
+    "UpgradeBias": 1.1399999856948853,
+    "TowersBeforeUpgrades": 1,
     "MineCoverBelow": 1.0,
     "MineOnBoss": false,
-    "FieldCoverBelow": 1.0,
+    "FieldCoverBelow": 1.2000000476837158,
     "HarvesterCover": 0.0,
     "HarvesterShare": 0.30000001192092896,
-    "RepairDroneWear": 9.0,
+    "RepairDroneWear": 0.25,
     "AttackDroneAfterTowers": 0,
     "GateUpgradeBias": 0.0,
     "AllowSell": true

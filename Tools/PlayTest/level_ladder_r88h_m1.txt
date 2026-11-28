@@ -1,0 +1,49 @@
+# The level ladder (Tools/PlayTest/pressure_r88h_m1_easy_records.txt, Tools/PlayTest/pressure_r88h_m1_medium_records.txt, Tools/PlayTest/pressure_r88h_m1_records.txt)
+
+Tilt 1 steps over a continent, slack 0.5, a step at most 1 (+1 with a new tower); one step is x1.125.
+
+## C1 Easy (target x1.66, rung sensible / skilled)
+
+| Level | New tower | Reads (continuous) | Gate reading | Aim | Off its aim, steps | Harder than the level before, steps | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing Site |  | sensible x2.17 | `3 3 3 3 3 1` x2.09 | x1.76 | +1.8 |  | first |
+| Glass Meadows | yes | skilled x1.73 | `3 3 3 1 0 0` x1.66 | x1.72 | +0.0 | +1.9 (most 2) | a step, by its new tower |
+| Shard Ridge | yes | skilled x1.93 | `3 3 3 3 0 1` x1.86 | x1.68 | +1.2 | +1.0 (most 2) | holds |
+| Fault Line |  | sensible x1.93 | `3 3 3 3 1 0` x1.86 | x1.64 | +1.4 | +0.0 (most 1) | holds |
+| Quartz Flats |  | sensible x2.17 | `3 3 3 3 3 1` x2.09 | x1.60 | +2.6 | -1.0 (most 1) | SOFTER than the level before |
+| Crysium Vein |  | sensible x1.60 | `3 3 2 0 0 0` x1.66 | x1.57 | +0.2 | +2.6 (most 1) | a STEEP step |
+
+## C1 Medium (target x1.18, rung sensible)
+
+| Level | New tower | Reads (continuous) | Gate reading | Aim | Off its aim, steps | Harder than the level before, steps | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing Site |  | sensible x0.98 | `3 1 0 0 0 0` x0.95 | x1.25 | -2.0 |  | first |
+| Glass Meadows | yes | sensible x1.48 | `3 3 3 3 3 0` x1.48 | x1.22 | +1.6 | -3.5 (most 2) | SOFTER than the level before |
+| Shard Ridge | yes | sensible x1.60 (bound) | `3 3 3 3 3 2` over x1.66 | x1.19 | +2.5 | -0.6 (most 2) | SOFTER than the level before |
+| Fault Line |  | sensible x1.06 | `3 2 1 0 0 0` x1.06 | x1.17 | -0.8 | +3.5 (most 1) | a STEEP step |
+| Quartz Flats |  | sensible x1.10 | `3 3 1 0 0 0` x1.06 | x1.14 | -0.3 | -0.3 (most 1) | holds |
+| Crysium Vein |  | sensible x1.60 (bound) | `3 3 3 3 3 2` over x1.66 | x1.11 | +3.1 | -3.2 (most 1) | SOFTER than the level before |
+
+## C1 Hard (target x0.95, rung sensible)
+
+| Level | New tower | Reads (continuous) | Gate reading | Aim | Off its aim, steps | Harder than the level before, steps | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing Site |  | sensible x0.75 | `2 0 1 0 0 0 0 0` x0.75 | x1.01 | -2.5 |  | first |
+| Glass Meadows | yes | sensible x1.27 | `3 3 3 3 3 2 0 0` x1.32 | x0.98 | +2.2 | -4.5 (most 2) | SOFTER than the level before |
+| Shard Ridge | yes | sensible x1.18 | `3 3 3 3 3 0 0 0` x1.18 | x0.96 | +1.8 | +0.6 (most 2) | holds |
+| Fault Line |  | sensible x1.02 | `3 2 2 3 1 0 0 0` x1.06 | x0.94 | +0.7 | +1.3 (most 1) | a STEEP step |
+| Quartz Flats |  | sensible x1.27 | `3 3 3 3 3 2 0 0` x1.32 | x0.92 | +2.8 | -1.9 (most 1) | SOFTER than the level before |
+| Crysium Vein |  | sensible x1.02 | `3 3 3 1 1 0 0 0` x0.95 | x0.90 | +1.1 | +1.9 (most 1) | a STEEP step |
+
+## C1 Psycho (target x0.95, rung skilled)
+
+| Level | New tower | Reads (continuous) | Gate reading | Aim | Off its aim, steps | Harder than the level before, steps | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing Site |  | skilled x1.06 | `3 3 3 2 1 0 0 0` x1.06 | x1.01 | +0.4 |  | first |
+| Glass Meadows | yes | skilled x0.88 | `3 3 1 0 0 0 0 0` x0.85 | x0.98 | -0.9 | +1.6 (most 2) | a step, by its new tower |
+| Shard Ridge | yes | skilled x1.48 | `3 3 3 3 3 3 3 0` x1.48 | x0.96 | +3.7 | -2.9 (most 2) | SOFTER than the level before |
+| Fault Line |  | skilled x1.32 | `3 3 3 3 3 3 0 0` x1.32 | x0.94 | +2.9 | +1.0 (most 1) | holds |
+| Quartz Flats |  | skilled x1.43 | `3 3 3 3 3 3 2 0` x1.48 | x0.92 | +3.8 | -0.6 (most 1) | SOFTER than the level before |
+| Crysium Vein |  | skilled x1.66 (bound) | `3 3 3 3 3 3 3 3` over x1.66 | x0.90 | +5.3 | -1.3 (most 1) | SOFTER than the level before |
+
+Ladder: 13 place(s) where it does not hold.

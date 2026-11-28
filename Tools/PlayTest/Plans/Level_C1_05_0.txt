@@ -1,134 +1,150 @@
-Quartz Flats (Level_C1_05) on Easy: strategy search, 1500 strategies sampled, 476 hold on paper, base 700, cap 1.04. calibration 2026-11-21 17:22 (factors of 2026-11-15 21:53 kept), seeds 1,2,3, step 0.2, inputs bf7cb1cd (current)
+Quartz Flats (Level_C1_05) on Easy: strategy search, 1500 strategies sampled, 712 hold on paper, base 700, cap 1.04. calibration 2026-11-24 10:19 (factors of 2026-11-15 21:53 kept), seeds 1,2,3, step 0.2, inputs 875dddb5 (STALE, data now edaedccd)
 A strategy is a way of playing, not a timeline: which spots each tower takes first, which tower answers which threat, when an upgrade beats a
 new gun, when mines, the slow field and the drones come in. The adaptive bot plays it wave by wave; on paper the same rules give the build
 order shown. The paper verdict is a pre-screen (the siege model); the replay over the seeds is the judge. Cells are (x,y) on the level grid.
 
 Best spots per tower (first is best):
-  Gun Turret     (7,11) cover 12.0 gate; (7,13) cover 12.0 gate; (3,15) cover 11.0; (3,16) cover 11.0; (7,10) cover 12.0 gate; (6,11) cover 8.0 gate;
-  Cannon         (3,11) cover 7.0 gate; (3,15) cover 11.0; (3,16) cover 11.0; (7,11) cover 12.0 gate; (6,11) cover 8.0 gate; (3,10) cover 7.0 gate;
-  Laser Turret   (6,12) cover 12.0 gate; (6,13) cover 12.0 gate; (6,14) cover 12.0 gate; (2,15) cover 12.0; (3,15) cover 12.0; (6,11) cover 12.0 gate;
-  Flak Turret    (34,3) cover 14.0/9.0 air door; (34,4) cover 15.0/9.0 air door; (33,3) cover 14.0/8.5 air door; (35,3) cover 10.0/8.5 air door; (32,3) cover 14.0/8.0 air door; (33,4) cover 15.0/8.0 air door;
+  Gun Turret     (7,7) cover 16.0; (8,7) cover 16.0; (8,6) cover 15.0; (14,16) cover 12.0 gate; (13,15) cover 11.0 gate; (15,16) cover 11.0 gate;
+  Cannon         (14,16) cover 12.0 gate; (7,7) cover 16.0; (8,6) cover 15.0; (8,7) cover 16.0; (15,16) cover 11.0 gate; (15,15) cover 11.0 gate;
+  Laser Turret   (13,15) cover 16.0 gate; (7,7) cover 18.0; (8,7) cover 18.0; (13,16) cover 15.0 gate; (14,16) cover 15.0 gate; (7,8) cover 17.0;
+  Flak Turret    (34,3) cover 14.0/9.5 air door; (33,3) cover 14.0/9.0 air door; (34,4) cover 15.0/9.0 air door; (33,4) cover 15.0/8.5 air door; (35,3) cover 10.0/8.5 air door; (35,4) cover 10.0/8.5 air door;
 
 Obvious plans on paper:
-  mono PulseRifle    falls w9, margin 0.15 (leaks from wave 9)
-  mono Cannon        falls w9, margin 0.00 (leaks from wave 9)
-  mono Laser         falls w9, margin 0.00 (leaks from wave 9)
-  naive              falls w9, margin 0.49 (leaks from wave 9)
+  mono PulseRifle    falls w10, margin 0.11 (leaks from wave 9)
+  mono Cannon        falls w10, margin 0.00 (leaks from wave 10)
+  mono Laser         falls w10, margin 0.00 (leaks from wave 9)
+  naive              falls w10, margin 0.41 (leaks from wave 10)
 
-The creative reference on paper: falls w17, margin 1.08
-  from wave  1: build Cannon at (3,11); build Flak Turret at (34,3)
-  from wave  4: build Gun Turret at (7,11)
-  from wave  8: upgrade the tower at (7,11); upgrade the tower at (34,3)
-  from wave 10: upgrade the tower at (7,11)
-  from wave 12: upgrade the tower at (34,3)
-  from wave 13: build Cannon at (3,15)
-  from wave 14: build Cannon at (3,16)
-  from wave 15: repair the gates when they would fall or it is cheaper than a gun; buy the RepairDrone
-  from wave 16: repair the gates when they would fall or it is cheaper than a gun; build Gun Turret at (7,13); upgrade the tower at (7,13); upgrade the tower at (7,13); build Gun Turret at (7,10)
-  from wave 17: repair the gates when they would fall or it is cheaper than a gun; upgrade the tower at (7,13); upgrade the tower at (7,13); build Gun Turret at (7,10)
+The creative reference on paper: falls w17, margin 1.16
+  from wave  1: build Cannon at (14,16); build Gun Turret at (7,7); upgrade the tower at (7,7)
+  from wave  8: build Flak Turret at (34,3)
+  from wave  9: upgrade the tower at (14,16)
+  from wave 12: build Cannon at (8,6)
+  from wave 13: build Flak Turret at (33,3)
+  from wave 14: upgrade the tower at (7,7)
+  from wave 16: upgrade the tower at (14,16); build Cannon at (8,7)
+  from wave 17: build Cannon at (15,16)
 
 Distinct winning strategies (24; different spots, mixes or timing):
 
-Level_C1_05_0_strategy1: 3* base 700, margin 1.00, mean cover 2.20, coins left 186, gate repairs 1 (103 coins)
-  Towers per threat: swarm: whatever the ledger rates best; pack: Laser Turret; plated: Cannon; air: Gun Turret; boss: Laser Turret.
-  Gun Turret spots, best first: (7,11) (7,13) (3,15).
-  Cannon spots, best first: (3,11) (3,15) (7,11).
-  Laser Turret spots, best first: (6,12) (6,13) (6,14).
-  Flak Turret spots, best first: (34,3) (34,4) (33,3).
-  Upgrades: 1 guns down first, then an upgrade is worth 1.44x its value per coin against a new gun.
-  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.00).
-  Slow field: when the guns would not hold the wave (cover under 1.20) or the slow pays by the damage rule.
-  Harvester: never.
-  Repair drone: never.
-  Attack drone: once 6 guns stand.
-  Gate upgrades: the defence gate's gun and health, weighed at 1.20x against a tower step.
-  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
-  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
-  Selling: never.
-  The build order the paper took:
-  from wave  1: build Cannon at (3,11); build Flak Turret at (34,3)
-  from wave  4: build Gun Turret at (7,11)
-  from wave  6: upgrade the tower at (7,11)
-  from wave  8: upgrade the defence gate
-  from wave 11: upgrade the tower at (7,11)
-  from wave 12: upgrade the tower at (34,3)
-  from wave 13: upgrade the tower at (34,3)
-  from wave 14: build Cannon at (3,15)
-  from wave 15: build Cannon at (26,17)
-  from wave 16: repair the gates when they would fall or it is cheaper than a gun; upgrade the tower at (26,17)
-  from wave 17: repair the gates when they would fall or it is cheaper than a gun; upgrade the defence gate
-  waves: w1 0.22  w2 0.22  w3 0.39  w4 0.18  w5 0.54  w6 0.45  w7 0.57  w8 0.44  w9 0.50  w10 0.68  w11 0.47  w12 1.04  w13 0.38  w14 0.79  w15 0.59  w16 0.73  w17B 0.87  
-
-Level_C1_05_0_strategy2: 3* base 700, margin 1.17, mean cover 2.22, coins left 104, gate repairs 2 (28 coins)
-  Towers per threat: swarm: whatever the ledger rates best; pack: whatever the ledger rates best; plated: Laser Turret; air: Laser Turret; boss: Cannon.
-  Gun Turret spots, best first: (7,11) (7,13) (3,15).
-  Cannon spots, best first: (3,11) (3,16) (7,11).
-  Laser Turret spots, best first: (6,12) (6,13) (6,14).
-  Flak Turret spots, best first: (33,4) (34,3) (34,4).
-  Upgrades: 3 guns down first, then an upgrade is worth 0.72x its value per coin against a new gun.
-  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.00).
-  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
-  Harvester: never.
-  Repair drone: once a gun or gate has lost 10 % of its health.
-  Attack drone: once 12 guns stand.
-  Gate upgrades: never.
-  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
-  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
-  Selling: never.
-  The build order the paper took:
-  from wave  1: build Cannon at (3,11); build Flak Turret at (33,4)
-  from wave  4: build Gun Turret at (7,11)
-  from wave  6: upgrade the tower at (7,11)
-  from wave  8: upgrade the tower at (33,4)
-  from wave  9: build Gun Turret at (7,13)
-  from wave 11: upgrade the tower at (7,11)
-  from wave 12: build Cannon at (3,16)
-  from wave 13: build Cannon at (6,11)
-  from wave 15: repair the gates when they would fall or it is cheaper than a gun; build Cannon at (3,15)
-  from wave 16: repair the gates when they would fall or it is cheaper than a gun; build Cannon at (26,17); upgrade the tower at (7,13)
-  from wave 17: upgrade the tower at (7,13)
-  waves: w1 0.22  w2 0.22  w3 0.39  w4 0.18  w5 0.54  w6 0.45  w7 0.57  w8 0.49  w9 0.40  w10 0.65  w11 0.48  w12 0.89  w13 0.59  w14 0.75  w15 0.54  w16 0.60  w17B 0.67  
-
-Level_C1_05_0_strategy3: 3* base 700, margin 1.09, mean cover 2.28, coins left 87, gate repairs 0 (0 coins)
-  Towers per threat: swarm: whatever the ledger rates best; pack: whatever the ledger rates best; plated: Cannon; air: whatever the ledger rates best; boss: Cannon.
-  Gun Turret spots, best first: (7,13) (3,15) (3,16).
-  Cannon spots, best first: (6,11) (3,11) (3,15).
-  Laser Turret spots, best first: (6,12) (6,13) (6,14).
-  Flak Turret spots, best first: (33,4) (33,3) (35,3).
-  Upgrades: 3 guns down first, then an upgrade is worth 1.34x its value per coin against a new gun.
+Level_C1_05_0_strategy1: 3* base 700, margin 1.06, mean cover 1.95, coins left 94, gate repairs 0 (0 coins)
+  Towers per threat: swarm: Cannon; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: Cannon; boss: whatever the ledger rates best.
+  Gun Turret spots, best first: (7,7) (8,7) (8,6).
+  Cannon spots, best first: (7,7) (14,16) (8,7).
+  Laser Turret spots, best first: (13,15) (7,7) (8,7).
+  Flak Turret spots, best first: (34,3) (33,4) (34,4).
+  Upgrades: 1 guns down first, then an upgrade is worth 0.91x its value per coin against a new gun.
   Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.30).
   Slow field: never.
-  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.50.
-  Repair drone: once a gun or gate has lost 5 % of its health.
-  Attack drone: once 8 guns stand.
+  Harvester: in the first 50 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 50 % of its health.
+  Attack drone: once 6 guns stand.
   Gate upgrades: never.
   Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
   Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
   Selling: never.
   The build order the paper took:
-  from wave  1: build Cannon at (6,11); build Flak Turret at (33,4)
-  from wave  4: build Gun Turret at (7,13)
-  from wave  6: upgrade the tower at (7,13)
-  from wave  8: upgrade the tower at (33,4)
-  from wave 10: upgrade the tower at (7,13)
-  from wave 12: upgrade the tower at (33,4)
-  from wave 13: build Cannon at (3,11)
-  from wave 14: build Cannon at (3,15)
-  from wave 15: build Cannon at (3,16)
-  from wave 16: build Cannon at (26,17)
-  from wave 17: upgrade the tower at (26,17)
-  waves: w1 0.22  w2 0.22  w3 0.39  w4 0.18  w5 0.54  w6 0.45  w7 0.57  w8 0.49  w9 0.43  w10 0.59  w11 0.55  w12 0.96  w13 0.34  w14 0.70  w15 0.58  w16 0.58  w17B 0.68  
+  from wave  1: build Cannon at (7,7); build Gun Turret at (8,7); upgrade the tower at (8,7)
+  from wave  8: build Flak Turret at (34,3)
+  from wave  9: build Cannon at (14,16)
+  from wave 12: build Flak Turret at (33,4)
+  from wave 13: build Cannon at (8,6)
+  from wave 14: upgrade the tower at (8,7)
+  from wave 16: buy the AttackDrone; build Cannon at (20,6)
+  waves: w1 0.17  w2 0.16  w3 0.29  w4 0.18  w5 0.61  w6 0.63  w7 0.70  w8 0.58  w9 0.95  w10 0.70  w11 0.82  w12 0.98  w13 0.86  w14 0.62  w15 0.77  w16 0.73  w17B 0.88  
 
-Level_C1_05_0_strategy4: 3* base 700, margin 0.86, mean cover 1.97, coins left 162, gate repairs 0 (0 coins)
+Level_C1_05_0_strategy2: 3* base 700, margin 1.06, mean cover 1.94, coins left 94, gate repairs 0 (0 coins)
+  Towers per threat: swarm: Cannon; pack: Laser Turret; plated: whatever the ledger rates best; air: whatever the ledger rates best; boss: Cannon.
+  Gun Turret spots, best first: (8,6) (7,7) (14,16).
+  Cannon spots, best first: (8,7) (8,6) (14,16).
+  Laser Turret spots, best first: (7,8) (13,15) (7,7).
+  Flak Turret spots, best first: (34,3) (33,3) (34,4).
+  Upgrades: 1 guns down first, then an upgrade is worth 0.97x its value per coin against a new gun.
+  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.00).
+  Slow field: when the guns would not hold the wave (cover under 1.20) or the slow pays by the damage rule.
+  Harvester: in the first 50 % of the level, once the guns hold the waves at hand with cover 1.00.
+  Repair drone: once a gun or gate has lost 50 % of its health.
+  Attack drone: once 6 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (8,7); build Gun Turret at (8,6); upgrade the tower at (8,6)
+  from wave  8: build Flak Turret at (34,3)
+  from wave  9: build Cannon at (14,16)
+  from wave 12: build Flak Turret at (33,3)
+  from wave 13: build Cannon at (7,7)
+  from wave 14: upgrade the tower at (8,6)
+  from wave 16: buy the AttackDrone; build Cannon at (20,6)
+  waves: w1 0.17  w2 0.16  w3 0.29  w4 0.18  w5 0.61  w6 0.64  w7 0.70  w8 0.58  w9 0.95  w10 0.70  w11 0.83  w12 0.98  w13 0.86  w14 0.62  w15 0.77  w16 0.73  w17B 0.89  
+
+Level_C1_05_0_strategy3: 3* base 700, margin 1.05, mean cover 1.82, coins left 94, gate repairs 0 (0 coins)
+  Towers per threat: swarm: Cannon; pack: whatever the ledger rates best; plated: Laser Turret; air: Gun Turret; boss: Cannon.
+  Gun Turret spots, best first: (7,7) (8,6) (8,7).
+  Cannon spots, best first: (7,7) (14,16) (8,6).
+  Laser Turret spots, best first: (13,15) (7,7) (8,7).
+  Flak Turret spots, best first: (34,3) (33,3) (34,4).
+  Upgrades: 4 guns down first, then an upgrade is worth 1.46x its value per coin against a new gun.
+  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.30).
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: never.
+  Repair drone: once a gun or gate has lost 25 % of its health.
+  Attack drone: once 8 guns stand.
+  Gate upgrades: the defence gate's gun and health, weighed at 0.80x against a tower step.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (7,7)
+  from wave  3: build Flak Turret at (34,3)
+  from wave  5: build Gun Turret at (8,6)
+  from wave  9: build Cannon at (14,16)
+  from wave 12: build Flak Turret at (33,3); upgrade the defence gate
+  from wave 13: upgrade the tower at (8,6)
+  from wave 14: upgrade the tower at (8,6)
+  from wave 15: upgrade the tower at (7,7)
+  from wave 16: upgrade the tower at (14,16); build Cannon at (20,6)
+  waves: w1 0.24  w2 0.24  w3 0.43  w4 0.26  w5 0.67  w6 0.71  w7 0.84  w8 0.66  w9 0.99  w10 0.74  w11 0.96  w12 0.99  w13 0.97  w14 0.62  w15 0.71  w16 0.67  w17B 0.82  
+
+Level_C1_05_0_strategy4: 3* base 700, margin 0.99, mean cover 1.98, coins left 64, gate repairs 1 (60 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: Gun Turret; plated: Gun Turret; air: whatever the ledger rates best; boss: whatever the ledger rates best.
+  Gun Turret spots, best first: (8,7) (14,16) (13,15).
+  Cannon spots, best first: (8,7) (14,16) (7,7).
+  Laser Turret spots, best first: (13,15) (7,7) (13,16).
+  Flak Turret spots, best first: (34,4) (34,3) (33,3).
+  Upgrades: 2 guns down first, then an upgrade is worth 0.88x its value per coin against a new gun.
+  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.30).
+  Slow field: when the guns would not hold the wave (cover under 1.20) or the slow pays by the damage rule.
+  Harvester: never.
+  Repair drone: once a gun or gate has lost 10 % of its health.
+  Attack drone: once 6 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (8,7); build Gun Turret at (14,16); build Gun Turret at (13,15)
+  from wave  8: build Flak Turret at (34,4)
+  from wave  9: upgrade the tower at (8,7)
+  from wave 12: build Flak Turret at (34,3); build Gun Turret at (7,7)
+  from wave 13: build Gun Turret at (20,6)
+  from wave 14: build Gun Turret at (8,6)
+  from wave 15: upgrade the tower at (34,4)
+  from wave 16: buy the AttackDrone
+  from wave 17: repair the gates when they would fall or it is cheaper than a gun; buy the RepairDrone
+  waves: w1 0.14  w2 0.14  w3 0.24  w4 0.15  w5 0.55  w6 0.59  w7 0.62  w8 0.54  w9 1.01  w10 0.68  w11 0.78  w12 1.00  w13 1.00  w14 0.61  w15 0.82  w16 0.94  w17B 1.01  
+
+Level_C1_05_0_strategy5: 3* base 700, margin 0.93, mean cover 1.83, coins left 98, gate repairs 1 (129 coins)
   Towers per threat: swarm: whatever the ledger rates best; pack: Laser Turret; plated: whatever the ledger rates best; air: whatever the ledger rates best; boss: Cannon.
-  Gun Turret spots, best first: (3,15) (7,11) (7,13).
-  Cannon spots, best first: (3,16) (3,15) (3,11).
-  Laser Turret spots, best first: (6,12) (6,13) (6,14).
-  Flak Turret spots, best first: (34,3) (34,4) (33,3).
-  Upgrades: 4 guns down first, then an upgrade is worth 0.60x its value per coin against a new gun.
+  Gun Turret spots, best first: (8,6) (7,7) (8,7).
+  Cannon spots, best first: (8,6) (7,7) (14,16).
+  Laser Turret spots, best first: (13,15) (7,7) (8,7).
+  Flak Turret spots, best first: (34,3) (33,3) (34,4).
+  Upgrades: 1 guns down first, then an upgrade is worth 0.60x its value per coin against a new gun.
   Mines: before every boss wave, never for crowds.
   Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
-  Harvester: in the first 30 % of the level, once the guns hold the waves at hand with cover 1.50.
+  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.20.
   Repair drone: once a gun or gate has lost 50 % of its health.
   Attack drone: once 12 guns stand.
   Gate upgrades: the defence gate's gun and health, weighed at 0.80x against a tower step.
@@ -136,44 +152,11 @@ Level_C1_05_0_strategy4: 3* base 700, margin 0.86, mean cover 1.97, coins left 1
   Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
   Selling: never.
   The build order the paper took:
-  from wave  1: build Cannon at (3,16); build Flak Turret at (34,3)
-  from wave  4: build Gun Turret at (3,15)
-  from wave  7: build Gun Turret at (7,11)
-  from wave  9: upgrade the defence gate
-  from wave 11: build Flak Turret at (34,4)
-  from wave 12: build Gun Turret at (7,13)
-  from wave 13: build Cannon at (3,11)
-  from wave 15: build Cannon at (26,17); upgrade the tower at (34,4)
-  from wave 16: upgrade the tower at (34,4)
-  from wave 17: repair the gates when they would fall or it is cheaper than a gun; upgrade the tower at (7,11); upgrade the tower at (7,11); upgrade the tower at (7,13)
-  waves: w1 0.23  w2 0.23  w3 0.42  w4 0.21  w5 0.68  w6 0.61  w7 0.65  w8 0.56  w9 0.51  w10 0.76  w11 0.65  w12 1.21  w13 0.55  w14 0.96  w15 0.67  w16 0.69  w17B 0.85  
-
-Level_C1_05_0_strategy5: 3* base 700, margin 1.22, mean cover 2.20, coins left 57, gate repairs 0 (0 coins)
-  Towers per threat: swarm: whatever the ledger rates best; pack: Cannon; plated: Cannon; air: Cannon; boss: Gun Turret.
-  Gun Turret spots, best first: (7,11) (7,13) (3,15).
-  Cannon spots, best first: (7,11) (3,11) (3,16).
-  Laser Turret spots, best first: (6,13) (2,15) (6,12).
-  Flak Turret spots, best first: (34,3) (34,4) (33,3).
-  Upgrades: 4 guns down first, then an upgrade is worth 1.08x its value per coin against a new gun.
-  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.30).
-  Slow field: never.
-  Harvester: in the first 30 % of the level, once the guns hold the waves at hand with cover 1.50.
-  Repair drone: once a gun or gate has lost 25 % of its health.
-  Attack drone: once 8 guns stand.
-  Gate upgrades: never.
-  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
-  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
-  Selling: never.
-  The build order the paper took:
-  from wave  1: build Cannon at (7,11); build Flak Turret at (34,3)
-  from wave  4: build Gun Turret at (7,13)
-  from wave  7: build Gun Turret at (3,15)
-  from wave  8: upgrade the tower at (34,3)
-  from wave  9: upgrade the tower at (7,13)
-  from wave 11: upgrade the tower at (7,13)
-  from wave 12: build Cannon at (3,11)
-  from wave 13: build Cannon at (3,16)
-  from wave 15: build Cannon at (6,11)
-  from wave 16: build Cannon at (26,17)
-  from wave 17: buy the AttackDrone
-  waves: w1 0.22  w2 0.22  w3 0.38  w4 0.18  w5 0.52  w6 0.51  w7 0.61  w8 0.51  w9 0.41  w10 0.66  w11 0.49  w12 0.86  w13 0.55  w14 0.75  w15 0.53  w16 0.61  w17B 0.71  
+  from wave  1: build Cannon at (8,6); upgrade the defence gate
+  from wave  8: build Flak Turret at (34,3)
+  from wave  9: build Cannon at (7,7)
+  from wave 12: build Cannon at (14,16)
+  from wave 13: build Flak Turret at (33,3)
+  from wave 15: repair the gates when they would fall or it is cheaper than a gun
+  from wave 16: build Cannon at (8,7); build Cannon at (20,6)
+  waves: w1 0.19  w2 0.18  w3 0.32  w4 0.20  w5 0.65  w6 0.69  w7 0.80  w8 0.64  w9 1.12  w10 0.84  w11 0.97  w12 0.92  w13 0.89  w14 0.64  w15 1.06  w16 0.71  w17B 0.99  

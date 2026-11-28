@@ -9,7 +9,7 @@ namespace Game.Levels
     /// <summary>
     /// The validator of a level's own surprises (round 81, <see cref="SurpriseSpec"/>) against the level they are written
     /// for: every entry names a creature, a number of at least one and a spawn point that exists, has the surprise role
-    /// (<see cref="SpawnRole"/>) and can send that creature (a nest of its element, a ground path for a walker). Any
+    /// (<see cref="SpawnRole"/>) and can send that creature (a nest of its element, or any nest for a walker without an element; a ground path for a walker). Any
     /// combination of surprise points in one wave is fine. That a nest leaves its walkers a real walk to the base is the
     /// level validator's own check on every nest. The solve stage and the tests run it.
     /// </summary>
@@ -80,7 +80,7 @@ namespace Game.Levels
             {
                 errors.Add($"{where}: nest {entry.Point} is a main nest; a surprise comes out of a surprise point.");
             }
-            else if (enemy.Element == Element.None || level.Nests[entry.Point - 1].Element != enemy.Element)
+            else if (!NestAssignment.MaySend(level.Nests[entry.Point - 1].Element, enemy))
             {
                 errors.Add($"{where}: {entry.Enemy} cannot come out of the {level.Nests[entry.Point - 1].Element} nest {entry.Point}.");
             }

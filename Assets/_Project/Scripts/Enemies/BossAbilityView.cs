@@ -9,6 +9,10 @@ namespace Game.Enemies
     /// <summary>
     /// Shows what a boss's powers do: a thick glowing beam with a burning tip while the laser sweeps, an expanding
     /// ring and sparks for a pulse, a burst of spores when minions are released. Reads <see cref="BossAbilities"/> only.
+    /// Round 88r: a power that hurts what the colony built is drawn in the boss's strike colour and theme, never in
+    /// the power's own colour (a Core Wisp's arcs were the colony's blue-white), and it is told on its target with the
+    /// fanged mark of a braced blow: under every gun a volley flies at, under the thing a beam burns or is about to,
+    /// and round the boss itself while a pulse builds.
     /// </summary>
     [RequireComponent(typeof(BossAbilities))]
     public sealed class BossAbilityView : MonoBehaviour
@@ -48,7 +52,7 @@ namespace Game.Enemies
         private const int VolleyBolts = 6;
         // A volley must read from the play camera: bolts twice the size of a creature's spit, lobbed high, with a flare
         // of sparks where they leave the boss (round 88c, Remco could not see what hurt his towers).
-        private const float VolleyBoltSize = 2.6f;
+        private const float VolleyBoltSize = 2.2f;
         // The bolt rises this share of the way it has to go, within these bounds: a lob that still reads as "from the boss to that gun".
         private const float VolleyArcShare = 0.2f;
         private const float VolleyArcLeast = 0.4f;
@@ -56,7 +60,18 @@ namespace Game.Enemies
         private const float VolleyTargetHeight = 0.5f;
         private const int VolleyLaunchSparks = 24;
         private const int RegrowSparks = 40;
+        private const float RegrowRingShare = 1.6f;
         private const float WardRingRadius = 2.6f;
+        // Round 88r: the marks of a boss are larger than a walker's, as in EnemyBraceView.
+        private const float BossMark = 1.6f;
+        private const float BossBurst = 1.8f;
+        private const float PulseBurst = 1.5f;
+        // A pulse is told this many seconds before it goes off: the ring of its reach lies round the boss and brightens.
+        private const float PulseLeadSeconds = 1.2f;
+        private const float BeamMarkRadius = 0.9f;
+        private const float AimedStrength = 0.4f;
+        private const float MarkMatchSqr = 0.01f;
+        private const float PulseBurstHeight = 0.3f;
 
         private BossAbilities _abilities;
         private Enemy _enemy;
@@ -81,7 +96,13 @@ namespace Game.Enemies
         private bool _emitterSearched;
         private ParticleSystem _spores;
         private EnemyBoltView[] _bolts;
+        private StrikeMarkView[] _marks;
+        private StrikeImpactView[] _impacts;
+        private StrikeMarkView _beamMark;
+        private StrikeMarkView _zone;
+        private PlateRegrowthView _regrowth;
         private int _nextBolt;
+        private int _nextImpact;
 
         private void Awake()
         {
@@ -96,8 +117,9 @@ namespace Game.Enemies
             _abilities.Pulsed += OnPulsed;
             _abilities.MinionsReleased += OnMinionsReleased;
             _abilities.Volleyed += OnVolleyed;
+            _abilities.VolleyLanded += OnVolleyLanded;
             _abilities.Rallied += OnRallied;
-            _abilities.Regrown += OnRegrown;
+            _abilities.Regrown += OnPlateRegrown;
             _abilities.Warded += OnWarded;
             _beam = _attachments.Track(Line("BossBeam", BeamWidth));
             _beamGlow = _attachments.Track(Line("BossBeamGlow", BeamGlowWidth));
@@ -116,8 +138,9 @@ namespace Game.Enemies
                 _abilities.Pulsed -= OnPulsed;
                 _abilities.MinionsReleased -= OnMinionsReleased;
                 _abilities.Volleyed -= OnVolleyed;
+                _abilities.VolleyLanded -= OnVolleyLanded;
                 _abilities.Rallied -= OnRallied;
-                _abilities.Regrown -= OnRegrown;
+                _abilities.Regrown -= OnPlateRegrown;
                 _abilities.Warded -= OnWarded;
             }
 
@@ -149,7 +172,7 @@ namespace Game.Enemies
             bool laser = _abilities.LaserActive;
             if (laser)
             {
-                Color color = _abilities.LaserColor;
+                Color color = StrikeColour;
                 // A white-hot core inside the wide soft halo; both lines wear the beam profile, so the beam has no hard edge.
                 Color core = Color.Lerp(color, Color.white, BeamCoreWhiteness);
                 _beam.startColor = core;
@@ -193,6 +216,8 @@ namespace Game.Enemies
 
             }
 
+            MarkBeam(laser);
+            MarkPulse();
             if (_ringAge < RingSeconds)
             {
                 _ringAge += Time.deltaTime;
@@ -204,7 +229,88 @@ namespace Game.Enemies
             }
         }
 
+        // The colour and the theme of every power that hurts what the colony built: the boss's own strike look.
+        private Color StrikeColour => _enemy.Definition.StrikeColor;
+
+        // Under the thing the beam burns, and before that under the one the body has turned to.
+        private void MarkBeam(bool burning)
+        {
+            Vector3 point = _abilities.LaserEnd;
+            bool aimed = burning || (_view != null && _view.IsAimingAt(out point));
+            if (!aimed)
+            {
+                return;
+            }
+
+            _beamMark ??= Mark();
+            _beamMark.Hold(Ground(point), BeamMarkRadius, burning ? 1f : AimedStrength, StrikeColour);
+        }
+
+        // The reach of a pulse lies round the boss while it builds, so the guns inside it are seen to be in for it.
+        private void MarkPulse()
+        {
+            float due = _abilities.SecondsUntil(BossAbilityKind.Pulse);
+            if (due > PulseLeadSeconds || !_enemy.IsAlive || _abilities.WardActive)
+            {
+                return;
+            }
+
+            float radius = PulseRadius();
+            if (radius <= 0f)
+            {
+                return;
+            }
+
+            _zone ??= Mark();
+            _zone.Hold(Ground(_enemy.Position), radius, 1f - Mathf.Clamp01(due / PulseLeadSeconds), StrikeColour);
+        }
+
+        private float PulseRadius()
+        {
+            BossAbilityDefinition[] powers = _enemy.Definition.Abilities;
+            for (int i = 0; i < powers.Length; i++)
+            {
+                if (powers[i].Kind == BossAbilityKind.Pulse)
+                {
+                    return powers[i].Radius;
+                }
+            }
+
+            return 0f;
+        }
+
+        private static Vector3 Ground(Vector3 point) => new Vector3(point.x, 0f, point.z);
+
+        private StrikeMarkView Mark()
+        {
+            StrikeMarkView mark = StrikeMarkView.Create(transform.parent, StrikeLook.For(_enemy.Definition.StrikeTheme).Edge);
+            _attachments.Track(mark.gameObject);
+            return mark;
+        }
+
+        private StrikeImpactView Impact()
+        {
+            StrikeImpactView impact = StrikeImpactView.Create(transform.parent, _enemy.Definition.StrikeTheme, StrikeColour);
+            _attachments.Track(impact.gameObject);
+            return impact;
+        }
+
+        // A pulse that hurts: the ring and the sparks in the strike colour, the mark of its reach snaps open, and the
+        // ground under the boss shows what the blast was made of.
         private void OnPulsed(Vector3 centre, float radius, Color color)
+        {
+            Ring(centre, radius, StrikeColour);
+            if (_zone != null)
+            {
+                _zone.Land();
+            }
+
+            _impacts ??= new StrikeImpactView[VolleyBolts];
+            _impacts[0] ??= Impact();
+            _impacts[0].Burst(new Vector3(centre.x, RingHeight + PulseBurstHeight, centre.z), 0f, PulseBurst);
+        }
+
+        private void Ring(Vector3 centre, float radius, Color color)
         {
             _ringAge = 0f;
             _ringRadius = radius;
@@ -231,38 +337,69 @@ namespace Game.Enemies
             _spores.Emit(SporeBurst);
         }
 
-        // Every bolt of a volley flies from the boss to its own target; the bolts are made on the first volley.
+        // Every bolt of a volley flies from the boss to its own target, in the boss's strike theme, and the mark of a
+        // blow closes on each target while its bolt is in the air. The bolts and marks are made on the first volley.
         private void OnVolleyed(Vector3 origin, IReadOnlyList<Vector3> targets, Color color, float flightSeconds)
         {
+            Color strike = StrikeColour;
             if (_bolts == null)
             {
                 _bolts = new EnemyBoltView[VolleyBolts];
+                _marks = new StrikeMarkView[VolleyBolts];
                 for (int i = 0; i < VolleyBolts; i++)
                 {
-                    _bolts[i] = _attachments.Track(EnemyBoltView.Create(transform.parent, color));
+                    _bolts[i] = _attachments.Track(EnemyBoltView.Create(transform.parent, strike, _enemy.Definition.StrikeTheme));
+                    _marks[i] = Mark();
                 }
             }
 
             Vector3 from = BeamOrigin(origin);
             _sparks.transform.position = from;
             ParticleSystem.MainModule main = _sparks.main;
-            Color glow = color * 2f;
+            Color glow = strike * 2f;
             glow.a = 1f;
             main.startColor = glow;
             _sparks.Emit(VolleyLaunchSparks);
             for (int i = 0; i < targets.Count; i++)
             {
                 EnemyBoltView bolt = _bolts[_nextBolt];
+                _marks[_nextBolt].Begin(targets[i], flightSeconds, BossMark, strike);
                 _nextBolt = (_nextBolt + 1) % _bolts.Length;
                 Vector3 to = targets[i] + Vector3.up * VolleyTargetHeight;
                 bolt.Lob(from, to, VolleyBoltSize, flightSeconds, Mathf.Clamp(Vector3.Distance(from, to) * VolleyArcShare, VolleyArcLeast, VolleyArcMost));
+                // Round 88t: an arc stays rooted in the boss as it moves on (the bone or orb it left, else the body).
+                bolt.Follow(ShotSource());
             }
+        }
+
+        // A bolt of the volley has landed and dealt its damage: its mark snaps open and the gun shows what hit it.
+        private void OnVolleyLanded(Vector3 point, Color color)
+        {
+            if (_marks == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _marks.Length; i++)
+            {
+                if (_marks[i].IsClosing && (_marks[i].Ground - point).sqrMagnitude <= MarkMatchSqr)
+                {
+                    _marks[i].Land();
+                    break;
+                }
+            }
+
+            _impacts ??= new StrikeImpactView[VolleyBolts];
+            // Slot zero is the pulse's own, so a volley and a pulse in the same breath never share a burst.
+            _nextImpact = _nextImpact % (VolleyBolts - 1) + 1;
+            _impacts[_nextImpact] ??= Impact();
+            _impacts[_nextImpact].Burst(point + Vector3.up * VolleyTargetHeight, point.y, BossBurst);
         }
 
         // A rally is a pulse that hurts nothing: the ring runs out wide and spores rise, in the call's colour.
         private void OnRallied(Vector3 centre, Color color)
         {
-            OnPulsed(centre, 6f, color);
+            Ring(centre, 6f, color);
             OnMinionsReleased(centre, color);
         }
 
@@ -271,13 +408,27 @@ namespace Game.Enemies
         {
             if (up)
             {
-                OnPulsed(_enemy.Position, WardRingRadius, color);
+                Ring(_enemy.Position, WardRingRadius, color);
             }
 
             OnRegrown(color);
         }
 
-        // Regrowing armour shimmers: a burst of sparks that hang around the body.
+        // Regrowing armour: a crown of crystal plates closes onto the body, a ring runs out from it, and a burst of
+        // sparks hangs around it. A ward shares the sparks and has its own ring, so only a real regrowth raises the crown.
+        private void OnPlateRegrown(Color color)
+        {
+            if (_regrowth == null)
+            {
+                _regrowth = PlateRegrowthView.Create(transform.parent, transform, _enemy.Definition.BodyHalfWidth);
+                _attachments.Track(_regrowth.gameObject);
+            }
+
+            _regrowth.Show(color);
+            Ring(_enemy.Position, _enemy.Definition.BodyHalfWidth * RegrowRingShare, color);
+            OnRegrown(color);
+        }
+
         private void OnRegrown(Color color)
         {
             _sparks.transform.position = transform.position + Vector3.up * 0.6f;
@@ -350,6 +501,17 @@ namespace Game.Enemies
             }
 
             return Emitter() != null ? _emitter.position : fallback;
+        }
+
+        // The transform a shot leaves from, for what must stay tied to it: BeamOrigin's own choice, as a transform.
+        private Transform ShotSource()
+        {
+            if (_socket != null)
+            {
+                return _socket;
+            }
+
+            return Emitter() != null ? _emitter : transform;
         }
 
         // A procedural model names the part the beam leaves from; it is built after the first Initialize, so look it up late.

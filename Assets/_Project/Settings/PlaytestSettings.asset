@@ -15,3 +15,4 @@ MonoBehaviour:
   _unlockAllWeapons: 0
   _infiniteMoney: 0
   _developerMode: 1
+  _openAllLevels: 1

@@ -119,7 +119,7 @@ namespace Game.Levels
             {
                 GridMap grid = _level.Grid;
                 Vector2Int cell = grid.WorldToCell(position);
-                if (_level.Road.IsRoad(cell) || _level.Terrain.IsLiquid(cell))
+                if (_level.Road.IsRoad(cell) || _level.ViewTerrain.IsLiquid(cell))
                 {
                     return false;
                 }

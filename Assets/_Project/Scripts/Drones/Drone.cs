@@ -33,7 +33,9 @@ namespace Game.Drones
     /// <summary>
     /// A drone that works on its own: the repair drone takes repair jobs from the shared dispatcher, the harvest
     /// drone mines a resource node and carries the yield home, the attack drone hunts the enemy furthest along
-    /// the road. Flying enemies can shoot it down, so it is also a structure. Has no knowledge of how it looks.
+    /// the road. Round 88r: no creature attacks a drone. It is on no list a creature picks a target from (it never
+    /// joins the level's StructureRegistry), so nothing aims at it, braces for it, stops for it or catches it in a
+    /// blast. Has no knowledge of how it looks.
     /// </summary>
     public sealed class Drone : MonoBehaviour, IStructure
     {
@@ -134,7 +136,6 @@ namespace Game.Drones
             // A drone launched over its home starts there; its first frame tells whether it sets off at once.
             Vector3 fromHome = transform.position - _home;
             IsHome = fromHome.x * fromHome.x + fromHome.z * fromHome.z <= WorkDistance * WorkDistance;
-            _world.Structures.Add(this);
         }
 
         public void TakeDamage(float amount) => Health.TakeDamage(amount);
@@ -203,7 +204,7 @@ namespace Game.Drones
             }
         }
 
-        // Home first, then the charge runs; whole again, it is a structure the aliens can hit once more.
+        // Home first, then the charge runs; whole again, it goes back to work.
         private void UpdateRecharge()
         {
             Activity = DroneActivity.Recharging;
@@ -215,7 +216,6 @@ namespace Game.Drones
 
             _recharging = false;
             Health.Heal(Health.Max);
-            _world.Structures.Add(this);
             Activity = DroneActivity.Idle;
         }
 
@@ -307,9 +307,9 @@ namespace Game.Drones
             _harvestRemaining -= Time.deltaTime;
             if (_harvestRemaining <= 0f)
             {
-                int take = Mathf.Min(Mathf.RoundToInt(_definition.HarvestValue * _modifiers.OutputMultiplier), Mathf.FloorToInt(_world.MineStocks[_nodeIndex]));
-                _world.MineStocks[_nodeIndex] -= take;
-                _carried = take;
+                // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit.
+                // Every trip brings home a full load.
+                _carried = Mathf.RoundToInt(_definition.HarvestValue * _modifiers.OutputMultiplier);
                 _nodeIndex = -1;
                 WorkPoint = null;
             }
@@ -355,7 +355,7 @@ namespace Game.Drones
             }
         }
 
-        // The closest node that still holds ore, or -1 when the level is mined out.
+        // The closest node, or -1 on a level without ore.
         private int NearestNode()
         {
             Vector3[] nodes = _world.ResourceNodes;
@@ -363,11 +363,6 @@ namespace Game.Drones
             float bestSqr = float.MaxValue;
             for (int i = 0; i < nodes.Length; i++)
             {
-                if (_world.MineStocks[i] <= 0f)
-                {
-                    continue;
-                }
-
                 Vector3 d = nodes[i] - _home;
                 d.y = 0f;
                 float sqr = d.sqrMagnitude + UnityEngine.Random.value * NodeJitter;
@@ -418,7 +413,6 @@ namespace Game.Drones
                 _world.Repairs.Release(this, _repairTarget);
             }
 
-            _world.Structures.Remove(this);
             WorkPoint = null;
             _repairTarget = null;
             _prey = null;

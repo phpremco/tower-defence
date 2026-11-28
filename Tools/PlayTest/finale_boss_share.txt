@@ -1,16 +1,16 @@
 
 Boss health share per difficulty (boss alone / cap; share needed for Medium's ratio, linear)
-Gravemaw         Easy 1.60 (share 0.80, needs 0.94) [probe allows 1.13] Medium 1.89 (share 1.00, needs 1.00) Hard 1.25 (share 1.25, needs 1.88) [designer 1.25, probe would ask 1.05] Psycho 1.09 (share 1.25, needs 2.17) [designer 1.25, probe would ask 1.05]
-CinderMatriarch  Easy 1.15 (share 0.80, needs 1.05) [probe allows 1.13] Medium 1.50 (share 1.00, needs 1.00) Hard 0.99 (share 1.25, needs 1.90) [designer 1.25, probe would ask 1.05] Psycho 0.83 (share 1.25, needs 2.25) [designer 1.25, probe would ask 1.05]
-FrostWarden      Easy 0.63 (share 0.80, needs 1.01) [probe allows 1.13] Medium 0.80 (share 1.00, needs 1.00) Hard 0.51 (share 1.25, needs 1.97) [designer 1.25, probe would ask 1.05] Psycho 0.43 (share 1.25, needs 2.34) [designer 1.25, probe would ask 1.05]
-Rotbloom         Easy 0.68 (share 0.80, needs 1.05) [probe allows 1.13] Medium 0.90 (share 1.00, needs 1.00) Hard 0.59 (share 1.25, needs 1.91) [designer 1.25, probe would ask 1.05] Psycho 0.50 (share 1.25, needs 2.25) [designer 1.25, probe would ask 1.05]
-Shattered        Easy 2.21 (share 0.80, needs 0.84) [probe allows 1.13] Medium 2.33 (share 1.00, needs 1.00) Hard 1.51 (share 1.25, needs 1.93) [designer 1.25, probe would ask 1.05] Psycho 1.22 (share 1.25, needs 2.38) [designer 1.25, probe would ask 1.05]
-SealedOne        Easy 1.70 (share 0.80, needs 1.03) [probe allows 1.13] Medium 2.20 (share 1.00, needs 1.00) Hard 1.40 (share 1.25, needs 1.97) [designer 1.25, probe would ask 1.05] Psycho 1.22 (share 1.25, needs 2.26) [designer 1.25, probe would ask 1.05]
+Gravemaw         Easy 1.22 (share 0.80, needs 1.04) [probe allows 1.14] Medium 1.58 (share 1.00, needs 1.00) Hard 1.51 (share 1.25, needs 1.30) [designer 1.25, probe would ask 0.97] Psycho 1.48 (share 1.25, needs 1.34) [designer 1.25, probe would ask 0.97]
+CinderMatriarch  Easy 0.60 (share 0.80, needs 1.01) [probe allows 1.14] Medium 0.76 (share 1.00, needs 1.00) Hard 0.70 (share 1.25, needs 1.36) [designer 1.25, probe would ask 0.97] Psycho 0.63 (share 1.25, needs 1.51) [designer 1.25, probe would ask 0.97]
+FrostWarden      Easy 0.54 (share 0.80, needs 1.08) [probe allows 1.14] Medium 0.73 (share 1.00, needs 1.00) Hard 0.49 (share 1.25, needs 1.86) [designer 1.25, probe would ask 0.97] Psycho 0.45 (share 1.25, needs 2.01) [designer 1.25, probe would ask 0.97]
+Rotbloom         Easy 0.38 (share 0.80, needs 1.00) [probe allows 1.14] Medium 0.47 (share 1.00, needs 1.00) Hard 0.40 (share 1.25, needs 1.47) [designer 1.25, probe would ask 0.97] Psycho 0.37 (share 1.25, needs 1.60) [designer 1.25, probe would ask 0.97]
+Shattered        Easy 0.82 (share 0.80, needs 0.77) [probe allows 1.14] Medium 0.79 (share 1.00, needs 1.00) Hard 0.58 (share 1.25, needs 1.70) [designer 1.25, probe would ask 0.97] Psycho 0.66 (share 1.25, needs 1.49) [designer 1.25, probe would ask 0.97]
+SealedOne        Easy 1.10 (share 0.80, needs 0.93) [probe allows 1.14] Medium 1.28 (share 1.00, needs 1.00) Hard 0.99 (share 1.25, needs 1.61) [designer 1.25, probe would ask 0.97] Psycho 0.85 (share 1.25, needs 1.87) [designer 1.25, probe would ask 0.97]
 
 Boss health from the finale probe (data / derived)
-Gravemaw         21000 / 22027
-CinderMatriarch  14400 / 14480
-FrostWarden      6150 / 6184
-Rotbloom         12950 / 13022
-Shattered        17350 / 17446
-SealedOne        26800 / 31892
+Gravemaw         26550 / 26550
+CinderMatriarch  10900 / 12971
+FrostWarden      6450 / 6486
+Rotbloom         9900 / 9156
+Shattered        9050 / 9100
+SealedOne        18650 / 20291

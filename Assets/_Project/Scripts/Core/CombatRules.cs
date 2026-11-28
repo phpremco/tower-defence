@@ -45,8 +45,21 @@ namespace Game.Core
         [Tooltip("Average speed at or over this (cells a second) is fast.")]
         [SerializeField] [Min(0.1f)] private float _fastSpeed = 1.3f;
 
+        /// <summary>Seconds between two pulses of a film until an asset says otherwise; a creature built without rules (a test fixture) reads it too.</summary>
+        public const float DefaultConditionPulseSeconds = 0.5f;
+
+        [Header("Conditions (S5): a film that keeps eating")]
+        [Tooltip("What healing is worth on a creature while a film is on it. Zero: nothing heals it, the film's headline. A boss may carry its own (BossDefinition).")]
+        [SerializeField] [Range(0f, 1f)] private float _conditionedHealFactor;
+
+        [Tooltip("Seconds between two pulses of a film. A film is counted in whole pulses, so it does the same damage at any frame length.")]
+        [SerializeField] [Min(0.05f)] private float _conditionPulseSeconds = DefaultConditionPulseSeconds;
+
         [Header("Roles: the reference fight per trait")]
         [SerializeField] private RoleScenario[] _scenarios = new RoleScenario[0];
+
+        [Tooltip("Duels between two towers that share a role (S5): the named winner must clear the fight faster per coin than the named loser by the margin. The Railgun against the Cannon on heavy plate, loose and bunched.")]
+        [SerializeField] private RoleDuel[] _duels = new RoleDuel[0];
 
         [Tooltip("Every reference fight is played at each of these health scales and the results averaged, so a role never rests on one lucky number (a hit that just kills, or just does not).")]
         [SerializeField] private float[] _healthLadder = { 0.75f, 1f, 1.5f, 2.25f };
@@ -74,9 +87,16 @@ namespace Game.Core
         public FamilyRule[] Families => _families;
         public CombatException[] Exceptions => _exceptions;
         public RoleScenario[] Scenarios => _scenarios;
+        public RoleDuel[] Duels => _duels;
         public float SwarmHealth => _swarmHealth;
         public float ToughHealth => _toughHealth;
         public float FastSpeed => _fastSpeed;
+
+        /// <summary>What healing is worth on a creature under a film (S5 3.4); zero blocks it.</summary>
+        public float ConditionedHealFactor => _conditionedHealFactor;
+
+        /// <summary>Seconds between two pulses of a film.</summary>
+        public float ConditionPulseSeconds => _conditionPulseSeconds;
         public float[] HealthLadder => _healthLadder;
         public float LateHealthScale => _lateHealthScale;
         public float HelperHorizonSeconds => _helperHorizonSeconds;
@@ -170,7 +190,7 @@ namespace Game.Core
                 }
             }
 
-            return new DamageProfile(armour, air, FamilyFactors(type));
+            return new DamageProfile(armour, air, FamilyFactors(type), rule.BypassesArmour);
         }
 
         // The type's factor per family by the family's number, or null when the table has no entry for the type: read
@@ -225,6 +245,18 @@ namespace Game.Core
             return traits;
         }
 
+        /// <summary>
+        /// As <see cref="TraitsOf(float, float, float, TargetLayers, bool)"/>, for a caller that knows the creature's
+        /// regrowth (S5 3.3): a creature that knits any of its body back a second is <see cref="EnemyTraits.Regrowing"/>.
+        /// An overload, so every caller that does not ask about regrowth reads what it always read.
+        /// </summary>
+        /// <param name="regrowPerSecond">Share of its maximum body it regrows a second (EnemyDefinition.RegrowPerSecond).</param>
+        public EnemyTraits TraitsOf(float body, float armour, float speed, TargetLayers layer, bool boss, float regrowPerSecond)
+        {
+            EnemyTraits traits = TraitsOf(body, armour, speed, layer, boss);
+            return regrowPerSecond > 0f ? traits | EnemyTraits.Regrowing : traits;
+        }
+
         /// <summary>The creature traits a tower of this role is bought against; none for the roles that do not fight a trait.</summary>
         public static EnemyTraits Answers(TowerRole role)
         {
@@ -238,6 +270,8 @@ namespace Game.Core
                     return EnemyTraits.Armoured;
                 case TowerRole.AntiAir:
                     return EnemyTraits.Airborne;
+                case TowerRole.Corrosion:
+                    return EnemyTraits.Regrowing;
                 default:
                     return EnemyTraits.None;
             }
@@ -299,6 +333,15 @@ namespace Game.Core
                 if (string.IsNullOrWhiteSpace(_reach[i].Style) || string.IsNullOrWhiteSpace(_reach[i].Reason) || _reach[i].Cells <= 0f)
                 {
                     Debug.LogWarning($"CombatRules '{name}': reach entry {i} needs an attack style, a reach above zero and a reason.", this);
+                }
+            }
+
+            for (int i = 0; i < _duels.Length; i++)
+            {
+                string problem = _duels[i].Problem();
+                if (problem != null)
+                {
+                    Debug.LogWarning($"CombatRules '{name}': duel {i} {problem}", this);
                 }
             }
 

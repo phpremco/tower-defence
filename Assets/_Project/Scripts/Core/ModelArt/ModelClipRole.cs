@@ -267,5 +267,14 @@ namespace Game.Core
 
         /// <summary>A look and a quarter turn to the owner's right (see <see cref="TurnLookLeft"/>), played once.</summary>
         TurnLookRight = 86,
+
+        /// <summary>Wide Slash (S5 3.7): one flat sweep of the widened blade from the right rear through the front to the left rear, played once on the upper body.</summary>
+        SlashWide = 87,
+
+        /// <summary>A boss's weak point comes out (S5 3.8, the Gravemaw's vent gland): the front slumps, the gland swells, is held and drawn in again, played once.</summary>
+        Exposed = 88,
+
+        /// <summary>The held part of <see cref="Exposed"/> alone, for a window that is extended. Loops.</summary>
+        ExposedLoop = 89,
     }
 }

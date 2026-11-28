@@ -32,6 +32,8 @@ MonoBehaviour:
     Weapon: {fileID: 11400000, guid: 2b91aa449dc2e87418c2f645de4be9e5, type: 2}
   - Style: 8
     Weapon: {fileID: 11400000, guid: c6148d6a890b3944db33b97a8ac39643, type: 2}
+  - Style: 9
+    Weapon: {fileID: 11400000, guid: 703d53373821ec14ebb79e462821626f, type: 2}
   _death: {fileID: 11400000, guid: 7e742567fb8b4ea4e8f181fbfd966016, type: 2}
   _bossDeath: {fileID: 11400000, guid: afc369cf820e8864eb914418c235c7fd, type: 2}
   _mine: {fileID: 11400000, guid: 02696b09b3bb5a64f83689a805bc25f5, type: 2}

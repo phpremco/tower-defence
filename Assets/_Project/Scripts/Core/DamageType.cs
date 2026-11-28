@@ -31,5 +31,8 @@ namespace Game.Core
 
         /// <summary>The Railgun's slug: made for armour, it works on it better than on the body.</summary>
         Piercing = 7,
+
+        /// <summary>The Acid Sprayer's reagent and the film it leaves (S5): weak on plates, it never reaches the sky.</summary>
+        Acid = 8,
     }
 }

@@ -1,0 +1,28 @@
+| Cell | Reads (continuous) | Aim | Off, steps | Deciding wave, coins before it | Earlier pass: start money, off | Start money: shared rule | now | proposed | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing Site Easy | sensible x2.17 | x1.76 | +1.8 | 12, 629 | 160, +1.8 (prior) | 160 | 160 | 160 | pinned |
+| Landing Site Medium | sensible x1.23 | x1.25 | -0.2 | 12, 960 | 200, -2.0 | 200 | 320 | 200 | pinned |
+| Landing Site Hard | sensible x0.85 | x1.01 | -1.5 | 12, 1487 | 200, -2.5 | 200 | 320 | 200 | pinned |
+| Landing Site Psycho | skilled x0.78 | x1.01 | -2.1 | 12, 2032 | 600, +0.4 | 600 | 500 | 600 | pinned |
+| Glass Meadows Easy | skilled x1.73 | x1.72 | +0.0 | 12, 700 | 176, +0.0 (prior) | 176 | 176 | 176 | inside the deadband |
+| Glass Meadows Medium | sensible x1.23 | x1.22 | +0.0 | 12, 785 | 220, +1.6 | 220 | 130 | 130 | inside the deadband |
+| Glass Meadows Hard | sensible x1.06 | x0.98 | +0.6 | 12, 1256 | 220, +2.2 | 220 | 130 | 130 | on its bound: look at the map or the script |
+| Glass Meadows Psycho | skilled x1.28 | x0.98 | +2.2 | 12, 2399 | 660, -0.9 | 660 | 910 | 730 |  |
+| Shard Ridge Easy | sensible x1.86 | x1.68 | +0.9 | 10, 369 | 192, +1.2 | 192 | 120 | 192 | pinned |
+| Shard Ridge Medium | sensible x1.38 | x1.19 | +1.2 | 16, 1019 | 240, +2.5 | 240 | 140 | 140 | on its bound: look at the map or the script |
+| Shard Ridge Hard | sensible x1.18 | x0.96 | +1.8 | 16, 1734 | 400, +1.8 (prior) | 360 | 400 | 400 | pinned |
+| Shard Ridge Psycho | skilled x0.95 | x0.96 | -0.1 | 16, 2168 | 920, +3.7 | 840 | 500 | 560 | pinned |
+| Fault Line Easy | sensible x1.48 | x1.64 | -0.9 | 13, 504 | 208, +1.4 | 208 | 130 | 160 |  |
+| Fault Line Medium | sensible x1.43 | x1.17 | +1.7 | 14, 842 | 260, -0.8 | 260 | 340 | 290 |  |
+| Fault Line Hard | sensible x0.95 | x0.94 | +0.1 | 16, 1593 | 380, +0.7 | 380 | 240 | 240 | inside the deadband |
+| Fault Line Psycho | skilled x0.78 | x0.94 | -1.6 | 13, 1541 | 900, +2.9 | 900 | 540 | 670 |  |
+| Quartz Flats Easy | skilled x1.32 | x1.60 | -1.6 | 13, 627 | 224, +2.6 | 224 | 130 | 170 |  |
+| Quartz Flats Medium | sensible x1.10 | x1.14 | -0.3 | 17, 1403 | 280, -0.3 (prior) | 280 | 280 | 280 | pinned |
+| Quartz Flats Hard | sensible x1.10 | x0.92 | +1.5 | 15, 1744 | 400, +2.8 | 400 | 240 | 240 | on its bound: look at the map or the script |
+| Quartz Flats Psycho | skilled x0.81 | x0.92 | -1.0 | 11, 1422 | 960, +3.8 | 960 | 580 | 660 |  |
+| Crysium Vein Easy | sensible x1.60 | x1.57 | +0.2 | 18, 1223 | 240, +0.2 (prior) | 240 | 240 | 240 | inside the deadband |
+| Crysium Vein Medium | sensible x1.23 | x1.11 | +0.8 | 15, 898 | 300, +3.1 | 300 | 180 | 180 | on its bound: look at the map or the script |
+| Crysium Vein Hard | sensible x0.91 | x0.90 | +0.2 | 16, 1853 | 420, +1.1 | 420 | 250 | 250 | inside the deadband |
+| Crysium Vein Psycho | skilled x1.18 | x0.90 | +2.4 | 12, 1566 | 1020, +5.3 | 1020 | 610 | 610 | on its bound: look at the map or the script |
+
+written Tools/PlayTest/r88e_start_money_arg.txt; now Round88eStartMoney.Set, the re-stamp, and measure again

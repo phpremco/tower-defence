@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Core;
+using Game.Enemies;
 using Game.Levels;
 using Game.PathObjects;
 using Game.Towers;
@@ -24,7 +25,6 @@ namespace Game.UI
         private const float TopBarHeight = 72f;
         private const float RadarGap = 12f;
         // Under the boss bar and the Codex note (CodexToast hangs at 196 and is 56 high), so the three never share a place.
-        private const float AirAlertTop = 260f;
         private const float TopTextY = -16f;
         private const float HeroTextGap = 40f;
         private const float BottomBarHeight = 166f;
@@ -48,6 +48,7 @@ namespace Game.UI
         private static readonly Color TextColor = new Color(0.9f, 0.95f, 1f);
         private static readonly Color Unaffordable = new Color(1f, 0.55f, 0.5f);
         private static readonly Color BossWarning = new Color(1f, 0.45f, 0.4f);
+        private static readonly string BossWarningHex = ColorUtility.ToHtmlStringRGB(BossWarning);
         // The wave countdown ticks every second under the wave line, so a quiet start never looks like a stall,
         // and turns warm for the last seconds.
         private static readonly Color CountdownColor = new Color(0.75f, 0.85f, 1f);
@@ -89,6 +90,9 @@ namespace Game.UI
         /// <summary>The next-wave preview beside the wave line, for tests and stills.</summary>
         public WavePreviewView WavePreview { get; private set; }
 
+        /// <summary>The pulse at the entrance of the road the next wave leans on, for tests and stills.</summary>
+        public FrontLeanMarkerView FrontLeanMarker { get; private set; }
+
         private struct TowerButton
         {
             public TowerDefinition Tower;
@@ -127,16 +131,15 @@ namespace Game.UI
             // Made before the icons so the book button can open it; it builds its page the first time it opens.
             _codex = gameObject.AddComponent<CodexView>();
             _codex.Initialize(context, safe, time, _input);
-            BuildIcons(safe);
+            BuildIcons(safe, camera);
             // Under the world-anchored menus made below, so an open tower menu near the corner draws over it.
             RadarView radar = RadarView.Create(context, safe, camera, new Vector2(-Margin, -(TopBarHeight + RadarGap)));
             keepOut.Add(radar.Panel);
             gameObject.AddComponent<BossMarkerView>().Initialize(context, worldLabels, camera, keepOut);
             gameObject.AddComponent<RearNestMarkerView>().Initialize(context, worldLabels, camera, keepOut);
             gameObject.AddComponent<SurprisePingView>().Initialize(context, worldLabels, camera, keepOut);
-            var airAlert = gameObject.AddComponent<AirRaidAlertView>();
-            airAlert.Initialize(context, safe, AirAlertTop);
-            keepOut.Add(airAlert.Panel);
+            FrontLeanMarker = gameObject.AddComponent<FrontLeanMarkerView>();
+            FrontLeanMarker.Initialize(context, worldLabels, camera, keepOut);
             var bossBar = gameObject.AddComponent<BossHealthView>();
             bossBar.Initialize(context, safe);
             keepOut.Add(bossBar.Panel);
@@ -313,7 +316,7 @@ namespace Game.UI
         }
 
         // Speed, pause and calling the next wave (every player since round 73). The keys remain as shortcuts.
-        private void BuildIcons(RectTransform safe)
+        private void BuildIcons(RectTransform safe, Camera camera)
         {
             var go = new GameObject("Icons", typeof(RectTransform));
             var row = go.GetComponent<RectTransform>();
@@ -347,7 +350,7 @@ namespace Game.UI
             int icons = row.childCount;
             float iconRow = Margin + icons * IconSize + Mathf.Max(0, icons - 1) * BarSpacing;
             WavePreview = gameObject.AddComponent<WavePreviewView>();
-            WavePreview.Initialize(_context, safe, _font, _waveText, TopBarHeight, iconRow);
+            WavePreview.Initialize(_context, safe, _font, _waveText, TopBarHeight, iconRow, camera);
         }
 
         private Button AddIcon(RectTransform row, IconType type, UnityEngine.Events.UnityAction action)
@@ -626,23 +629,75 @@ namespace Game.UI
             }
         }
 
-        private string WaveLine()
+        // BOSS only on the wave that brings one; a boss that outlived its wave is named in the warning colour beside the
+        // plain wave count, so a later wave does not read as a boss wave.
+        // Between the wave count and the words behind it (the table trims a text's own leading spaces).
+        private const string RouteCountdownGap = "  ";
+
+        private string WaveLine() => WaveCount() + RouteCountdown();
+
+        // "Road breaks in 2 waves": the last waves before a road opens or closes, where the level asks for the words
+        // (RouteWindow.CountdownWaves), in the warning colour behind the wave count.
+        private string RouteCountdown()
         {
-            return _context.BossWave && _context.NextWaveCountdown <= 0f
-                ? Loc.Format("hud.wave_boss", _context.WaveNumber, _context.WaveCount)
-                : Loc.Format("hud.wave", _context.WaveNumber, _context.WaveCount);
+            if (_context.Routes == null)
+            {
+                return string.Empty;
+            }
+
+            int left = _context.Routes.Countdown(_context.WaveNumber, out bool opens);
+            if (left <= 0)
+            {
+                return string.Empty;
+            }
+
+            string key = opens ? (left == 1 ? "hud.route_opens_next" : "hud.route_opens_in") : (left == 1 ? "hud.route_closes_next" : "hud.route_closes_in");
+            return RouteCountdownGap + Loc.Format(key, left, BossWarningHex);
+        }
+
+        private string WaveCount()
+        {
+            if (_context.NextWaveCountdown > 0f)
+            {
+                return Loc.Format("hud.wave", _context.WaveNumber, _context.WaveCount);
+            }
+
+            if (_context.BossWave)
+            {
+                return Loc.Format("hud.wave_boss", _context.WaveNumber, _context.WaveCount);
+            }
+
+            EnemyDefinition lingering = _context.LingeringBoss;
+            return lingering == null
+                ? Loc.Format("hud.wave", _context.WaveNumber, _context.WaveCount)
+                : Loc.Format("hud.wave_boss_alive", _context.WaveNumber, _context.WaveCount, BossWarningHex, lingering.DisplayName);
         }
 
         // Rebuilt only when the shown second changes; blank while a wave is on its way.
         private void RefreshCountdown()
         {
             int seconds = _context.NextWaveCountdown > 0f && _context.Outcome == LevelOutcome.Running ? Mathf.CeilToInt(_context.NextWaveCountdown) : 0;
+            // A surge has no countdown: the line counts the creatures on the field instead (shown as a negative so the
+            // one cached number tells both apart).
+            bool surging = seconds <= 0 && _context.Outcome == LevelOutcome.Running && _context.Events != null && _context.Events.Surge != null;
+            if (surging)
+            {
+                seconds = -1 - _context.Contacts;
+            }
+
             if (seconds == _shownCountdown)
             {
                 return;
             }
 
             _shownCountdown = seconds;
+            if (surging)
+            {
+                _countdownText.text = Loc.Format("hud.surge", _context.Contacts);
+                _countdownText.color = CountdownUrgent;
+                return;
+            }
+
             if (seconds <= 0)
             {
                 _countdownText.text = string.Empty;

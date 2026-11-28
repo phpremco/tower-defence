@@ -98,6 +98,8 @@ MonoBehaviour:
   _altCoverage: 0.55
   _altNoiseScale: 0.3
   _altRoadClearance: 0.8
+  _plateauBank: 0.85
+  _plateauTop: 0.9
   _sparkle: 0.6
   _sparkleColour: {r: 1, g: 0.7, b: 0.95, a: 1}
   _occlusion: 0.6
@@ -1783,7 +1785,511 @@ MonoBehaviour:
   _placingColour: {r: 0.45, g: 0.8, b: 1, a: 1}
   _placingGlow: 0.9
   _placingRadiusCells: 4.5
-  _landmarks: []
+  _landmarks:
+  - _name: Causeway_Span
+    _mesh: {fileID: -7066995822703519962, guid: 1606268c446ce4e41bbe519ee0dffcb8, type: 3}
+    _material: {fileID: 2100000, guid: 3cba63823e6392441b61c5f53fc160d2, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 01ff6e24e5ece084fa487eca0bd4dd92, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Causeway_Head
+    _mesh: {fileID: -7600569531173105214, guid: 4c5f9e1c97188f143bc3013ae4c8cfd2, type: 3}
+    _material: {fileID: 2100000, guid: 24a833c9a7aea8047bfe2576b7213cd3, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 90bc96ccefc4e61438a1b40f2763f47f, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: SupplyPod_Closed
+    _mesh: {fileID: -3268343488949325340, guid: 73c48dd312d38a24d9d9a4ec96f02cfa, type: 3}
+    _material: {fileID: 2100000, guid: f48ff2593b722474bbb4b48f66ddf2ab, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 11bed57d1ddcfab418856364093c483c, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: SupplyPod_Open
+    _mesh: {fileID: -6473834569602207177, guid: d3926dab254c5924780ecba3fccc7e8c, type: 3}
+    _material: {fileID: 2100000, guid: 1a14941581ae32e45a76717a81491f76, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: ffdb78b8e1959f94fa8abedb5662b09e, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_Colonnade
+    _mesh: {fileID: -8682585356419108545, guid: e269fc737c361b442b1c8c4e04be46e7, type: 3}
+    _material: {fileID: 2100000, guid: 5299e073f40c8dd4b9a2f88beab1a57b, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: d7abce08fd356674b8f773ba03fd5a46, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_NeedleRock
+    _mesh: {fileID: -6981177688793684628, guid: 9eba6fa32a3d0e841820ae2e657a509e, type: 3}
+    _material: {fileID: 2100000, guid: 5746c85ae5826af4db22ea3796198c0a, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: cf7ba30d9802d9f4486f55e960611db8, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_Sinkhole
+    _mesh: {fileID: -5354124575801406893, guid: 4623bcea1472bfb4eb716200ad7062d0, type: 3}
+    _material: {fileID: 2100000, guid: 28d1b7ea6e5a87f43abea17f5e174a97, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 9d8159b3c2a9ba4478893dfa21befd7b, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_ElderTree
+    _mesh: {fileID: 7882389261355195473, guid: 27ec0f82d96031b42a80fe86bf4045dc, type: 3}
+    _material: {fileID: 2100000, guid: 6dbb20a1dadb75f45b2cbd8ad4e9857a, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 0fe742fe805e1144c8ccdf91217f790b, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_SaltTree
+    _mesh: {fileID: -5898981718060516979, guid: 0bf580e3b11918841ad41159ce69ea1c, type: 3}
+    _material: {fileID: 2100000, guid: 5116e57bdd9112941b7f1f1214dc2788, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 563880b858fc3b54d8ef10482e6caac6, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: FrozenFall
+    _mesh: {fileID: -1930969963522160086, guid: 0ad0e7e121f73e24a94a75146c309fa5, type: 3}
+    _material: {fileID: 2100000, guid: 07f3c1ed9ddd7154ba19e983458ef8de, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: ca23f556e5fe74e4bb54e56083833ae1, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: LavaFall
+    _mesh: {fileID: 4350003929489204345, guid: 97ef3b40444e0c44f947976fc534fc51, type: 3}
+    _material: {fileID: 2100000, guid: a1750d14ca4a9344dabe4ece6aaa43d7, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 996de799d35481748869ccbefdf85165, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: RigBeacon
+    _mesh: {fileID: 3519821730828561686, guid: 2cc8f8901c2223a4bb31d9d7f81c56d8, type: 3}
+    _material: {fileID: 2100000, guid: a270640589077e9429b1e6c64a9b8b4d, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 17815bcb135aeef47bcf5a555892a463, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: SurveyStake
+    _mesh: {fileID: -7276446778256188322, guid: 5c0cc0d7c6360c94d8d6fe7ae19dcd13, type: 3}
+    _material: {fileID: 2100000, guid: 99e435fb244f34b4298c0d9f1df09b25, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 3de52e0c16e69564c927c383ad41d4cb, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: LavaCrust_Sealed
+    _mesh: {fileID: 9129675385957318678, guid: 65f6833fc25804a44ab8f9ff10e1bfb9, type: 3}
+    _material: {fileID: 2100000, guid: 834cc2dfc8f4aa54cb63211cf809064e, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 06f23e26dcb881c45920e25299987501, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: LavaCrust_Broken
+    _mesh: {fileID: 4053480411181335496, guid: 9352e7288c6f68b4aac4f4ec2c795a48, type: 3}
+    _material: {fileID: 2100000, guid: dc8f4edaec83aec449a52d8fddee59d9, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: cb9db81057179414d91f0e9a4c35ce10, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Span_Intact
+    _mesh: {fileID: -6923322070385996458, guid: b12857a0e4eeebc4b88b9ee4600a40bf, type: 3}
+    _material: {fileID: 2100000, guid: 195af4fbfaf550b4f97e2f2f272b84f0, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 7404e83201db7944f82f34cf090272cb, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Span_Cracking
+    _mesh: {fileID: -734847010996883009, guid: 72cbe6d273babbf43b5bd95e1b769c0f, type: 3}
+    _material: {fileID: 2100000, guid: 27b22736ea9b59d4bbb91d24c22a8eba, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: d9ef99d3bb19b8141b271a9de342fd93, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Span_Collapsed
+    _mesh: {fileID: 6910262785414901183, guid: acd70e3d8c80eb2498fad545e4d12bcc, type: 3}
+    _material: {fileID: 2100000, guid: 15fd69853fffdbc40b795cc000e922dc, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 4243e75c140e152429a162b570ca41b7, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: SurfaceRock_Dormant
+    _mesh: {fileID: 4758177605522678061, guid: a98961a841c7ea045a00f5dd668e0467, type: 3}
+    _material: {fileID: 2100000, guid: 93f90944a8c72d74480187e996fb453b, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 6e31417056ee17e48bca9f4c5a64022a, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: SurfaceRock_Telegraph
+    _mesh: {fileID: -4358183764449301883, guid: 153d1dfa3b534194699668262be53e7e, type: 3}
+    _material: {fileID: 2100000, guid: 41e4d0cff37a40c4d86320fc81eea609, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: bfeed4a6326749c49bc4fbbea8476272, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: SurfaceRock_Burst
+    _mesh: {fileID: 5205344672930378992, guid: 905cdbc7faa35044795172d06b0e615c, type: 3}
+    _material: {fileID: 2100000, guid: 7da710e972cea924fbd6ef0b16b6f528, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: edf3ab069bb69c645ba24a2bd1098d8c, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
   _remains:
   - _name: Remains_Crystal
     _mesh: {fileID: 3707033296802642100, guid: 6db3a4136157e7d40a046ab9a4663989, type: 3}

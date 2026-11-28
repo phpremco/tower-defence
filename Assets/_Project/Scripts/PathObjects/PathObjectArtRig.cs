@@ -22,6 +22,8 @@ namespace Game.PathObjects
         private readonly float _ballRadius;
         private readonly int _idle;
         private readonly int _move;
+        private readonly int _park;
+        private readonly int _fire;
         private Vector3 _last;
         private float _roll;
         private int _cycle = -1;
@@ -34,6 +36,8 @@ namespace Game.PathObjects
             ModelArtDefinition art = definition.Art;
             _idle = art.IndexOf(ModelClipRole.Idle);
             _move = art.IndexOf(ModelClipRole.Move);
+            _park = art.IndexOf(ModelClipRole.Work);
+            _fire = art.IndexOf(ModelClipRole.Fire);
             _ball = _model.Find(BallBone);
             if (_ball != null)
             {
@@ -85,6 +89,25 @@ namespace Game.PathObjects
             }
 
             _ball.rotation = Quaternion.AngleAxis(_roll * Mathf.Rad2Deg, _holder.right) * (_ball.parent.rotation * _ballRest);
+        }
+
+        /// <summary>The R.A.T. stops at the base ring: it brakes, rocks back and scans (its Park take), then idles.</summary>
+        public void Park()
+        {
+            if (_park >= 0)
+            {
+                _model.Player?.PlayOnce(_park);
+            }
+        }
+
+        /// <summary>A shot of the roller's gun: the recoil take, unless it is still braking.</summary>
+        public void Fire()
+        {
+            ModelClipPlayer player = _model.Player;
+            if (_fire >= 0 && player != null && !player.IsPlaying(ModelClipRole.Work))
+            {
+                player.PlayOnce(_fire);
+            }
         }
 
         public void Dispose() => _model.Dispose();

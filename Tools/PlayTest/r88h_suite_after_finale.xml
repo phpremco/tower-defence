@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="63" result="Failed(Child)" total="63" passed="61" failed="1" inconclusive="1" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-24 09:21:32Z" end-time="2026-11-24 09:21:39Z" duration="7.1176082">
+  <test-suite type="TestSuite" id="1000" name="Tower defense worker w6" fullname="Tower defense worker w6" runstate="Runnable" testcasecount="1362" result="Failed" site="Child" start-time="2026-11-24 09:21:32Z" end-time="2026-11-24 09:21:39Z" duration="7.117608" total="63" passed="61" failed="1" inconclusive="1" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2555" name="Game.Tests.EditMode.dll" fullname="C:/Users/remco/TowerDefenseWorkers/w6/Library/ScriptAssemblies/Game.Tests.EditMode.dll" runstate="Runnable" testcasecount="1362" result="Failed" site="Child" start-time="2026-11-24 09:21:32Z" end-time="2026-11-24 09:21:39Z" duration="7.095904" total="63" passed="61" failed="1" inconclusive="1" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33712" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2556" name="Game" fullname="Game" runstate="Runnable" testcasecount="1362" result="Failed" site="Child" start-time="2026-11-24 09:21:32Z" end-time="2026-11-24 09:21:39Z" duration="7.083224" total="63" passed="61" failed="1" inconclusive="1" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2557" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="1362" result="Failed" site="Child" start-time="2026-11-24 09:21:32Z" end-time="2026-11-24 09:21:39Z" duration="7.066684" total="63" passed="61" failed="1" inconclusive="1" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="1150" name="ClosedLoopAcceptanceTests" fullname="Game.Tests.ClosedLoopAcceptanceTests" classname="Game.Tests.ClosedLoopAcceptanceTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-24 09:21:32Z" end-time="2026-11-24 09:21:34Z" duration="1.818749" total="1" passed="0" failed="0" inconclusive="1" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1151" name="EveryCell_BreaksEvenWithinOneLadderStepOfItsTarget" fullname="Game.Tests.ClosedLoopAcceptanceTests.EveryCell_BreaksEvenWithinOneLadderStepOfItsTarget" methodname="EveryCell_BreaksEvenWithinOneLadderStepOfItsTarget" classname="Game.Tests.ClosedLoopAcceptanceTests" runstate="Runnable" seed="451537500" result="Inconclusive" start-time="2026-11-24 09:21:32Z" end-time="2026-11-24 09:21:34Z" duration="1.803502" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <reason>
+                <message><![CDATA[The measurement in Tools/PlayTest/closed_loop_records.txt is of data 3d0e802b; the project's data is 28cb5cc2. Measure the data as it stands (Docs/COMMANDS.md, "Round 83b") before the acceptance says anything. As measured: Level_C1_01 Easy: the weaker rung breaks even at x2.09, more than a step from x1.66 (sensible `3 3 3 3 3 1` x2.09, skilled `3 3 3 3 3 1` x2.09, laser `3 3 3 3 3 1` x2.09, cannon `3 3 3 3 3 3` over x2.34); Level_C1_01 Medium: the sensible rung breaks even at x0.95, more than a step from x1.18 (sensible `3 1 0 0 0 0` x0.95, skilled `3 2 0 0 0 0` x1.06, laser `3 1 0 0 0 0` x0.95, cannon `3 3 3 3 3 1` x1.48); Level_C1_01 Hard: the sensible rung breaks even at x0.75, more than a step from x0.95 (sensible `2 0 1 0 0 0 0` x0.75, skilled `0 0 0 0 0 0 0` under x0.67, laser `0 1 0 0 0 0 0` under x0.67, cannon `3 3 3 3 2 2 0` x1.32); Level_C1_01 Psycho: the laser and the cannon archetype are more than a ladder step apart (sensible `1 0 0 0 0 0 0` under x0.67, skilled `3 3 3 2 1 0 0` x1.06, laser `0 0 0 0 0 0 0` under x0.67, cannon `3 3 3 3 3 2 0` x1.32); Level_C1_01: 141 of 167 lost runs fell in a boss wave (84 %; at most 40 %); Level_C1_02 Medium: the laser and the cannon archetype are more than a ladder step apart (sensible `3 3 3 1 0 0` x1.18, skilled `0 0 0 0 0 0` under x0.85, laser `3 3 3 1 0 0` x1.18, cannon `3 3 3 3 3 3` over x1.66); Level_C1_02 Hard: the laser and the cannon archetype are more than a ladder step apart (sensible `3 3 3 2 1 0 0` x1.06, skilled `3 2 1 0 0 0 0` x0.85, laser `3 3 3 3 1 0 0` x1.06, cannon `3 3 3 3 3 3 1` x1.32); Level_C1_02 Psycho: the skilled rung holds the whole ladder (target x0.95) (sensible `3 3 2 0 0 0 0` x0.95, skilled `3 3 3 3 3 3 2` over x1.48, laser `3 3 0 1 0 0 0` x0.85, cannon `3 3 3 3 3 3 3` over x1.48); Level_C1_02: 75 of 114 lost runs fell in a boss wave (66 %; at most 40 %); Level_C1_03 Medium: the sensible rung breaks even at x1.48, more than a step from x1.18 (sensible `3 3 3 2 2 0` x1.48, skilled `3 3 2 1 0 0` x1.18, laser `3 1 0 0 0 0` x0.95, cannon `3 1 1 1 0 0` x0.95); Level_C1_03 Hard: the sensible rung breaks even at x1.18, more than a step from x0.95 (sensible `3 3 3 3 3 0 0` x1.18, skilled `3 3 3 3 3 3 2` over x1.48, laser `3 3 3 3 3 0 0` x1.18, cannon `3 3 3 3 3 1 0` x1.18); Level_C1_04 Easy: the weaker rung loses the whole ladder (target x1.66) (sensible `0 0 0 0 0 0` under x1.18, skilled `3 2 0 0 0 0` x1.48, laser `0 0 0 0 0 0` under x1.18, cannon `0 0 0 0 0 0` under x1.18); Level_C1_04 Medium: the laser and the cannon archetype are more than a ladder step apart (sensible `3 2 1 0 0 0` x1.06, skilled `1 0 0 0 0 0` under x0.85, laser `3 1 1 1 1 0` x0.95, cannon `3 2 2 0 2 0` x1.18); Level_C1_04 Hard: the laser and the cannon archetype are more than a ladder step apart (sensible `3 2 2 2 0 0 0` x1.06, skilled `3 1 1 0 0 0 0` x0.75, laser `2 1 1 1 0 0 0` x0.75, cannon `3 3 3 3 3 1 0` x1.18); Level_C1_04 Psycho: the skilled rung breaks even at x0.75, more than a step from x0.95 (sensible `3 1 1 0 0 0 0` x0.75, skilled `2 1 1 0 0 0 0` x0.75, laser `2 2 1 0 0 0 0` x0.85, cannon `2 2 1 1 0 0 0` x0.85); Level_C1_04: Hard is not above Medium for the sensible rung (Hard `3 2 2 2 0 0 0` x1.06, Medium `3 2 1 0 0 0` x1.06); Level_C1_05 Easy: the weaker rung breaks even at x2.09, more than a step from x1.66 (sensible `3 3 3 2 3 0` x2.09, skilled `3 3 3 3 3 2` over x2.34, laser `3 3 3 3 3 0` x2.09, cannon `3 3 3 3 3 2` over x2.34); Level_C1_05 Hard: the sensible rung breaks even at x1.18, more than a step from x0.95 (sensible `3 3 3 2 2 0 0` x1.18, skilled `2 2 1 1 0 0 0` x0.85, laser `3 3 3 2 1 0 0` x1.06, cannon `3 3 3 3 3 3 3` over x1.48); Level_C1_05 Psycho: the laser and the cannon archetype are more than a ladder step apart (sensible `3 2 2 0 0 0 0` x0.95, skilled `3 2 3 2 0 0 0` x1.06, laser `3 3 2 1 0 0 0` x0.95, cannon `3 3 3 3 3 3 1` x1.32); Level_C1_05: Hard is not above Medium for the sensible rung (Hard `3 3 3 2 2 0 0` x1.18, Medium `3 3 1 0 0 0` x1.06); Level_C1_06 Hard: the laser and the cannon archetype are more than a ladder step apart (sensible `3 3 1 1 0 0 0` x0.85, skilled `1 0 0 0 0 0 0` under x0.67, laser `3 2 3 1 0 0 0` x0.95, cannon `3 3 3 3 3 3 3` over x1.48); Level_C1_06 Psycho: the skilled rung breaks even at x1.18, more than a step from x0.95 (sensible `3 3 2 0 0 0 0` x0.95, skilled `3 3 3 3 2 1 0` x1.18, laser `2 2 1 0 0 0 0` x0.85, cannon `3 3 3 3 1 2 0` x1.06)]]></message>
+              </reason>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1161" name="CombatRulesTests" fullname="Game.Tests.CombatRulesTests" classname="Game.Tests.CombatRulesTests" runstate="Runnable" testcasecount="21" result="Failed" site="Child" start-time="2026-11-24 09:21:34Z" end-time="2026-11-24 09:21:35Z" duration="0.681378" total="21" passed="20" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1175" name="ABrokenRule_IsCaught" fullname="Game.Tests.CombatRulesTests.ABrokenRule_IsCaught" methodname="ABrokenRule_IsCaught" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="454026509" result="Passed" start-time="2026-11-24 09:21:34Z" end-time="2026-11-24 09:21:34Z" duration="0.052239" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1166" name="AHit_TakesItsLayerShareOnTheCreatureItLandsOn_AndHandsTheArmourShareOn" fullname="Game.Tests.CombatRulesTests.AHit_TakesItsLayerShareOnTheCreatureItLandsOn_AndHandsTheArmourShareOn" methodname="AHit_TakesItsLayerShareOnTheCreatureItLandsOn_AndHandsTheArmourShareOn" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="762754598" result="Passed" start-time="2026-11-24 09:21:34Z" end-time="2026-11-24 09:21:34Z" duration="0.001790" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1177" name="AStepThatChangesTwoThings_IsRefused" fullname="Game.Tests.CombatRulesTests.AStepThatChangesTwoThings_IsRefused" methodname="AStepThatChangesTwoThings_IsRefused" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="39809684" result="Passed" start-time="2026-11-24 09:21:34Z" end-time="2026-11-24 09:21:34Z" duration="0.005840" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '': the step 'Heavier rounds' to level 2 must improve its Damage and nothing else (it changes 2 things).
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '': the step 'Faster cycling' to level 2 must improve its FireRate and nothing else (it changes 1 things).
+]]></output>
+            </test-case>
+            <test-case id="1182" name="ATroopWithAHardestDifficulty_StaysOffTheHarderOnes" fullname="Game.Tests.CombatRulesTests.ATroopWithAHardestDifficulty_StaysOffTheHarderOnes" methodname="ATroopWithAHardestDifficulty_StaysOffTheHarderOnes" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1071016374" result="Passed" start-time="2026-11-24 09:21:34Z" end-time="2026-11-24 09:21:34Z" duration="0.011153" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1180" name="EveryAllowance_HasAReason_AndNoneForgivesARowThatWins" fullname="Game.Tests.CombatRulesTests.EveryAllowance_HasAReason_AndNoneForgivesARowThatWins" methodname="EveryAllowance_HasAReason_AndNoneForgivesARowThatWins" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1787604491" result="Passed" start-time="2026-11-24 09:21:34Z" end-time="2026-11-24 09:21:34Z" duration="0.000454" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1167" name="EveryCreature_HasOneSize_AndTheTraitsItsNumbersGive" fullname="Game.Tests.CombatRulesTests.EveryCreature_HasOneSize_AndTheTraitsItsNumbersGive" methodname="EveryCreature_HasOneSize_AndTheTraitsItsNumbersGive" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1179526319" result="Passed" start-time="2026-11-24 09:21:34Z" end-time="2026-11-24 09:21:35Z" duration="0.154227" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1164" name="EveryException_NamesAWeaponThatExists_ATraitWithAFactor_AndAReason" fullname="Game.Tests.CombatRulesTests.EveryException_NamesAWeaponThatExists_ATraitWithAFactor_AndAReason" methodname="EveryException_NamesAWeaponThatExists_ATraitWithAFactor_AndAReason" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="2029363095" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.015571" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1169" name="EveryTowerThePlayerBuilds_DeclaresItsRole" fullname="Game.Tests.CombatRulesTests.EveryTowerThePlayerBuilds_DeclaresItsRole" methodname="EveryTowerThePlayerBuilds_DeclaresItsRole" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1549351122" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.002881" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1168" name="EveryTrait_HasAReferenceFight_WithACreatureOfThatTrait" fullname="Game.Tests.CombatRulesTests.EveryTrait_HasAReferenceFight_WithACreatureOfThatTrait" methodname="EveryTrait_HasAReferenceFight_WithACreatureOfThatTrait" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="891242577" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.001386" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1176" name="EveryUpgradeStep_HasAName_AndImprovesTheOneThingItSays" fullname="Game.Tests.CombatRulesTests.EveryUpgradeStep_HasAName_AndImprovesTheOneThingItSays" methodname="EveryUpgradeStep_HasAName_AndImprovesTheOneThingItSays" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1671705743" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.002798" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1165" name="EveryWeaponAsset_ReadsTheTable_AndAimsOnlyWhereItsDamageReaches" fullname="Game.Tests.CombatRulesTests.EveryWeaponAsset_ReadsTheTable_AndAimsOnlyWhereItsDamageReaches" methodname="EveryWeaponAsset_ReadsTheTable_AndAimsOnlyWhereItsDamageReaches" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="434437063" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.036320" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1174" name="NoHelper_ReplacesARole" fullname="Game.Tests.CombatRulesTests.NoHelper_ReplacesARole" methodname="NoHelper_ReplacesARole" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1593206038" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.018087" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1179" name="NoRowWithoutTheCounter_OutlastsItsWindow_AsPlayed" fullname="Game.Tests.CombatRulesTests.NoRowWithoutTheCounter_OutlastsItsWindow_AsPlayed" methodname="NoRowWithoutTheCounter_OutlastsItsWindow_AsPlayed" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1546935687" result="Failed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.054743" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  the growth layer does not hold (Docs/COMBAT_RULES.md section 6): Level_C1_01 Easy, Armoured, Gun Turret row: wins 3/3 without the counter tower; Level_C1_01 Medium, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0); Level_C1_01 Hard, Armoured, Gun Turret row: fell at wave 12, 2 after the window (allowed: 0); Level_C1_01 Hard, Armoured, Laser Turret row: fell at wave 12, 2 after the window (allowed: 0); Level_C1_01 Psycho, Armoured, Gun Turret row: fell at wave 11, 2 after the window (allowed: 0); Level_C1_01 Psycho, Armoured, Laser Turret row: fell at wave 11, 2 after the window (allowed: 0); Level_C1_02 Easy, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0); Level_C1_02 Easy, Armoured, Laser Turret row: fell at wave 12, 1 after the window (allowed: 0); Level_C1_02 Medium, Armoured, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_02 Hard, Armoured, Gun Turret row: fell at wave 10, 1 after the window (allowed: 0); Level_C1_02 Psycho, Armoured, Gun Turret row: fell at wave 9, 1 after the window (allowed: 0); Level_C1_02 Psycho, Armoured, Laser Turret row: fell at wave 9, 1 after the window (allowed: 0); Level_C1_03 Easy, Armoured, Gun Turret row: fell at wave 14, 1 after the window (allowed: 0); Level_C1_03 Easy, Armoured, Laser Turret row: fell at wave 14, 1 after the window (allowed: 0); Level_C1_03 Medium, Armoured, Gun Turret row: fell at wave 13, 1 after the window (allowed: 0); Level_C1_03 Hard, Armoured, Gun Turret row: fell at wave 13, 6 after the window (allowed: 0); Level_C1_03 Hard, Armoured, Laser Turret row: fell at wave 13, 6 after the window (allowed: 0); Level_C1_03 Psycho, Armoured, Gun Turret row: fell at wave 13, 7 after the window (allowed: 0); Level_C1_03 Psycho, Armoured, Laser Turret row: fell at wave 13, 7 after the window (allowed: 0); Level_C1_04 Easy, Armoured, Gun Turret row: fell at wave 14, 2 after the window (allowed: 0); Level_C1_04 Easy, Armoured, Laser Turret row: fell at wave 13, 1 after the window (allowed: 0); Level_C1_04 Medium, Airborne, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_04 Medium, Airborne, Cannon row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_04 Medium, Airborne, Laser Turret row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_05 Easy, Armoured, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_05 Easy, Armoured, Laser Turret row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_05 Medium, Armoured, Gun Turret row: fell at wave 11, 2 after the window (allowed: 0); Level_C1_05 Medium, Armoured, Laser Turret row: fell at wave 11, 2 after the window (allowed: 0); Level_C1_05 Medium, Airborne, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_05 Medium, Airborne, Cannon row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_05 Medium, Airborne, Laser Turret row: fell at wave 11, 1 after the window (allowed: 0); Level_C1_05 Psycho, Airborne, Gun Turret row: fell at wave 7, 1 after the window (allowed: 0); Level_C1_05 Psycho, Airborne, Cannon row: fell at wave 7, 1 after the window (allowed: 0); Level_C1_05 Psycho, Airborne, Laser Turret row: fell at wave 7, 1 after the window (allowed: 0); Level_C1_06 Medium, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0); Level_C1_06 Medium, Armoured, Laser Turret row: fell at wave 12, 1 after the window (allowed: 0)
+  Expected: <empty>
+  But was:  < "Level_C1_01 Easy, Armoured, Gun Turret row: wins 3/3 without the counter tower", "Level_C1_01 Medium, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0)", "Level_C1_01 Hard, Armoured, Gun Turret row: fell at wave 12, 2 after the window (allowed: 0)", "Level_C1_01 Hard, Armoured, Laser Turret row: fell at wave 12, 2 after the window (allowed: 0)", "Level_C1_01 Psycho, Armoured, Gun Turret row: fell at wave 11, 2 after the window (allowed: 0)", "Level_C1_01 Psycho, Armoured, Laser Turret row: fell at wave 11, 2 after the window (allowed: 0)", "Level_C1_02 Easy, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0)", "Level_C1_02 Easy, Armoured, Laser Turret row: fell at wave 12, 1 after the window (allowed: 0)", "Level_C1_02 Medium, Armoured, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0)", "Level_C1_02 Hard, Armoured, Gun Turret row: fell at wave 10, 1 after the window (allowed: 0)"... >
+]]></message>
+                <stack-trace><![CDATA[at Game.Tests.CombatRulesTests.NoRowWithoutTheCounter_OutlastsItsWindow_AsPlayed () [0x00022] in C:\Users\remco\TowerDefenseWorkers\w6\Assets\Tests\EditMode\CombatRulesTests.cs:367
+]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1181" name="PlatedTroops_ComeAsWrittenThroughTheWindow_AndGrowAfterIt" fullname="Game.Tests.CombatRulesTests.PlatedTroops_ComeAsWrittenThroughTheWindow_AndGrowAfterIt" methodname="PlatedTroops_ComeAsWrittenThroughTheWindow_AndGrowAfterIt" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="614539174" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.002280" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1178" name="TheGraceWindow_ShrinksWithTheDifficulty_AndJudgesARow" fullname="Game.Tests.CombatRulesTests.TheGraceWindow_ShrinksWithTheDifficulty_AndJudgesARow" methodname="TheGraceWindow_ShrinksWithTheDifficulty_AndJudgesARow" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="2022957145" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.000581" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1183" name="TheReports_AreWritten" fullname="Game.Tests.CombatRulesTests.TheReports_AreWritten" methodname="TheReports_AreWritten" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1935967230" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.195874" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[CombatRules] Tools/PlayTest/r67_role_matrix.txt and Tools/PlayTest/grace_windows.txt written
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1173" name="TheRoles_Hold_PerCoin" fullname="Game.Tests.CombatRulesTests.TheRoles_Hold_PerCoin" classname="Game.Tests.CombatRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.104039" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1170" name="TheRoles_Hold_PerCoin(0)" fullname="Game.Tests.CombatRulesTests.TheRoles_Hold_PerCoin(0)" methodname="TheRoles_Hold_PerCoin" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="827818404" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.054500" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1171" name="TheRoles_Hold_PerCoin(1)" fullname="Game.Tests.CombatRulesTests.TheRoles_Hold_PerCoin(1)" methodname="TheRoles_Hold_PerCoin" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="898012096" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.012661" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1172" name="TheRoles_Hold_PerCoin(2)" fullname="Game.Tests.CombatRulesTests.TheRoles_Hold_PerCoin(2)" methodname="TheRoles_Hold_PerCoin" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="267474442" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.016177" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1163" name="TheTable_CarriesRemcosNumbers" fullname="Game.Tests.CombatRulesTests.TheTable_CarriesRemcosNumbers" methodname="TheTable_CarriesRemcosNumbers" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="1311600396" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.000447" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1162" name="TheTable_HasARowForEveryDamageType_WithItsReason" fullname="Game.Tests.CombatRulesTests.TheTable_HasARowForEveryDamageType_WithItsReason" methodname="TheTable_HasARowForEveryDamageType_WithItsReason" classname="Game.Tests.CombatRulesTests" runstate="Runnable" seed="925702675" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.000839" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1214" name="ContinentFinaleTests" fullname="Game.Tests.ContinentFinaleTests" classname="Game.Tests.ContinentFinaleTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:38Z" duration="2.887622" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1217" name="BossDifficultyHealth_NamesRealProfiles_AndTheShatteredOnlyEasy" fullname="Game.Tests.ContinentFinaleTests.BossDifficultyHealth_NamesRealProfiles_AndTheShatteredOnlyEasy" methodname="BossDifficultyHealth_NamesRealProfiles_AndTheShatteredOnlyEasy" classname="Game.Tests.ContinentFinaleTests" runstate="Runnable" seed="1960299715" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:35Z" duration="0.462309" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1216" name="BossHealthShare_GivesEveryContinentBossMediumsShareOfTheCap" fullname="Game.Tests.ContinentFinaleTests.BossHealthShare_GivesEveryContinentBossMediumsShareOfTheCap" methodname="BossHealthShare_GivesEveryContinentBossMediumsShareOfTheCap" classname="Game.Tests.ContinentFinaleTests" runstate="Runnable" seed="1570474765" result="Passed" start-time="2026-11-24 09:21:35Z" end-time="2026-11-24 09:21:37Z" duration="1.225697" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1218" name="EveryBossCounterplay_IsOwnedByItsFinale" fullname="Game.Tests.ContinentFinaleTests.EveryBossCounterplay_IsOwnedByItsFinale" methodname="EveryBossCounterplay_IsOwnedByItsFinale" classname="Game.Tests.ContinentFinaleTests" runstate="Runnable" seed="1229626245" result="Passed" start-time="2026-11-24 09:21:37Z" end-time="2026-11-24 09:21:37Z" duration="0.000761" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1215" name="EveryContinentBoss_AtItsFinale_IsKillableInsideTheHeroCap" fullname="Game.Tests.ContinentFinaleTests.EveryContinentBoss_AtItsFinale_IsKillableInsideTheHeroCap" methodname="EveryContinentBoss_AtItsFinale_IsKillableInsideTheHeroCap" classname="Game.Tests.ContinentFinaleTests" runstate="Runnable" seed="1791044703" result="Passed" start-time="2026-11-24 09:21:37Z" end-time="2026-11-24 09:21:38Z" duration="1.168807" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1220" name="FinaleProbe_DerivedBossHealth_MatchesTheData" fullname="Game.Tests.ContinentFinaleTests.FinaleProbe_DerivedBossHealth_MatchesTheData" methodname="FinaleProbe_DerivedBossHealth_MatchesTheData" classname="Game.Tests.ContinentFinaleTests" runstate="Runnable" seed="1351568020" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.003078" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1219" name="PlannedCampaign_KeepsTheRealLevels_AndPaysTheContinentsResearch" fullname="Game.Tests.ContinentFinaleTests.PlannedCampaign_KeepsTheRealLevels_AndPaysTheContinentsResearch" methodname="PlannedCampaign_KeepsTheRealLevels_AndPaysTheContinentsResearch" classname="Game.Tests.ContinentFinaleTests" runstate="Runnable" seed="1911281538" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.024917" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="2031" name="Round88cTests" fullname="Game.Tests.Round88cTests" classname="Game.Tests.Round88cTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.074949" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="2037" name="ADash_GainsTheLeadOnTheBoss_AndIsNeverEndless" fullname="Game.Tests.Round88cTests.ADash_GainsTheLeadOnTheBoss_AndIsNeverEndless" methodname="ADash_GainsTheLeadOnTheBoss_AndIsNeverEndless" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="730197339" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.002939" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2032" name="ALatePeak_IsCutToTheCeiling_AnEarlyOneIsNot_AndTheBossReliefComesAfter" fullname="Game.Tests.Round88cTests.ALatePeak_IsCutToTheCeiling_AnEarlyOneIsNot_AndTheBossReliefComesAfter" methodname="ALatePeak_IsCutToTheCeiling_AnEarlyOneIsNot_AndTheBossReliefComesAfter" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="2122547998" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000751" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2038" name="EveryLevelBossesBrood_ReachesItsPlaceAheadOfTheBoss_WithinTheDash" fullname="Game.Tests.Round88cTests.EveryLevelBossesBrood_ReachesItsPlaceAheadOfTheBoss_WithinTheDash" methodname="EveryLevelBossesBrood_ReachesItsPlaceAheadOfTheBoss_WithinTheDash" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="524217534" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.052621" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2040" name="NoStoredLevelBoss_ComesOutWhileItsOwnRoadsCrowdStillDoes" fullname="Game.Tests.Round88cTests.NoStoredLevelBoss_ComesOutWhileItsOwnRoadsCrowdStillDoes" methodname="NoStoredLevelBoss_ComesOutWhileItsOwnRoadsCrowdStillDoes" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="1756305934" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.002406" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2039" name="TheBossEntrance_IsTheClustersTailStretched_PlusTheGap" fullname="Game.Tests.Round88cTests.TheBossEntrance_IsTheClustersTailStretched_PlusTheGap" methodname="TheBossEntrance_IsTheClustersTailStretched_PlusTheGap" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="93726201" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000255" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2033" name="TheCeiling_LeavesEveryWaveBeforeTheLastThird_AsItWas" fullname="Game.Tests.Round88cTests.TheCeiling_LeavesEveryWaveBeforeTheLastThird_AsItWas" methodname="TheCeiling_LeavesEveryWaveBeforeTheLastThird_AsItWas" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="1737874561" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000226" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2041" name="TheLevel_IsWonOnlyWhenTheLastWaveIsOut_AndNothingLives_WhateverSentIt" fullname="Game.Tests.Round88cTests.TheLevel_IsWonOnlyWhenTheLastWaveIsOut_AndNothingLives_WhateverSentIt" methodname="TheLevel_IsWonOnlyWhenTheLastWaveIsOut_AndNothingLives_WhateverSentIt" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="864582819" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000782" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2035" name="TheSkyGun_IsTheGunMadeForTheSky_OrTheCheapestThatAimsUp" fullname="Game.Tests.Round88cTests.TheSkyGun_IsTheGunMadeForTheSky_OrTheCheapestThatAimsUp" methodname="TheSkyGun_IsTheGunMadeForTheSky_OrTheCheapestThatAimsUp" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="525315396" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.005926" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+TowerDefinition '' must have exactly 3 levels.
+]]></output>
+            </test-case>
+            <test-case id="2036" name="TheStoredDifficulties_CarryTheRulesRaidMoney_AndEveryRaidLevelStartsWithIt" fullname="Game.Tests.Round88cTests.TheStoredDifficulties_CarryTheRulesRaidMoney_AndEveryRaidLevelStartsWithIt" methodname="TheStoredDifficulties_CarryTheRulesRaidMoney_AndEveryRaidLevelStartsWithIt" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="1484881199" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.001140" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2034" name="TheWarning_ComesSoManyWavesBeforeTheFirstRaid_AndNeverBeforeTheFirstWave" fullname="Game.Tests.Round88cTests.TheWarning_ComesSoManyWavesBeforeTheFirstRaid_AndNeverBeforeTheFirstWave" methodname="TheWarning_ComesSoManyWavesBeforeTheFirstRaid_AndNeverBeforeTheFirstWave" classname="Game.Tests.Round88cTests" runstate="Runnable" seed="1402664259" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000806" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="2042" name="Round88dTests" fullname="Game.Tests.Round88dTests" classname="Game.Tests.Round88dTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.558230" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="2043" name="ALevelWithAnAirRaid_StartsWithItsSkyGunsPrice_OnTheDifficultiesThatPayIt_AndNoOtherLevelDoes" fullname="Game.Tests.Round88dTests.ALevelWithAnAirRaid_StartsWithItsSkyGunsPrice_OnTheDifficultiesThatPayIt_AndNoOtherLevelDoes" methodname="ALevelWithAnAirRaid_StartsWithItsSkyGunsPrice_OnTheDifficultiesThatPayIt_AndNoOtherLevelDoes" classname="Game.Tests.Round88dTests" runstate="Runnable" seed="2140515709" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.496665" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2046" name="AWreckedBaseTurret_IsAJobForTheRepairCrew_AndStandsAgainWholeOnceTheWorkIsDone" fullname="Game.Tests.Round88dTests.AWreckedBaseTurret_IsAJobForTheRepairCrew_AndStandsAgainWholeOnceTheWorkIsDone" methodname="AWreckedBaseTurret_IsAJobForTheRepairCrew_AndStandsAgainWholeOnceTheWorkIsDone" classname="Game.Tests.Round88dTests" runstate="Runnable" seed="1615925240" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.006847" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2048" name="AWreckedGate_IsStillRebuiltAtItsPrice_AndNoJobForTheCrew" fullname="Game.Tests.Round88dTests.AWreckedGate_IsStillRebuiltAtItsPrice_AndNoJobForTheCrew" methodname="AWreckedGate_IsStillRebuiltAtItsPrice_AndNoJobForTheCrew" classname="Game.Tests.Round88dTests" runstate="Runnable" seed="502850128" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000472" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2047" name="AWreckedGun_IsStillThePlayersToScrap_AndNoJobForTheCrew" fullname="Game.Tests.Round88dTests.AWreckedGun_IsStillThePlayersToScrap_AndNoJobForTheCrew" methodname="AWreckedGun_IsStillThePlayersToScrap_AndNoJobForTheCrew" classname="Game.Tests.Round88dTests" runstate="Runnable" seed="287950537" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000419" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2045" name="ShardRidge_StartsHardOnRemcosFourHundred_ThroughTheLevelsOwnSum" fullname="Game.Tests.Round88dTests.ShardRidge_StartsHardOnRemcosFourHundred_ThroughTheLevelsOwnSum" methodname="ShardRidge_StartsHardOnRemcosFourHundred_ThroughTheLevelsOwnSum" classname="Game.Tests.Round88dTests" runstate="Runnable" seed="839958555" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.000458" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2044" name="TheBalanceModel_StartsEveryLevelWithTheWalletsCoins" fullname="Game.Tests.Round88dTests.TheBalanceModel_StartsEveryLevelWithTheWalletsCoins" methodname="TheBalanceModel_StartsEveryLevelWithTheWalletsCoins" classname="Game.Tests.Round88dTests" runstate="Runnable" seed="1562326224" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.029437" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="2080" name="Round88hTests" fullname="Game.Tests.Round88hTests" classname="Game.Tests.Round88hTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:39Z" duration="0.035005" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="2081" name="ALevelOfOneRoadWithoutRaids_IsEstimatedOnTheSharedRulesSum" fullname="Game.Tests.Round88hTests.ALevelOfOneRoadWithoutRaids_IsEstimatedOnTheSharedRulesSum" methodname="ALevelOfOneRoadWithoutRaids_IsEstimatedOnTheSharedRulesSum" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="453467843" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.001641" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2085" name="ALevelThatSetsItsOwnSum_KeepsIt_WhenTheEstimateIsWritten" fullname="Game.Tests.Round88hTests.ALevelThatSetsItsOwnSum_KeepsIt_WhenTheEstimateIsWritten" methodname="ALevelThatSetsItsOwnSum_KeepsIt_WhenTheEstimateIsWritten" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="2016011140" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.004990" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2083" name="AShortRoad_ALaterGateOnIt_AndMoreRaids_EachAddCoins_UnderWeightsThatAddCoins" fullname="Game.Tests.Round88hTests.AShortRoad_ALaterGateOnIt_AndMoreRaids_EachAddCoins_UnderWeightsThatAddCoins" methodname="AShortRoad_ALaterGateOnIt_AndMoreRaids_EachAddCoins_UnderWeightsThatAddCoins" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="181612292" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.001060" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2086" name="EveryCampaignLevel_StartsOnTheSumsOfTheSolversFile_AndOnTheSharedRuleElsewhere" fullname="Game.Tests.Round88hTests.EveryCampaignLevel_StartsOnTheSumsOfTheSolversFile_AndOnTheSharedRuleElsewhere" methodname="EveryCampaignLevel_StartsOnTheSumsOfTheSolversFile_AndOnTheSharedRuleElsewhere" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="375339038" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:38Z" duration="0.011735" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2087" name="RemcosPins_AreTheSumsTheLevelsStartOn" fullname="Game.Tests.Round88hTests.RemcosPins_AreTheSumsTheLevelsStartOn" methodname="RemcosPins_AreTheSumsTheLevelsStartOn" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="79699075" result="Passed" start-time="2026-11-24 09:21:38Z" end-time="2026-11-24 09:21:39Z" duration="0.007371" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2084" name="TheEstimate_StaysInsideItsRange_AndIsWrittenInWholeSteps" fullname="Game.Tests.Round88hTests.TheEstimate_StaysInsideItsRange_AndIsWrittenInWholeSteps" methodname="TheEstimate_StaysInsideItsRange_AndIsWrittenInWholeSteps" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="444636119" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.000354" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2088" name="TheLaddersNumbers_AreWrittenInTheFrozenThresholds" fullname="Game.Tests.Round88hTests.TheLaddersNumbers_AreWrittenInTheFrozenThresholds" methodname="TheLaddersNumbers_AreWrittenInTheFrozenThresholds" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="1037037890" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.000685" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2082" name="TheShortRoadsGate_IsReadAlongThatRoadsOwnWalk" fullname="Game.Tests.Round88hTests.TheShortRoadsGate_IsReadAlongThatRoadsOwnWalk" methodname="TheShortRoadsGate_IsReadAlongThatRoadsOwnWalk" classname="Game.Tests.Round88hTests" runstate="Runnable" seed="67187680" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.000199" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="2427" name="WaveFormulaTests" fullname="Game.Tests.WaveFormulaTests" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.827175" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="2432" name="ABossFloor_IsItsMultipleOfTheToughestWalkersBar" fullname="Game.Tests.WaveFormulaTests.ABossFloor_IsItsMultipleOfTheToughestWalkersBar" methodname="ABossFloor_IsItsMultipleOfTheToughestWalkersBar" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="1651473712" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.001202" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2438" name="ALevelsScalar_MovesEveryGroundWaveAlike_AndNoBossOnItsFormula" fullname="Game.Tests.WaveFormulaTests.ALevelsScalar_MovesEveryGroundWaveAlike_AndNoBossOnItsFormula" methodname="ALevelsScalar_MovesEveryGroundWaveAlike_AndNoBossOnItsFormula" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="758236611" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.173574" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2430" name="APeak_LandsNearItsPhase_PrefersAMarkedNeighbour_AndNeverTouchesAnother" fullname="Game.Tests.WaveFormulaTests.APeak_LandsNearItsPhase_PrefersAMarkedNeighbour_AndNeverTouchesAnother" methodname="APeak_LandsNearItsPhase_PrefersAMarkedNeighbour_AndNeverTouchesAnother" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="617114203" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.002002" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2428" name="AWave_WalksInOnItsFactors" fullname="Game.Tests.WaveFormulaTests.AWave_WalksInOnItsFactors" methodname="AWave_WalksInOnItsFactors" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="1410787175" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.000306" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2434" name="EveryCell_HasTwoOrThreePeaks_OnGroundWavesWithoutABoss_NeverSideBySide" fullname="Game.Tests.WaveFormulaTests.EveryCell_HasTwoOrThreePeaks_OnGroundWavesWithoutABoss_NeverSideBySide" methodname="EveryCell_HasTwoOrThreePeaks_OnGroundWavesWithoutABoss_NeverSideBySide" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="998261660" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.120012" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2436" name="EveryStoredLevelBoss_GrowsWithTheDifficulty" fullname="Game.Tests.WaveFormulaTests.EveryStoredLevelBoss_GrowsWithTheDifficulty" methodname="EveryStoredLevelBoss_GrowsWithTheDifficulty" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="1078452578" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.155479" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2435" name="EveryStoredLevelBoss_StandsOnItsFormula_OrOnItsFloor" fullname="Game.Tests.WaveFormulaTests.EveryStoredLevelBoss_StandsOnItsFormula_OrOnItsFloor" methodname="EveryStoredLevelBoss_StandsOnItsFormula_OrOnItsFloor" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="43972621" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.125089" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2433" name="EveryStoredWave_WalksInOnTheFormula" fullname="Game.Tests.WaveFormulaTests.EveryStoredWave_WalksInOnTheFormula" methodname="EveryStoredWave_WalksInOnTheFormula" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="1161673732" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.116051" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2431" name="TheBossFormula_NeverFalls_WithTheDifficulty_TheLevelOrTheWave" fullname="Game.Tests.WaveFormulaTests.TheBossFormula_NeverFalls_WithTheDifficulty_TheLevelOrTheWave" methodname="TheBossFormula_NeverFalls_WithTheDifficulty_TheLevelOrTheWave" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="1004177132" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.000670" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2437" name="TheLastBoss_GrowsWithTheLevel" fullname="Game.Tests.WaveFormulaTests.TheLastBoss_GrowsWithTheLevel" methodname="TheLastBoss_GrowsWithTheLevel" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="1389740103" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.127667" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="2429" name="TheRamp_RisesWithEveryWave_FromItsStartToItsEnd" fullname="Game.Tests.WaveFormulaTests.TheRamp_RisesWithEveryWave_FromItsStartToItsEnd" methodname="TheRamp_RisesWithEveryWave_FromItsStartToItsEnd" classname="Game.Tests.WaveFormulaTests" runstate="Runnable" seed="1664809476" result="Passed" start-time="2026-11-24 09:21:39Z" end-time="2026-11-24 09:21:39Z" duration="0.000392" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/remco/AppData/LocalLow/DefaultCompany/Tower defense worker w6\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

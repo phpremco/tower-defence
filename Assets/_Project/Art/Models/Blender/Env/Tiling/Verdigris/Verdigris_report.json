@@ -1,0 +1,19 @@
+{
+  "set": "Verdigris",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 3.0,
+  "maps": [
+    "Albedo",
+    "Emission",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.272,
+    0.4,
+    0.361
+  ],
+  "smoothness_mean": 0.114,
+  "height_range_m": 0.046
+}

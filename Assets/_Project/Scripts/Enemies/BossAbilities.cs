@@ -59,8 +59,6 @@ namespace Game.Enemies
 
         public Vector3 LaserEnd { get; private set; }
 
-        public Color LaserColor => _laserIndex >= 0 ? _abilities[_laserIndex].Color : Color.white;
-
         /// <summary>Raised with the centre, radius and colour of every pulse.</summary>
         public event Action<Vector3, float, Color> Pulsed;
 
@@ -359,9 +357,15 @@ namespace Game.Enemies
                     Rallied?.Invoke(_enemy.Position, ability.Color);
                     break;
                 case BossAbilityKind.Regrow:
-                    if (_enemy.Health.ArmorFraction < 1f)
+                    // Under a film nothing grows back (Health.HealFactor), so neither the plates nor their effect show.
+                    if (_enemy.Health.ArmorFraction < 1f && _enemy.Health.HealFactor > 0f)
                     {
-                        _enemy.Health.RestoreArmor(ability.Damage);
+                        // The power's figure is in points of the plate as defined; the plate on the field carries the
+                        // wave's and the difficulty's scale, and the growth with it. Flat, 60 points on a plate of
+                        // 1800 was nothing to see or to feel (Remco 2026-11-28).
+                        float defined = _enemy.Definition.Armor;
+                        float scale = defined > 0f ? _enemy.Health.ArmorMax / defined : 1f;
+                        _enemy.Health.RestoreArmor(ability.Damage * scale);
                         Regrown?.Invoke(ability.Color);
                     }
 

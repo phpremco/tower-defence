@@ -141,7 +141,12 @@ namespace Game.Tests
             structures.Add(tower);
             Launch(new TargetRegistry(), structures, structureDamage: 1.5f);
 
-            _enemy.Step(0.1f);
+            // Round 88o: the blow lands after the wind-up, half the time between two blows.
+            for (float t = 0f; t < 5.5f; t += 0.1f)
+            {
+                _enemy.Step(0.1f);
+            }
+
             Assert.AreEqual(6f, tower.Damage, 0.001f);
         }
 

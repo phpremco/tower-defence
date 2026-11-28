@@ -75,7 +75,7 @@ namespace Game.Balance
         /// </summary>
         public const float BehindRankWeight = 0.25f;
 
-        private struct Sample
+        internal struct Sample
         {
             public float X;
             public float Y;
@@ -88,6 +88,38 @@ namespace Game.Balance
 
         private readonly List<Sample> _ground = new List<Sample>();
         private readonly List<Sample> _air = new List<Sample>();
+        private readonly List<RoadInput> _roads = new List<RoadInput>();
+
+        /// <summary>
+        /// One defence front of a map whose roads each carry gates of their own and share none (round 88j, forward defence):
+        /// the first gate of the road's group, the roads that walk through it, and the share of the walkers it gets. A gun's
+        /// cover, the queue it guards and the siege at the gate are all reckoned per front, so a defence is as strong as
+        /// its weakest front and not as the sum of its guns.
+        /// </summary>
+        public sealed class Front
+        {
+            public int Index;
+            public Cell Gate;
+
+            /// <summary>Gates of the front's group, the first included.</summary>
+            public int Gates = 1;
+
+            /// <summary>Share of the level's walkers this front gets (equal shares unless the waves say otherwise).</summary>
+            public float Share = 1f;
+
+            public readonly List<int> Paths = new List<int>();
+            internal readonly List<Sample> Ground = new List<Sample>();
+            internal readonly List<(float X, float Y)> Queue = new List<(float X, float Y)>();
+        }
+
+        /// <summary>
+        /// The fronts of a split map, the main road's first; empty on every map with a gate the roads share (or one road),
+        /// where <see cref="DefenceGate"/> is the whole story.
+        /// </summary>
+        public readonly List<Front> Fronts = new List<Front>();
+
+        /// <summary>True when the defence has more than one front to hold.</summary>
+        public bool SplitFronts => Fronts.Count > 1;
 
         /// <summary>One road or flight path in walking order, for the route-sampled kill model (round 27).</summary>
         public sealed class Route
@@ -136,8 +168,9 @@ namespace Game.Balance
                 geometry.MainRoad.AddRange(LevelShape.Expand(roads[0].Waypoints));
             }
 
-            SampleRoutes(roads, gates, defenceGate, geometry._ground);
-            SampleRoutes(flights, new List<Cell>(), null, geometry._air);
+            geometry._roads.AddRange(roads);
+            SampleRoutes(roads, gates, _ => defenceGate, null, geometry._ground);
+            SampleRoutes(flights, new List<Cell>(), _ => null, null, geometry._air);
             foreach (RoadInput road in roads)
             {
                 var route = new Route { PathIndex = road.PathIndex };
@@ -154,6 +187,133 @@ namespace Game.Balance
             }
 
             return geometry;
+        }
+
+        /// <summary>
+        /// Makes the map a split one (round 88j): each entry is a front's first gate, the number of gates in its group and
+        /// the path indices of its roads. Every road then stops at its own front's gate, the ground cover is sampled again
+        /// with each road's own gate, and the queue of every front counts as a queue. Fewer than two fronts changes nothing.
+        /// </summary>
+        public void SetFronts(IReadOnlyList<(Cell Gate, int Gates, int[] Paths)> fronts)
+        {
+            Fronts.Clear();
+            if (fronts == null || fronts.Count < 2)
+            {
+                return;
+            }
+
+            for (int f = 0; f < fronts.Count; f++)
+            {
+                var front = new Front { Index = f, Gate = fronts[f].Gate, Gates = Math.Max(1, fronts[f].Gates), Share = 1f / fronts.Count };
+                front.Paths.AddRange(fronts[f].Paths);
+                Fronts.Add(front);
+            }
+
+            var weights = new float[_roads.Count];
+            for (int r = 0; r < _roads.Count; r++)
+            {
+                Front front = Fronts[FrontOfPath(_roads[r].PathIndex)];
+                weights[r] = front.Share / Math.Max(1, front.Paths.Count);
+            }
+
+            foreach (Route route in GroundRoutes)
+            {
+                route.GateIndex = GateIndex(route.Cells, Fronts[FrontOfPath(route.PathIndex)].Gate);
+            }
+
+            _ground.Clear();
+            SampleRoutes(_roads, Gates, r => Fronts[FrontOfPath(_roads[r].PathIndex)].Gate, weights, _ground);
+            foreach (Front front in Fronts)
+            {
+                var own = new List<RoadInput>();
+                foreach (RoadInput road in _roads)
+                {
+                    if (front.Paths.Contains(road.PathIndex))
+                    {
+                        own.Add(road);
+                    }
+                }
+
+                SampleRoutes(own, Gates, _ => front.Gate, null, front.Ground);
+                if (own.Count > 0)
+                {
+                    front.Queue.AddRange(QueuePointsOn(LevelShape.Expand(own[0].Waypoints), front.Gate, CellSize));
+                }
+            }
+
+            _covers.Clear();
+            _typical.Clear();
+            _inReach.Clear();
+            _queuePoints = null;
+        }
+
+        /// <summary>The front a ground path belongs to: the one that lists it, else the main road's (a nest or an entrance joins that road).</summary>
+        public int FrontOfPath(int pathIndex)
+        {
+            for (int f = 0; f < Fronts.Count; f++)
+            {
+                if (Fronts[f].Paths.Contains(pathIndex))
+                {
+                    return f;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// What a spot is worth to one front for a gun of this reach, by the ranking's own measure: the front's road in
+        /// reach before its gate, a quarter of the road behind it, and the queue. Zero when the gun touches none of it.
+        /// </summary>
+        public float FrontScore(Cell spot, float reach, int front, bool bunch)
+        {
+            float cells = ReachAt(spot, reach) / CellSize;
+            float radius = cells * cells;
+            float approach = 0f;
+            float behind = 0f;
+            float bunched = 0f;
+            foreach (Sample sample in Fronts[front].Ground)
+            {
+                if (Distance(spot, sample) <= radius)
+                {
+                    approach += sample.Behind ? 0f : sample.Weight;
+                    behind += sample.Behind ? sample.Weight : 0f;
+                    bunched += sample.Bunched ? sample.Weight : 0f;
+                }
+            }
+
+            float pass = approach + behind;
+            float ground = approach + behind * BehindRankWeight;
+            return ground * (bunch && pass > 0f ? 1f + bunched / pass : 1f) + (ReachesQueue(spot, radius, Fronts[front].Queue) ? QueueCells : 0f);
+        }
+
+        /// <summary>True when a gun at the spot guards the queue of this front.</summary>
+        public bool GuardsQueue(Cell spot, float reach, int front)
+        {
+            float cells = ReachAt(spot, reach) / CellSize;
+            return ReachesQueue(spot, cells * cells, Fronts[front].Queue);
+        }
+
+        /// <summary>
+        /// How a gun's fire divides over the fronts from a spot: in proportion to what the spot is worth to each
+        /// (<see cref="FrontScore"/>); all zero for a gun that touches no front. Sums to one otherwise.
+        /// </summary>
+        public float[] FrontWeights(Cell spot, float reach)
+        {
+            var weights = new float[Fronts.Count];
+            float sum = 0f;
+            for (int f = 0; f < Fronts.Count; f++)
+            {
+                weights[f] = FrontScore(spot, reach, f, false);
+                sum += weights[f];
+            }
+
+            for (int f = 0; f < Fronts.Count && sum > 0f; f++)
+            {
+                weights[f] /= sum;
+            }
+
+            return weights;
         }
 
         /// <summary>The walking route creatures of a path take: the route with that path index, else the main road.</summary>
@@ -304,6 +464,11 @@ namespace Game.Balance
         /// <summary>The spots ranked for a tower of this reach: most weighted route in reach first (air guns by flight route).</summary>
         public List<Cell> Rank(float reach, bool air, bool bunch)
         {
+            if (!air && SplitFronts)
+            {
+                return RankWoven(reach, bunch);
+            }
+
             var scored = new List<(Cell Cell, float Score)>();
             foreach (Cell spot in Spots)
             {
@@ -335,6 +500,105 @@ namespace Game.Balance
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Round 88k: on a split map a front's ranking starts at its gate, so a spot that guards the queue ranks before
+        /// every spot that does not. Measured on Shard Ridge: ranked on road in reach alone, the search stood the main
+        /// front's guns in a bend of the approach (three passes, no gate), the Brood Mother stood at the first gate
+        /// with no gun on her, her brood gathered there unshot (54 creatures) and took the three gates and the base at
+        /// once, on every difficulty. A gate holds what the guns round it can shoot.
+        /// </summary>
+        public const float QueueFirst = 1000f;
+
+        // A split map's ranking (round 88j): each front ranks the spots by what they are worth to it, and the lists are
+        // woven in proportion to the fronts' shares of the walkers, so the first guns of any build order stand on both
+        // fronts. Spots that are worth nothing to any front come last, in the spot list's order.
+        private List<Cell> RankWoven(float reach, bool bunch)
+        {
+            var lists = new List<List<Cell>>();
+            for (int f = 0; f < Fronts.Count; f++)
+            {
+                var scored = new List<(Cell Cell, float Score)>();
+                foreach (Cell spot in Spots)
+                {
+                    float score = FrontScore(spot, reach, f, bunch);
+                    if (score > 0f)
+                    {
+                        scored.Add((spot, score + (GuardsQueue(spot, reach, f) ? QueueFirst : 0f)));
+                    }
+                }
+
+                SortByScore(scored);
+                var list = new List<Cell>(scored.Count);
+                foreach ((Cell cell, float _) in scored)
+                {
+                    list.Add(cell);
+                }
+
+                lists.Add(list);
+            }
+
+            var result = new List<Cell>(Spots.Count);
+            var used = new HashSet<long>();
+            var next = new int[Fronts.Count];
+            var taken = new int[Fronts.Count];
+            while (true)
+            {
+                int pick = -1;
+                float least = float.MaxValue;
+                for (int f = 0; f < Fronts.Count; f++)
+                {
+                    while (next[f] < lists[f].Count && used.Contains(Key(lists[f][next[f]])))
+                    {
+                        next[f]++;
+                    }
+
+                    float turn = (taken[f] + 1) / Math.Max(0.01f, Fronts[f].Share);
+                    if (next[f] < lists[f].Count && turn < least)
+                    {
+                        least = turn;
+                        pick = f;
+                    }
+                }
+
+                if (pick < 0)
+                {
+                    break;
+                }
+
+                Cell cell = lists[pick][next[pick]++];
+                used.Add(Key(cell));
+                taken[pick]++;
+                result.Add(cell);
+            }
+
+            foreach (Cell spot in Spots)
+            {
+                if (used.Add(Key(spot)))
+                {
+                    result.Add(spot);
+                }
+            }
+
+            return result;
+        }
+
+        // A stable order, best first: equal scores keep the order they came in.
+        private static void SortByScore(List<(Cell Cell, float Score)> scored)
+        {
+            for (int i = 1; i < scored.Count; i++)
+            {
+                (Cell Cell, float Score) item = scored[i];
+                int j = i - 1;
+                while (j >= 0 && scored[j].Score < item.Score)
+                {
+                    scored[j + 1] = scored[j];
+                    j--;
+                }
+
+                scored[j + 1] = item;
+            }
         }
 
         /// <summary>The last cells of the main road: where walkers that got through stand and hit the base.</summary>
@@ -385,40 +649,65 @@ namespace Game.Balance
             }
 
             _queuePoints = new List<(float X, float Y)>();
-            if (!DefenceGate.HasValue || MainRoad.Count < 2)
+            if (SplitFronts)
             {
+                // Every front holds a queue of its own.
+                foreach (Front front in Fronts)
+                {
+                    _queuePoints.AddRange(front.Queue);
+                }
+
                 return _queuePoints;
             }
 
-            int at = 0;
-            for (int i = 1; i < MainRoad.Count; i++)
+            if (DefenceGate.HasValue)
             {
-                at = Distance(MainRoad[i], DefenceGate.Value) < Distance(MainRoad[at], DefenceGate.Value) ? i : at;
-            }
-
-            if (Distance(MainRoad[at], DefenceGate.Value) > QueueCells * QueueCells)
-            {
-                return _queuePoints;
-            }
-
-            float back = StandDistance / CellSize;
-            int whole = Math.Max(0, Math.Min(at, (int)Math.Floor(back)));
-            Cell near = MainRoad[at - whole];
-            Cell far = MainRoad[Math.Max(0, at - whole - 1)];
-            float frac = at - whole - 1 >= 0 ? back - whole : 0f;
-            _queuePoints.Add((near.X + (far.X - near.X) * frac, near.Y + (far.Y - near.Y) * frac));
-            if (at - whole - 1 >= 0)
-            {
-                _queuePoints.Add((far.X, far.Y));
+                _queuePoints.AddRange(QueuePointsOn(MainRoad, DefenceGate.Value, CellSize));
             }
 
             return _queuePoints;
         }
 
-        // True when a gun at the spot with this squared reach (in cells) covers a point where the held walkers stand.
-        private bool ReachesQueue(Cell spot, float radius)
+        // The stop point before a gate on a road and the road cell behind it; empty when the road does not pass the gate.
+        private static List<(float X, float Y)> QueuePointsOn(List<Cell> road, Cell gate, float cellSize)
         {
-            foreach ((float x, float y) in QueuePoints())
+            var points = new List<(float X, float Y)>();
+            if (road.Count < 2)
+            {
+                return points;
+            }
+
+            int at = 0;
+            for (int i = 1; i < road.Count; i++)
+            {
+                at = Distance(road[i], gate) < Distance(road[at], gate) ? i : at;
+            }
+
+            if (Distance(road[at], gate) > QueueCells * QueueCells)
+            {
+                return points;
+            }
+
+            float back = StandDistance / cellSize;
+            int whole = Math.Max(0, Math.Min(at, (int)Math.Floor(back)));
+            Cell near = road[at - whole];
+            Cell far = road[Math.Max(0, at - whole - 1)];
+            float frac = at - whole - 1 >= 0 ? back - whole : 0f;
+            points.Add((near.X + (far.X - near.X) * frac, near.Y + (far.Y - near.Y) * frac));
+            if (at - whole - 1 >= 0)
+            {
+                points.Add((far.X, far.Y));
+            }
+
+            return points;
+        }
+
+        // True when a gun at the spot with this squared reach (in cells) covers a point where the held walkers stand.
+        private bool ReachesQueue(Cell spot, float radius) => ReachesQueue(spot, radius, QueuePoints());
+
+        private static bool ReachesQueue(Cell spot, float radius, IReadOnlyList<(float X, float Y)> points)
+        {
+            foreach ((float x, float y) in points)
             {
                 float dx = spot.X - x;
                 float dy = spot.Y - y;
@@ -438,7 +727,9 @@ namespace Game.Balance
             return Distance(spot, road) <= cells * cells;
         }
 
-        private static void SampleRoutes(IReadOnlyList<RoadInput> roads, IReadOnlyList<Cell> gates, Cell? defenceGate, List<Sample> output)
+        // gateOf gives each road (by its index in the list) the gate that holds its walkers; weights the share of the walkers
+        // each road carries (null: equal shares).
+        private static void SampleRoutes(IReadOnlyList<RoadInput> roads, IReadOnlyList<Cell> gates, Func<int, Cell?> gateOf, float[] weights, List<Sample> output)
         {
             if (roads.Count == 0)
             {
@@ -446,19 +737,20 @@ namespace Game.Balance
             }
 
             // How many lanes walk each cell: the trunk every lane shares weighs as the whole crowd, a lane of its own as its share.
-            var lanes = new Dictionary<long, int>();
+            var lanes = new Dictionary<long, float>();
             var expanded = new List<List<Cell>>();
-            foreach (RoadInput road in roads)
+            for (int r = 0; r < roads.Count; r++)
             {
-                List<Cell> cells = LevelShape.Expand(road.Waypoints);
+                List<Cell> cells = LevelShape.Expand(roads[r].Waypoints);
                 expanded.Add(cells);
+                float weight = weights != null ? weights[r] : 1f;
                 var seen = new HashSet<long>();
                 foreach (Cell cell in cells)
                 {
                     long key = Key(cell);
                     if (seen.Add(key))
                     {
-                        lanes[key] = (lanes.TryGetValue(key, out int n) ? n : 0) + 1;
+                        lanes[key] = (lanes.TryGetValue(key, out float n) ? n : 0f) + weight;
                     }
                 }
             }
@@ -467,7 +759,7 @@ namespace Game.Balance
             for (int r = 0; r < roads.Count; r++)
             {
                 List<Cell> cells = expanded[r];
-                int gateAt = GateIndex(cells, defenceGate);
+                int gateAt = GateIndex(cells, gateOf(r));
                 for (int i = 0; i < cells.Count; i++)
                 {
                     Cell cell = cells[i];
@@ -480,7 +772,7 @@ namespace Game.Balance
                     {
                         X = cell.X,
                         Y = cell.Y,
-                        Weight = lanes[Key(cell)] / (float)roads.Count,
+                        Weight = weights != null ? lanes[Key(cell)] : lanes[Key(cell)] / roads.Count,
                         Bunched = NearGate(cell, gates) || NearBend(roads[r].Waypoints, cell),
                         Behind = gateAt >= 0 && i > gateAt,
                     });

@@ -1,0 +1,69 @@
+Whistling Narrows (Level_C1_07) on Easy: strategy search, 1500 strategies sampled, 0 hold on paper, base 700, cap 1.04. calibration 2026-11-27 16:30 (factors of 2026-11-15 21:53 kept), seeds 1,2,3, step 0.2, inputs f2c5c157 (current)
+A strategy is a way of playing, not a timeline: which spots each tower takes first, which tower answers which threat, when an upgrade beats a
+new gun, when mines, the slow field and the drones come in. The adaptive bot plays it wave by wave; on paper the same rules give the build
+order shown. The paper verdict is a pre-screen (the siege model); the replay over the seeds is the judge. Cells are (x,y) on the level grid.
+
+Best spots per tower (first is best):
+  Gun Turret     (7,16) cover 15.0/0.5 air gate; (6,16) cover 13.0 gate; (6,17) cover 11.0 gate; (7,15) cover 12.0/2.0 air gate; (6,15) cover 11.0/1.0 air gate; (8,15) cover 12.0/2.5 air gate;
+  Cannon         (7,16) cover 15.0/0.5 air gate; (6,16) cover 13.0 gate; (6,15) cover 11.0/1.0 air gate; (7,15) cover 12.0/2.0 air gate; (8,15) cover 12.0/2.5 air gate; (6,17) cover 11.0 gate;
+  Laser Turret   (7,16) cover 17.0/1.5 air gate; (6,16) cover 15.0/0.5 air gate; (8,17) cover 15.0/1.0 air gate; (7,17) cover 14.0 gate; (6,17) cover 13.0 gate; (8,15) cover 15.0/3.0 air gate;
+  Flak Turret    (5,4) cover 11.0/8.5 air door; (5,7) cover 11.0/8.5 air door; (4,4) cover 10.0/8.0 air door; (4,7) cover 10.0/8.0 air door; (5,3) cover 11.0/7.5 air door; (4,3) cover 10.0/7.0 air door;
+
+Obvious plans on paper:
+  mono PulseRifle    falls w10, margin 0.21 (leaks from wave 10)
+  mono Cannon        falls w10, margin 0.00 (leaks from wave 10)
+  mono Laser         falls w10, margin 0.00 (leaks from wave 9)
+  naive              falls w10, margin 0.25 (leaks from wave 9)
+
+The creative reference on paper: falls w24, margin 0.76
+  from wave  1: build Cannon at (7,16); build Flak Turret at (5,4)
+  from wave  6: buy the AttackDrone
+  from wave  7: build Gun Turret at (6,16)
+  from wave 10: upgrade the tower at (6,16); upgrade the tower at (6,16)
+  from wave 11: buy the HarvestDrone
+  from wave 13: upgrade the tower at (7,16)
+  from wave 15: upgrade the tower at (7,16)
+  from wave 16: build Cannon at (6,15)
+  from wave 17: build Flak Turret at (5,7)
+  from wave 18: buy the RepairDrone
+  from wave 19: upgrade the tower at (6,15)
+  from wave 20: build Cannon at (7,15)
+  from wave 21: lay a Mine on the road at (6,13)
+  from wave 22: lay a Mine on the road at (6,13); lay a Mine on the road at (5,13); lay a SlowField on the road at (6,13); upgrade the tower at (7,15)
+  from wave 23: lay a Mine on the road at (6,13); lay a Mine on the road at (5,13)
+  from wave 24: lay a Mine on the road at (6,13); lay a Mine on the road at (5,13)
+
+Distinct winning strategies (0; different spots, mixes or timing):
+
+No strategy holds on paper. Best found: falls w24, margin 0.76, leaks from wave 12
+  Towers per threat: swarm: Cannon; pack: whatever the ledger rates best; plated: Cannon; air: whatever the ledger rates best; boss: whatever the ledger rates best.
+  Gun Turret spots, best first: (7,16) (6,16) (6,17).
+  Cannon spots, best first: (6,16) (6,15) (7,16).
+  Laser Turret spots, best first: (7,16) (6,16) (8,17).
+  Flak Turret spots, best first: (5,4) (5,7) (4,4).
+  Upgrades: 1 guns down first, then an upgrade is worth 1.78x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 5 % of its health.
+  Attack drone: once 6 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  from wave  1: build Cannon at (6,16); build Flak Turret at (5,4)
+  from wave  6: buy the AttackDrone
+  from wave  7: build Gun Turret at (7,16)
+  from wave  8: upgrade the tower at (7,16)
+  from wave 10: upgrade the tower at (7,16)
+  from wave 11: buy the HarvestDrone
+  from wave 13: upgrade the tower at (6,16)
+  from wave 15: upgrade the tower at (6,16)
+  from wave 16: build Cannon at (6,15)
+  from wave 17: build Flak Turret at (5,7)
+  from wave 19: buy the RepairDrone; upgrade the tower at (6,15)
+  from wave 20: build Cannon at (8,15)
+  from wave 21: lay a SlowField on the road at (6,13)
+  from wave 22: lay a SlowField on the road at (6,13); upgrade the tower at (8,15)
+  from wave 23: upgrade the tower at (8,15)
+  from wave 24: build Cannon at (7,15)

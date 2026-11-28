@@ -9,58 +9,212 @@ Level_C1_01 Landing Site
 Level_C1_02 Glass Meadows
   RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.2 waves busy)
   RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.3 waves busy)
-  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
-  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.3 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.3 waves busy)
 
 Level_C1_03 Shard Ridge
-  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
-  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
-  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.9 waves busy)
-  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.9 waves busy)
-  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.83 coins/s, payback 181 s (6.3 waves of 29 s), stock 420 x income 0.8 | net @ w1(w1)   162 1/3(w6)   106 1/2(w9)    58 2/3(w11)    18 last2(w15)   -78 | break-even until wave 12 of 16
-  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.95 coins/s, payback 158 s (5.9 waves of 27 s), stock 420 x income 0.95 | net @ w1(w1)   201 1/3(w6)   135 1/2(w9)    78 2/3(w11)    30 last2(w15)   -65 | break-even until wave 13 of 16
-  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 1.03 coins/s, payback 146 s (6.8 waves of 21 s), stock 420 x income 1.1 | net @ w1(w1)   191 1/3(w6)   114 1/2(w9)    59 2/3(w11)    15 last2(w15)   -62 | break-even until wave 12 of 16
-  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 1.02 coins/s, payback 147 s (6.8 waves of 22 s), stock 420 x income 1.1 | net @ w1(w1)   191 1/3(w6)   125 1/2(w9)    70 2/3(w11)    15 last2(w15)   -62 | break-even until wave 12 of 16
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.3 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.7 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.52 coins/s, payback 291 s (9.4 waves of 31 s), income x0.8 | net @ w1(w1)   133 1/3(w6)    75 1/2(w9)    27 2/3(w11)   -16 last2(w15)   -98 | break-even until wave 10 of 16
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.58 coins/s, payback 261 s (8.8 waves of 30 s), income x0.95 | net @ w1(w1)   174 1/3(w6)   112 1/2(w9)    49 2/3(w11)     3 last2(w15)   -88 | break-even until wave 11 of 16
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.69 coins/s, payback 216 s (8.7 waves of 25 s), income x1.1 | net @ w1(w1)   173 1/3(w6)   100 1/2(w9)    41 2/3(w11)   -12 last2(w15)   -84 | break-even until wave 10 of 16
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.67 coins/s, payback 224 s (8.7 waves of 26 s), income x1.1 | net @ w1(w1)   186 1/3(w6)   114 1/2(w9)    54 2/3(w11)     1 last2(w15)   -71 | break-even until wave 11 of 16
 
 Level_C1_04 Fault Line
-  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.8 waves busy)
-  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.8 waves busy)
-  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.9 waves busy)
-  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.9 waves busy)
-  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.90 coins/s, payback 167 s (7.0 waves of 24 s), stock 420 x income 0.8 | net @ w1(w1)    98 1/3(w6)    58 1/2(w9)    18 2/3(w11)    -6 last2(w15)   -78 | break-even until wave 10 of 16
-  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 1.11 coins/s, payback 136 s (5.9 waves of 23 s), stock 420 x income 0.95 | net @ w1(w1)   144 1/3(w6)    97 1/2(w9)    59 2/3(w11)    40 last2(w15)   -65 | break-even until wave 13 of 16
-  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 1.30 coins/s, payback 115 s (5.1 waves of 22 s), stock 420 x income 1.1 | net @ w1(w1)   191 1/3(w6)   136 1/2(w9)   103 2/3(w11)    70 last2(w15)   -51 | break-even until wave 14 of 16
-  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 1.34 coins/s, payback 112 s (5.1 waves of 22 s), stock 420 x income 1.1 | net @ w1(w1)   191 1/3(w6)   136 1/2(w9)    92 2/3(w11)    59 last2(w15)   -51 | break-even until wave 13 of 16
-  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.63 coins/s while every shot lands, pays back after 287 busy s (12.1 waves)
-  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.47 coins/s while every shot lands, pays back after 383 busy s (16.7 waves)
-  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.62 coins/s while every shot lands, pays back after 289 busy s (12.9 waves)
-  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.36 coins/s while every shot lands, pays back after 495 busy s (22.6 waves)
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.7 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.49 coins/s, payback 306 s (11.8 waves of 26 s), income x0.8 | net @ w1(w1)    94 1/3(w6)    42 1/2(w9)    -2 2/3(w11)   -30 last2(w15)   -98 | break-even until wave 8 of 16
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.60 coins/s, payback 251 s (10.0 waves of 25 s), income x0.95 | net @ w1(w1)   140 1/3(w6)    78 1/2(w9)    38 2/3(w11)     3 last2(w15)   -93 | break-even until wave 11 of 16
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.73 coins/s, payback 205 s (7.6 waves of 27 s), income x1.1 | net @ w1(w1)   213 1/3(w6)   133 1/2(w9)    87 2/3(w11)    34 last2(w15)   -78 | break-even until wave 12 of 16
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.73 coins/s, payback 205 s (7.6 waves of 27 s), income x1.1 | net @ w1(w1)   206 1/3(w6)   127 1/2(w9)    81 2/3(w11)    34 last2(w15)   -78 | break-even until wave 12 of 16
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.96 coins/s while every shot lands, pays back after 187 busy s (7.3 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.60 coins/s while every shot lands, pays back after 299 busy s (11.9 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.68 coins/s while every shot lands, pays back after 265 busy s (9.9 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.44 coins/s while every shot lands, pays back after 414 busy s (15.4 waves)
 
 Level_C1_05 Quartz Flats
   RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.2 waves busy)
   RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
   RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
   RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
-  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.63 coins/s, payback 239 s (7.0 waves of 34 s), stock 420 x income 0.8 | net @ w1(w1)   138 1/3(w6)    98 1/2(w9)    66 2/3(w12)    18 last2(w16)   -62 | break-even until wave 13 of 17
-  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.76 coins/s, payback 197 s (6.8 waves of 29 s), stock 420 x income 0.95 | net @ w1(w1)   163 1/3(w6)   116 1/2(w9)    78 2/3(w12)    21 last2(w16)   -55 | break-even until wave 13 of 17
-  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.92 coins/s, payback 163 s (5.8 waves of 28 s), stock 420 x income 1.1 | net @ w1(w1)   202 1/3(w6)   158 1/2(w9)   114 2/3(w12)    59 last2(w16)   -51 | break-even until wave 15 of 17
-  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.94 coins/s, payback 160 s (5.8 waves of 27 s), stock 420 x income 1.1 | net @ w1(w1)   202 1/3(w6)   158 1/2(w9)   114 2/3(w12)    59 last2(w16)   -51 | break-even until wave 15 of 17
-  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.56 coins/s while every shot lands, pays back after 319 busy s (9.4 waves)
-  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.45 coins/s while every shot lands, pays back after 398 busy s (13.8 waves)
-  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.64 coins/s while every shot lands, pays back after 282 busy s (10.1 waves)
-  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.25 coins/s while every shot lands, pays back after 720 busy s (26.4 waves)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.37 coins/s, payback 405 s (11.8 waves of 34 s), income x0.8 | net @ w1(w1)   109 1/3(w6)    61 1/2(w9)    22 2/3(w12)   -21 last2(w16)   -93 | break-even until wave 11 of 17
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.45 coins/s, payback 333 s (11.5 waves of 29 s), income x0.95 | net @ w1(w1)   117 1/3(w6)    66 1/2(w9)    26 2/3(w12)   -25 last2(w16)   -88 | break-even until wave 11 of 17
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.54 coins/s, payback 278 s (9.8 waves of 28 s), income x1.1 | net @ w1(w1)   160 1/3(w6)   100 1/2(w9)    67 2/3(w12)     1 last2(w16)   -84 | break-even until wave 12 of 17
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.54 coins/s, payback 278 s (9.8 waves of 28 s), income x1.1 | net @ w1(w1)   160 1/3(w6)   100 1/2(w9)    61 2/3(w12)     8 last2(w16)   -84 | break-even until wave 12 of 17
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.68 coins/s while every shot lands, pays back after 266 busy s (7.8 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.40 coins/s while every shot lands, pays back after 455 busy s (15.8 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.60 coins/s while every shot lands, pays back after 300 busy s (10.6 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.37 coins/s while every shot lands, pays back after 491 busy s (17.3 waves)
 
 Level_C1_06 Crysium Vein
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.43 coins/s, payback 348 s (11.8 waves of 29 s), income x0.8 | net @ w1(w1)   123 1/3(w7)    66 1/2(w10)    27 2/3(w13)   -21 last2(w17)   -93 | break-even until wave 11 of 18
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.56 coins/s, payback 268 s (10.0 waves of 27 s), income x0.95 | net @ w1(w1)   152 1/3(w7)    89 1/2(w10)    43 2/3(w13)    -2 last2(w17)   -93 | break-even until wave 12 of 18
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.58 coins/s, payback 259 s (8.7 waves of 30 s), income x1.1 | net @ w1(w1)   232 1/3(w7)   153 1/2(w10)    94 2/3(w13)    28 last2(w17)   -78 | break-even until wave 14 of 18
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.65 coins/s, payback 231 s (7.6 waves of 30 s), income x1.1 | net @ w1(w1)   239 1/3(w7)   160 1/2(w10)    94 2/3(w13)    34 last2(w17)   -71 | break-even until wave 14 of 18
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 1.04 coins/s while every shot lands, pays back after 174 busy s (5.9 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.61 coins/s while every shot lands, pays back after 294 busy s (10.9 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.70 coins/s while every shot lands, pays back after 259 busy s (8.6 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.49 coins/s while every shot lands, pays back after 365 busy s (12.0 waves)
+
+Level_C1_07 Whistling Narrows
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.40 coins/s, payback 374 s (13.6 waves of 27 s), income x0.8 | net @ w1(w1)   166 1/3(w9)   104 1/2(w13)    56 2/3(w17)    -2 last2(w23)  -102 | break-even until wave 16 of 24
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.47 coins/s, payback 319 s (11.5 waves of 28 s), income x0.95 | net @ w1(w1)   231 1/3(w9)   157 1/2(w13)   106 2/3(w17)    38 last2(w23)   -88 | break-even until wave 19 of 24
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.59 coins/s, payback 253 s (8.7 waves of 29 s), income x1.1 | net @ w1(w1)   318 1/3(w9)   239 1/2(w13)   173 2/3(w17)    81 last2(w23)   -71 | break-even until wave 20 of 24
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.59 coins/s, payback 253 s (8.7 waves of 29 s), income x1.1 | net @ w1(w1)   312 1/3(w9)   232 1/2(w13)   166 2/3(w17)    87 last2(w23)   -71 | break-even until wave 20 of 24
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.38 coins/s while every shot lands, pays back after 480 busy s (17.5 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.26 coins/s while every shot lands, pays back after 705 busy s (25.5 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.28 coins/s while every shot lands, pays back after 650 busy s (22.3 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.16 coins/s while every shot lands, pays back after 1132 busy s (38.7 waves)
+
+Level_C1_08 Prism Causeway
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.7 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.8 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.8 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.58 coins/s, payback 259 s (10.5 waves of 25 s), income x0.8 | net @ w1(w1)   291 1/3(w10)   205 1/2(w15)   142 2/3(w19)    75 last2(w27)   -88 | break-even until wave 23 of 28
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.64 coins/s, payback 234 s (10.0 waves of 23 s), income x0.95 | net @ w1(w1)   351 1/3(w10)   260 1/2(w15)   180 2/3(w19)    95 last2(w27)   -76 | break-even until wave 24 of 28
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.76 coins/s, payback 198 s (8.7 waves of 23 s), income x1.1 | net @ w1(w1)   417 1/3(w10)   305 1/2(w15)   219 2/3(w19)   133 last2(w27)   -65 | break-even until wave 25 of 28
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.74 coins/s, payback 203 s (7.6 waves of 27 s), income x1.1 | net @ w1(w1)   503 1/3(w10)   391 1/2(w15)   292 2/3(w19)   186 last2(w27)   -38 | break-even until wave 25 of 28
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.52 coins/s while every shot lands, pays back after 343 busy s (13.9 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.33 coins/s while every shot lands, pays back after 547 busy s (23.4 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.48 coins/s while every shot lands, pays back after 377 busy s (16.5 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.24 coins/s while every shot lands, pays back after 745 busy s (28.0 waves)
+
+Level_C1_09 Sparkfield
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (2.3 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (2.4 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (2.5 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (2.5 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.43 coins/s, payback 347 s (18.8 waves of 18 s), income x0.8 | net @ w1(w1)   114 1/3(w9)    70 1/2(w14)    27 2/3(w18)    -6 last2(w25)  -102 | break-even until wave 17 of 26
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.53 coins/s, payback 284 s (16.1 waves of 18 s), income x0.95 | net @ w1(w1)   146 1/3(w9)    95 1/2(w14)    43 2/3(w18)     3 last2(w25)   -99 | break-even until wave 18 of 26
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.65 coins/s, payback 232 s (13.6 waves of 17 s), income x1.1 | net @ w1(w1)   180 1/3(w9)   120 1/2(w14)    61 2/3(w18)     8 last2(w25)   -91 | break-even until wave 18 of 26
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.67 coins/s, payback 224 s (13.6 waves of 16 s), income x1.1 | net @ w1(w1)   173 1/3(w9)   114 1/2(w14)    54 2/3(w18)     8 last2(w25)   -91 | break-even until wave 18 of 26
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.37 coins/s while every shot lands, pays back after 482 busy s (26.1 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.24 coins/s while every shot lands, pays back after 764 busy s (43.2 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.33 coins/s while every shot lands, pays back after 551 busy s (32.4 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.13 coins/s while every shot lands, pays back after 1431 busy s (87.3 waves)
+
+Level_C1_10 Thousand Steps
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.49 coins/s, payback 307 s (10.5 waves of 29 s), income x0.8 | net @ w1(w1)   411 1/3(w13)   301 1/2(w19)   224 2/3(w25)   138 last2(w35)   -93 | break-even until wave 30 of 36
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.60 coins/s, payback 252 s (8.8 waves of 29 s), income x0.95 | net @ w1(w1)   499 1/3(w13)   380 1/2(w19)   294 2/3(w25)   186 last2(w35)   -88 | break-even until wave 31 of 36
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.64 coins/s, payback 235 s (7.6 waves of 31 s), income x1.1 | net @ w1(w1)   661 1/3(w13)   510 1/2(w19)   397 2/3(w25)   259 last2(w35)   -71 | break-even until wave 32 of 36
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.66 coins/s, payback 229 s (7.6 waves of 30 s), income x1.1 | net @ w1(w1)   642 1/3(w13)   490 1/2(w19)   378 2/3(w25)   239 last2(w35)   -71 | break-even until wave 32 of 36
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.29 coins/s while every shot lands, pays back after 628 busy s (21.4 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.17 coins/s while every shot lands, pays back after 1050 busy s (36.8 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.18 coins/s while every shot lands, pays back after 1009 busy s (32.8 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.06 coins/s while every shot lands, pays back after 3005 busy s (100.3 waves)
+
+Level_C1_11 Basalt Gate
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.81 coins/s, payback 186 s (6.3 waves of 30 s), income x0.8 | net @ w1(w1)   459 1/3(w9)   349 1/2(w13)   262 2/3(w17)   147 last2(w23)   -54 | break-even until wave 21 of 24
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.92 coins/s, payback 163 s (6.1 waves of 27 s), income x0.95 | net @ w1(w1)   522 1/3(w9)   397 1/2(w13)   294 2/3(w17)   163 last2(w23)   -42 | break-even until wave 21 of 24
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 1.09 coins/s, payback 138 s (4.9 waves of 28 s), income x1.1 | net @ w1(w1)   668 1/3(w9)   510 1/2(w13)   397 2/3(w17)   226 last2(w23)   -18 | break-even until wave 22 of 24
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 1.06 coins/s, payback 141 s (4.9 waves of 29 s), income x1.1 | net @ w1(w1)   688 1/3(w9)   536 1/2(w13)   404 2/3(w17)   259 last2(w23)     1 | break-even until wave 23 of 24
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.45 coins/s while every shot lands, pays back after 399 busy s (13.4 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.28 coins/s while every shot lands, pays back after 646 busy s (24.2 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.34 coins/s while every shot lands, pays back after 537 busy s (19.1 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.11 coins/s while every shot lands, pays back after 1586 busy s (54.8 waves)
+
+Level_C1_12 Ironback Pass
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.65 coins/s, payback 230 s (7.9 waves of 29 s), income x0.8 | net @ w1(w1)   469 1/3(w11)   315 1/2(w16)   219 2/3(w21)   128 last2(w29)   -93 | break-even until wave 26 of 30
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.78 coins/s, payback 193 s (7.3 waves of 27 s), income x0.95 | net @ w1(w1)   539 1/3(w11)   363 1/2(w16)   243 2/3(w21)   129 last2(w29)   -71 | break-even until wave 25 of 30
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.93 coins/s, payback 162 s (5.7 waves of 28 s), income x1.1 | net @ w1(w1)   701 1/3(w11)   510 1/2(w16)   371 2/3(w21)   219 last2(w29)   -51 | break-even until wave 27 of 30
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.89 coins/s, payback 169 s (6.3 waves of 27 s), income x1.1 | net @ w1(w1)   661 1/3(w11)   463 1/2(w16)   331 2/3(w21)   186 last2(w29)   -51 | break-even until wave 27 of 30
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.52 coins/s while every shot lands, pays back after 349 busy s (12.0 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.29 coins/s while every shot lands, pays back after 626 busy s (23.5 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.46 coins/s while every shot lands, pays back after 393 busy s (13.9 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.18 coins/s while every shot lands, pays back after 1001 busy s (37.0 waves)
+
+Level_C1_13 Longshot Mesa
   RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
   RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.7 waves busy)
   RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
-  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.7 waves busy)
-  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.41 coins/s, payback 364 s (14.1 waves of 26 s), stock 420 x income 0.8 | net @ w1(w1)    58 1/3(w7)    18 1/2(w10)    -6 2/3(w13)   -46 last2(w17)   -94 | break-even until wave 9 of 18
-  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.51 coins/s, payback 293 s (11.8 waves of 25 s), stock 420 x income 0.95 | net @ w1(w1)    87 1/3(w7)    49 1/2(w10)    21 2/3(w13)   -17 last2(w17)  -103 | break-even until wave 12 of 18
-  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.70 coins/s, payback 213 s (8.2 waves of 26 s), stock 420 x income 1.1 | net @ w1(w1)   136 1/3(w7)    81 1/2(w10)    48 2/3(w13)    15 last2(w17)   -84 | break-even until wave 13 of 18
-  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.58 coins/s, payback 258 s (10.2 waves of 25 s), stock 420 x income 1.1 | net @ w1(w1)   136 1/3(w7)    81 1/2(w10)    48 2/3(w13)    15 last2(w17)   -84 | break-even until wave 13 of 18
-  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.51 coins/s while every shot lands, pays back after 353 busy s (13.7 waves)
-  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.41 coins/s while every shot lands, pays back after 437 busy s (17.6 waves)
-  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.43 coins/s while every shot lands, pays back after 418 busy s (16.0 waves)
-  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.27 coins/s while every shot lands, pays back after 659 busy s (26.1 waves)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.42 coins/s, payback 359 s (13.6 waves of 26 s), income x0.8 | net @ w1(w1)   205 1/3(w10)   133 1/2(w15)    75 2/3(w19)    32 last2(w27)   -93 | break-even until wave 20 of 28
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.52 coins/s, payback 288 s (11.5 waves of 25 s), income x0.95 | net @ w1(w1)   243 1/3(w10)   169 1/2(w15)   100 2/3(w19)    49 last2(w27)   -93 | break-even until wave 21 of 28
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.60 coins/s, payback 252 s (9.8 waves of 26 s), income x1.1 | net @ w1(w1)   325 1/3(w10)   232 1/2(w15)   153 2/3(w19)    94 last2(w27)   -78 | break-even until wave 23 of 28
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.59 coins/s, payback 252 s (9.8 waves of 26 s), income x1.1 | net @ w1(w1)   331 1/3(w10)   246 1/2(w15)   160 2/3(w19)   100 last2(w27)   -71 | break-even until wave 23 of 28
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.44 coins/s while every shot lands, pays back after 405 busy s (15.4 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.29 coins/s while every shot lands, pays back after 631 busy s (25.3 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.49 coins/s while every shot lands, pays back after 368 busy s (14.3 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.16 coins/s while every shot lands, pays back after 1120 busy s (43.4 waves)
+
+Level_C1_14 Hollow Strata
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.51 coins/s, payback 297 s (10.5 waves of 28 s), income x0.8 | net @ w1(w1)   382 1/3(w12)   248 1/2(w18)   171 2/3(w23)    90 last2(w33)   -98 | break-even until wave 28 of 34
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.62 coins/s, payback 241 s (8.8 waves of 27 s), income x0.95 | net @ w1(w1)   459 1/3(w12)   306 1/2(w18)   214 2/3(w23)   123 last2(w33)   -76 | break-even until wave 29 of 34
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.67 coins/s, payback 226 s (7.6 waves of 30 s), income x1.1 | net @ w1(w1)   609 1/3(w12)   430 1/2(w18)   312 2/3(w23)   186 last2(w33)   -71 | break-even until wave 30 of 34
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.68 coins/s, payback 222 s (7.6 waves of 29 s), income x1.1 | net @ w1(w1)   602 1/3(w12)   424 1/2(w18)   305 2/3(w23)   180 last2(w33)   -71 | break-even until wave 30 of 34
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.72 coins/s while every shot lands, pays back after 251 busy s (8.9 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.43 coins/s while every shot lands, pays back after 423 busy s (15.4 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.75 coins/s while every shot lands, pays back after 242 busy s (8.2 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.27 coins/s while every shot lands, pays back after 665 busy s (22.8 waves)
+
+Level_C1_15 Lichen Terraces
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.66 coins/s, payback 226 s (8.7 waves of 26 s), income x0.8 | net @ w1(w1)   474 1/3(w11)   339 1/2(w17)   234 2/3(w22)   128 last2(w31)   -88 | break-even until wave 27 of 32
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.80 coins/s, payback 188 s (7.3 waves of 26 s), income x0.95 | net @ w1(w1)   596 1/3(w11)   448 1/2(w17)   328 2/3(w22)   197 last2(w31)   -54 | break-even until wave 29 of 32
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.95 coins/s, payback 159 s (5.7 waves of 28 s), income x1.1 | net @ w1(w1)   774 1/3(w11)   589 1/2(w17)   450 2/3(w22)   292 last2(w31)   -32 | break-even until wave 30 of 32
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.96 coins/s, payback 157 s (5.3 waves of 30 s), income x1.1 | net @ w1(w1)   820 1/3(w11)   635 1/2(w17)   463 2/3(w22)   285 last2(w31)   -25 | break-even until wave 30 of 32
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.36 coins/s while every shot lands, pays back after 507 busy s (19.4 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.23 coins/s while every shot lands, pays back after 783 busy s (30.2 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.39 coins/s while every shot lands, pays back after 465 busy s (16.7 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.11 coins/s while every shot lands, pays back after 1674 busy s (56.6 waves)
+
+Level_C1_16 Corroded Basin
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.6 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.77 coins/s, payback 194 s (7.3 waves of 27 s), income x0.8 | net @ w1(w1)   728 1/3(w13)   493 1/2(w20)   339 2/3(w26)   205 last2(w37)   -78 | break-even until wave 34 of 38
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.96 coins/s, payback 156 s (6.1 waves of 26 s), income x0.95 | net @ w1(w1)   858 1/3(w13)   619 1/2(w20)   425 2/3(w26)   271 last2(w37)   -65 | break-even until wave 34 of 38
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 1.09 coins/s, payback 138 s (4.5 waves of 30 s), income x1.1 | net @ w1(w1)  1209 1/3(w13)   912 1/2(w20)   681 2/3(w26)   417 last2(w37)   -45 | break-even until wave 35 of 38
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 1.13 coins/s, payback 133 s (4.5 waves of 29 s), income x1.1 | net @ w1(w1)  1170 1/3(w13)   866 1/2(w20)   609 2/3(w26)   384 last2(w37)   -38 | break-even until wave 35 of 38
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.43 coins/s while every shot lands, pays back after 415 busy s (15.5 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.26 coins/s while every shot lands, pays back after 682 busy s (26.5 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.32 coins/s while every shot lands, pays back after 559 busy s (18.4 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.19 coins/s while every shot lands, pays back after 965 busy s (33.0 waves)
+
+Level_C1_17 Ember Shelf
+  RepairDrone  Easy    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.7 waves busy)
+  RepairDrone  Medium  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.7 waves busy)
+  RepairDrone  Hard    price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.5 waves busy)
+  RepairDrone  Psycho  price  100 vs 3 x 50 =  150 (0.67x) | repairs 8 hp/s = 2.40 coins/s of repairs while busy, pays back after 42 busy s (1.4 waves busy)
+  HarvestDrone Easy    price  150 vs 3 x 50 =  150 (1.00x) | 0.58 coins/s, payback 258 s (10.5 waves of 25 s), income x0.8 | net @ w1(w1)   354 1/3(w12)   243 1/2(w18)   162 2/3(w23)    85 last2(w33)  -102 | break-even until wave 26 of 34
+  HarvestDrone Medium  price  150 vs 3 x 50 =  150 (1.00x) | 0.62 coins/s, payback 240 s (10.0 waves of 24 s), income x0.95 | net @ w1(w1)   437 1/3(w12)   311 1/2(w18)   209 2/3(w23)   123 last2(w33)   -93 | break-even until wave 28 of 34
+  HarvestDrone Hard    price  150 vs 3 x 50 =  150 (1.00x) | 0.80 coins/s, payback 188 s (6.8 waves of 28 s), income x1.1 | net @ w1(w1)   628 1/3(w12)   457 1/2(w18)   338 2/3(w23)   199 last2(w33)   -78 | break-even until wave 30 of 34
+  HarvestDrone Psycho  price  150 vs 3 x 50 =  150 (1.00x) | 0.75 coins/s, payback 199 s (6.8 waves of 29 s), income x1.1 | net @ w1(w1)   681 1/3(w12)   496 1/2(w18)   378 2/3(w23)   226 last2(w33)   -65 | break-even until wave 30 of 34
+  AttackDrone  Easy    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.49 coins/s while every shot lands, pays back after 367 busy s (14.9 waves)
+  AttackDrone  Medium  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.31 coins/s while every shot lands, pays back after 585 busy s (24.4 waves)
+  AttackDrone  Hard    price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.39 coins/s while every shot lands, pays back after 458 busy s (16.6 waves)
+  AttackDrone  Psycho  price  180 vs 3 x 50 =  150 (1.20x) | 12 DPS (6.7 per 100 coins; cheapest gun 28.6), bounty 0.20 coins/s while every shot lands, pays back after 896 busy s (30.8 waves)
 

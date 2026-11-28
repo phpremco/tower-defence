@@ -11,6 +11,9 @@ namespace Game.Balance
 
         /// <summary>Up through the level's own boss entrance (a pool or the open ground).</summary>
         Entrance = 2,
+
+        /// <summary>S5: through the gate of the third road (the first of <see cref="WaveScriptSpec.ExtraRoads"/>); the main gate on a level without one.</summary>
+        ThirdRoad = 3,
     }
 
     /// <summary>One creature of a level's roster: when it joins, how much of the budget it takes and how it arrives.</summary>
@@ -18,6 +21,13 @@ namespace Game.Balance
     {
         public string Enemy = string.Empty;
         public int FirstWave = 1;
+
+        /// <summary>
+        /// S5 specs v2: the last wave (from 1) this troop walks in, or 0 for "to the end". A long level writes its
+        /// roster in acts with it, so wave 40 is not wave 12 with a larger budget; every level that says nothing keeps
+        /// its troops to the last wave, as before.
+        /// </summary>
+        public int LastWave;
         public float Weight = 1f;
         public float Interval = 1f;
 
@@ -83,6 +93,26 @@ namespace Game.Balance
         public float BudgetOf(int number) =>
             Waves <= 1 ? Budget : Budget * (float)System.Math.Pow(FinalBudget / Budget, (number - 1) / (double)(Waves - 1));
 
+        /// <summary>
+        /// S5 round C4: stretches of the level whose crowd is thinned on some difficulties (the first entry that applies
+        /// to a wave counts). Empty leaves every wave its whole budget.
+        /// </summary>
+        public CrowdSpec[] Crowd = new CrowdSpec[0];
+
+        /// <summary>The budget of a wave on a difficulty: the curve's, times the level's own share for that stretch.</summary>
+        public float BudgetOf(int number, int difficulty)
+        {
+            foreach (CrowdSpec crowd in Crowd)
+            {
+                if (crowd.AppliesTo(number, difficulty))
+                {
+                    return BudgetOf(number) * crowd.Share;
+                }
+            }
+
+            return BudgetOf(number);
+        }
+
         public TroopSpec[] Troops = new TroopSpec[0];
 
         /// <summary>The creature of the air raids and of the escorts behind the last boss.</summary>
@@ -137,6 +167,52 @@ namespace Game.Balance
 
         public float TargetScaleFor(int difficulty) => TargetScale == null || TargetScale.Length == 0 ? 1f : TargetScale[difficulty < TargetScale.Length ? difficulty : TargetScale.Length - 1];
 
+        /// <summary>
+        /// S5 round C2: the level's scalar per difficulty (Easy to Psycho; a shorter array repeats its last entry), on
+        /// top of the level's one scalar of the closed loop. One by default, and then <see cref="TargetScale"/> keeps
+        /// its one entry. The formula's Hard walker is softer than Medium's and pays more a wave
+        /// (<see cref="BalanceRules.DifficultyScale"/> 1.074 against 1.634, frozen): Hard is the harder cell through
+        /// what a breach costs at the gates and through its second boss. On a map whose first leg holds the whole
+        /// defence nothing reaches a gate, the second boss dies in front of the first one, and Hard and Psycho play
+        /// lighter than Medium (Sparkfield and Thousand Steps, measured). This is that level's own answer: its walkers
+        /// on the difficulties the map does not carry. Bosses are not moved by it (<see cref="WaveFormula.BossBar"/>).
+        /// </summary>
+        public float[] WalkerShare = { 1f };
+
+        public float WalkerShareFor(int difficulty) => WalkerShare == null || WalkerShare.Length == 0 ? 1f : WalkerShare[difficulty < WalkerShare.Length ? difficulty : WalkerShare.Length - 1];
+
+        /// <summary>True when the level writes a share of its own for some difficulty.</summary>
+        public bool HasWalkerShare => WalkerShare != null && System.Array.Exists(WalkerShare, share => share != 1f);
+
+        /// <summary>
+        /// S5 round B: the share of its formula bar a boss walks in with when it comes before the level's last wave,
+        /// per difficulty (Easy to Psycho; a shorter array repeats its last entry). One by default. The floor is not
+        /// moved by it (a boss stays the toughest thing its level has sent) and the last boss keeps its whole bar, so
+        /// it still grows with the difficulty and the level. A level's own lever for a cell its early boss decides: on
+        /// Glass Meadows Hard the Core Wisp of wave 9 outlived two more waves behind the swarm (the guns shoot what is
+        /// nearest the base) and the level fell with it still on the road.
+        /// </summary>
+        public float[] EarlyBossShare = { 1f };
+
+        /// <summary>
+        /// S5 M4 (curator, specs v2): the most of a wave's budget its authored groups take from the front. At 1 a
+        /// group that costs the whole budget is the whole wave (levels 1 to 10 as built); at 0.6 the rest still walks
+        /// as an escort, so a procession of plate does not meet the gates alone.
+        /// </summary>
+        public float AuthoredShare = 1f;
+
+        /// <summary>
+        /// S5 M4c (curator, 2026-11-28): the share of its formula bar the level's last boss walks in with, per
+        /// difficulty (Easy to Psycho; a shorter array repeats its last entry). One by default, as levels 1 to 10
+        /// are built. The floor is not moved by it. A level's own lever for the boss ladder where the floor of the
+        /// level before it (plated walkers) outgrew this level's formula bar: the boss is raised, not the walkers.
+        /// </summary>
+        public float[] LastBossShare = { 1f };
+
+        public float LastBossShareFor(int difficulty) => LastBossShare == null || LastBossShare.Length == 0 ? 1f : LastBossShare[difficulty < LastBossShare.Length ? difficulty : LastBossShare.Length - 1];
+
+        public float EarlyBossShareFor(int difficulty) => EarlyBossShare == null || EarlyBossShare.Length == 0 ? 1f : EarlyBossShare[difficulty < EarlyBossShare.Length ? difficulty : EarlyBossShare.Length - 1];
+
         /// <summary>Waves of grace per difficulty after a counter trait first appears (the combat rules' window; the generator writes both from one table).</summary>
         public int[] GraceWaves = { 0 };
 
@@ -177,6 +253,57 @@ namespace Game.Balance
         /// the difficulties it names. Empty leaves every wave to the grammar's rule (<see cref="WaveGrammar.RoadsOn"/>).
         /// </summary>
         public RoadSpec[] RoadPlan = new RoadSpec[0];
+
+        /// <summary>
+        /// Round 88j: true on a map whose roads are fronts of their own (forward defence: gates on each road, none shared).
+        /// Every wave then walks in on every road, so each front meets its share of every wave and no front has to hold
+        /// a whole wave alone; a wave that alternates roads would ask for the whole defence twice. The level's own
+        /// <see cref="RoadPlan"/> still wins on the waves it names.
+        /// </summary>
+        public bool SplitFronts;
+
+        /// <summary>
+        /// Round 88m, a map of fronts: the open ground of each front's kill zone (build cells within reach of its gate
+        /// group), the first road's before the second's (and the third's after it, S5). A wave that leans on a front (<see cref="WaveGrammar.LeanOn"/>)
+        /// leans in full on the front with the most ground and by the ratio of the grounds on a smaller one, so a short
+        /// track is never asked more than its ground can hold. Empty counts every front alike. A test holds the numbers
+        /// to the level as built (Round88mTests).
+        /// </summary>
+        public float[] FrontGround = new float[0];
+
+        /// <summary>
+        /// S5 M4d, a map whose small front has so little ground that a wave leaning on it barely leans (Ironback Pass's
+        /// track, Medium: 53.8 %, which one plated body fills alone, so the preview named a road whose row was the
+        /// shorter one): the least share of the difficulty's lean any front of this level takes, per difficulty. Empty
+        /// or zero leaves the ratio of the grounds as it is (<see cref="FrontGround"/>); 1 leans in full on every front.
+        /// </summary>
+        public float[] LeanGroundFloor = new float[0];
+
+        public float LeanGroundFloorFor(int difficulty) =>
+            LeanGroundFloor == null || LeanGroundFloor.Length == 0 ? 0f : LeanGroundFloor[difficulty < LeanGroundFloor.Length ? System.Math.Max(0, difficulty) : LeanGroundFloor.Length - 1];
+
+        /// <summary>
+        /// Round 88n, a map of fronts whose flight routes each cross one front's kill zone: the front (0 the first
+        /// road's, 1 the second road's, 2 the third's) under the north route and under the south route. With it the raids are
+        /// positional (<see cref="WaveGrammar.RaidLeanOn"/>); empty leaves every raid split evenly. A test holds the
+        /// numbers to the level as built (Round88nTests).
+        /// </summary>
+        public int[] AirRouteFronts = new int[0];
+
+        /// <summary>
+        /// S5, a map of more than two fronts: the path indices of the level's main roads after the second, in the
+        /// order of <see cref="MainRoads"/> (the third road first). The second road's index comes in with every call,
+        /// as it always did; these ride on the script like <see cref="FrontGround"/> and a test holds them to the
+        /// level as built. Empty on every level of one or two roads, which the grammar then deals exactly as before.
+        /// </summary>
+        public int[] ExtraRoads = new int[0];
+
+        /// <summary>
+        /// The grammar's memory of the fronts the waves lean on, per difficulty (<see cref="WaveGrammar.LeanOn"/>). The
+        /// key's second half is zero on a map of one or two fronts and holds the count and the ground of the fronts
+        /// after the second on a wider map.
+        /// </summary>
+        internal readonly System.Collections.Generic.Dictionary<(long Rule, long Wide), WaveLean[]> LeanPlans = new System.Collections.Generic.Dictionary<(long Rule, long Wide), WaveLean[]>();
 
         /// <summary>The roads the level writes for this wave on this difficulty (the first that applies), or null.</summary>
         public RoadSpec RoadsFor(int number, int difficulty)

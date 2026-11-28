@@ -21,5 +21,8 @@ namespace Game.Towers
 
         /// <summary>A structure's refit, several things at once: a gate (health and its gun) and the base's own turret. Never a tower the player builds.</summary>
         Refit = 6,
+
+        /// <summary>A stronger or longer film (the Acid Sprayer, S5): the condition's share with its ceiling, or its seconds.</summary>
+        Condition = 7,
     }
 }

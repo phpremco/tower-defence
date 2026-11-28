@@ -49,11 +49,20 @@ namespace Game.Levels
             WaveCount = waveCount;
             FastForwardAllowed = fastForwardAllowed;
             AvailablePathObjects = level.PathObjects;
+            DroneEnergy = difficulty != null
+                ? new DroneEnergy(StartEnergyRule.For(level, difficulty), difficulty.DroneEnergyPerSecond, difficulty.DroneEnergyPerWave, difficulty.DroneEnergyCap, wallet != null && wallet.Infinite)
+                : DroneEnergy.None();
         }
 
         public LevelDefinition Level { get; }
         public DifficultyProfile Difficulty { get; }
         public Wallet Wallet { get; }
+
+        /// <summary>
+        /// Round 88t: what drones are bought with. It builds up by itself during the level at the difficulty's rate
+        /// (the drone controller keeps its clock); money never buys a drone.
+        /// </summary>
+        public DroneEnergy DroneEnergy { get; }
         public Health BaseHealth { get; }
 
         /// <summary>The base as a structure on the field: it blocks the end of the road and takes the hits.</summary>
@@ -234,12 +243,6 @@ namespace Game.Levels
         /// <summary>A boss smashed a piece of decoration off the road (a crystal, a plant, a rock) at this point.</summary>
         public GameEvent<Vector3> DecorSmashed { get; } = new GameEvent<Vector3>();
 
-        /// <summary>Raised with the index of a mining node once the drones have emptied it.</summary>
-        public GameEvent<int> MineDepleted { get; } = new GameEvent<int>();
-
-        /// <summary>Raised with the index of a mining node once the drones have taken half its ore (for its look).</summary>
-        public GameEvent<int> MineHalved { get; } = new GameEvent<int>();
-
         /// <summary>Raised with the position of a tower or gate that has just been destroyed.</summary>
         public GameEvent<Vector3> StructureWrecked { get; } = new GameEvent<Vector3>();
 
@@ -249,14 +252,47 @@ namespace Game.Levels
         /// <summary>Raised when a wave begins spawning.</summary>
         public GameEvent WaveStarted { get; } = new GameEvent();
 
-        /// <summary>True while the wave that started last carries a boss.</summary>
+        /// <summary>Raised with a wave's number when its last creature has come out (round 88t: the drone energy of a wave).</summary>
+        public GameEvent<int> WaveFinished { get; } = new GameEvent<int>();
+
+        /// <summary>True while the wave that started last carries a boss of its own.</summary>
         public bool BossWave { get; set; }
 
-        /// <summary>The boss the running wave brings, from the wave start until it dies; null in an ordinary wave.</summary>
+        /// <summary>The boss the running wave brings, or the one an earlier wave brought while it lives; null otherwise.</summary>
         public EnemyDefinition ComingBoss { get; set; }
+
+        /// <summary>
+        /// The boss of an earlier wave that is still on the field while the running wave brings none; null otherwise. The HUD
+        /// names it instead of calling the wave a boss wave.
+        /// </summary>
+        public EnemyDefinition LingeringBoss => !BossWave && BossesAlive > 0 ? ComingBoss : null;
 
         /// <summary>Raised when a wave with a boss in it begins, before the boss itself appears.</summary>
         public GameEvent BossWaveStarted { get; } = new GameEvent();
+
+        /// <summary>Creatures alive on the field right now (the HUD counts them during a surge).</summary>
+        public int Contacts { get; set; }
+
+        /// <summary>The level's own events (lightning, a surge of waves): views and the HUD listen to it. Never null once the level runs.</summary>
+        public LevelEventSchedule Events { get; set; }
+
+        /// <summary>The roads that open or close during the level (S5): views and the HUD listen to it. Never null once the level runs.</summary>
+        public RouteSchedule Routes { get; set; }
+
+        /// <summary>
+        /// True while a squall hides the wave that starts next (S5, <see cref="LevelEventSchedule.HidesPreview"/>): the
+        /// preview, the split per road and every call of where it leans stay blank.
+        /// </summary>
+        public bool NextWaveHidden => Events != null && NextWave != null && Events.HidesPreview(WaveNumber + 1);
+
+        /// <summary>
+        /// The wave that starts next as far as anyone may know it: <see cref="NextWave"/>, or null while a squall
+        /// hides it. THE gate of the whiteout: the HUD's preview, the lean marker, Voss's swing call, the flight
+        /// routes drawn ahead of a raid and the probe bots all read the coming wave through this and nothing else,
+        /// so what a player cannot see no reader can. Only the level controller, which has to start the wave, reads
+        /// <see cref="NextWave"/> itself.
+        /// </summary>
+        public WaveDefinition PreviewWave => NextWaveHidden ? null : NextWave;
 
         /// <summary>How many bosses are on the field right now.</summary>
         public int BossesAlive { get; set; }
@@ -282,8 +318,6 @@ namespace Game.Levels
         /// <summary>Raised with the place of a rift behind the defence gate when Voss warns about it (the HUD points at it).</summary>
         public GameEvent<Vector3> RearNestWarned { get; } = new GameEvent<Vector3>();
 
-        /// <summary>Raised once per level, a few waves before its first air raid, with how far off the raid is (<see cref="FirstRaidRule"/>, round 88c).</summary>
-        public GameEvent<AirRaidWarning> AirRaidWarned { get; } = new GameEvent<AirRaidWarning>();
 
         /// <summary>Raised where a surprise comes out: the first creature out of a surprise spawn point or a nest behind the gate after a silence (the radar and the HUD ping it, <see cref="SurpriseWatch"/>).</summary>
         public GameEvent<Vector3> SurpriseSpotted { get; } = new GameEvent<Vector3>();
@@ -349,6 +383,12 @@ namespace Game.Levels
         public int ActiveDrones(DroneDefinition definition) => definition != null && _activeDrones.TryGetValue(definition, out int count) ? count : 0;
 
         public void SetActiveDrones(DroneDefinition definition, int count) => _activeDrones[definition] = count;
+
+        /// <summary>
+        /// Round 88t: true when a drone of this type can be launched now: a bay is free and the drone energy in store
+        /// covers its price. Money plays no part. The card of the Drones panel is lit by this and the launch checks it.
+        /// </summary>
+        public bool CanLaunch(DroneDefinition drone) => drone != null && ActiveDrones(drone) < MaxDrones(drone) && DroneEnergy.CanAfford(drone.EnergyCost);
 
         /// <summary>Raised when the number of flying drones changes, so the HUD can grey out a full type.</summary>
         public GameEvent DronesChanged { get; } = new GameEvent();

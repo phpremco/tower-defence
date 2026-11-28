@@ -64,6 +64,8 @@ MonoBehaviour:
   - {x: 31, y: 2}
   - {x: 31, y: 7}
   - {x: 23, y: 0}
+  _clearedCells: []
+  _secondLineCells: []
   _blockades:
   - Cell: {x: 14, y: 5}
     Blockade: {fileID: 11400000, guid: 95566cc2a4c32e74aa13274b8b3d1894, type: 2}
@@ -235,10 +237,21 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cbdd54e31020e61479d683dd6a20d387, type: 2}
   - {fileID: 11400000, guid: 82a00c164693f9942b9a5e3166c50eef, type: 2}
   _startingMoney: 200
+  _startMoney:
+  - Difficulty: {fileID: 11400000, guid: 0e05aedba53370946a70e2508e12c4e9, type: 2}
+    Money: 160
+  - Difficulty: {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}
+    Money: 200
+  - Difficulty: {fileID: 11400000, guid: 6de3e0655bb4a7d48bde2842156a2f73, type: 2}
+    Money: 200
+  - Difficulty: {fileID: 11400000, guid: 2d7d67a99b6a2364e84932a937d2a887, type: 2}
+    Money: 600
+  _startEnergy: []
+  _events: []
   _baseHealth: 600
   _waves: {fileID: 11400000, guid: 0e254b49c32e50046bf76706b74d6694, type: 2}
   _reward:
-    ResearchPoints: 6
+    ResearchPoints: 7
     PowerCurrency: 3
     NewTower: {fileID: 11400000, guid: f69753d29cadbce43960e80e6a300c68, type: 2}
     Source: 2

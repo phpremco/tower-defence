@@ -115,6 +115,13 @@ namespace Game.Levels
             return order != 0 ? order : a.x.CompareTo(b.x);
         }
 
+        /// <summary>
+        /// The path a road cell belongs to, or -1 off the road and on a plaza. Where roads share cells (a side road's
+        /// walk along the main road after its junction) the cell is the earlier path's, so a side road owns only the
+        /// cells before its junction: what a closed road (S5, <see cref="RouteSchedule"/>) takes out of play.
+        /// </summary>
+        public int PathOf(Vector2Int cell) => _segmentAt.TryGetValue(cell, out Segment segment) ? segment.Path : -1;
+
         /// <summary>Which row of its road a cell is (0 for the first row), or -1 when it is not on a road path.</summary>
         public int RowOf(Vector2Int cell) => _segmentAt.TryGetValue(cell, out Segment segment) ? segment.Row : -1;
 

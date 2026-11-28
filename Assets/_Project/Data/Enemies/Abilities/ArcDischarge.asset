@@ -24,6 +24,7 @@ MonoBehaviour:
   _minionCount: 1
   _targetCount: 3
   _sparesBlockers: 1
+  _flightSeconds: 1.1
   _speedFactor: 1.5
   _triggerFraction: 0.25
   _color: {r: 0.85, g: 0.9, b: 1, a: 1}

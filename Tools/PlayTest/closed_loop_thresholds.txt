@@ -39,3 +39,33 @@ target_psycho 0.95
 # doable"). Note: the Hard line LOOSENS a target; it is Remco's own decision, not a reaction to a reading.
 target_medium 1.18
 target_hard 0.95
+# 2026-11-24 (round 88h), NEW lines, a design decision by Remco of 2026-11-23, written before any measurement of round
+# 88h ("it's not logical if level 3 is very hard and then 4 and 5 are easy in comparison, unless in level 3 you get
+# something, like a new weapon"; "deviations may just be the level design, and then we compensate with start money").
+# They ADD the level ladder inside the accepted band (Tools/PlayTest/level_ladder.py, start_money.py); no line above is
+# changed, and a cell is still accepted only within accept_within_steps of its difficulty's target.
+# Over a continent a difficulty's levels get harder by this many ladder steps in all, evenly: the first level aims half
+# of it above the difficulty's target (softer), the last half of it below (harder).
+ladder_tilt_steps 1
+# A level may read at most this many steps SOFTER than the level before it (the resolution of a three-seed reading) ...
+ladder_slack_steps 0.5
+# ... and at most this many steps HARDER (a gentle step).
+ladder_step_most 1
+# A level that brings a new tower into play (the level before it rewards one) may stand this many more steps harder.
+ladder_unlock_steps 1
+# Start money as the per-level compensation: a cell within this many steps of its ladder aim is left alone, and a
+# level's own start money stays within this range of the shared rule's sum (outside it: look at the map or the script).
+start_money_deadband_steps 0.35
+start_money_least 0.6
+start_money_most 1.6
+# 2026-11-28 (S5 M1), a design decision by the curator, FLAGGED, not a reaction to a reading of this round: the ruling
+# after round C4 wins over the frozen Hard target ("Hard: the sensible bot wins every seed at x1 with some base loss";
+# Remco died on Sparkfield Hard, and Hard bites through gates, bosses and raids, not through a bot that breaks under
+# x1). A sensible rung that holds x1 and loses the next rung (x1.125) reads x1.06, so that is Hard's target; it was
+# x0.95 (holds x0.9, loses x1). Medium (x1.18) stays above it, Easy and Psycho stay. The measurement of levels 1-6
+# named in closed_loop_records.txt was taken against x0.95: read its Hard cells again before trusting an acceptance.
+target_hard 1.06
+# 2026-11-28 (S5 M1), FLAGGED: scalar_least / scalar_most above are held on a level's scalar PER LENGTH for a level
+# longer than BalanceRules.LevelScalarWaves (16 waves): scalar x 16 / waves (the accepted length rule of round C4;
+# Round83Tests.ALevelsScalar_LiesNearOne). closed_loop.py proposes scalars for levels 1-6 only (12 to 18 waves), where
+# the bare scalar and the scalar per length differ on Crysium Vein alone (18 waves: 0.79 against 0.70).

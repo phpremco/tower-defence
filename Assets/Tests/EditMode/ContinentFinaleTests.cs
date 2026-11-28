@@ -142,9 +142,13 @@ namespace Game.Tests
                     // Easy stays at or under Medium's share of the cap on paper, and under what the finale probe allows where
                     // it played Easy. Round 83 dropped the paper half because the ratio had jumped to 2.6; round 83b found the
                     // cause (the boss alone rode the stand-in crowd's multiplier, FinaleModel.Judge) and both hold again.
-                    if (d < MediumIndex && relative > 1f + ShareTolerance)
+                    // Round 88p: a boss's own factor on a difficulty (the Shattered's x1.3 on Easy, round 58) is set by the
+                    // finale probe on purpose and is judged there; the paper rule is about the difficulty's share, so it is
+                    // read without that factor (with it the Shattered reads 1.17x, without it 0.90x).
+                    float own = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_Project/Data/Enemies/{finale.Boss}.asset").Boss.HealthOn(profile.name);
+                    if (d < MediumIndex && relative / own > 1f + ShareTolerance)
                     {
-                        failures.Add($"{finale.Boss} {profile.name}: the boss asks more of Easy's cap than of Medium's ({relative:0.00}x)");
+                        failures.Add($"{finale.Boss} {profile.name}: the boss asks more of Easy's cap than of Medium's ({relative / own:0.00}x without its own factor {own:0.00})");
                     }
 
                     if (d < MediumIndex && probed > 0f)

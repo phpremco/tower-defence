@@ -1,0 +1,40 @@
+{
+  "asset": "SurveyStake",
+  "game_tris": 320,
+  "source_tris": 28056,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 21,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.632,
+    "world_per_uv": 0.7384048289565227
+  },
+  "detail": {
+    "ceramic": {
+      "map": "Detail_Ceramic_Normal.png",
+      "tiling": 12.3,
+      "mask": "B"
+    },
+    "weave": {
+      "map": "Detail_Weave_Normal.png",
+      "tiling": 29.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.386,
+    0.339,
+    0.845
+  ],
+  "level": "C1_20",
+  "role": "colony hazard stake marking a surfacing spot (optional; three round a SurfaceRock at radius 2.1)",
+  "emission": "hazard yellow lamp; blink in Unity",
+  "script": "build_s5_props.py"
+}

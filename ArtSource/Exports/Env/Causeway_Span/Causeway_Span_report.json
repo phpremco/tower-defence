@@ -1,0 +1,43 @@
+{
+  "asset": "Causeway_Span",
+  "game_tris": 998,
+  "source_tris": 418120,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 127,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.591,
+    "world_per_uv": 6.035559446507602
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 50.3,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 86.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    2.026,
+    2.523,
+    2.207
+  ],
+  "level": "C1_08",
+  "role": "one bridge tile between two islands",
+  "placement": "x along the road, one per 2 units of bridge, pivot on the road centre line; deck top on z = 0 (the road is drawn on it, or sink the piece 0.02 under the road mesh); the pier hangs to z = -1.8 in the water; made for a 2-cell road, scale across for another",
+  "tile_along_m": 2.0,
+  "tile_across_m": 2.4,
+  "emission": "violet-white (0.84, 0.76, 1.0) crystal studs and seams, strength 2-3 (level 8 has the continent's highest bloom)",
+  "script": "build_s5_landmarks.py"
+}

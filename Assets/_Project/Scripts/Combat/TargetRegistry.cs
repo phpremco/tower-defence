@@ -72,6 +72,37 @@ namespace Game.Combat
             return best;
         }
 
+        /// <summary>
+        /// The sprayer's aim (S5 3.4): the target in range nearest its goal that wears no film yet, so the reagent is
+        /// spread over the group instead of poured on its leader. When every creature in reach is already conditioned
+        /// (or none can be), it falls back to <see cref="FindBest(Vector3, float, TargetLayers)"/>.
+        /// </summary>
+        public ITargetable FindBestUnconditioned(Vector3 origin, float range, TargetLayers mask)
+        {
+            ITargetable best = null;
+            float bestLeft = float.PositiveInfinity;
+            float rangeSqr = range * range;
+
+            for (int i = 0; i < _targets.Count; i++)
+            {
+                ITargetable candidate = _targets[i];
+                if (!candidate.IsAlive || !mask.CanHit(candidate.Layer) || _concealed.Contains(candidate) || candidate.DistanceToGoal >= bestLeft)
+                {
+                    continue;
+                }
+
+                if (FlatDistanceSqr(origin, candidate.Position) > rangeSqr || !(candidate is IConditionable film) || film.IsConditioned)
+                {
+                    continue;
+                }
+
+                best = candidate;
+                bestLeft = candidate.DistanceToGoal;
+            }
+
+            return best ?? FindBest(origin, range, mask);
+        }
+
         private static bool Excepted(ITargetable candidate, ITargetable[] except, int count)
         {
             for (int i = 0; i < count; i++)

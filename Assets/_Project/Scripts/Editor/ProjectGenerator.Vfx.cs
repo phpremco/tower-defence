@@ -169,6 +169,10 @@ namespace Game.Editor
             new WeaponSpec { Name = "Rail", Style = ProjectileStyle.Rail, MuzzleRow = RailRow, MuzzleLength = 0.9f, MuzzleSeconds = 0.06f, Projectile = BoltCore, ProjectileLength = 1.1f, ProjectileWidth = 0.22f, TrailWidth = 0.2f, TrailSeconds = 0.35f, Impact = "Rail" },
             new WeaponSpec { Name = "Artillery", Style = ProjectileStyle.Mortar, MuzzleRow = CannonRow, MuzzleLength = 1f, MuzzleSeconds = 0.08f, TrailWidth = 0.06f, TrailSeconds = 0.12f, Impact = "Mortar" },
             new WeaponSpec { Name = "Flak", Style = ProjectileStyle.Flak, MuzzleRow = FlakRow, MuzzleLength = 0.6f, Projectile = BoltCore, ProjectileLength = 0.4f, ProjectileWidth = 0.12f, TrailWidth = 0.05f, TrailSeconds = 0.08f, Impact = "FlakBurst" },
+            // The Acid Sprayer's reagent (S5 3.4): a first recipe from sheets that exist (a short fat glob with a wide soft
+            // trail, a cold burst where it lands), in the tower's own colour, so the style has a weapon recipe from the day
+            // the enum member lands. Its own sheets (a pale cone, cyan steam) come with the sprayer's look.
+            new WeaponSpec { Name = "Acid", Style = ProjectileStyle.AcidSpray, MuzzleRow = RailRow, MuzzleLength = 0.35f, Projectile = PlasmaBolt, ProjectileLength = 0.4f, ProjectileWidth = 0.32f, TrailWidth = 0.14f, TrailSeconds = 0.18f, Impact = "Frost" },
         };
 
         private static readonly (string PathObject, string Vfx)[] PathObjectVfx = { ("Mine", "Mine"), ("ExplosiveBarrel", "Barrel") };

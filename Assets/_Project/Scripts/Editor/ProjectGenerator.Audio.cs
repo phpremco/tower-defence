@@ -217,6 +217,8 @@ namespace Game.Editor
             Bat("Shalebat", "sand", StoneVoicePitch),
             new VoiceSpec { Enemy = "Mireleech", Move = "Monsters/Leech/leech_slime_loop", Screech = "Monsters/Leech/leech_screech" },
             new VoiceSpec { Enemy = "Bulwark", Steps = "Monsters/DinoSoldier/dino_soldier_step", StepSpacing = 0.7f, Screech = "Monsters/DinoSoldier/dino_soldier_death" },
+            // S5 M2, a stand-in until Remco records its own: the heavy step of the stone kind and the ice beetle's cry, pitched low.
+            new VoiceSpec { Enemy = "Lichenhide", Pitch = StoneVoicePitch, Steps = "Environment/monster_heavy_step", StepSpacing = 0.9f, Screech = "Monsters/IceBeetle/ice_beetle_screech" },
             new VoiceSpec { Enemy = "Prowler", Steps = "Monsters/Wolf/wolf_step", StepSpacing = 0.55f, Screech = "Monsters/Wolf/wolf_death" },
             new VoiceSpec { Enemy = "Wisp", Presence = WispPresence, Move = "Monsters/EnergyBall/energy_ball_static_loop", Screech = "Monsters/EnergyBall/energy_ball_death", Attack = "Monsters/EnergyBall/energy_ball_fire" },
             new VoiceSpec { Enemy = "Skyray", Move = "Monsters/Stingray/stingray_fly_loop", Attack = "Monsters/Stingray/stingray_tailwhip", Screech = "Monsters/Stingray/stingray_death" },

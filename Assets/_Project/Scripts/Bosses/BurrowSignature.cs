@@ -55,15 +55,30 @@ namespace Game.Bosses
         private readonly List<CrackLineView> _lines = new List<CrackLineView>(4);
         private readonly List<List<Vector3>> _linePaths = new List<List<Vector3>>(4);
         private readonly HashSet<Vector2Int> _scarred = new HashSet<Vector2Int>();
+        private readonly WeakPointWindow _window = new WeakPointWindow();
         private ThresholdTracker _burrows = new ThresholdTracker(new float[0]);
+        private BurrowSpots _spots;
+        private BurrowReach _reach;
+        private float _lastGateProgress;
         private bool _struck;
         private bool _enraged;
+
+        /// <summary>
+        /// Raised when a burrow to a known spot is planned: where it will come up and how long that is announced (the
+        /// long telegraph for the burrow that passes the gates). For the cue on the ground and at the screen's edge.
+        /// </summary>
+        public event System.Action<Vector3, float> SurfaceAnnounced;
+
+        /// <summary>The weak point that shows after each surfacing on a known spot; a view listens to its events.</summary>
+        public WeakPointWindow Window => _window;
 
         public BurrowSignature(ContinentBossBrain brain)
         {
             _brain = brain;
             // The brain and its creature live and die together, so the subscription lives as long as the signature.
             brain.Enemy.StruckWhileHidden += (enemy, amount) => _struck = true;
+            // Only damage taken while the window is open counts against it (WeakPointWindow.Hit).
+            brain.Enemy.DamagedBy += (enemy, source, dealt) => _window.Hit(dealt);
         }
 
         private BossField Field => _brain.Field;
@@ -80,6 +95,55 @@ namespace Game.Bosses
             _burrows = new ThresholdTracker(Boss.Burrow.Thresholds);
             _struck = false;
             _enraged = false;
+            _window.Reset();
+            ReadSpots();
+        }
+
+        // The level's rocks and cracks laid along the boss's own road, once per fight; none on a level that names none.
+        private void ReadSpots()
+        {
+            BurrowPower power = Boss.Burrow;
+            Vector2Int[] cells = Field.Level.BurrowSpots;
+            _spots = null;
+            if (cells.Length == 0)
+            {
+                return;
+            }
+
+            Vector2Int[] roadCells = Field.Level.MainRoad;
+            var road = new Vector3[roadCells.Length];
+            for (int i = 0; i < roadCells.Length; i++)
+            {
+                road[i] = Field.Level.Road.CentreOf(roadCells[i]);
+            }
+
+            _spots = BurrowSpots.Along(road, WorldOf(cells), power.SpotBesideRoad);
+            _reach = new BurrowReach(power.MinAhead, power.MaxAhead, power.BreakSteps, power.LastSurfacesPastGates, power.TelegraphSeconds, power.LastTelegraphSeconds);
+            // The last gate of its road, by the same measure as the spots: the gates laid along the road like them.
+            BlockadeSpot[] gates = Field.Level.Blockades;
+            var gateCells = new Vector2Int[gates.Length];
+            for (int i = 0; i < gates.Length; i++)
+            {
+                gateCells[i] = gates[i].Cell;
+            }
+
+            BurrowSpots onRoad = BurrowSpots.Along(road, WorldOf(gateCells), power.SpotBesideRoad);
+            _lastGateProgress = 0f;
+            for (int i = 0; i < onRoad.Count; i++)
+            {
+                _lastGateProgress = Mathf.Max(_lastGateProgress, onRoad.ProgressOf(i));
+            }
+        }
+
+        private Vector3[] WorldOf(Vector2Int[] cells)
+        {
+            var points = new Vector3[cells.Length];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                points[i] = Field.Grid.CellToWorld(cells[i]);
+            }
+
+            return points;
         }
 
         public IEnumerator Entrance() => RigEntrance();
@@ -90,9 +154,7 @@ namespace Game.Bosses
 
         public void OnRoad(float deltaTime) => CheckRage();
 
-        public void Always(float deltaTime)
-        {
-        }
+        public void Always(float deltaTime) => _window.Tick(deltaTime);
 
         public void End()
         {
@@ -167,6 +229,24 @@ namespace Game.Bosses
             Tower target = signature ? _brain.Tally.Top(StillStanding) : null;
             MarkScarred();
             Vector3? destination = signature ? (Vector3?)null : RoadPoint(Boss.Burrow.ReturnToRoadShare);
+            bool known = signature && _spots != null && _spots.Count > 0;
+            if (known)
+            {
+                // S5 decision D6: on a level with known spots it surfaces on one of them, forward on its own road, and
+                // what the players did to its weak point since the last surfacing shortens or cancels the trip.
+                BurrowPlan plan = BurrowTarget.Plan(_spots, Enemy.PathProgress, _burrows.Done, _window.Break, _lastGateProgress, _reach);
+                if (plan.Cancelled)
+                {
+                    yield return _brain.Roar();
+                    yield return _brain.BackToRoad();
+                    yield break;
+                }
+
+                target = null;
+                destination = _spots.PositionOf(plan.Spot);
+                SurfaceAnnounced?.Invoke(destination.Value, plan.TelegraphSeconds);
+            }
+
             BossClip down = BossClip.Of(View, ModelClipRole.BurrowDown, Boss.MechanicClipRate);
             BossClip up = BossClip.Of(View, ModelClipRole.SurfaceThrow, Boss.MechanicClipRate);
             if (!PlanBurrow(target, destination, down, up, out Vector3 heading, out Vector3 pivot, out Vector3 forward, out bool throws))
@@ -228,6 +308,15 @@ namespace Game.Bosses
             BossRoutes.KeepOffFootprints(Field, _route);
             yield return TravelUnder(_crack, _route, throws ? target : null, signature, signature ? 1f : Boss.Burrow.ReturnSpeedFactor);
             yield return Breakout(Position, _struck ? Enemy.Heading : forward, throws && !_struck ? target : null, false);
+            if (known && Alive)
+            {
+                // It stands exposed where it came up: the weak point glows for its seconds, and a mine's stun adds its own.
+                _window.Open(Boss.Burrow.ExposedSeconds, Enemy.Health.Max + Enemy.Health.ArmorMax, Boss.Burrow.WindowBreakShare);
+                if (_struck)
+                {
+                    _window.Extend(Boss.Burrow.StunSeconds);
+                }
+            }
         }
 
         // A point on the main road, a share of the way from its start.

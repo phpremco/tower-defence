@@ -1,0 +1,41 @@
+{
+  "asset": "LavaFall",
+  "game_tris": 2600,
+  "source_tris": 463300,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 219,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.599,
+    "world_per_uv": 10.676671686040349
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 89.0,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 152.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.165,
+    3.889,
+    3.47
+  ],
+  "level": "C1_18",
+  "role": "landmark at the head of the Stair (look variety D12)",
+  "placement": "back (+y in Blender) against the rock, the basin towards the camera; about 3.6 wide, 3.4 high, 3 deep",
+  "emission": "yellow-hot streams and basin, strength 3-4 with a slow flicker; add a warm point light and rising embers in Unity",
+  "script": "build_s5_props.py"
+}

@@ -21,6 +21,15 @@ Rules for building a level that plays fairly. A level is data (`LevelDefinition`
 - Every extra spawn point (second gate, pool, nest) is a second front the player must hold. Count the fronts
   before adding waves: two is normal, three is a hard level, four only in the second world.
 
+## Forward defence (experimental, Shard Ridge only, round 88i)
+
+Remco's playtest of Shard Ridge: every ground gun stood in one block where the two roads had met, before the last two
+gates near the base, and the gates far from the base were decoys. The genre uses a gate as forward protection: creatures
+stall there, so the kill zone belongs around a gate far from the base, with little room behind it. The rules below are
+tried on Shard Ridge alone (`LayoutSpec.Forward`, a `ForwardDefenceSpec`; `Round88iTests` holds that no other level
+has one). They replace, for that level, "a second road gets a gate within a screen downstream of its junction" and
+"any two roads share a gate's screen". Do not copy them to another level before Remco has played this one.
+
 ## Bosses
 
 - **Bosses come through the main gate by default**, with the other creatures, so the towers built against the

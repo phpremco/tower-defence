@@ -198,7 +198,7 @@ public static class LaserRole
             double needed = 0.0;
             for (int f = 0; f < Families.Length; f++)
             {
-                needed += (Body[f] + Armour[f] / profile.Armour) / profile.Against(Families[f]);
+                needed += (Body[f] + Armour[f] / Game.Combat.Hits.ArmourFactorOf(profile)) / profile.Against(Families[f]);
             }
 
             return needed > 0.0 ? Bar / needed : 0.0;

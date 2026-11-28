@@ -1,0 +1,42 @@
+{
+  "asset": "Landmark_ElderTree",
+  "game_tris": 2600,
+  "source_tris": 293224,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 202,
+    "folded_fallback_faces": 12,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.574,
+    "world_per_uv": 8.740261529287233
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 72.8,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 124.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.459,
+    3.054,
+    4.556
+  ],
+  "level": "C1_15",
+  "role": "landmark: the elder glow tree on the top step",
+  "emission": "gold (1, 0.78, 0.29) rims, gills, lanterns and bark seams, strength 2.5; sway is not baked",
+  "placement": "one piece, scale 1 (0.9 to 1.2 is fine), any yaw; its front is -y in Blender (Unity +z towards the camera reads best); keep decor and build cells 3 units clear of the pivot",
+  "replaces": "the enlarged decor mesh of LandmarkSpec (Count and Scale no longer apply)",
+  "script": "build_s5_landmarks.py"
+}

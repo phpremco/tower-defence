@@ -9,11 +9,15 @@ namespace Game.Levels
     /// </summary>
     public static class OffRoadRoute
     {
-        /// <summary>Builds the route from a world position and tells how far along the road the join point lies.</summary>
-        public static Vector3[] Build(LevelDefinition level, Vector3 start, out float progressOffset)
+        /// <summary>
+        /// Builds the route from a world position and tells how far along the road the join point lies. With the
+        /// level's road schedule (S5) the route joins the nearest road that is open on this wave: a walker out of a
+        /// nest or a pool beside a sealed road makes for the next road instead of walking the closed one.
+        /// </summary>
+        public static Vector3[] Build(LevelDefinition level, Vector3 start, out float progressOffset, RouteSchedule open = null)
         {
             RoadCorridor road = level.Road;
-            Vector2Int join = NearestRoadCell(level, start);
+            Vector2Int join = NearestRoadCell(level, start, open);
             if (!road.TryLocate(join, out Vector3[] route, out int next))
             {
                 progressOffset = 0f;
@@ -54,14 +58,21 @@ namespace Game.Levels
         /// two legs) the one earliest along the road wins (<see cref="RoadCorridor.CompareAlongRoad"/>), as in the balance
         /// model (LevelShape.Nearest), so the answer never depends on the order the road's cell set lists them in.
         /// </summary>
-        public static Vector2Int NearestRoadCell(LevelDefinition level, Vector3 position)
+        public static Vector2Int NearestRoadCell(LevelDefinition level, Vector3 position, RouteSchedule open = null)
         {
             GridMap grid = level.Grid;
             RoadCorridor road = level.Road;
             Vector2Int best = default;
             float bestSqr = float.MaxValue;
+            bool windows = open != null && open.Any;
             foreach (Vector2Int cell in road.Cells)
             {
+                // S5: the cells of a road that is closed on this wave are no road to join.
+                if (windows && !open.IsOpen(road.PathOf(cell)))
+                {
+                    continue;
+                }
+
                 Vector3 world = grid.CellToWorld(cell);
                 float dx = world.x - position.x;
                 float dz = world.z - position.z;

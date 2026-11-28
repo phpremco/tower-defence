@@ -80,6 +80,12 @@ namespace Game.Enemies
         /// <summary>Share of health lost between two splits: a quarter means minions at 75, 50 and 25 percent.</summary>
         public float TriggerFraction => _triggerFraction;
 
+        /// <summary>
+        /// True for a power that damages what the colony built (a pulse, a laser, a volley). Round 88r: views draw
+        /// those in the boss's strike colour and theme, never in <see cref="Color"/>, which may be a cool one.
+        /// </summary>
+        public bool HurtsStructures => _damage > 0f && (_kind == BossAbilityKind.Pulse || _kind == BossAbilityKind.Laser || _kind == BossAbilityKind.Volley);
+
         /// <summary>Colour of the effect; audio and views read it, logic does not.</summary>
         public Color Color => _color;
 

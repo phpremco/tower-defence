@@ -18,6 +18,7 @@ namespace Game.Balance
         public static string Of(CampaignModel model)
         {
             var text = new StringBuilder();
+            bool clings = false;
             foreach (KeyValuePair<string, TowerStats> pair in Sorted(model.Towers))
             {
                 TowerStats t = pair.Value;
@@ -30,13 +31,34 @@ namespace Game.Balance
                     {
                         text.Append("b").Append(level.SplashTargets);
                     }
+
+                    // S5: only a level that lays a film adds it, so no stored hash moves.
+                    if (level.ConditionShare > 0f)
+                    {
+                        text.Append("c").Append(F(level.ConditionShare)).Append(F(level.ConditionSeconds)).Append(F(level.ConditionCap));
+                        clings = true;
+                    }
                 }
             }
 
             foreach (KeyValuePair<string, EnemyStats> pair in Sorted(model.Enemies))
             {
                 EnemyStats e = pair.Value;
-                text.Append(e.Id).Append(e.Layer).Append(F(e.Health)).Append(F(e.Armor)).Append(F(e.Speed)).Append(F(e.FightSpeed)).Append(e.Reward).Append(F(e.BlockadeDamage)).Append(F(e.AttackInterval)).Append(e.IsBoss).Append(F(e.MechanicLossSeconds)).Append(F(e.WardShare)).Append(F(e.SummonsPerSecond)).Append(F(e.SummonHealth)).Append(F(e.SummonArmor));
+                text.Append(e.Id).Append(e.Layer).Append(F(e.Health)).Append(F(e.Armor)).Append(F(e.Speed)).Append(F(e.FightSpeed)).Append(e.Reward).Append(F(e.BlockadeDamage)).Append(F(e.AttackInterval)).Append(e.IsBoss).Append(F(e.MechanicLossSeconds)).Append(F(e.WardShare)).Append(F(e.SummonsPerSecond)).Append(F(e.SummonHealth)).Append(F(e.SummonArmor)).Append(F(e.BaseSiegeInterval)).Append(F(e.StrikeSeconds));
+                // S5: only a creature that regrows adds its regrowth, so no stored hash moves.
+                if (e.RegrowPerSecond > 0f)
+                {
+                    text.Append("g").Append(F(e.RegrowPerSecond)).Append(F(e.RegrowDelay));
+                    clings = true;
+                }
+
+                // S5 follow-up: a boss's regrowing plate and its own heal factor under a film, only where it has them.
+                if (e.ArmourRegrowPerSecond > 0f)
+                {
+                    text.Append("p").Append(F(e.ArmourRegrowPerSecond)).Append(F(e.ConditionHealFactor));
+                    clings = true;
+                }
+
                 // Only a boss with its own difficulty factors adds them, so every hash made before them stands.
                 if (e.DifficultyHealth != null)
                 {
@@ -59,6 +81,14 @@ namespace Game.Balance
 
             text.Append(F(model.Hero.BladeDamage)).Append(F(model.Hero.BladeInterval)).Append(F(model.Hero.GunDamage)).Append(F(model.Hero.GunInterval)).Append(model.Hero.Magazine).Append(F(model.Hero.ReloadSeconds)).Append(F(model.Hero.MaxHealth)).Append(F(model.Hero.GuardShare)).Append(model.Hero.Blocks).Append(F(model.Hero.ReviveSeconds));
             text.Append(F(model.Hero.BladeArmourFactor)).Append(F(model.Hero.GunArmourFactor)).Append(F(model.Hero.GunAirFactor)).Append(F(model.Hero.PulseDamage)).Append(F(model.Hero.PulseCooldown)).Append(F(model.Hero.PulseArmourFactor)).Append(F(model.Hero.RegenPerSecond)).Append(F(model.Hero.RegenDelaySeconds));
+            // S5 round B: a perk that widens the blade counts only once it does, so no stored hash moved when the fields came.
+            foreach (HeroPerkStats perk in model.Hero.Perks)
+            {
+                if (perk.MeleeTargets > 1)
+                {
+                    text.Append(perk.Id).Append(perk.MeleeTargets).Append(F(perk.ExtraTargetShare));
+                }
+            }
             foreach (LevelFacts facts in model.Facts)
             {
                 text.Append(facts.Key).Append(facts.StartingMoney);
@@ -67,7 +97,16 @@ namespace Game.Balance
                     text.Append('r').Append(coins);
                 }
 
-                text.Append(F(facts.HealthScale)).Append(facts.MineCount).Append(facts.MineStock).Append(facts.Harvest).Append(F(facts.GateHealth)).Append(F(facts.BaseHealth)).Append(F(facts.GateRepairCostPerHealth)).Append(facts.GateRebuildCost);
+                // A level's own start energy (S5 Pre-A) is hashed only where one is set, so the levels without keep their stamp.
+                for (int d = 0; d < facts.StartEnergy.Length; d++)
+                {
+                    if (d >= model.Difficulties.Count || facts.StartEnergy[d] != model.Difficulties[d].DroneEnergyStart)
+                    {
+                        text.Append('e').Append(d).Append(':').Append(facts.StartEnergy[d]);
+                    }
+                }
+
+                text.Append(F(facts.HealthScale)).Append(facts.MineCount).Append(facts.Harvest).Append(F(facts.GateHealth)).Append(F(facts.BaseHealth)).Append(F(facts.GateRepairCostPerHealth)).Append(facts.GateRebuildCost);
                 text.Append(F(facts.Shape.MainLength)).Append(facts.Shape.Lanes.Count).Append(facts.Shape.Gates.Count);
                 if (facts.BaseTurret != null)
                 {
@@ -100,7 +139,20 @@ namespace Game.Balance
             }
 
             BalanceRules r = model.Rules;
-            text.Append(F(r.Utilisation)).Append(F(r.HumanUtilisation)).Append(F(r.MaxSplashTargets)).Append(F(r.HeroShare)).Append(F(r.GateWindowShare)).Append(F(r.MaxGateHoldSeconds)).Append(F(r.CarriedShare)).Append(F(r.FrontEfficiency)).Append(F(r.TrunkReference)).Append(r.AttackersPerGate).Append(F(r.BossWaveCap)).Append(r.ShockwaveCrowd).Append(F(r.ArmorThreatShare));
+            // S5 follow-up: the rules of the film and the regrowth are read by the ledger only where a film, a regrower
+            // or a regrowing plate exists, so they enter the hash only then and no hash stored before them moves.
+            if (clings)
+            {
+                text.Append("cling").Append(F(r.RegrowSpreadShare)).Append(F(r.RegrowHeldCells)).Append(F(r.ConditionPulseSeconds)).Append(F(r.ConditionedHealFactor)).Append(F(r.FilmUpgradeShare));
+            }
+
+            if (model.Hero != null && model.Hero.FieldRepair != null)
+            {
+                FieldRepairStats burst = model.Hero.FieldRepair;
+                text.Append("fieldrepair").Append(burst.PerkId).Append(F(burst.Fraction)).Append(F(burst.Cooldown)).Append(burst.Cost);
+            }
+
+            text.Append(F(r.Utilisation)).Append(F(r.HumanUtilisation)).Append(F(r.MaxSplashTargets)).Append(F(r.HeroShare)).Append(F(r.GateWindowShare)).Append(F(r.MaxGateHoldSeconds)).Append(F(r.BossGateShare)).Append(F(r.EscortGateShare)).Append(F(r.AirHoverCover)).Append(F(r.GroundStrikeCover)).Append(F(r.CarriedShare)).Append(F(r.FrontEfficiency)).Append(string.Join(",", System.Array.ConvertAll(r.SplitFrontWalkers, F))).Append(string.Join(",", System.Array.ConvertAll(r.SplitFrontBoss, F))).Append(F(r.TrunkReference)).Append(r.AttackersPerGate).Append(F(r.BossWaveCap)).Append(r.ShockwaveCrowd).Append(F(r.ArmorThreatShare));
             text.Append(F(r.HumanBossUtilisation));
             foreach (float over in r.BossOverRegular)
             {
@@ -115,6 +167,13 @@ namespace Game.Balance
                 text.Append(F(d.EscortWorth));
             }
 
+            // Round 88p: the plated creatures' own health factor per difficulty (the ledger's loads carry it).
+            text.Append("plated");
+            foreach (DifficultyStats d in model.Difficulties)
+            {
+                text.Append(F(d.PlatedHealth));
+            }
+
             foreach (KeyValuePair<string, EnemyStats> pair in Sorted(model.Enemies))
             {
                 if (pair.Value.RuledEscort)
@@ -125,7 +184,7 @@ namespace Game.Balance
             // Round 87: the health formula and the boss formula (the waves follow from them at every solve).
             text.Append(F(r.RampStart)).Append(F(r.RampEnd)).Append(F(r.RushFactor)).Append(F(r.HeavyFactor)).Append(F(r.AirFactor)).Append(F(r.AfterBossFactor)).Append(F(r.BossCrowdFactor)).Append(F(r.PeakFactor)).Append(r.LongLevelWaves).Append(F(r.LongLevelPeakPhase)).Append(r.PeakOnARushBetweenRaids ? 1 : 0);
             // Round 88c: the wave ceiling, the air-raid start money (the purse of 88c) and warning, where a brood comes out.
-            text.Append("r88c").Append(F(r.WaveCeiling)).Append(r.FirstRaidWarningWaves).Append(F(r.EscortLeadCells)).Append(F(r.EscortSpacingCells)).Append(r.EscortSlots).Append(F(r.EscortDashFactor));
+            text.Append("r88c").Append(F(r.WaveCeiling)).Append(F(r.EscortLeadCells)).Append(F(r.EscortSpacingCells)).Append(r.EscortSlots).Append(F(r.EscortDashFactor));
             foreach (float guns in r.RaidStartGuns)
             {
                 text.Append(F(guns));

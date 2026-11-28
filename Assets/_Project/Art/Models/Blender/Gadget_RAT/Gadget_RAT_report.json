@@ -32,7 +32,8 @@
     "Drive": 30,
     "Fire": 10,
     "Idle": 90,
-    "Land": 16
+    "Land": 16,
+    "Park": 36
   },
   "static": false,
   "sockets": {
@@ -69,5 +70,21 @@
     "Wheel_FR",
     "Wheel_RL",
     "Wheel_RR"
-  ]
+  ],
+  "park": {
+    "clip": "Park",
+    "frames": 36,
+    "loop": false,
+    "beats": {
+      "brake_dip": 5,
+      "rock_back": 14,
+      "scan": [
+        10,
+        30
+      ],
+      "settled": 36
+    },
+    "note": "ends on Idle frame 0; play once when PathObject.Parked fires, then Idle + Fire",
+    "staged": "copy the folder over ArtSource/Exports/Gadget_RAT (only the FBX and report differ in content; the maps are re-baked from the same source)"
+  }
 }

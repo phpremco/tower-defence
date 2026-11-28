@@ -20,5 +20,8 @@ namespace Game.Enemies
 
         /// <summary>Raises a blade and brings it down.</summary>
         Slash = 5,
+
+        /// <summary>Curls up, spins on the spot and comes down: the shock rolls out along the ground to the target.</summary>
+        Shockwave = 6,
     }
 }

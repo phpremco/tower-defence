@@ -51,6 +51,9 @@ namespace Game.Tests
             }
         }
 
+        // World units: wider than any single decoration piece and than the pools of levels 1 to 6.
+        private const float WideMesh = 12f;
+
         // The same builders the level visuals run, with the instancer logging every decoration piece it is given.
         private static List<Bounds> Dress(LevelDefinition level, Transform root)
         {
@@ -71,7 +74,21 @@ namespace Game.Tests
 
             foreach (MeshRenderer renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
-                decor.Add(renderer.bounds);
+                // S5 round A: the swept shore of a lake is one mesh round everything the lake surrounds (Prism Causeway:
+                // 34 by 18 cells with every gate inside its box). A mesh that wide is measured where it really lies.
+                MeshFilter filter = renderer.GetComponent<MeshFilter>();
+                bool wide = Mathf.Max(renderer.bounds.size.x, renderer.bounds.size.z) > WideMesh;
+                if (wide && filter != null && filter.sharedMesh != null && filter.sharedMesh.isReadable)
+                {
+                    foreach (Vector3 vertex in filter.sharedMesh.vertices)
+                    {
+                        decor.Add(new Bounds(renderer.transform.TransformPoint(vertex), Vector3.zero));
+                    }
+                }
+                else
+                {
+                    decor.Add(renderer.bounds);
+                }
             }
 
             return decor;

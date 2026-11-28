@@ -14,16 +14,16 @@ namespace Game.Editor
             // Proposed (2026-11-05): one drone kind per level, explained before the first wave; the drone panel lights its card.
             CreateDroneIntro("Dlg_L02_RepairDrone", context.RepairDrone,
                 Say(ora, "Repair drone cleared for launch. It welds damaged gates and turrets back together on its own."),
-                Say(voss, "It costs money, like a turret. Drones panel, bottom right: pick its card, or put the cursor on the base and press {action:Confirm}."),
+                Say(voss, "It costs energy, not money: the base charges up as the fight goes on. Drones panel, bottom right: pick its card, or put the cursor on the base and press {action:Confirm}."),
                 Say(mercer, "Someone to patch the gate while I hold it. Good."));
             CreateDroneIntro("Dlg_L03_HarvestDrone", context.HarvestDrone,
                 Say(ora, "Harvest drone available. It mines the crystal nodes and flies every load back to base."),
-                Say(voss, "Every load is money. Buy it early from the Drones panel and it pays for itself."),
+                Say(voss, "Every load is money, and the drone itself only costs energy. Launch it from the Drones panel as soon as the bar is full enough."),
                 Say(mercer, "So the crystals buy the bullets. Fine by me."));
             CreateDroneIntro("Dlg_L04_AttackDrone", context.AttackDrone,
                 Say(ora, "Attack drone available. It hunts whatever slips past the turrets, on the ground or in the air."),
                 Say(mercer, "A gun that comes to me. That second road just got easier."),
-                Say(voss, "Same panel, same money. Up to three can fly at once."));
+                Say(voss, "Same panel, same energy. Up to three can fly at once."));
 
             // Proposed: the first stone creature.
             CreateDialogue("Dlg_L01_Stone",

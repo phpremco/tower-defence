@@ -6,13 +6,13 @@ using UnityEngine;
 namespace Game.Levels
 {
     /// <summary>
-    /// Launches drones. Every level can use them: the player pays money to send a repair, harvest or attack drone
-    /// from the base. No drone comes free. Once flying, drones work on their own; lost drones can be bought again.
+    /// Launches drones. Every level can use them: the player pays drone energy to send a repair, harvest or attack
+    /// drone from the base (round 88t; never money). The energy builds up here: by the second once the first wave
+    /// is out, and a lump as each wave has come out in full. No drone comes free. Once flying, drones work on their own.
     /// </summary>
     public sealed class DroneController : MonoBehaviour
     {
         private const float SpawnSpread = 0.6f;
-        private const float HalfStockShare = 0.5f;
 
         private LevelContext _context;
         private Transform _parent;
@@ -21,9 +21,6 @@ namespace Game.Levels
         private Vector3[] _idleSpots;
         private int _launched;
         private Vector3[] _mineNodes;
-        private float[] _mineStocks;
-        private bool[] _mineEmpty;
-        private bool[] _mineHalved;
         private RepairDispatcher _repairs;
         private readonly List<Drone> _drones = new List<Drone>();
 
@@ -43,36 +40,46 @@ namespace Game.Levels
 
             Vector2Int[] mines = context.Level.MineCells;
             _mineNodes = new Vector3[mines.Length];
-            _mineStocks = new float[mines.Length];
-            _mineEmpty = new bool[mines.Length];
-            _mineHalved = new bool[mines.Length];
             for (int i = 0; i < mines.Length; i++)
             {
                 _mineNodes[i] = context.Level.Grid.CellToWorld(mines[i]);
-                _mineStocks[i] = context.Level.MineStock;
             }
 
             _repairs = new RepairDispatcher(context.Structures);
             context.DroneRequested.Subscribe(OnRequested);
+            context.WaveFinished.Subscribe(OnWaveFinished);
         }
+
+        // The bays charge while the level is fought: not before the first wave (waiting there must earn nothing)
+        // and not after the level is decided. Time.deltaTime is game time, so pause and dialogue hold it too.
+        private void Update()
+        {
+            if (_context != null && _context.Outcome == LevelOutcome.Running && _context.WaveNumber > 0)
+            {
+                _context.DroneEnergy.Tick(Time.deltaTime);
+            }
+        }
+
+        private void OnWaveFinished(int wave) => _context.DroneEnergy.WaveFinished();
 
         private void OnDestroy()
         {
             if (_context != null)
             {
                 _context.DroneRequested.Unsubscribe(OnRequested);
+                _context.WaveFinished.Unsubscribe(OnWaveFinished);
             }
         }
 
         private void OnRequested(DroneDefinition definition)
         {
             // A dialogue or the pause menu owns confirm, so a focused drone card must not buy behind it.
-            if (definition == null || _context.InputBlocked || _context.ActiveDrones(definition) >= _context.MaxDrones(definition))
+            if (_context.InputBlocked || !_context.CanLaunch(definition))
             {
                 return;
             }
 
-            if (_context.Wallet.TrySpend(definition.Cost))
+            if (_context.DroneEnergy.TrySpend(definition.EnergyCost))
             {
                 Launch(definition);
             }
@@ -93,7 +100,7 @@ namespace Game.Levels
             // spot of their own (the base art's idle points), and only past those do they wait side by side at the road end.
             Vector3 home = HomeFor(_launched, out float offset);
             _launched++;
-            var world = new DroneWorld(home, _context.Structures, _repairs, _context.Targets, _context.Projectiles, _mineNodes, _mineStocks);
+            var world = new DroneWorld(home, _context.Structures, _repairs, _context.Targets, _context.Projectiles, _mineNodes);
             drone.Initialize(definition, home + new Vector3(offset, 0f, 0f), _context.ModifiersFor(definition), world);
             go.AddComponent<DroneView>().Initialize(drone);
             drone.Downed += OnDowned;
@@ -143,26 +150,7 @@ namespace Game.Levels
             return points;
         }
 
-        // A delivery is when a node may have run dry or half dry, so that is when the field is told about it.
-        private void OnCollected(int value)
-        {
-            _context.Wallet.Earn(value);
-            float half = _context.Level.MineStock * HalfStockShare;
-            for (int i = 0; i < _mineStocks.Length; i++)
-            {
-                if (!_mineHalved[i] && _mineStocks[i] <= half)
-                {
-                    _mineHalved[i] = true;
-                    _context.MineHalved.Raise(i);
-                }
-
-                if (!_mineEmpty[i] && _mineStocks[i] <= 0f)
-                {
-                    _mineEmpty[i] = true;
-                    _context.MineDepleted.Raise(i);
-                }
-            }
-        }
+        private void OnCollected(int value) => _context.Wallet.Earn(value);
 
         // A drone that is shot down is not gone: it charges at home and comes back, so the HUD only hears about it.
         private void OnDowned(Drone drone) => _context.DronesChanged.Raise();

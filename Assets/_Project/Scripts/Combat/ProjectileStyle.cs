@@ -29,5 +29,8 @@ namespace Game.Combat
 
         /// <summary>A white-hot flak tracer with an amber edge and no smoke, bursting near a flyer.</summary>
         Flak = 8,
+
+        /// <summary>A short cone of pale reagent with cyan steam (the Acid Sprayer, S5).</summary>
+        AcidSpray = 9,
     }
 }

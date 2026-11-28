@@ -249,7 +249,7 @@ namespace Game.Tests
             List<UpgradeStats> upgrades = Stats();
             int opened = UpgradeEconomy.Opened(upgrades, 0, power: false, Rules);
             int budget = FinalePlan.CrystalPlainsResearchBudget;
-            Assert.AreEqual(Rules.ResearchBudgetShare, budget / (float)opened, 0.02f, $"748 is the budget share of the {opened} research the first four tiers cost");
+            Assert.AreEqual(Rules.ResearchBudgetShare, budget / (float)opened, 0.02f, $"{budget} is the budget share of the {opened} research the first four tiers cost");
 
             int all = 0;
             for (int d = 0; d < Rules.ResearchMultipliers.Length; d++)

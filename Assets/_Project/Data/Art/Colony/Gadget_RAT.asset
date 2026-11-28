@@ -18,16 +18,23 @@ MonoBehaviour:
   _lowMaterial: {fileID: 2100000, guid: 7696df2f245474a45baebf5816f26920, type: 2}
   _secondMaterial: {fileID: 0}
   _lowSecondMaterial: {fileID: 0}
+  _parts: []
   _scale: 1
   _yaw: 180
   _bodyCentrePivot: 0
   _height: 0.36799988
   _lodScreenHeight: 0.02
   _upperBodyBone: 
+  _displayExposure: 1
+  _turnSeconds: 0.08
   _deathFade: {x: 0, y: 0}
   _embers: 0
   _bleeds: 0
   _shedBones: []
+  _vents: {fileID: 0}
+  _beamSockets: []
+  _emissionSets: []
+  _deathEmissionSet: 
   _clips:
   - _role: 18
     _clip: {fileID: -5117707292033922676, guid: f4e67da2f5d62ec46a5bd7582c399d90, type: 3}
@@ -36,8 +43,18 @@ MonoBehaviour:
     _eventSeconds: 0
     _trigger: 
     _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
     _weight: 1
     _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
   - _role: 0
     _clip: {fileID: -7246580560964865204, guid: f4e67da2f5d62ec46a5bd7582c399d90, type: 3}
     _farClip: {fileID: 0}
@@ -45,8 +62,18 @@ MonoBehaviour:
     _eventSeconds: 0
     _trigger: 
     _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
     _weight: 1
     _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
   - _role: 12
     _clip: {fileID: -7158680971472643131, guid: f4e67da2f5d62ec46a5bd7582c399d90, type: 3}
     _farClip: {fileID: 0}
@@ -54,8 +81,18 @@ MonoBehaviour:
     _eventSeconds: 0
     _trigger: 
     _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
     _weight: 1
     _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
   - _role: 1
     _clip: {fileID: -1453827070031695419, guid: f4e67da2f5d62ec46a5bd7582c399d90, type: 3}
     _farClip: {fileID: 0}
@@ -63,5 +100,34 @@ MonoBehaviour:
     _eventSeconds: 0
     _trigger: 
     _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
     _weight: 1
     _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 17
+    _clip: {fileID: -4441653444558701410, guid: f4e67da2f5d62ec46a5bd7582c399d90, type: 3}
+    _farClip: {fileID: 0}
+    _distancePerLoop: 0
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []

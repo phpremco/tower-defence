@@ -1,0 +1,14 @@
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\bin\Debug\net8.0\LayoutLab.exe
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\bin\Debug\net8.0\LayoutLab.deps.json
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\bin\Debug\net8.0\LayoutLab.runtimeconfig.json
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\bin\Debug\net8.0\LayoutLab.dll
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\bin\Debug\net8.0\LayoutLab.pdb
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\LayoutLab.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\LayoutLab.AssemblyInfoInputs.cache
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\LayoutLab.AssemblyInfo.cs
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\LayoutLab.csproj.CoreCompileInputs.cache
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\LayoutLab.dll
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\refint\LayoutLab.dll
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\LayoutLab.pdb
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\LayoutLab.genruntimeconfig.cache
+C:\Users\remco\TowerDefenseWorkers\stage\Tools\LayoutLab\obj\Debug\net8.0\ref\LayoutLab.dll

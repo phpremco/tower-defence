@@ -31,6 +31,12 @@ namespace Game.Balance
         public float Speed = 1f;
 
         /// <summary>
+        /// What the body is made of, as the number of its <c>CreatureFamily</c> (0 = none). Only a plan that reads the
+        /// combat rules' family table uses it (<see cref="LevelInput.ReadsFamilies"/>); the wave ledger does not.
+        /// </summary>
+        public int Family;
+
+        /// <summary>
         /// Speed while the defence hits it, when that differs from the walk (0 = <see cref="Speed"/>): a pack that rages at
         /// every death around it crosses the towers' reach that much faster.
         /// </summary>
@@ -42,6 +48,10 @@ namespace Game.Balance
         public float AttackDamage;
         public float AttackInterval = 1f;
         public float BlockadeDamage;
+
+        /// <summary>Round 88n, a flyer: seconds between its blows on the base (0 = <see cref="AttackInterval"/>), and the seconds it hovers to strike guns and a gate on its way.</summary>
+        public float BaseSiegeInterval;
+        public float StrikeSeconds;
         public bool IsBoss;
 
         /// <summary>
@@ -78,6 +88,29 @@ namespace Game.Balance
         /// </summary>
         public bool RuledEscort;
 
+        /// <summary>
+        /// Share of its maximum body it regrows a second once left alone for <see cref="RegrowDelay"/> (S5 3.3,
+        /// EnemyDefinition.RegrowPerSecond); zero for most. The ledger reads it through <see cref="ConditionRule.BodyFactor"/>.
+        /// </summary>
+        public float RegrowPerSecond;
+        public float RegrowDelay;
+
+        /// <summary>
+        /// Armour a boss grows back a second while its plate is damaged (its Regrow powers: armour per pulse over the
+        /// pulse's interval); zero for every creature without one. The ledger counts it over the boss's walk, at most
+        /// one plate again (<see cref="WaveLoad"/>), and not at all under a film when the level sells the counter.
+        /// </summary>
+        public float ArmourRegrowPerSecond;
+
+        /// <summary>
+        /// What its own healing is worth while a film is on it (EnemyDefinition / BossDefinition.ConditionHealFactor);
+        /// below zero takes <see cref="BalanceRules.ConditionedHealFactor"/>.
+        /// </summary>
+        public float ConditionHealFactor = -1f;
+
+        /// <summary>The heal factor under a film the model reads for this creature: its own, or the rules'.</summary>
+        public float HealFactorUnderFilm(BalanceRules rules) => ConditionHealFactor < 0f ? rules.ConditionedHealFactor : System.Math.Min(1f, ConditionHealFactor);
+
         /// <summary>Health plus armour: what a heavy weapon (armour factor one) must deal to kill it; light fire pays more for the armour (<see cref="ArmourMix"/>).</summary>
         public float EffectiveHealth => Health + Armor;
     }
@@ -100,6 +133,14 @@ namespace Game.Balance
         /// </summary>
         public int SplashTargets;
 
+        /// <summary>
+        /// The film a hit leaves at this level (S5 3.4, TowerLevel.Condition*): share of the maximum body a second, its
+        /// seconds and its ceiling in damage a second; zero for every tower but the sprayer. Set after construction.
+        /// </summary>
+        public float ConditionShare;
+        public float ConditionSeconds;
+        public float ConditionCap;
+
         public TowerLevelStats(int cost, float damage, float range, float interval, float slow = 0f, float healthBonus = 0f, int splashTargets = 0)
         {
             Cost = cost;
@@ -109,6 +150,9 @@ namespace Game.Balance
             Slow = slow;
             HealthBonus = healthBonus;
             SplashTargets = splashTargets;
+            ConditionShare = 0f;
+            ConditionSeconds = 0f;
+            ConditionCap = 0f;
         }
 
         public float Dps => Interval > 0f ? Damage / Interval : 0f;
@@ -125,7 +169,7 @@ namespace Game.Balance
         public float GroundFactor = 1f;
         public float AirFactor = 1f;
 
-        /// <summary>Share of a hit that works on a creature's armour while it has any (TowerDefinition.ArmourFactor): one strips it point for point, light fire sits well under one.</summary>
+        /// <summary>Share of a hit that works on a creature's armour while it has any (TowerDefinition.ArmourFactor): one strips it point for point, light fire sits well under one, <see cref="ArmourMix.Bypass"/> for a slug that ignores the pool (S5).</summary>
         public float ArmourFactor = 1f;
 
         /// <summary>
@@ -133,6 +177,15 @@ namespace Game.Balance
         /// fitted on replayed plans and kept on the BalanceCalibration asset, never on the tower (round 22).
         /// </summary>
         public float Efficiency = 1f;
+
+        /// <summary>
+        /// What a hit of this tower is multiplied by on a creature family, by the family's number (the combat rules'
+        /// family table: a beam on an energy body); null for a tower whose damage type has no row.
+        /// </summary>
+        public float[] FamilyFactors;
+
+        /// <summary>The factor on one family; one for a family the tower's damage type has no row for.</summary>
+        public float FamilyFactor(int family) => FamilyFactors != null && family >= 0 && family < FamilyFactors.Length ? FamilyFactors[family] : 1f;
 
         /// <summary>
         /// Most creatures one blast of a splash gun hurts at a level that names no cap of its own (TowerLevelStats.SplashTargets);
@@ -150,6 +203,12 @@ namespace Game.Balance
 
         /// <summary>A gun the player builds: not a support mast, not a gate, not the base's own turret.</summary>
         public bool IsGun => !IsSupport && !BlocksGround && !IsBaseDefence && Levels.Length > 0;
+
+        /// <summary>
+        /// Seconds the film of this gun's first level lasts, zero for a gun that lays none (every gun but the Acid
+        /// Sprayer). The first level: what a player who has just bought the counter owns.
+        /// </summary>
+        public float FilmSeconds => IsGun && Levels[0].ConditionShare > 0f ? Levels[0].ConditionSeconds : 0f;
     }
 
     /// <summary>The commander: the blade at a gate and the blaster for whatever is out of reach.</summary>
@@ -200,6 +259,9 @@ namespace Game.Balance
         /// <summary>The perks the hero can earn that change the blaster.</summary>
         public List<HeroPerkStats> Perks = new List<HeroPerkStats>();
 
+        /// <summary>Field Repair (S5 3.7), when the hero's data has it: the perk that brings it and its numbers; null without.</summary>
+        public FieldRepairStats FieldRepair;
+
         /// <summary>Seconds per shot over a whole magazine and its reload, with the owned perks applied.</summary>
         public float EffectiveGunInterval(ICollection<string> ownedPerks)
         {
@@ -215,6 +277,26 @@ namespace Game.Balance
             }
 
             return Magazine > 0 ? (Magazine * interval + reload) / Magazine : interval;
+        }
+
+        /// <summary>
+        /// What one cut of the blade is worth in single blows with the owned perks, in a crowd of this many creatures at
+        /// his gate: one, plus the share of every further creature a widened blade (Wide Slash) goes through. One against
+        /// a creature alone, whatever he owns.
+        /// </summary>
+        public float BladeBodies(ICollection<string> ownedPerks, float crowd)
+        {
+            float bodies = 1f;
+            foreach (HeroPerkStats perk in Perks)
+            {
+                if (ownedPerks != null && ownedPerks.Contains(perk.Id) && perk.MeleeTargets > 1)
+                {
+                    float others = System.Math.Max(0f, System.Math.Min(perk.MeleeTargets - 1, crowd - 1f));
+                    bodies = System.Math.Max(bodies, 1f + others * perk.ExtraTargetShare);
+                }
+            }
+
+            return bodies;
         }
     }
 
@@ -247,6 +329,18 @@ namespace Game.Balance
         /// bar as spawned (<see cref="BalanceRules.EscortStartWeight"/>). Zero: level bosses send no ruled escort.
         /// </summary>
         public float EscortWorth;
+
+        /// <summary>Round 88p: the health factor of a plated creature that is no boss (<see cref="BalanceRules.PlatedHealth"/>).</summary>
+        public float PlatedHealth = 1f;
+
+        /// <summary>Round 88t: the drone energy a level starts with, gains per second and per wave out, and its cap (DifficultyProfile).</summary>
+        public int DroneEnergyStart;
+        public float DroneEnergyPerSecond;
+        public int DroneEnergyPerWave;
+        public int DroneEnergyCap;
+
+        /// <summary>That factor for one creature: a plated walker or flyer of a wave takes it, a boss and bare flesh do not.</summary>
+        public float PlatedFor(EnemyStats enemy) => !enemy.IsBoss && enemy.Armor > 0f ? PlatedHealth : 1f;
 
         /// <summary>The health factor of one creature beyond <see cref="Health"/>: the boss share times its own factor here for a continent boss, else one.</summary>
         public float ShareFor(EnemyStats enemy) => enemy.IsContinentBoss ? BossHealth * enemy.HealthOn(Id) : 1f;
@@ -353,6 +447,13 @@ namespace Game.Balance
 
         /// <summary>The main roads the wave's front walks in on (round 82, <see cref="WaveGrammar.RoadsOn"/>).</summary>
         public MainRoads Roads = MainRoads.First;
+
+        /// <summary>
+        /// Round 88m: the ground path the wave leans on (<see cref="WaveGrammar.LeanOn"/>), -1 for a wave dealt evenly,
+        /// and the share of its walkers that path was dealt. The game stores the path so the HUD can say it before the wave.
+        /// </summary>
+        public int LeanPath = -1;
+        public float LeanShare = WaveLean.Even;
     }
 }
 
@@ -396,7 +497,12 @@ namespace Game.Balance
     {
         public string Id = string.Empty;
         public DroneRole Role;
+
+        /// <summary>The drone's worth in money on the sheets (role matrix); nobody pays it since round 88t.</summary>
         public int Cost;
+
+        /// <summary>Round 88t: what the drone costs in drone energy, the only price a plan pays for it.</summary>
+        public int EnergyCost;
         public float Dps;
         public int Targets = Layer.Ground;
 

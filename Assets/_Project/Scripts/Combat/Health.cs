@@ -8,11 +8,23 @@ namespace Game.Combat
     /// in front of the hit points (Remco's design, round 24): while any armour is left, a hit works on the armour at the
     /// weapon's armour factor (a heavy shell at one or more strips it point for point, a light pulse at a fraction chips
     /// it slowly), and nothing reaches the body; the part of a hit the armour did not need carries on to the body in
-    /// full. Once the armour is gone every weapon lands in full. The balance model uses the same rule
-    /// (<c>Game.Balance.ArmourMix</c>).
+    /// full. Once the armour is gone every weapon lands in full. A weapon that bypasses armour (S5, the Railgun's slug:
+    /// <see cref="IgnoreArmour"/>) lands on the body at once and leaves the pool as it was. The balance model uses the
+    /// same rule (<c>Game.Balance.ArmourMix</c>).
     /// </summary>
     public sealed class Health
     {
+        /// <summary>
+        /// The armour factor of a hit that goes through the plates without working on them (the combat rules'
+        /// <c>DamageRule.BypassesArmour</c>, carried as <c>DamageProfile.BypassesArmour</c>): the whole hit lands on the
+        /// body and the pool is untouched. It is the limit of a factor that needs nothing to get past a point of armour,
+        /// but it is handled as its own rule, never by multiplying: a large factor would strip the pool, this leaves it.
+        /// </summary>
+        public const float IgnoreArmour = float.PositiveInfinity;
+
+        /// <summary>True for the armour factor of a hit that bypasses the pool.</summary>
+        public static bool Bypasses(float armourFactor) => float.IsPositiveInfinity(armourFactor);
+
         public Health(float max) : this(max, 0f)
         {
         }
@@ -48,6 +60,20 @@ namespace Game.Combat
         public float ArmorFraction => ArmorMax > 0f ? Armor / ArmorMax : 0f;
 
         public bool HasArmor => Armor > 0f;
+
+        /// <summary>
+        /// What healing is worth on the owner (S5 3.4): one by default, the film's heal factor while a condition is on a
+        /// creature (zero: nothing heals it). The one number <see cref="Heal"/> and <see cref="RestoreArmor"/> multiply
+        /// by, so a creature's regrowth and a boss's regenerating powers all stop through it. <see cref="Extend"/> and
+        /// <see cref="Refill"/> are not healing and ignore it. Nobody sets it on a tower, a gate, the hero or the base.
+        /// </summary>
+        public float HealFactor
+        {
+            get => _healFactor;
+            set => _healFactor = Mathf.Max(0f, value);
+        }
+
+        private float _healFactor = 1f;
 
         public event Action<float> Changed;
 
@@ -135,9 +161,10 @@ namespace Game.Combat
             }
         }
 
-        /// <summary>Restores health, never above the maximum.</summary>
+        /// <summary>Restores health at the owner's <see cref="HealFactor"/>, never above the maximum.</summary>
         public void Heal(float amount)
         {
+            amount *= _healFactor;
             if (amount <= 0f)
             {
                 return;
@@ -147,9 +174,10 @@ namespace Game.Combat
             Changed?.Invoke(Current);
         }
 
-        /// <summary>Grows armour back, never above what the creature started with.</summary>
+        /// <summary>Grows armour back at the owner's <see cref="HealFactor"/>, never above what the creature started with.</summary>
         public void RestoreArmor(float amount)
         {
+            amount *= _healFactor;
             if (amount <= 0f || ArmorMax <= 0f || IsDead)
             {
                 return;
@@ -165,7 +193,7 @@ namespace Game.Combat
         /// </summary>
         public static float ArmourShareOfHit(float hit, float armor, float armourFactor)
         {
-            if (armor <= 0f || hit <= 0f)
+            if (armor <= 0f || hit <= 0f || Bypasses(armourFactor))
             {
                 return 0f;
             }
@@ -176,17 +204,28 @@ namespace Game.Combat
 
         /// <summary>
         /// The size of the one hit that would kill it now, for a weapon that works on armour at this share: the body plus
-        /// the armour at what it costs that weapon. Infinite while armour stands that the weapon cannot touch.
+        /// the armour at what it costs that weapon. Infinite while armour stands that the weapon cannot touch; the body
+        /// alone for a weapon that bypasses armour.
         /// </summary>
         public float HitToKill(float armourFactor)
         {
-            if (Armor <= 0f)
+            if (Armor <= 0f || Bypasses(armourFactor))
             {
                 return Current;
             }
 
             return armourFactor <= 0f ? float.PositiveInfinity : Current + Armor / armourFactor;
         }
+
+        /// <summary>
+        /// What a hit was worth on the whole bar (body plus armour), from what <see cref="TakeDamage(float, float)"/>
+        /// returned for it. For a weapon that works on the pool that is the points it took off. A hit that bypasses
+        /// armour hurts the body alone, and the plate falls with the body: it is worth the bar by the share of the body
+        /// it took, so a slug and a shell that each kill the same creature took the same bar off. The balance model
+        /// credits a bypass by the same ratio (<c>Game.Balance.ArmourMix.ShareOf</c>); the stream duel reads this.
+        /// </summary>
+        public float WorthOnBar(float dealt, float armourFactor) =>
+            Bypasses(armourFactor) && ArmorMax > 0f ? dealt * (Max + ArmorMax) / Max : dealt;
 
         /// <summary>A hit from a weapon that works on armour as well as it does on the body.</summary>
         public float TakeDamage(float amount) => TakeDamage(amount, 1f);
@@ -195,7 +234,7 @@ namespace Game.Combat
         /// One hit. Returns the points it took off the creature in all: armour chipped plus body hurt, which is what the
         /// damage of the hit was worth (a light pulse on armour is worth a fraction of itself).
         /// </summary>
-        /// <param name="armourFactor">Share of the hit that works on armour; one for a heavy shell, under one for light fire.</param>
+        /// <param name="armourFactor">Share of the hit that works on armour; one for a heavy shell, under one for light fire, <see cref="IgnoreArmour"/> for a hit that goes through the plates onto the body.</param>
         public float TakeDamage(float amount, float armourFactor)
         {
             if (IsDead || amount <= 0f)
@@ -204,7 +243,8 @@ namespace Game.Combat
             }
 
             float dealt = 0f;
-            if (Armor > 0f)
+            // A hit that bypasses armour skips the pool whole: nothing is chipped and no armour event is raised.
+            if (Armor > 0f && !Bypasses(armourFactor))
             {
                 float share = ArmourShareOfHit(amount, Armor, armourFactor);
                 float chipped = Mathf.Min(Armor, share * amount * armourFactor);

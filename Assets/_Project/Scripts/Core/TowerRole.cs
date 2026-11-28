@@ -27,5 +27,8 @@ namespace Game.Core
 
         /// <summary>Boosts the guns around it.</summary>
         Booster = 6,
+
+        /// <summary>Lays a film that keeps eating and stops healing: the answer to creatures that regrow (S5).</summary>
+        Corrosion = 7,
     }
 }

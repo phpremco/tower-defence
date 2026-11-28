@@ -306,6 +306,9 @@ namespace Game.Tests
             public int Post = -1;
             public int Fallback = -1;
 
+            /// <summary>Round 88j: on a split map, the first gate of every front past the hero's; the purse mends them like his own.</summary>
+            public readonly List<Tower> FrontGates = new List<Tower>();
+
             /// <summary>Money spent on repairs in the whole run (the work a repair drone would do for free).</summary>
             public int RepairSpent;
 
@@ -363,6 +366,12 @@ namespace Game.Tests
             public Game.Balance.BalanceRules Judge;
 
             public int Count => Loads.Count;
+
+            /// <summary>
+            /// Waves past the one being fought the bot may read on this tick: <see cref="Horizon"/>, or none while a
+            /// squall hides the next wave (S5, <see cref="LevelContext.NextWaveHidden"/>). Set by the bot's tick.
+            /// </summary>
+            public int Ahead = Horizon;
 
             public string LineFor(int wave) => wave >= 1 && wave <= Lines.Count ? Lines[wave - 1].ToString() : string.Empty;
         }
@@ -556,6 +565,9 @@ namespace Game.Tests
                 }
 
                 LedgerView ledger = over?.Ledger ?? LedgerFor(level, difficulty);
+                // A searched strategy written since S5 round C prices its guns with the family table, as the paper that
+                // chose it did (StrategySpec.ReadsFamilies); every other rung reads the level as it always has.
+                ledger.Input = ledger.Input.WithFamilies(strategy.Spec.ReadsFamilies);
                 foreach (TowerDefinition tower in definition.AvailableTowers)
                 {
                     if (AirOnly(tower))
@@ -603,6 +615,11 @@ namespace Game.Tests
                         watch.Gate = post >= 0 ? Nearest(gates, context.Level.Grid.CellToWorld(definition.Blockades[post].Cell)) : null;
                         watch.Post = post;
                         watch.Fallback = FallbackGate(definition, post);
+                        List<Game.Balance.LevelGeometry.Front> fronts = BalanceLedger.Geometry(definition).Fronts;
+                        for (int f = 1; f < fronts.Count; f++)
+                        {
+                            watch.FrontGates.Add(Nearest(gates, context.Level.Grid.CellToWorld(new Vector2Int(fronts[f].Gate.X, fronts[f].Gate.Y))));
+                        }
                     }
 
                     if (context != null)
@@ -651,7 +668,7 @@ namespace Game.Tests
                 if (context != null && context.Outcome == LevelOutcome.Running)
                 {
                     // The wall clock ran out with the level still running: say what the level is waiting for (round 25, the C1_03 stall).
-                    string stall = "[Probe] wall clock ran out at wave " + context.WaveNumber + "/" + context.WaveCount + ": " + (Object.FindFirstObjectByType<LevelController>()?.SpawnDiagnostic() ?? "no controller");
+                    string stall = "[Probe] wall clock ran out at wave " + context.WaveNumber + "/" + context.WaveCount + ": " + (Object.FindAnyObjectByType<LevelController>()?.SpawnDiagnostic() ?? "no controller");
                     Debug.Log(stall);
                     traces.Add(stall);
                 }
@@ -1009,6 +1026,12 @@ namespace Game.Tests
         // creatures queued at the next one, out of reach of every gun.
         private static List<Vector2Int> RankBuildSpots(LevelDefinition level, Dictionary<Vector2Int, float> quality, float reach = CoverReachCells, float queueWeight = QueueWeight, float bendWeight = 1f)
         {
+            Game.Balance.LevelGeometry geometry = BalanceLedger.Geometry(level);
+            if (geometry.SplitFronts)
+            {
+                return RankFronts(level, geometry, quality, reach, queueWeight, bendWeight);
+            }
+
             int defence = DefenceGate(level);
             List<Vector2Int> front = RankAround(level, defence >= 0 ? level.Blockades[defence].Cell : (Vector2Int?)null, quality, reach, queueWeight, bendWeight);
             int fallback = FallbackGate(level, defence);
@@ -1033,6 +1056,51 @@ namespace Game.Tests
             }
 
             return result;
+        }
+
+        // Round 88j, a split map (each road its own gates, none shared): the ranking round each front's first gate, woven in
+        // proportion to the fronts' shares of the walkers, so a player's guns go up on every front from the first coins on.
+        private static List<Vector2Int> RankFronts(LevelDefinition level, Game.Balance.LevelGeometry geometry, Dictionary<Vector2Int, float> quality, float reach, float queueWeight, float bendWeight)
+        {
+            var lists = new List<List<Vector2Int>>();
+            foreach (Game.Balance.LevelGeometry.Front front in geometry.Fronts)
+            {
+                lists.Add(RankAround(level, new Vector2Int(front.Gate.X, front.Gate.Y), quality, reach, queueWeight, bendWeight));
+            }
+
+            var result = new List<Vector2Int>();
+            var taken = new HashSet<Vector2Int>();
+            var next = new int[lists.Count];
+            var count = new int[lists.Count];
+            while (true)
+            {
+                int pick = -1;
+                float least = float.MaxValue;
+                for (int f = 0; f < lists.Count; f++)
+                {
+                    while (next[f] < lists[f].Count && taken.Contains(lists[f][next[f]]))
+                    {
+                        next[f]++;
+                    }
+
+                    float turn = (count[f] + 1) / Mathf.Max(0.01f, geometry.Fronts[f].Share);
+                    if (next[f] < lists[f].Count && turn < least)
+                    {
+                        least = turn;
+                        pick = f;
+                    }
+                }
+
+                if (pick < 0)
+                {
+                    return result;
+                }
+
+                Vector2Int cell = lists[pick][next[pick]++];
+                taken.Add(cell);
+                count[pick]++;
+                result.Add(cell);
+            }
         }
 
         // A competent player's placement (the human lens, BalanceRules.HumanUtilisation): a gun goes where it covers the
@@ -1212,7 +1280,9 @@ namespace Game.Tests
             int best = -1;
             for (int i = 0; i < shape.Gates.Count && i < level.Blockades.Length; i++)
             {
-                bool after = shape.Gates[i].OnTrunk && shape.Gates[i].Progress > shape.Gates[defence].Progress;
+                // Round 88j: a defence gate that stands on its own road (a split map) falls back to the next gate of that road.
+                bool sameLine = shape.Gates[defence].OnTrunk ? shape.Gates[i].OnTrunk : !shape.Gates[i].OnTrunk && shape.Gates[i].PathIndex == shape.Gates[defence].PathIndex;
+                bool after = sameLine && shape.Gates[i].Progress > shape.Gates[defence].Progress;
                 if (after && (best < 0 || shape.Gates[i].Progress < shape.Gates[best].Progress))
                 {
                     best = i;
@@ -1253,7 +1323,16 @@ namespace Game.Tests
                 return;
             }
 
+            // S5: under a squall the bot judges its guns on the wave it can see, as a player has to.
+            ledger.Ahead = context.NextWaveHidden ? 0 : Horizon;
             UseHero(context, gates, watch);
+            // Bot version 5 (round 88t): a drone costs energy, which nothing else can use, so the players who use the
+            // Drones panel (the sensible and the creative ones) launch the one they want as soon as the store holds it.
+            if (run.Strategy.Creative || run.Strategy.Style == PlayStyle.Sensible)
+            {
+                BuyDrone(context, towers, run);
+            }
+
             if (run.Strategy.GuardsBase && GuardBase(context, spots, towers, owned, run))
             {
                 return;
@@ -1308,11 +1387,6 @@ namespace Game.Tests
             List<(string, int)> standing = StandingWithGate(towers, watch);
             float groundCover = Cover(ledger, standing, current, true);
             bool groundHolds = groundCover >= 1f / GroundCeiling;
-            if (run.Strategy.Creative && SavesForHarvester(context, towers, run, groundCover))
-            {
-                return;
-            }
-
             // A player who sees flyers in the next waves' preview saves for the air gun unless the ground is falling apart; the
             // first one comes whatever the ground does (Quartz Flats Medium: the Skyrays took the base while the bot kept buying
             // ground guns for a heavy roller wave).
@@ -1340,9 +1414,7 @@ namespace Game.Tests
                 return;
             }
 
-            // The creative player puts a wanted drone's price aside while the ground holds and the sky is covered.
-            Game.Drones.DroneDefinition drone = run.Strategy.Creative && groundHolds && reserve == 0 && splash == 0 ? WantedDrone(context, towers, run) : null;
-            int purse = context.Wallet.Money - reserve - splash - (drone != null ? drone.Cost : 0);
+            int purse = context.Wallet.Money - reserve - splash;
             // A step a wave's kills away is worth waiting for while the ground holds, if it is clearly better per coin
             // (an air gun before a raid enters the waves at hand, a big upgrade) than what the purse buys now.
             int reach = groundHolds ? purse + ledger.Lines[current].KillMoney : purse;
@@ -1586,6 +1658,19 @@ namespace Game.Tests
                 return true;
             }
 
+            // Round 88j: the first gates of the other fronts by the same rule, each with its own few repairs a wave.
+            for (int f = 0; f < watch.FrontGates.Count; f++)
+            {
+                Tower other = watch.FrontGates[f];
+                if (!gatesByPlan && other != null && watch.Repairs < gateRepairs * (2 + f) && other.NeedsRepair && (other.IsWrecked || (!saving && other.HealthFraction < RepairBelow))
+                    && other.RepairCost <= spare && WorthRepair(context, watch, other, cheapestStep) && Spend(context, watch, other.RepairCost))
+                {
+                    other.RepairFully();
+                    watch.Repairs++;
+                    return true;
+                }
+            }
+
             foreach (Tower tower in towers)
             {
                 if (!saving && tower.NeedsRepair && tower.HealthFraction < RepairBelow && tower.RepairCost <= spare && WorthRepair(context, watch, tower, cheapestStep) && Spend(context, watch, tower.RepairCost))
@@ -1814,7 +1899,7 @@ namespace Game.Tests
         private static float Cover(LedgerView ledger, List<(string, int)> standing, int current, bool ground)
         {
             float cover = NoThreatCover;
-            for (int i = current; i <= current + Horizon && i < ledger.Count; i++)
+            for (int i = current; i <= current + ledger.Ahead && i < ledger.Count; i++)
             {
                 (float g, float a) = Pressure(ledger, standing, i);
                 float pressure = ground ? g : a;
@@ -1887,9 +1972,9 @@ namespace Game.Tests
 
         internal static bool AirOnly(TowerDefinition tower) => tower.Targets == TargetLayers.Air;
 
-        // The starting set, every tower granted by the levels before this one, and the level's own reward when a player of the
-        // difficulty has cleared it on a lower difficulty first (Progression.OwnLevelPathOf; the curator, round 22f): the same
-        // player the paper plans for.
+        // The starting set and every tower granted by the levels before this one, never the level's own reward
+        // (Progression.OwnsRewardOf, S5 round C5: the roster of a first-time player, on every difficulty): the same player the
+        // paper plans for.
         internal static List<string> OwnedTowers(CampaignCatalog catalog, int level, int difficulty)
         {
             var owned = new List<string>();
@@ -1897,10 +1982,9 @@ namespace Game.Tests
             var unlocks = UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Economy.UnlockTable>(UnlocksPath);
             owned.AddRange(unlocks.StartingTowerIds);
 #endif
-            int last = Game.Balance.Progression.OwnLevelPathOf(difficulty).Length > 0 ? level : level - 1;
-            for (int i = 0; i <= last; i++)
+            for (int i = 0; i < catalog.Nodes.Count; i++)
             {
-                if (catalog.Nodes[i].Level != null && catalog.Nodes[i].Level.Reward.NewTower != null && !owned.Contains(catalog.Nodes[i].Level.Reward.NewTower.Id))
+                if (Game.Balance.Progression.OwnsRewardOf(i, level) && catalog.Nodes[i].Level != null && catalog.Nodes[i].Level.Reward.NewTower != null && !owned.Contains(catalog.Nodes[i].Level.Reward.NewTower.Id))
                 {
                     owned.Add(catalog.Nodes[i].Level.Reward.NewTower.Id);
                 }
@@ -1987,7 +2071,7 @@ namespace Game.Tests
 
         // ---- the creative player (round 20) ------------------------------------------------------------------------
 
-        // What a creative player adds to the towers: the drones the level offers (saved for in Act), mines in the queue before
+        // What a creative player adds to the towers (its drones are launched in Act, from the energy store): mines in the queue before
         // crowd and boss waves (and on a burrowing boss's line), a slow field at the gate's exit. The sky comes first: nothing
         // while an air gun is being saved for, and a gadget never takes the price of the next gun. True when the money went to
         // that this round.
@@ -1999,7 +2083,7 @@ namespace Game.Tests
             }
 
             int keep = CheapestBuild(context, owned, t => !t.IsSupport);
-            return BuyDrone(context, towers, run) || PlaceMines(context, towers, ledger, current, keep, run) || PlaceField(context, towers, ledger, current, keep, run);
+            return PlaceMines(context, towers, ledger, current, keep, run) || PlaceField(context, towers, ledger, current, keep, run);
         }
 
         // The drone the creative player wants next and has not bought, or null: the harvester once the first guns stand and
@@ -2022,7 +2106,8 @@ namespace Game.Tests
                         wanted = towers.Count >= RepairAfterTowers && run.Strategy.Spec.RepairDroneWear < 1f && run.Wear >= run.Strategy.Spec.RepairDroneWear;
                         break;
                     default:
-                        wanted = run.Strategy.Spec.AttackDroneAfterTowers > 0 && towers.Count >= run.Strategy.Spec.AttackDroneAfterTowers;
+                        // Until bot version 4 it waited for a full line of guns: the drone took a gun's money then.
+                        wanted = run.Strategy.Spec.AttackDroneAfterTowers > 0;
                         break;
                 }
 
@@ -2035,41 +2120,20 @@ namespace Game.Tests
             return null;
         }
 
-        // The creative player invests in the harvester early, once its first guns hold the waves at hand outright (Remco: an
-        // investment paid for with early risk; the drone lens: an early buy pays most). In the first part of the level it puts
-        // the price aside before any other step and buys the drone as soon as the purse has it; when the waves press, it builds.
-        // Round 20: saving only from what was left over, it never had the price before the late waves on Medium.
-        private static bool SavesForHarvester(LevelContext context, List<Tower> towers, BotRun run, float groundCover)
-        {
-            if (run.Strategy.Spec.HarvesterCover <= 0f || groundCover < run.Strategy.Spec.HarvesterCover || context.WaveNumber > Mathf.CeilToInt(context.WaveCount * run.Strategy.Spec.HarvesterShare))
-            {
-                return false;
-            }
-
-            Game.Drones.DroneDefinition drone = WantedDrone(context, towers, run);
-            if (drone == null || drone.Kind != Game.Drones.DroneKind.Harvest)
-            {
-                return false;
-            }
-
-            BuyDrone(context, towers, run);
-            return true;
-        }
-
         private static int DronePriority(Game.Drones.DroneDefinition drone) =>
             drone.Kind == Game.Drones.DroneKind.Harvest ? 0 : drone.Kind == Game.Drones.DroneKind.Repair ? 1 : 2;
 
         private static bool BuyDrone(LevelContext context, List<Tower> towers, BotRun run)
         {
             Game.Drones.DroneDefinition drone = WantedDrone(context, towers, run);
-            if (drone == null || !context.Wallet.CanAfford(drone.Cost))
+            if (drone == null || !context.DroneEnergy.CanAfford(drone.EnergyCost))
             {
                 return false;
             }
 
-            int before = context.Wallet.Money;
+            int before = context.ActiveDrones(drone);
             context.DroneRequested.Raise(drone);
-            if (context.Wallet.Money >= before)
+            if (context.ActiveDrones(drone) <= before)
             {
                 return false;
             }
@@ -2115,7 +2179,7 @@ namespace Game.Tests
             Game.Balance.StrategySpec spec = run.Strategy.Spec;
             bool pressed = spec.MineCoverBelow > 0f && Pressed(towers, ledger, current, spec.MineCoverBelow);
             bool wanted = false;
-            for (int i = current; i <= current + Horizon && i < ledger.Count; i++)
+            for (int i = current; i <= current + ledger.Ahead && i < ledger.Count; i++)
             {
                 wanted |= (spec.MineOnBoss && ledger.Lines[i].Boss) || (pressed && 1f + 2f * mine.Radius * ledger.Loads[i].GroundDensity >= CrowdSplashTargets);
             }
@@ -2273,7 +2337,7 @@ namespace Game.Tests
             int cheapest = Game.Balance.PlanEvaluator.CheapestGun(ledger.Input);
             float sum = 0f;
             float weight = 0f;
-            for (int i = current; i <= current + Horizon && i < ledger.Count; i++)
+            for (int i = current; i <= current + ledger.Ahead && i < ledger.Count; i++)
             {
                 foreach ((string threat, float share) in Game.Balance.StrategyExecutor.ThreatShares(ledger.Input, ledger.Loads[i], cheapest))
                 {
@@ -2402,11 +2466,46 @@ namespace Game.Tests
         private static readonly System.Reflection.MethodInfo PlacePathObject =
             typeof(PlacementController).GetMethod("TryPlacePathObject", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 
-        // The first cell of a ranking that no tower of the bot stands on yet.
+        private static readonly Dictionary<Vector2Int, int> SpotRoads = new Dictionary<Vector2Int, int>();
+        private static LevelDefinition _spotRoadsOf;
+
+        // S5: true for a spot beside a road that sends nothing on the wave being fought nor on the next (the level's
+        // RouteSchedule, the same one the spawns read; the player sees the seal on the road's entrance). The bot leaves
+        // such a spot for the wave before the road opens, and builds nothing more beside a road that has closed.
+        private static bool ServesSealedRoad(LevelContext context, Vector2Int cell)
+        {
+            RouteSchedule routes = context.Routes;
+            if (routes == null || !routes.Any)
+            {
+                return false;
+            }
+
+            if (_spotRoadsOf != context.Level)
+            {
+                _spotRoadsOf = context.Level;
+                SpotRoads.Clear();
+            }
+
+            if (!SpotRoads.TryGetValue(cell, out int road))
+            {
+                road = context.Level.Road.PathOf(OffRoadRoute.NearestRoadCell(context.Level, context.Level.Grid.CellToWorld(cell)));
+                SpotRoads[cell] = road;
+            }
+
+            int wave = Mathf.Max(1, context.WaveNumber);
+            return !routes.IsOpenOn(road, wave) && !routes.IsOpenOn(road, wave + Horizon);
+        }
+
+        // The first cell of a ranking that no tower of the bot stands on yet (and whose road is not sealed).
         private static bool FreeSpot(LevelContext context, List<Vector2Int> ranking, List<Tower> towers, out Vector2Int cell)
         {
             foreach (Vector2Int candidate in ranking)
             {
+                if (ServesSealedRoad(context, candidate))
+                {
+                    continue;
+                }
+
                 if (!towers.Exists(t => context.Level.Grid.WorldToCell(t.Position) == candidate))
                 {
                     cell = candidate;
@@ -2610,7 +2709,7 @@ namespace Game.Tests
             run.StopSaving();
             NoteTraitLosses(context, gates, run);
             if (GuardRearRift(context, spots, towers, owned, run, foresight: false) || GuardBesiegedBase(context, spots, towers, owned, run)
-                || CoverBaseSky(context, spots, towers, owned, run))
+                || CoverBaseSky(context, spots, towers, owned, run) || OpenEveryFront(context, spots, towers, owned, run))
             {
                 return;
             }
@@ -2680,6 +2779,66 @@ namespace Game.Tests
             }
 
             AffordableAct(context, spots, towers, owned, run, skyGuns: false, keep: run.HeldBack);
+        }
+
+        // Round 88j, a split map (every road its own gates): a sensible player sees two roads walked and puts a gun on each
+        // before anything else. While a front has no standing ground gun that fires on it, the cheapest ground gun the purse
+        // pays goes on that front's best free spot. False on a map with one defence gate, and when every front is manned.
+        private static bool OpenEveryFront(LevelContext context, BuildSpots spots, List<Tower> towers, List<string> owned, BotRun run)
+        {
+            Game.Balance.LevelGeometry geometry = BalanceLedger.Geometry(context.Level);
+            if (!geometry.SplitFronts)
+            {
+                return false;
+            }
+
+            float cellSize = Mathf.Max(0.01f, context.Level.CellSize);
+            var manned = new bool[geometry.Fronts.Count];
+            foreach (Tower tower in towers)
+            {
+                if (!tower.IsAlive || (tower.Definition.Targets & TargetLayers.Ground) == 0)
+                {
+                    continue;
+                }
+
+                Vector2Int at = context.Level.Grid.WorldToCell(tower.Position);
+                int front = Game.Balance.FrontLedger.FrontOf(geometry, new Game.Balance.Cell(at.x, at.y), tower.Range / cellSize);
+                if (front >= 0)
+                {
+                    manned[front] = true;
+                }
+            }
+
+            TowerDefinition gun = null;
+            foreach (TowerDefinition candidate in context.AllTowers)
+            {
+                bool fits = !candidate.IsSupport && !candidate.BlocksGroundEnemies && (candidate.Targets & TargetLayers.Ground) != 0 && owned.Contains(candidate.Id);
+                if (fits && context.Wallet.CanAfford(candidate.BuildCost) && (gun == null || candidate.BuildCost < gun.BuildCost))
+                {
+                    gun = candidate;
+                }
+            }
+
+            for (int f = 0; gun != null && f < manned.Length; f++)
+            {
+                if (manned[f])
+                {
+                    continue;
+                }
+
+                float reach = gun.GetLevel(0).Range / cellSize;
+                foreach (Vector2Int cell in spots.RankingFor(gun))
+                {
+                    if (TowerAt(context, towers, cell) == null && Game.Balance.FrontLedger.FrontOf(geometry, new Game.Balance.Cell(cell.x, cell.y), reach) == f
+                        && TryBuyAt(context, gun, cell, towers, run))
+                    {
+                        run.Purchases++;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         // The archetypes of the sensible rung (bot version 4, round 87; ProbeStrategy.MainGun): a player with a favourite
@@ -3213,7 +3372,9 @@ namespace Game.Tests
 
                 bool used = !foresight && origins.StateOf(n) != OriginState.Marked;
                 bool plated = used && (run.RosterTraits(context) & EnemyTraits.Armoured) != 0;
-                for (int w = current; foresight && w <= current + Horizon && w < waves.Length; w++)
+                // S5: foresight ends at a wave a squall hides; the rift is then guarded when it is seen to open.
+                int ahead = context.NextWaveHidden ? 0 : Horizon;
+                for (int w = current; foresight && w <= current + ahead && w < waves.Length; w++)
                 {
                     if (!origins.Wave(w).Uses(n))
                     {
@@ -3344,6 +3505,17 @@ namespace Game.Tests
         {
             Game.Balance.PlanSpec plan = run.Strategy.Plan;
             int wave = Mathf.Max(1, context.WaveNumber);
+            while (run.DronesWaiting.Count > 0)
+            {
+                Game.Drones.DroneDefinition waiting = DroneById(context, run.DronesWaiting[0]);
+                if (waiting != null && context.ActiveDrones(waiting) < context.MaxDrones(waiting) && !BuyDrone(context, waiting, run))
+                {
+                    break;
+                }
+
+                run.DronesWaiting.RemoveAt(0);
+            }
+
             while (run.PlanStep < plan.Steps.Length && plan.Steps[run.PlanStep].Wave <= wave)
             {
                 Game.Balance.PlanStep step = plan.Steps[run.PlanStep];
@@ -3379,7 +3551,13 @@ namespace Game.Tests
                     case Game.Balance.PlanStep.Drone:
                         Game.Drones.DroneDefinition drone = DroneById(context, step.Item);
                         possible = drone != null && context.ActiveDrones(drone) < context.MaxDrones(drone);
-                        done = possible && context.Wallet.CanAfford(drone.Cost) && BuyDrone(context, drone, run);
+                        done = possible;
+                        if (done && !BuyDrone(context, drone, run))
+                        {
+                            // Round 88t: the energy is not there yet; the drone waits for it and the plan goes on.
+                            run.DronesWaiting.Add(drone.name);
+                        }
+
                         break;
                     case Game.Balance.PlanStep.GateUpgrade:
                         Tower defence = watch.Gate;
@@ -3488,9 +3666,9 @@ namespace Game.Tests
 
         private static bool BuyDrone(LevelContext context, Game.Drones.DroneDefinition drone, BotRun run)
         {
-            int before = context.Wallet.Money;
+            int before = context.ActiveDrones(drone);
             context.DroneRequested.Raise(drone);
-            if (context.Wallet.Money >= before)
+            if (context.ActiveDrones(drone) <= before)
             {
                 return false;
             }

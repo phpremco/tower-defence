@@ -28,7 +28,26 @@ namespace Game.Editor
                 model.Enemies[enemy.name] = BalanceLedger.Stats(enemy);
             }
 
+            // S5 M5b: a creature only a level's written surprise names is no row of the bestiary (the Fire Larva is made
+            // with the bosses; Ember Shelf writes it in files). Without its stats the composer drops the entry in silence.
+            foreach (CampaignLevelSpec spec in LevelSpecs.All)
+            {
+                foreach (SurpriseSpec surprise in spec.Waves.Surprises)
+                {
+                    foreach (SurpriseEntrySpec entry in surprise.Entries)
+                    {
+                        if (!model.Enemies.ContainsKey(entry.Enemy) && bestiary.ById(entry.Enemy) is EnemyDefinition named)
+                        {
+                            model.Enemies[named.name] = BalanceLedger.Stats(named);
+                        }
+                    }
+                }
+            }
+
             var written = new HashSet<string>();
+            // S5 M4b: a new gun dilutes the model player's mean bonus (the Railgun at Longshot Mesa), and a later
+            // level never counts on less upgrade than the level before it on its continent (CampaignTests).
+            var expectedBonus = new Dictionary<int, float>();
             for (int l = 0; l < campaign.Nodes.Count; l++)
             {
                 LevelDefinition level = campaign.Nodes[l].Level;
@@ -49,8 +68,29 @@ namespace Game.Editor
                 }
 
                 List<List<WaveSpec>> sets = model.BuildWaves(index, script, out _);
-                WriteWaveSets(level, campaign, sets, bestiary, model.PlayerAt(index, WaveSolver.SolveDifficulty).MeanTowerBonus, script.TargetScale);
+                int region = campaign.Nodes[l].Region;
+                float bonus = model.PlayerAt(index, WaveSolver.SolveDifficulty).MeanTowerBonus;
+                bonus = expectedBonus.TryGetValue(region, out float before) ? Mathf.Max(before, bonus) : bonus;
+                expectedBonus[region] = bonus;
+                WriteWaveSets(level, campaign, sets, bestiary, bonus, script.TargetScale);
                 written.Add(WavesPath(level));
+
+                // S5: a road that opens or closes during the level, against the waves as written (no creature comes in
+                // at a closed road, a road is always open).
+                var routeErrors = new List<string>();
+                RouteChecks.Check(level, campaign.Difficulties, routeErrors);
+                foreach (string error in routeErrors)
+                {
+                    Debug.LogError("[Validator] " + error);
+                }
+
+                // An event kind that is a value only (none today) is said aloud, not hidden.
+                var eventWarnings = new List<string>();
+                LevelValidator.Warnings(level, eventWarnings);
+                foreach (string warning in eventWarnings)
+                {
+                    Debug.LogWarning("[Validator] " + warning);
+                }
             }
 
             DeleteStaleWaveAssets(written);
@@ -68,6 +108,16 @@ namespace Game.Editor
             GenerateDifficulties(context);
             AssetDatabase.SaveAssets();
 
+            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(BalanceStages.CampaignPath);
+            var upgrades = AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(BalanceStages.UpgradesPath);
+            var unlocks = AssetDatabase.LoadAssetAtPath<UnlockTable>(BalanceStages.UnlocksPath);
+            GenerateCampaignWaves(campaign, upgrades, unlocks, BestiaryFromAssets());
+            AssetDatabase.SaveAssets();
+        }
+
+        // The bestiary as the creature assets on disk hold it, for a step that runs without the "Bestiary" step.
+        private static Bestiary BestiaryFromAssets()
+        {
             var bestiary = new Bestiary();
             var byName = new Dictionary<string, EnemyDefinition>();
             foreach (string guid in AssetDatabase.FindAssets("t:EnemyDefinition", new[] { DataRoot + "/Enemies" }))
@@ -99,11 +149,7 @@ namespace Game.Editor
                 field.SetValue(bestiary, found);
             }
 
-            var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(BalanceStages.CampaignPath);
-            var upgrades = AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(BalanceStages.UpgradesPath);
-            var unlocks = AssetDatabase.LoadAssetAtPath<UnlockTable>(BalanceStages.UnlocksPath);
-            GenerateCampaignWaves(campaign, upgrades, unlocks, bestiary);
-            AssetDatabase.SaveAssets();
+            return bestiary;
         }
 
         private static string WavesPath(LevelDefinition level) => $"{WavesFolder}/Waves_{Key(level)}.asset";
@@ -184,7 +230,6 @@ namespace Game.Editor
             var so = new SerializedObject(level);
             so.FindProperty("_waves").objectReferenceValue = asset;
 
-            // For reference only: the upgrade a Medium player is expected to bring; the waves are already sized for it.
             so.FindProperty("_expectedUpgradeBonus").floatValue = Mathf.Round(Mathf.Clamp01(expectedBonus) * 100f) / 100f;
             // The builder's target scale the waves were calibrated to (WaveTuning), so the ledger checks judge against the same curve.
             SerializedProperty scale = so.FindProperty("_balanceTargetScale");
@@ -206,6 +251,7 @@ namespace Game.Editor
             wave.FindPropertyRelative("_bossHealthScale").floatValue = spec.BossHealthScale;
             wave.FindPropertyRelative("_counterCheck").boolValue = spec.CounterCheck;
             wave.FindPropertyRelative("_airRaid").boolValue = spec.AirRaid;
+            wave.FindPropertyRelative("_leanRoad").intValue = spec.LeanPath + 1;
             SerializedProperty array = wave.FindPropertyRelative("_groups");
             array.arraySize = spec.Groups.Count;
             for (int g = 0; g < spec.Groups.Count; g++)

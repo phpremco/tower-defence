@@ -78,8 +78,9 @@ namespace Game.Editor
                 new BlenderTowerEntry("Artillery", "Tower_Artillery", plain) { Aim = TowerAimMode.YawOnly, Debris = "Debris_Cannon" },
                 new BlenderTowerEntry("StormRifle", "Tower_StormRifle", plain) { Debris = "Debris_Gun" },
                 new BlenderTowerEntry("CryoBeam", "Tower_CryoBeam", plain) { Debris = "Debris_Laser" },
-                // Built ahead of their towers: no definition wears them yet.
-                new BlenderTowerEntry(null, "Tower_Acid", paths) { Debris = "Debris_Cannon" },
+                // S5 3.4: the sprayer, recoloured to the pale reagent yellow (D4).
+                new BlenderTowerEntry("AcidSprayer", "Tower_Acid", paths) { Debris = "Debris_Cannon" },
+                // Built ahead of its tower: no definition wears it yet.
                 new BlenderTowerEntry(null, "Tower_Rocket", plain)
                 {
                     Aim = TowerAimMode.YawOnly,

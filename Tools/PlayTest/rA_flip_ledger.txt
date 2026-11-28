@@ -1,0 +1,166 @@
+S5 round A: the ledger of C1_03 against its map as built and against the same map mirrored (LayoutFlip).
+as built: lanes 0:108/trunk 0.09 3:48/trunk 0.21; gates 0@0.519 0@0.574 0@0.630 3@0.375 3@0.500; nests 0.67
+mirrored: lanes 0:108/trunk 0.08 3:48/trunk 0.19; gates 0@0.481 0@0.537 0@0.593 3@0.375 3@0.500; nests 0.69
+(as laid out again, unmirrored: lanes 0:108/trunk 0.09 3:48/trunk 0.21; gates 0@0.519 0@0.574 0@0.630 3@0.375 3@0.500; nests 0.67)
+
+  Easy wave 2
+    built:    w2   money   197 towers  2 hp     86/    0 window   21s pressure 0.19/0.00
+    mirrored: w2   money   197 towers  2 hp     86/    0 window   21s pressure 0.20/0.00
+  Easy wave 4
+    built:    w4   money   229 towers  2 hp    129/    0 window   21s pressure 0.27/0.00
+    mirrored: w4   money   231 towers  3 hp    125/    0 window   21s pressure 0.24/0.00
+  Easy wave 5
+    built:    w5   money   248 towers  3 hp    153/    0 window   37s pressure 0.17/0.00
+    mirrored: w5   money   248 towers  3 hp    151/    0 window   37s pressure 0.17/0.00
+  Easy wave 6
+    built:    w6   money   280 towers  3 hp    218/    0 window   29s pressure 0.26/0.00
+    mirrored: w6   money   280 towers  3 hp    206/    0 window   29s pressure 0.26/0.00
+  Easy wave 7
+    built:    w7   money   306 towers  3 hp    343/    0 window   39s pressure 0.27/0.00
+    mirrored: w7   money   306 towers  3 hp    343/    0 window   39s pressure 0.28/0.00
+  Easy wave 8
+    built:    w8   money   355 towers  3 hp    292/    0 window   29s pressure 0.47/0.00
+    mirrored: w8   money   356 towers  3 hp    289/    0 window   29s pressure 0.48/0.00
+  Easy wave 9
+    built:    w9   money   417 towers  3 hp    427/    0 window   24s pressure 0.68/0.00
+    mirrored: w9   money   417 towers  3 hp    411/    0 window   24s pressure 0.67/0.00
+  Easy wave 10
+    built:    w10  money   474 towers  5 hp    713/    0 window   45s pressure 0.35/0.00
+    mirrored: w10  money   476 towers  5 hp    705/    0 window   45s pressure 0.35/0.00
+  Easy wave 11
+    built:    w11  money   583 towers  4 hp    771/    0 window   33s pressure 0.62/0.00
+    mirrored: w11  money   590 towers  4 hp    748/    0 window   33s pressure 0.61/0.00
+  Easy wave 12
+    built:    w12  money   680 towers  5 hp    522/  261 window   27s pressure 0.57/0.72
+    mirrored: w12  money   681 towers  5 hp    590/  261 window   27s pressure 0.59/0.80
+  Easy wave 13
+    built:    w13  money   758 towers  7 hp   1044/    0 window   31s pressure 0.85/0.00
+    mirrored: w13  money   758 towers  7 hp   1044/    0 window   31s pressure 0.86/0.00
+  Easy wave 14
+    built:    w14  money   859 towers  9 hp   1199/    0 window   58s pressure 0.31/0.00
+    mirrored: w14  money   859 towers  9 hp   1199/    0 window   58s pressure 0.32/0.00
+  Easy wave 15
+    built:    w15  money   985 towers  9 hp    893/  562 window   29s pressure 0.54/0.81
+    mirrored: w15  money   998 towers  9 hp    885/  562 window   29s pressure 0.55/0.79
+  Easy wave 16
+    built:    w16B money  1033 towers  4 hp   2598/    0 window  231s pressure 2.44/0.00
+    mirrored: w16B money  1033 towers  6 hp   2598/    0 window  231s pressure 2.56/0.00
+Easy: 14 of 16 wave lines read differently; band checks the same (0 outside as built, 0 mirrored)
+  Medium wave 2
+    built:    w2   money   246 towers  2 hp    167/    0 window   20s pressure 0.29/0.00
+    mirrored: w2   money   246 towers  2 hp    167/    0 window   20s pressure 0.30/0.00
+  Medium wave 3
+    built:    w3   money   257 towers  2 hp    199/    0 window   25s pressure 0.28/0.00
+    mirrored: w3   money   257 towers  2 hp    199/    0 window   25s pressure 0.29/0.00
+  Medium wave 4
+    built:    w4   money   283 towers  2 hp    254/    0 window   21s pressure 0.41/0.00
+    mirrored: w4   money   285 towers  2 hp    248/    0 window   21s pressure 0.41/0.00
+  Medium wave 6
+    built:    w6   money   334 towers  2 hp    482/    0 window   29s pressure 0.49/0.00
+    mirrored: w6   money   334 towers  2 hp    482/    0 window   29s pressure 0.50/0.00
+  Medium wave 7
+    built:    w7   money   372 towers  3 hp    656/    0 window   40s pressure 0.38/0.00
+    mirrored: w7   money   374 towers  3 hp    649/    0 window   40s pressure 0.38/0.00
+  Medium wave 8
+    built:    w8   money   450 towers  5 hp    513/    0 window   28s pressure 0.64/0.00
+    mirrored: w8   money   458 towers  5 hp    507/    0 window   28s pressure 0.64/0.00
+  Medium wave 9
+    built:    w9   money   525 towers  5 hp    884/    0 window   26s pressure 0.74/0.00
+    mirrored: w9   money   525 towers  5 hp    884/    0 window   26s pressure 0.75/0.00
+  Medium wave 10
+    built:    w10  money   609 towers  5 hp   1342/    0 window   41s pressure 0.52/0.00
+    mirrored: w10  money   609 towers  5 hp   1342/    0 window   41s pressure 0.53/0.00
+  Medium wave 11
+    built:    w11  money   751 towers  7 hp    918/  477 window   26s pressure 0.69/0.90
+    mirrored: w11  money   756 towers  7 hp    890/  477 window   26s pressure 0.68/0.90
+  Medium wave 12
+    built:    w12  money   835 towers  6 hp    924/  638 window   24s pressure 0.67/1.04
+    mirrored: w12  money   835 towers  6 hp    924/  638 window   24s pressure 0.68/1.04
+  Medium wave 13
+    built:    w13  money   927 towers  8 hp   2434/    0 window   27s pressure 1.38/0.00
+    mirrored: w13  money   928 towers  8 hp   2434/    0 window   27s pressure 1.40/0.00
+  Medium wave 14
+    built:    w14  money  1030 towers  7 hp   2715/    0 window   51s pressure 0.64/0.00
+    mirrored: w14  money  1035 towers  7 hp   2657/    0 window   51s pressure 0.64/0.00
+  Medium wave 15
+    built:    w15  money  1201 towers  9 hp   1945/ 1412 window   25s pressure 0.87/1.16
+    mirrored: w15  money  1202 towers  9 hp   1930/ 1412 window   25s pressure 0.87/1.16
+  Medium wave 16
+    built:    w16B money  1238 towers  5 hp   4795/   66 window  226s pressure 2.91/0.04
+    mirrored: w16B money  1237 towers  5 hp   4795/   66 window  226s pressure 2.94/0.04
+Medium: 14 of 16 wave lines read differently; band checks the same (1 outside as built, 1 mirrored)
+  Hard wave 4
+    built:    w4   money   398 towers  2 hp    515/    0 window   28s pressure 0.56/0.00
+    mirrored: w4   money   407 towers  2 hp    515/    0 window   28s pressure 0.56/0.00
+  Hard wave 6
+    built:    w6   money   462 towers  4 hp    687/    0 window   31s pressure 0.45/0.00
+    mirrored: w6   money   462 towers  4 hp    687/    0 window   31s pressure 0.46/0.00
+  Hard wave 7
+    built:    w7   money   510 towers  3 hp   1096/    0 window   25s pressure 0.94/0.00
+    mirrored: w7   money   510 towers  3 hp   1096/    0 window   25s pressure 0.96/0.00
+  Hard wave 8
+    built:    w8   money   640 towers  4 hp   1014/    0 window   24s pressure 0.80/0.00
+    mirrored: w8   money   640 towers  4 hp   1014/    0 window   24s pressure 0.81/0.00
+  Hard wave 9
+    built:    w9   money   723 towers  4 hp   1342/    0 window   27s pressure 0.60/0.00
+    mirrored: w9   money   725 towers  4 hp   1342/    0 window   27s pressure 0.62/0.00
+  Hard wave 10
+    built:    w10B money   821 towers  4 hp   3978/    0 window  151s pressure 3.02/0.00
+    mirrored: w10B money   827 towers  4 hp   3951/    0 window  151s pressure 3.05/0.00
+  Hard wave 11
+    built:    w11  money   992 towers  5 hp    909/  504 window   19s pressure 0.69/0.63
+    mirrored: w11  money   992 towers  5 hp    907/  504 window   19s pressure 0.70/0.63
+  Hard wave 12
+    built:    w12  money  1069 towers  6 hp   1232/  869 window   23s pressure 0.68/0.61
+    mirrored: w12  money  1069 towers  6 hp   1232/  869 window   23s pressure 0.69/0.61
+  Hard wave 13
+    built:    w13  money  1182 towers  5 hp   3424/    0 window   25s pressure 1.14/0.00
+    mirrored: w13  money  1222 towers  4 hp   3424/    0 window   25s pressure 1.00/0.00
+  Hard wave 14
+    built:    w14  money  1458 towers  5 hp   3802/ 1217 window   22s pressure 1.01/0.83
+    mirrored: w14  money  1472 towers  5 hp   3781/ 1217 window   22s pressure 1.02/0.83
+  Hard wave 15
+    built:    w15  money  1552 towers  5 hp   5051/ 1660 window   23s pressure 1.05/1.07
+    mirrored: w15  money  1580 towers  5 hp   4951/ 1660 window   23s pressure 1.06/1.07
+  Hard wave 16
+    built:    w16B money  1769 towers  6 hp   7883/  182 window  220s pressure 2.13/0.11
+    mirrored: w16B money  1781 towers  6 hp   7571/  182 window  220s pressure 2.16/0.11
+Hard: 12 of 16 wave lines read differently; band checks the same (0 outside as built, 0 mirrored)
+  Psycho wave 3
+    built:    w3   money   957 towers  6 hp    369/    0 window   24s pressure 0.15/0.00
+    mirrored: w3   money   957 towers  6 hp    369/    0 window   24s pressure 0.16/0.00
+  Psycho wave 4
+    built:    w4   money   988 towers  5 hp    714/    0 window   20s pressure 0.38/0.00
+    mirrored: w4   money   991 towers  5 hp    714/    0 window   20s pressure 0.38/0.00
+  Psycho wave 5
+    built:    w5   money  1029 towers  7 hp    327/    0 window   23s pressure 0.12/0.00
+    mirrored: w5   money  1033 towers  7 hp    314/    0 window   23s pressure 0.12/0.00
+  Psycho wave 7
+    built:    w7   money  1124 towers  4 hp   1579/    0 window   27s pressure 0.51/0.00
+    mirrored: w7   money  1124 towers  4 hp   1579/    0 window   27s pressure 0.52/0.00
+  Psycho wave 9
+    built:    w9   money  1342 towers  5 hp   1970/    0 window   22s pressure 0.51/0.00
+    mirrored: w9   money  1342 towers  5 hp   1970/    0 window   22s pressure 0.52/0.00
+  Psycho wave 10
+    built:    w10B money  1457 towers  6 hp   5669/    0 window  151s pressure 1.98/0.00
+    mirrored: w10B money  1458 towers  6 hp   5663/    0 window  151s pressure 2.00/0.00
+  Psycho wave 11
+    built:    w11  money  1617 towers 10 hp   1881/ 1196 window   20s pressure 0.65/0.71
+    mirrored: w11  money  1651 towers  9 hp   1620/ 1196 window   20s pressure 0.62/0.68
+  Psycho wave 12
+    built:    w12  money  1728 towers 10 hp   2398/ 1957 window   22s pressure 0.82/1.05
+    mirrored: w12  money  1727 towers 10 hp   2398/ 1957 window   22s pressure 0.83/1.05
+  Psycho wave 13
+    built:    w13  money  1918 towers  6 hp   4674/    0 window   25s pressure 0.68/0.00
+    mirrored: w13  money  1967 towers  7 hp   4674/    0 window   25s pressure 0.69/0.00
+  Psycho wave 14
+    built:    w14  money  2224 towers  7 hp   6536/ 2857 window   20s pressure 0.95/1.35
+    mirrored: w14  money  2223 towers  8 hp   6536/ 2857 window   20s pressure 0.98/1.35
+  Psycho wave 15
+    built:    w15  money  2292 towers  7 hp  10040/ 3716 window   27s pressure 0.92/1.42
+    mirrored: w15  money  2292 towers  7 hp  10040/ 3716 window   27s pressure 0.94/1.42
+  Psycho wave 16
+    built:    w16B money  2515 towers  9 hp  11764/  644 window  222s pressure 1.72/0.18
+    mirrored: w16B money  2555 towers  9 hp  11079/  644 window  222s pressure 1.70/0.18
+Psycho: 12 of 16 wave lines read differently; band checks the same (0 outside as built, 0 mirrored)
+VERDICTS THE SAME on every difficulty.

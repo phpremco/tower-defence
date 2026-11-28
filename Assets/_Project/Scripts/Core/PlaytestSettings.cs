@@ -14,6 +14,11 @@ namespace Game.Core
                  "a development build also takes the -devmode command-line argument.")]
         [SerializeField] private bool _developerMode;
 
+        [Tooltip("Opens every built level on the world map, whatever the save says, so new levels can be played " +
+                 "before the ones in front of them are beaten; a level is then played with the reward weapons of the levels before it. " +
+                 "Only honoured while developer mode is on; never written to the save.")]
+        [SerializeField] private bool _openAllLevels;
+
         // On by default since round 23a: with it off the codex's stage lights washed out the level after it closed.
         [Header("Display stage lights (round 15b trial, default since round 23a)")]
         [Tooltip("Keeps the display stages' lights (codex, upgrade screen, drone cards) on their own layer and makes the " +
@@ -33,6 +38,9 @@ namespace Game.Core
         public bool InfiniteMoney => _infiniteMoney;
 
         /// <summary>Whether the developer tools show. Never true in a release build.</summary>
+        /// <summary>Whether the map opens every built level for testing. Developer mode only.</summary>
+        public bool OpenAllLevels => _openAllLevels && DeveloperModeOn;
+
         public bool DeveloperModeOn => DeveloperMode.Resolve(_developerMode, Environment.GetCommandLineArgs(), Application.isEditor, Debug.isDebugBuild);
     }
 }

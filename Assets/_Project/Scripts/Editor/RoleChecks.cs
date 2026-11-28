@@ -140,6 +140,37 @@ namespace Game.Editor
         }
 
         /// <summary>
+        /// Every duel (<see cref="CombatRules.Duels"/>) its named winner does not win per coin by the margin at a moment:
+        /// the Railgun against the Cannon on plate that walks loose, the Cannon against the Railgun on plate that bunches
+        /// (S5 decision D3). Empty when the duels hold. If one fails, a gun's numbers move, never the levels.
+        /// </summary>
+        public static List<string> DuelFailures(CombatRules rules, Moment moment)
+        {
+            var failures = new List<string>();
+            List<RoleMatrix.Source> towers = RoleMatrix.Towers(rules, moment.Level);
+            foreach (RoleDuel duel in rules.Duels)
+            {
+                EnemyDefinition enemy = RoleMatrix.Enemy(duel.Enemy);
+                RoleMatrix.Source winner = towers.Find(t => t.Id == duel.Winner);
+                RoleMatrix.Source loser = towers.Find(t => t.Id == duel.Loser);
+                if (enemy == null || winner == null || loser == null)
+                {
+                    failures.Add($"duel {duel.Winner} over {duel.Loser} on {duel.Enemy}: an asset it names does not exist");
+                    continue;
+                }
+
+                float won = Rate(winner, duel.Scenario, enemy, rules, moment);
+                float lost = Rate(loser, duel.Scenario, enemy, rules, moment);
+                if (won < lost * duel.Margin)
+                {
+                    failures.Add(Invariant($"{duel.Count} x {duel.Enemy} {duel.Spacing:0.##} apart at {moment.Name}: {winner.Name} clears {won:0.000} per 100 coins a second, {loser.Name} {lost:0.000}: {(lost > 0f ? won / lost : 0f):0.00}x, the rules ask {duel.Margin:0.00}x"));
+                }
+            }
+
+            return failures;
+        }
+
+        /// <summary>
         /// Every helper that replaces a role: one that does more per coin against a trait than the best tower made for it.
         /// A free helper (the hero's weapons, the base's turret) is weighed as the rules' reference coins, a gate's gun and
         /// the base's turret at their top level against top-level towers, the hero and the attack drone against level-1

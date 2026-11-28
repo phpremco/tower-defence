@@ -1,0 +1,129 @@
+{
+    "Level": "Level_C1_05",
+    "Difficulty": 2,
+    "Name": "Level_C1_05_2_strategy21",
+    "Family": "searched",
+    "Spots": [
+        {
+            "Tower": "PulseRifle",
+            "X": [
+                8,
+                8,
+                7,
+                14,
+                34,
+                13,
+                20,
+                15
+            ],
+            "Y": [
+                7,
+                6,
+                7,
+                16,
+                0,
+                15,
+                6,
+                16
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                14,
+                20,
+                7,
+                8,
+                8,
+                15,
+                15,
+                34
+            ],
+            "Y": [
+                16,
+                6,
+                7,
+                6,
+                7,
+                16,
+                15,
+                0
+            ]
+        },
+        {
+            "Tower": "Laser",
+            "X": [
+                13,
+                7,
+                8,
+                13,
+                14,
+                7,
+                20,
+                33
+            ],
+            "Y": [
+                15,
+                7,
+                7,
+                16,
+                16,
+                8,
+                6,
+                3
+            ]
+        },
+        {
+            "Tower": "Rocket",
+            "X": [
+                34,
+                33,
+                34,
+                33,
+                35,
+                35
+            ],
+            "Y": [
+                3,
+                3,
+                4,
+                4,
+                3,
+                4
+            ]
+        }
+    ],
+    "Weights": [
+        {
+            "Threat": "swarm",
+            "Tower": "PulseRifle",
+            "Weight": 1.9446803331375122
+        },
+        {
+            "Threat": "pack",
+            "Tower": "Cannon",
+            "Weight": 2.1348800659179688
+        },
+        {
+            "Threat": "plated",
+            "Tower": "Laser",
+            "Weight": 0.5649352669715881
+        },
+        {
+            "Threat": "boss",
+            "Tower": "Cannon",
+            "Weight": 1.6040091514587402
+        }
+    ],
+    "UpgradeBias": 1.4500000476837158,
+    "TowersBeforeUpgrades": 1,
+    "MineCoverBelow": 0.0,
+    "MineOnBoss": true,
+    "FieldCoverBelow": 1.0,
+    "HarvesterCover": 1.5,
+    "HarvesterShare": 0.30000001192092896,
+    "RepairDroneWear": 0.10000000149011612,
+    "AttackDroneAfterTowers": 12,
+    "GateUpgradeBias": 0.0,
+    "AllowSell": false
+}

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Game.Balance;
 using Game.Economy;
 
 namespace Game.Levels
@@ -20,6 +22,39 @@ namespace Game.Levels
 
             MapNode previous = catalog.Nodes[nodeIndex - 1];
             return previous.Level != null && progress.IsLevelCompleted(previous.Level.Id);
+        }
+
+        /// <summary>
+        /// The reward weapons a player who reached this level by playing owns: those of the levels before it in campaign
+        /// order, never the level's own (<see cref="Progression.OwnsRewardOf"/>, the rule the paper player and the bots
+        /// share). For a level opened ahead of the save (the developer switch "open all levels"), so it is played with
+        /// the guns its balance assumes; in the level only, the save is not written. A level outside the campaign owns none.
+        /// </summary>
+        public static void EarlierRewardTowers(CampaignCatalog catalog, LevelDefinition level, ICollection<string> into)
+        {
+            int index = NodeOf(catalog, level);
+            for (int i = 0; index >= 0 && i < catalog.Nodes.Count; i++)
+            {
+                LevelDefinition earlier = catalog.Nodes[i].Level;
+                if (earlier != null && earlier.Reward.NewTower != null && Progression.OwnsRewardOf(i, index))
+                {
+                    into.Add(earlier.Reward.NewTower.Id);
+                }
+            }
+        }
+
+        /// <summary>The place of a level in the campaign, or -1.</summary>
+        public static int NodeOf(CampaignCatalog catalog, LevelDefinition level)
+        {
+            for (int i = 0; catalog != null && level != null && i < catalog.Nodes.Count; i++)
+            {
+                if (catalog.Nodes[i].Level == level)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         public static bool IsCompleted(CampaignCatalog catalog, int nodeIndex, ProgressService progress)

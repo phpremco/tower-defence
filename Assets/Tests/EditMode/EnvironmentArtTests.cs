@@ -283,7 +283,11 @@ namespace Game.Tests
         {
             foreach (LevelDefinition level in Levels())
             {
-                Assert.AreEqual("CrystalPlains", level.Theme.Environment.name, $"{level.name}: a continent-1 level wears another continent");
+                // S5 M2: a level may wear its own variant of the continent's set (the look's ground layers): same prefix.
+                EnvironmentSet worn = level.Theme.Environment;
+                bool variant = worn.name == "Environment_" + level.name.Substring("Level_".Length);
+                Assert.IsTrue(worn.name == "CrystalPlains" || variant, $"{level.name}: a continent-1 level wears another continent ({worn.name})");
+                Assert.AreEqual(string.Empty, worn.Prefix, $"{level.name}: the Crystal Plains pieces");
             }
 
             foreach (string seal in new[] { "Core_Seal_Intact", "Core_Seal_Cracked", "Core_Seal_Broken", "Core_SealVein_Branch" })

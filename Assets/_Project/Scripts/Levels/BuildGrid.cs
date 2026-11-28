@@ -26,6 +26,7 @@ namespace Game.Levels
             _terrain = level.Terrain;
             _road = level.Road;
             _blocked = new HashSet<Vector2Int>(level.BlockedCells);
+            _blocked.UnionWith(level.ClearedCells);
             _blocked.UnionWith(level.MineCells);
             _slope = new HashSet<Vector2Int>(level.SlopeCells);
             foreach (ElementNest nest in level.Nests)

@@ -14,6 +14,9 @@ namespace Game.Levels
         public const float DefaultStartDelay = 8f;
         public const float DefaultSpawnJitter = 0.45f;
 
+        /// <summary><see cref="LeanPath"/> of a wave that is dealt evenly over its roads.</summary>
+        public const int NoLean = -1;
+
         [SerializeField] [Min(0f)] private float _startDelay = DefaultStartDelay;
         [SerializeField] [Range(0f, 1f)] private float _spawnJitter = DefaultSpawnJitter;
         [SerializeField] private List<SpawnGroup> _groups = new List<SpawnGroup>();
@@ -26,14 +29,18 @@ namespace Game.Levels
         [Tooltip("The wave is an air raid of the level's script. For the balance checks only; the game does not read it.")]
         [SerializeField] private bool _airRaid;
 
+        [Tooltip("The ground path this wave leans on, counted from 1 (a map of fronts: that road gets the larger share of the walkers); 0 for a wave dealt evenly. The HUD says it before the wave.")]
+        [SerializeField] [Min(0)] private int _leanRoad;
+
         /// <summary>Unity's serializer builds waves through this constructor, so the field defaults apply.</summary>
         public WaveDefinition()
         {
         }
 
         /// <summary>A wave built in code, for tests and tools; the generator writes waves through serialized properties.</summary>
-        public WaveDefinition(IEnumerable<SpawnGroup> groups, float spawnJitter = DefaultSpawnJitter, float startDelay = DefaultStartDelay, float healthMultiplier = 1f, float bossHealthScale = 1f, bool airRaid = false)
+        public WaveDefinition(IEnumerable<SpawnGroup> groups, float spawnJitter = DefaultSpawnJitter, float startDelay = DefaultStartDelay, float healthMultiplier = 1f, float bossHealthScale = 1f, bool airRaid = false, int leanPath = NoLean)
         {
+            _leanRoad = leanPath + 1;
             _airRaid = airRaid;
             _healthMultiplier = healthMultiplier;
             _bossHealthScale = bossHealthScale;
@@ -69,6 +76,13 @@ namespace Game.Levels
         /// not read it.
         /// </summary>
         public bool AirRaid => _airRaid;
+
+        /// <summary>
+        /// The index of the ground path this wave leans on (round 88m): on a map of fronts that road gets the larger
+        /// share of the walkers for a few waves in a row, then the lean swings to the other. <see cref="NoLean"/> for a
+        /// wave dealt evenly. Stored from 1 so a wave written before the field existed reads as even.
+        /// </summary>
+        public int LeanPath => _leanRoad - 1;
 
         /// <summary>
         /// How far each spawn may drift from its scheduled moment, as a share of its group's interval. Zero spawns

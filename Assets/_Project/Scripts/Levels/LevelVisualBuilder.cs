@@ -135,6 +135,8 @@ namespace Game.Levels
                 EnvironmentSet set = theme.Environment;
                 SetWind(set);
                 EnvironmentKitBuilder.Build(level, set, field, instancer, ModelQuality.IsLow);
+                CausewayBuilder.Build(level, set, instancer, ModelQuality.IsLow);
+                LandmarkBuilder.Build(level, set, field, instancer, parent, ModelQuality.IsLow);
                 // Round 39: no crystal, plant or small rock standing buried in a boulder, spire, cliff or terrace.
                 instancer.LeaveOutBuriedBrittle();
             }
@@ -477,7 +479,7 @@ namespace Game.Levels
             return system;
         }
 
-        // Golden crystal clusters that harvest drones mine; each turns dull once its ore is gone.
+        // Golden crystal clusters that harvest drones mine.
         // The colony's drilling rig beside the field, where the structure clearance found it a spot (decor already keeps
         // that ground free). Purely a view: nothing in the gameplay knows of it.
         private static void BuildColonyRig(LevelDefinition level, VisualTheme theme, TerrainField field, Transform parent)
@@ -529,7 +531,7 @@ namespace Game.Levels
                 go.transform.position = grid.CellToWorld(cell) + Vector3.up * level.Terrain.HeightAt(cell);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 go.AddComponent<MeshRenderer>().sharedMaterials = materials;
-                go.AddComponent<MiningNodeView>().Initialize(i);
+                go.AddComponent<MiningNodeView>().Initialize();
             }
         }
 
@@ -542,7 +544,7 @@ namespace Game.Levels
                 var go = new GameObject("MiningNode");
                 go.transform.SetParent(parent, false);
                 go.transform.SetPositionAndRotation(grid.CellToWorld(cell) + Vector3.up * level.Terrain.HeightAt(cell), Quaternion.Euler(0f, i * ResourceNodeTurn, 0f));
-                go.AddComponent<MiningNodeView>().Initialize(i, level.Theme.ResourceNodeArt);
+                go.AddComponent<MiningNodeView>().Initialize(level.Theme.ResourceNodeArt);
             }
         }
 

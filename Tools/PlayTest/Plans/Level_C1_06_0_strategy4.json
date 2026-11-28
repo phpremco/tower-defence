@@ -17,8 +17,8 @@
                 36
             ],
             "Y": [
-                11,
                 10,
+                11,
                 10,
                 11,
                 7,
@@ -30,21 +30,21 @@
         {
             "Tower": "Cannon",
             "X": [
-                12,
-                13,
                 14,
                 12,
+                12,
+                13,
                 13,
                 14,
-                35,
-                36
+                36,
+                35
             ],
             "Y": [
-                10,
-                10,
                 7,
                 11,
+                10,
                 11,
+                10,
                 11,
                 11,
                 11
@@ -79,56 +79,41 @@
                 36,
                 36,
                 36,
-                35,
                 34,
+                35,
                 35
             ],
             "Y": [
+                10,
                 7,
-                10,
-                11,
                 11,
                 10,
-                10
+                10,
+                11
             ]
         }
     ],
     "Weights": [
         {
             "Threat": "swarm",
-            "Tower": "Cannon",
-            "Weight": 2.1985650062561035
-        },
-        {
-            "Threat": "pack",
-            "Tower": "Cannon",
-            "Weight": 1.700805902481079
-        },
-        {
-            "Threat": "plated",
-            "Tower": "Cannon",
-            "Weight": 2.329340934753418
-        },
-        {
-            "Threat": "air",
-            "Tower": "Cannon",
-            "Weight": 2.227123260498047
+            "Tower": "Laser",
+            "Weight": 0.5392459034919739
         },
         {
             "Threat": "boss",
-            "Tower": "PulseRifle",
-            "Weight": 1.637044072151184
+            "Tower": "Laser",
+            "Weight": 0.6406860947608948
         }
     ],
-    "UpgradeBias": 0.6899999976158142,
+    "UpgradeBias": 1.7599999904632568,
     "TowersBeforeUpgrades": 1,
-    "MineCoverBelow": 1.0,
-    "MineOnBoss": true,
+    "MineCoverBelow": 0.0,
+    "MineOnBoss": false,
     "FieldCoverBelow": 0.0,
     "HarvesterCover": 1.2000000476837158,
-    "HarvesterShare": 0.4000000059604645,
-    "RepairDroneWear": 0.10000000149011612,
-    "AttackDroneAfterTowers": 6,
+    "HarvesterShare": 0.5,
+    "RepairDroneWear": 0.5,
+    "AttackDroneAfterTowers": 12,
     "GateUpgradeBias": 0.0,
     "AllowSell": false
 }

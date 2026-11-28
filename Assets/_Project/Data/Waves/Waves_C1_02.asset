@@ -34,10 +34,11 @@ MonoBehaviour:
         Delay: 12
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.649
+      _healthMultiplier: 0.701
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -49,10 +50,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.784
+      _healthMultiplier: 0.847
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -80,10 +82,11 @@ MonoBehaviour:
         Delay: 25
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.783
+      _healthMultiplier: 0.845
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -111,10 +114,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 1.9599999
         Nest: 0
-      _healthMultiplier: 1.335
+      _healthMultiplier: 1.441
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -142,10 +146,11 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 1.6800001
         Nest: 0
-      _healthMultiplier: 1.039
+      _healthMultiplier: 1.121
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -197,10 +202,11 @@ MonoBehaviour:
         Delay: 13.5
         Stagger: 0.14999962
         Nest: 0
-      _healthMultiplier: 1.037
+      _healthMultiplier: 1.12
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -244,10 +250,11 @@ MonoBehaviour:
         Delay: 15.416666
         Stagger: 0.90999997
         Nest: 0
-      _healthMultiplier: 1.31
+      _healthMultiplier: 1.414
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -299,10 +306,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.07
         Nest: 0
-      _healthMultiplier: 1.3750876
+      _healthMultiplier: 1.4854279
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -370,10 +378,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.8999999
         Nest: 0
-      _healthMultiplier: 1.373
+      _healthMultiplier: 1.482
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -441,10 +450,11 @@ MonoBehaviour:
         Delay: 15.416666
         Stagger: 3.6399999
         Nest: 0
-      _healthMultiplier: 1.948
+      _healthMultiplier: 2.103
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -528,10 +538,11 @@ MonoBehaviour:
         Delay: 18.6
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.8210708
+      _healthMultiplier: 1.9660785
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -639,10 +650,11 @@ MonoBehaviour:
         Delay: 49.732002
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1
-      _bossHealthScale: 1.371
+      _healthMultiplier: 1.08
+      _bossHealthScale: 1.269
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
   - Difficulty: {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}
     Waves:
     - _startDelay: 10
@@ -664,10 +676,11 @@ MonoBehaviour:
         Delay: 11
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.863
+      _healthMultiplier: 0.931
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -679,10 +692,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.042
+      _healthMultiplier: 1.125
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -710,10 +724,11 @@ MonoBehaviour:
         Delay: 23
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.04
+      _healthMultiplier: 1.123
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -741,10 +756,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 1.9599999
         Nest: 0
-      _healthMultiplier: 1.774
+      _healthMultiplier: 1.915
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -772,10 +788,11 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 1.6800001
         Nest: 0
-      _healthMultiplier: 1.38
+      _healthMultiplier: 1.49
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -827,10 +844,11 @@ MonoBehaviour:
         Delay: 12.5
         Stagger: 0.8000002
         Nest: 0
-      _healthMultiplier: 1.378
+      _healthMultiplier: 1.487
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -866,10 +884,11 @@ MonoBehaviour:
         Delay: 15.416666
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.74
+      _healthMultiplier: 1.878
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -921,10 +940,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.07
         Nest: 0
-      _healthMultiplier: 1.8278985
+      _healthMultiplier: 1.9725897
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1008,10 +1028,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 5.2
         Nest: 0
-      _healthMultiplier: 1.824
+      _healthMultiplier: 1.969
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1079,10 +1100,11 @@ MonoBehaviour:
         Delay: 19
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 2.588
+      _healthMultiplier: 2.794
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1166,10 +1188,11 @@ MonoBehaviour:
         Delay: 17.6
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.4199336
+      _healthMultiplier: 2.6120217
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1277,10 +1300,11 @@ MonoBehaviour:
         Delay: 48.382
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.329
-      _bossHealthScale: 1.002
+      _healthMultiplier: 1.434
+      _bossHealthScale: 0.953
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
   - Difficulty: {fileID: 11400000, guid: 6de3e0655bb4a7d48bde2842156a2f73, type: 2}
     Waves:
     - _startDelay: 10
@@ -1302,10 +1326,11 @@ MonoBehaviour:
         Delay: 10.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.567
+      _healthMultiplier: 0.612
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1317,10 +1342,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.685
+      _healthMultiplier: 0.739
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1340,10 +1366,11 @@ MonoBehaviour:
         Delay: 9.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.684
+      _healthMultiplier: 0.738
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1363,10 +1390,11 @@ MonoBehaviour:
         Delay: 12.916666
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.166
+      _healthMultiplier: 1.259
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1394,10 +1422,11 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 1.6800001
         Nest: 0
-      _healthMultiplier: 0.907
+      _healthMultiplier: 0.979
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1433,10 +1462,11 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.906
+      _healthMultiplier: 0.978
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1464,10 +1494,11 @@ MonoBehaviour:
         Delay: 12.916666
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.544
+      _healthMultiplier: 1.667
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1519,10 +1550,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.07
         Nest: 0
-      _healthMultiplier: 1.20125
+      _healthMultiplier: 1.2970169
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1582,10 +1614,11 @@ MonoBehaviour:
         Delay: 23.8
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.659
-      _bossHealthScale: 2.325
+      _healthMultiplier: 0.712
+      _bossHealthScale: 1.927
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1637,10 +1670,11 @@ MonoBehaviour:
         Delay: 19
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 1.211
+      _healthMultiplier: 1.308
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1724,10 +1758,11 @@ MonoBehaviour:
         Delay: 17.1
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.5913184
+      _healthMultiplier: 1.7174938
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1819,10 +1854,11 @@ MonoBehaviour:
         Delay: 39.54
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.873
-      _bossHealthScale: 1.446
+      _healthMultiplier: 0.943
+      _bossHealthScale: 1.498
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
   - Difficulty: {fileID: 11400000, guid: 2d7d67a99b6a2364e84932a937d2a887, type: 2}
     Waves:
     - _startDelay: 10
@@ -1844,10 +1880,11 @@ MonoBehaviour:
         Delay: 10
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.729
+      _healthMultiplier: 0.787
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1859,10 +1896,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.88
+      _healthMultiplier: 0.95
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1882,10 +1920,11 @@ MonoBehaviour:
         Delay: 9
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.879
+      _healthMultiplier: 0.949
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1905,10 +1944,11 @@ MonoBehaviour:
         Delay: 12.916666
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.498
+      _healthMultiplier: 1.617
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1944,10 +1984,11 @@ MonoBehaviour:
         Delay: 25.28
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.641
-      _bossHealthScale: 1.257
+      _healthMultiplier: 0.692
+      _bossHealthScale: 1.164
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1983,10 +2024,11 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.931
+      _healthMultiplier: 1.005
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2014,10 +2056,11 @@ MonoBehaviour:
         Delay: 12.916666
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.984
+      _healthMultiplier: 2.141
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2069,10 +2112,11 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.07
         Nest: 0
-      _healthMultiplier: 1.5437207
+      _healthMultiplier: 1.6665521
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2132,10 +2176,11 @@ MonoBehaviour:
         Delay: 22.8
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.847
-      _bossHealthScale: 2.082
+      _healthMultiplier: 0.915
+      _bossHealthScale: 1.927
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2187,10 +2232,11 @@ MonoBehaviour:
         Delay: 19
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 1.557
+      _healthMultiplier: 1.68
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2274,10 +2320,11 @@ MonoBehaviour:
         Delay: 16.6
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.0432904
+      _healthMultiplier: 2.2071302
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2361,7 +2408,8 @@ MonoBehaviour:
         Delay: 37.54
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.122
-      _bossHealthScale: 1.295
+      _healthMultiplier: 1.211
+      _bossHealthScale: 1.2
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0

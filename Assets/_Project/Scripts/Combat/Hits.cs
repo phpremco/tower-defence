@@ -8,6 +8,8 @@ namespace Game.Combat
     /// combat rules. The factor for the target's family (round 87) and the share for its layer are taken here, on the
     /// creature actually hit (a blast that catches a flyer and a walker lands on each at its own share), and the armour
     /// share travels on to the creature's armour pool through <see cref="ISourcedTarget"/>.
+    /// A damage type that bypasses armour (S5 decision D3, the Railgun's slug) is the one rule beside the shares: its
+    /// hit is sent to the body with the pool untouched (<see cref="ArmourFactorOf"/>).
     /// </summary>
     public static class Hits
     {
@@ -19,11 +21,18 @@ namespace Game.Combat
             damage *= profile.Against(target.Layer, family);
             if (target is ISourcedTarget sourced)
             {
-                sourced.TakeDamageFrom(damage, source, splash, profile.Armour);
+                sourced.TakeDamageFrom(damage, source, splash, ArmourFactorOf(profile));
                 return;
             }
 
             target.TakeDamage(damage);
         }
+
+        /// <summary>
+        /// The armour factor a hit of this profile lands with: its share on a pool, or <see cref="Health.IgnoreArmour"/>
+        /// when the damage type bypasses armour, so the pool is neither chipped nor in the way. Everything that lands
+        /// or prices a hit on a <see cref="Health"/> reads this (the game here, the role matrix and the stream duel).
+        /// </summary>
+        public static float ArmourFactorOf(DamageProfile profile) => profile.BypassesArmour ? Health.IgnoreArmour : profile.Armour;
     }
 }

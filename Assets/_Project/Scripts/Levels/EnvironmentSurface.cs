@@ -45,8 +45,12 @@ namespace Game.Levels
             material.SetVector("_Blend", new Vector4(set.HeightBlend, set.CliffSlope.x, set.CliffSlope.y, set.DetailStrength));
             material.SetVector("_Paint", new Vector4(set.PaintInfluence, set.PaintBlur, set.Occlusion, set.Smoothness));
             // The painting's plain ground is the theme's ground colour lifted by the painter's patches (in linear space).
-            material.SetColor("_PaintReference", theme.GroundColor * set.PaintReference);
+            // A theme may lift its ground (VisualTheme.GroundLift): a lower neutral reads the same painting as brighter.
+            material.SetColor("_PaintReference", theme.GroundColor * (set.PaintReference / theme.GroundLift));
             material.SetColor("_SparkleColour", set.SparkleColour);
+            // S5 look variety: the level's own hue on the ground and on the road (white on every older theme).
+            material.SetColor("_GroundTint", theme.GroundTint);
+            material.SetColor("_RoadTint", theme.RoadTint);
             SetPlazas(material, level);
             if (low)
             {

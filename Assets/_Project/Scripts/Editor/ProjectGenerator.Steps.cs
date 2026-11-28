@@ -65,6 +65,8 @@ namespace Game.Editor
             // The continent bosses (Docs/BOSSES.md), their Codex rows and the developer boss arena on the campaign.
             new GeneratorStep("Continent bosses", _ => GenerateContinentBosses()),
             new GeneratorStep("Waves", c => GenerateCampaignWaves(c.Campaign, c.Upgrades, c.Unlocks, c.Bestiary)),
+            // Round 88h: a level made by this run starts on the estimate from its map and script until it is measured.
+            new GeneratorStep("Start money of new levels", EstimateStartMoneyOfNewLevels),
             new GeneratorStep("Planet style", c => ApplyPlanetStyles(c.Campaign)),
             // S-69-CRYS painted in Blender: worn by the map globe and the cutscene planets (colony lights drawn over it by the shader).
             new GeneratorStep("Planet art", _ => BlenderPlanetBuilder.Apply(BlenderPlanetBuilder.SyncAndBuild())),

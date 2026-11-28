@@ -1,0 +1,151 @@
+Measured with: bot 5:9779197d; data 6eb685c7; game code ff910265
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Glass Meadows Hard    0.3% (abs 0.005, n=3)
+  Fault Line Hard       2.8% (abs 0.043, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy15                        strategy2                         strategy21                        strategy23                        strategy3                         strategy4                         strategy5                         
+  Glass Meadows Hard    1.307 (1.306-1.310) 0/3           1.296 (1.291-1.297) 0/3           -                                 1.242 (1.233-1.245) 0/3           1.263 (1.262-1.270) 0/3           -                                 1.257 (1.255-1.262) 0/3           -                                 -
+  Fault Line Hard       1.522 (1.493-1.536) 0/3           1.518 (1.513-1.544) 0/3           1.413 (1.363-1.424) 0/3           1.512 (1.501-1.533) 0/3           -                                 1.522 (1.515-1.557) 0/3           1.503 (1.486-1.507) 0/3           1.516 (1.505-1.523) 0/3           1.507 (1.503-1.542) 0/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Glass Meadows Hard    x1 1.31 (1.31-1.31) 0/3
+    Fault Line Hard       x1 1.52 (1.49-1.54) 0/3
+  strategy1
+    Glass Meadows Hard    x1 1.30 (1.29-1.30) 0/3
+    Fault Line Hard       x1 1.52 (1.51-1.54) 0/3
+  strategy15
+    Fault Line Hard       x1 1.41 (1.36-1.42) 0/3
+  strategy2
+    Glass Meadows Hard    x1 1.24 (1.23-1.25) 0/3
+    Fault Line Hard       x1 1.51 (1.50-1.53) 0/3
+  strategy21
+    Glass Meadows Hard    x1 1.26 (1.26-1.27) 0/3
+  strategy23
+    Fault Line Hard       x1 1.52 (1.51-1.56) 0/3
+  strategy3
+    Glass Meadows Hard    x1 1.26 (1.25-1.26) 0/3
+    Fault Line Hard       x1 1.50 (1.49-1.51) 0/3
+  strategy4
+    Fault Line Hard       x1 1.52 (1.51-1.52) 0/3
+  strategy5
+    Fault Line Hard       x1 1.51 (1.50-1.54) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Glass Meadows Hard    A 0.307 (0.306-0.310)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Fault Line Hard       A 0.522 (0.493-0.536)  D 1.00 (1.00-1.00)  leaked 0.006 (0.006-0.010)
+  strategy1   Glass Meadows Hard    A 0.296 (0.291-0.297)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy1   Fault Line Hard       A 0.518 (0.513-0.544)  D 1.00 (1.00-1.00)  leaked 0.016 (0.013-0.016)
+  strategy15  Fault Line Hard       A 0.413 (0.363-0.424)  D 1.00 (1.00-1.00)  leaked 0.025 (0.017-0.030)
+  strategy2   Glass Meadows Hard    A 0.242 (0.233-0.245)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Fault Line Hard       A 0.512 (0.501-0.533)  D 1.00 (1.00-1.00)  leaked 0.006 (0.000-0.009)
+  strategy21  Glass Meadows Hard    A 0.263 (0.262-0.270)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy23  Fault Line Hard       A 0.522 (0.515-0.557)  D 1.00 (1.00-1.00)  leaked 0.006 (0.000-0.006)
+  strategy3   Glass Meadows Hard    A 0.257 (0.255-0.262)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy3   Fault Line Hard       A 0.503 (0.486-0.507)  D 1.00 (1.00-1.00)  leaked 0.011 (0.009-0.019)
+  strategy4   Fault Line Hard       A 0.516 (0.505-0.523)  D 1.00 (1.00-1.00)  leaked 0.032 (0.025-0.039)
+  strategy5   Fault Line Hard       A 0.507 (0.503-0.542)  D 1.00 (1.00-1.00)  leaked 0.011 (0.010-0.019)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy1
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy15
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy2
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy21
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy23
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy3
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy4
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy5
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1 <1                             spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Glass Meadows Hard     17  19  18  24  21  27  33  30  61  57  48  13
+                                    base hit: w12 3/3
+  sensible    Fault Line Hard        23  23  37  32  22  49  63  51  44  33  36  30   .   .   .   .
+                                    base hit: w7 3/3, w10 3/3, w11 2/3, w12 3/3, w13 1/3
+  strategy1   Glass Meadows Hard     14  17  13  22  25  27  33  27  59  52  50  13
+                                    base hit: w12 3/3
+  strategy1   Fault Line Hard        21  21  44  28  21  46  60  37  50  33  36  25   .   .   .   .
+                                    base hit: w4 1/3, w10 1/3, w11 3/3, w12 2/3
+  strategy15  Fault Line Hard        24  25  47  30  23  45  32  44  37  65  34  53  42  49  29   .
+                                    base hit: w15 3/3, w16 1/3
+  strategy2   Glass Meadows Hard     13  14  11  17  19  19  28  20  54  46  34  11
+                                    base hit: w12 3/3
+  strategy2   Fault Line Hard        23  23  32  29  21  47  60  34  49  33  34  19   .   .   .   .
+                                    base hit: w10 3/3, w11 3/3, w12 2/3
+  strategy21  Glass Meadows Hard     16  16  14  19  21  18  28  21  55  51  44  13
+                                    base hit: w12 3/3
+  strategy23  Fault Line Hard        22  21  36  29  21  55  60  39  57  34  33  17   .   .   .   .
+                                    base hit: w7 3/3, w9 2/3, w10 3/3, w11 3/3, w12 2/3
+  strategy3   Glass Meadows Hard     13  14  11  17  19  16  29  22  57  56  36  19
+                                    base hit: w12 3/3
+  strategy3   Fault Line Hard        22  21  43  29  21  47  60  34  37  29  35  20   .   .   .   .
+                                    base hit: w4 1/3, w10 3/3, w11 3/3, w12 3/3
+  strategy4   Fault Line Hard        24  23  56  36  22  48  60  38  39  26  34  18   .   .   .   .
+                                    base hit: w4 3/3, w7 1/3, w10 3/3, w11 3/3, w12 3/3
+  strategy5   Fault Line Hard        22  21  43  29  21  47  60  34  38  29  35  20   .   .   .   .
+                                    base hit: w4 1/3, w10 3/3, w11 3/3, w12 2/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Glass Meadows Hard    lost w12/12; built 8, upgrades 5, left 3, earned 1070, repairs 158
+                                    w1 build Cannon@9,11; w1 build Laser@7,6; w2 build PulseRifle@8,7; w3 upgrade@8,7; w5 build PulseRifle@9,10; w8 build Cannon@9,12; w8 upgrade@9,11; w8 upgrade@9,10; w8 build PulseRifle@16,16; w9 drone RepairDrone@0,0; w10 build Cannon@20,14; w10 upgrade@16,16
+  sensible    Fault Line Hard       lost w12/16; built 9, upgrades 4, left 100, earned 1004, repairs 94
+                                    w1 build PulseRifle@23,16; w1 build PulseRifle@14,3; w1 build Cannon@22,17; w1 build PulseRifle@13,3; w2 build Rocket@35,15; w2 upgrade@23,16; w5 build Rocket@35,16; w7 upgrade@35,15; w7 sell@35,15; w7 build Rocket@35,11; w8 drone HarvestDrone@0,0; w8 build Cannon@15,3
+  strategy1   Glass Meadows Hard    lost w12/12; built 5, upgrades 8, left 87, earned 1044, repairs 180
+                                    w1 build Cannon@8,11; w1 build PulseRifle@7,6; w1 build PulseRifle@8,7; w1 build PulseRifle@5,6; w2 upgrade@8,7; w5 upgrade@8,11; w7 upgrade@8,7; w7 drone RepairDrone@0,0; w8 upgrade@7,6; w8 upgrade@7,6; w8 upgrade@5,6; w8 upgrade@5,6
+  strategy1   Fault Line Hard       lost w11/16; built 5, upgrades 6, left 60, earned 842, repairs 180
+                                    w1 build Cannon@22,17; w1 build Rocket@35,7; w1 build PulseRifle@12,0; w1 upgrade@12,0; w1 build PulseRifle@23,16; w2 upgrade@23,16; w4 upgrade@23,16; w4 build PulseRifle@23,17; w6 upgrade@23,17; w7 upgrade@22,17; w8 drone HarvestDrone@0,0; w9 upgrade@23,17
+  strategy15  Fault Line Hard       lost w16/16; built 9, upgrades 12, left 20, earned 1430, repairs 258
+                                    w1 build Cannon@14,0; w1 build Rocket@35,7; w1 build PulseRifle@22,17; w1 gate gates@20,14; w2 upgrade@22,17; w4 upgrade@22,17; w5 upgrade@35,7; w7 build PulseRifle@12,0; w7 upgrade@12,0; w8 drone HarvestDrone@0,0; w9 build PulseRifle@23,16; w9 upgrade@23,16
+  strategy2   Glass Meadows Hard    lost w12/12; built 8, upgrades 8, left 23, earned 1196, repairs 186
+                                    w1 build Cannon@7,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 build PulseRifle@5,7; w1 upgrade@5,7; w5 upgrade@7,6; w8 upgrade@8,7; w8 upgrade@5,7; w8 build Cannon@5,6; w9 build Cannon@20,14; w10 build PulseRifle@1,15; w10 upgrade@1,15
+  strategy2   Fault Line Hard       lost w12/16; built 7, upgrades 6, left 16, earned 907, repairs 145
+                                    w1 build Cannon@22,17; w1 build Rocket@35,7; w1 build PulseRifle@23,17; w1 upgrade@23,17; w1 build PulseRifle@12,0; w2 build PulseRifle@23,16; w4 upgrade@23,16; w4 build PulseRifle@12,3; w7 upgrade@23,16; w7 upgrade@22,17; w8 drone HarvestDrone@0,0; w9 upgrade@12,3
+  strategy21  Glass Meadows Hard    lost w12/12; built 7, upgrades 7, left 4, earned 1040, repairs 259
+                                    w1 build Cannon@5,7; w1 build PulseRifle@8,7; w1 build PulseRifle@7,6; w1 upgrade@8,7; w1 upgrade@7,6; w5 build Cannon@8,6; w6 build PulseRifle@5,6; w7 upgrade@5,6; w8 upgrade@8,7; w8 upgrade@7,6; w8 upgrade@5,6; w10 build Cannon@20,14
+  strategy23  Fault Line Hard       lost w12/16; built 8, upgrades 5, left 75, earned 907, repairs 145
+                                    w1 build Cannon@22,17; w1 build Rocket@35,15; w1 build PulseRifle@12,0; w1 build PulseRifle@12,3; w1 build PulseRifle@23,16; w2 upgrade@23,16; w4 build PulseRifle@23,17; w4 upgrade@23,17; w7 upgrade@23,16; w7 sell@35,15; w7 build Rocket@35,11; w8 drone HarvestDrone@0,0
+  strategy3   Glass Meadows Hard    lost w12/12; built 10, upgrades 4, left 54, earned 1112, repairs 208
+                                    w1 build Cannon@7,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 build PulseRifle@5,7; w1 upgrade@5,7; w5 build Cannon@5,6; w6 build PulseRifle@32,16; w7 upgrade@32,16; w8 upgrade@8,7; w8 build Cannon@8,6; w9 drone RepairDrone@0,0; w10 build Cannon@20,14
+  strategy3   Fault Line Hard       lost w12/16; built 8, upgrades 5, left 25, earned 952, repairs 201
+                                    w1 build Cannon@22,17; w1 build Rocket@35,7; w1 build PulseRifle@12,0; w1 build PulseRifle@23,16; w1 build PulseRifle@12,3; w4 build PulseRifle@23,17; w4 upgrade@23,16; w4 upgrade@23,17; w7 upgrade@23,16; w7 upgrade@22,17; w8 drone HarvestDrone@0,0; w9 upgrade@12,3
+  strategy4   Fault Line Hard       lost w12/16; built 7, upgrades 9, left 89, earned 978, repairs 60
+                                    w1 build Cannon@22,17; w1 build Rocket@35,7; w1 build PulseRifle@12,0; w1 build PulseRifle@12,3; w1 build PulseRifle@12,4; w4 build PulseRifle@23,16; w4 build PulseRifle@23,17; w5 upgrade@35,7; w7 upgrade@23,16; w7 upgrade@23,17; w8 drone HarvestDrone@0,0; w9 upgrade@12,3
+  strategy5   Fault Line Hard       lost w12/16; built 8, upgrades 5, left 25, earned 952, repairs 201
+                                    w1 build Cannon@22,17; w1 build Rocket@35,7; w1 build PulseRifle@12,0; w1 build PulseRifle@23,16; w1 build PulseRifle@12,3; w2 upgrade@23,16; w4 build PulseRifle@23,17; w4 upgrade@23,17; w7 upgrade@23,16; w7 upgrade@22,17; w8 drone HarvestDrone@0,0; w9 upgrade@12,3
+
+Cost: 39 runs, 13 machine minutes of play (19 s a run), 0 reference runs for the typical scripts; 1 batches, 4 wall-clock minutes in all.
+  batch 1795776022: 39 units on 5 workers, 3.9 min

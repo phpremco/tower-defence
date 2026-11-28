@@ -38,6 +38,11 @@ namespace Game.Editor
                 Style = nameof(AttackStyle.Bolt), Cells = 4.5f,
                 Reason = "A spat bolt flies as far as a gun's shot: a tower between two roads is in reach of both.",
             },
+            new ReachRule
+            {
+                Style = nameof(AttackStyle.Shockwave), Cells = 4.5f,
+                Reason = "A rolling slam sends its shock along the ground as far as a bolt flies; only the heaviest roller has the weight for it.",
+            },
         };
 
         /// <summary>Cells every boss of a level must hurt a tower from (CombatRules.BossReach); the tests hold the data to it.</summary>
@@ -68,6 +73,10 @@ namespace Game.Editor
             ("BroodMother", "VenomSpit", new Color(0.75f, 1f, 0.25f)),
             ("CoreWisp", "ArcDischarge", new Color(0.85f, 0.9f, 1f)),
             ("PackAlpha", "SpineVolley", new Color(1f, 0.5f, 0.15f)),
+            // S5 M4b: the Crystal Warlord is the level boss of Ironback Pass and Longshot Mesa (its sword reaches 2.8 cells).
+            ("CrystalWarlord", "ShardVolley", new Color(1f, 0.3f, 0.5f)),
+            // S5 M4b: the Hive Queen is Hollow Strata's level boss (her pulse reaches 3.5 cells).
+            ("HiveQueen", "BarbVolley", new Color(1f, 0.4f, 0.4f)),
         };
 
         /// <summary>A level boss's volley at the guns beside its road (never at a gate, the base or the hero).</summary>

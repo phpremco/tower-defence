@@ -51,12 +51,16 @@ namespace Game.Editor
             "Skitter", "Roller", "Cragback", "Prowler", "Skyray", "Shalebat", "Wisp", "Stinger", "Bat", "Bulwark", "Oozer",
             "Shardback", "Mireleech", "Knitback", "Slagstrider", "Siftjaw", "Surgefin", "Queen", "BroodMother", "PackAlpha",
             "CoreWisp", "AcidEmpress", "CrystalWarlord", "SlimeMonarch", "RollerKing", "SkySovereign", "StormMatriarch",
+            // S5 third Blender session: the rosettes turn violet (not needed in continent 1).
+            "Lichenhide",
         };
 
         // Cycles that loop; every other take plays once.
         private static readonly HashSet<string> LoopClips = new HashSet<string>
         {
             "Walk", "Run", "Crawl", "Fly", "Glide", "Float", "Grounded", "Roll", "Idle", "Swim", "WalkEnraged",
+            // The Gravemaw's held weak point (S5 3.8).
+            "Exposed_Loop",
             // The towers' cycles (README rounds 7 and 11).
             "IdleSweep", "Spin", "Beam", "FireAlternate", "Spray", "Slosh",
             // The living spawn origins (README round 23): the marker breath.
@@ -101,6 +105,7 @@ namespace Game.Editor
             { "Wisp", "Wisp" },
             { "Stinger", "Stinger" },
             { "Bulwark", "Bulwark" },
+            { "Lichenhide", "Lichenhide" },
             { "Oozer", "Oozer" },
             { "Emberbat", "Bat" },
             { "Mossbat", "Bat_Moss" },
@@ -186,6 +191,15 @@ namespace Game.Editor
                 },
                 new BlenderArtEntry("Stinger", "Stinger") { ExtraParts = FaceClaws, Clips = new[] { new BlenderClipSpec("Strike", ModelClipRole.Attack, 10) } },
                 new BlenderArtEntry("Bulwark", "Bulwark") { ExtraParts = FaceClaws, Clips = new[] { new BlenderClipSpec("Block", ModelClipRole.Block, 7), strike } },
+                // S5 3.3: six lichen rosettes on bones of their own, shed in order as the body is hurt and grown back as
+                // it regrows (ModelShedParts); Regrow is the one-shot of all six, for a first sighting.
+                new BlenderArtEntry("Lichenhide", "Lichenhide")
+                {
+                    ExtraParts = FaceClaws,
+                    ShedBonesKey = "lichen_bones_in_shed_order",
+                    Emission = 2.5f,
+                    Clips = new[] { new BlenderClipSpec("Regrow", ModelClipRole.Power, 16, "Regrow", "Lichen_6"), strike },
+                },
                 // Round 31: the slug strike stretches the body itself (impact frame 10).
                 new BlenderArtEntry("Oozer", "Oozer") { ExtraParts = FaceOnly, Clips = new[] { new BlenderClipSpec("Strike", ModelClipRole.Attack, 10) } },
                 new BlenderArtEntry("Bat", "Bat") { ExtraParts = FaceClaws, BodyCentrePivot = true, Clips = bat },
@@ -247,6 +261,9 @@ namespace Game.Editor
                     {
                         new BlenderClipSpec("Block", ModelClipRole.Block, 7),
                         new BlenderClipSpec("Sweep", ModelClipRole.Power, 20, "Pulse"),
+                        // S5 M4f: the same swing for every blow on what bars its way (a gate, a gun, the base). It had no
+                        // strike of its own, so between two sweeps it stood at a gate with the sword at its side.
+                        new BlenderClipSpec("Sweep", ModelClipRole.Attack, 20),
                     },
                 },
                 new BlenderArtEntry("SlimeMonarch", "SlimeMonarch")
@@ -329,7 +346,9 @@ namespace Game.Editor
                     // Round 38: the worm gullet with its rows of teeth is an object of its own (Gravemaw_Maw and _LOD1)
                     // with its own maps, so the throat does not wear the body's skin. Round 45 adds the sensor crown's
                     // eyes and the talons and spurs.
-                    ExtraParts = new[] { "Maw", "Eyes", "Claws" },
+                    // S5 3.8: the vent gland on the nape is a part of its own (amber, the one thing on the boss in that
+                    // colour), a point inside the chest in every take but the two of the weak-point window.
+                    ExtraParts = new[] { "Maw", "Eyes", "Claws", "WeakPoint" },
                     Clips = new[]
                     {
                         new BlenderClipSpec("Roar", ModelClipRole.Roar, 12),
@@ -349,6 +368,9 @@ namespace Game.Editor
                         new BlenderClipSpec("Gate_Mount", ModelClipRole.GateMount),
                         new BlenderClipSpec("Gate_Straddle_Loop", ModelClipRole.GateStraddle),
                         new BlenderClipSpec("Gate_Dismount", ModelClipRole.GateDismount),
+                        // S5 3.8: the weak-point window (the gland is out from frame 10); last, so no older take moves.
+                        new BlenderClipSpec("Exposed", ModelClipRole.Exposed, 10),
+                        new BlenderClipSpec("Exposed_Loop", ModelClipRole.ExposedLoop),
                     },
                 },
                 new BlenderArtEntry("CinderMatriarch", "CinderMatriarch")

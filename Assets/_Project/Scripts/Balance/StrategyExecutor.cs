@@ -71,7 +71,10 @@ namespace Game.Balance
         public static PlanOutcome Evaluate(PlanSearchInput input, StrategySpec spec)
         {
             var plan = new PlanSpec { Level = input.LevelKey, Difficulty = input.Difficulty, Name = spec.Name, Family = spec.Family, Steps = new PlanStep[0] };
-            return PlanEvaluator.Evaluate(input.Level, input.Waves, input.Stats, input.Judge, plan, input.Cap, Policy(input, spec));
+            // A capped strategy (TowerTypeCap) is judged as the bot plays it: as a player who owns only its kinds of gun.
+            LevelInput level = spec.Types != null && spec.Types.Length > 0 ? input.Level.WithTowers(input.Level.Towers.FindAll(t => !t.IsGun || spec.Allows(t.Id))) : input.Level;
+            level = level.WithFamilies(spec.ReadsFamilies);
+            return PlanEvaluator.Evaluate(level, input.Waves, input.Stats, input.Judge, plan, input.Cap, Policy(input, level, spec));
         }
 
         /// <summary>
@@ -130,10 +133,9 @@ namespace Game.Balance
             }
         }
 
-        private static PlanEvaluator.PlanPolicy Policy(PlanSearchInput input, StrategySpec spec)
+        private static PlanEvaluator.PlanPolicy Policy(PlanSearchInput input, LevelInput level, StrategySpec spec)
         {
-            var context = new Context { Level = input.Level, Waves = input.Waves, Rules = input.Judge, Spec = spec };
-            LevelInput level = input.Level;
+            var context = new Context { Level = level, Waves = input.Waves, Rules = input.Judge, Spec = spec };
             for (int t = 0; t < level.Towers.Count; t++)
             {
                 TowerStats tower = level.Towers[t];
@@ -242,6 +244,16 @@ namespace Game.Balance
                 return false;
             }
 
+            // Round 88t: drones come out of the energy store, never the purse. The first one the strategy wants is launched
+            // when the store holds its price; a cheaper one further down the list does not jump it.
+            int energy = view.Energy;
+            for (DroneStats wanted = WantedDrone(context, view, standing.Count, wave, waveCount); wanted != null && energy >= wanted.EnergyCost; wanted = WantedDrone(context, view, standing.Count, wave, waveCount))
+            {
+                steps.Add(new PlanStep { Kind = PlanStep.Drone, Item = wanted.Id });
+                view.Drones.Add(wanted.Id);
+                energy -= wanted.EnergyCost;
+            }
+
             for (int purchase = 0; purchase < PurchasesPerWave; purchase++)
             {
                 int ground = 0;
@@ -254,22 +266,6 @@ namespace Game.Balance
 
                 float groundCover = Cover(context, standing, wave, true);
                 bool groundHolds = groundCover >= 1f / GroundCeiling;
-
-                // The harvester: an early investment while the guns hold the waves at hand (the strategy says how well and how long).
-                bool harvesterWanted = spec.HarvesterCover > 0f && context.Harvester != null && !view.Harvester && !view.Drones.Contains(context.Harvester.Id)
-                    && level.MineCount > 0 && standing.Count >= HarvestAfterTowers && wave + 1 <= Math.Ceiling(waveCount * spec.HarvesterShare)
-                    && wave + 1 <= waveCount - NoHarvestLastWaves && groundCover >= spec.HarvesterCover;
-                if (harvesterWanted)
-                {
-                    if (money < context.Harvester.Cost)
-                    {
-                        return;
-                    }
-
-                    Take(new PlanStep { Kind = PlanStep.Drone, Item = context.Harvester.Id }, context.Harvester.Cost);
-                    view.Drones.Add(context.Harvester.Id);
-                    continue;
-                }
 
                 int reserve = AirReserve(context, standing, wave, ground, sky);
                 if (reserve == 0 && Gadgets(context, view, standing, wave, groundCover, ref money, steps))
@@ -396,12 +392,14 @@ namespace Game.Balance
                 }
             }
 
-            if (standing.Count < groundSpots)
+            // Round 88j: on a split map each type offers its next free spot on every front, so the weaker front can be the one that is built on.
+            int fronts = level.Geometry != null && level.Geometry.SplitFronts ? level.Geometry.Fronts.Count : 1;
+            for (int front = 0; front < fronts && standing.Count < groundSpots; front++)
             {
                 foreach (int t in context.Ground)
                 {
                     TowerStats stats = level.Towers[t];
-                    if (stats.Levels[0].Cost > reach || !NextFree(context, t, used, out Cell free))
+                    if (stats.Levels[0].Cost > reach || !NextFree(context, t, used, fronts > 1 ? front : -1, out Cell free))
                     {
                         continue;
                     }
@@ -464,11 +462,31 @@ namespace Game.Balance
             {
                 (StrategySpec.Swarm, groundShare * Math.Min(1f, load.GroundCount / SwarmCount)),
                 (StrategySpec.Pack, groundShare * Math.Min(1f, 1.5f * load.GroundDensity)),
-                (StrategySpec.Plated, groundShare * (load.StreamArmour.IsSoft ? 0f : 1f - load.StreamArmour.Share(lightFactor))),
+                (StrategySpec.Plated, groundShare * (load.StreamArmour.IsSoft ? 0f : Math.Max(0f, 1f - load.StreamArmour.Share(lightFactor)))),
                 (StrategySpec.Air, total > 0f ? load.AirHealth / total : 0f),
                 (StrategySpec.Boss, total > 0f ? load.BossHealth / total : 0f),
             };
             return shares;
+        }
+
+        // The drone the strategy wants next and has not launched, or null (the play bot's order, BalanceProbeTests.WantedDrone):
+        // the harvester once the first guns stand and the ore still has waves to pay in, the repair drone once the gate
+        // has worn, the attack drone when the strategy uses one. Energy is nobody's reserve, so no purse decides here.
+        private static DroneStats WantedDrone(Context context, PlanEvaluator.PolicyView view, int standing, int wave, int waveCount)
+        {
+            StrategySpec spec = context.Spec;
+            if (spec.HarvesterCover > 0f && context.Harvester != null && !view.Harvester && !view.Drones.Contains(context.Harvester.Id)
+                && context.Level.MineCount > 0 && standing >= HarvestAfterTowers && wave + 1 <= waveCount - NoHarvestLastWaves)
+            {
+                return context.Harvester;
+            }
+
+            if (context.Repair != null && spec.RepairDroneWear < 1f && view.Wear >= spec.RepairDroneWear && standing >= RepairAfterTowers && !view.Drones.Contains(context.Repair.Id))
+            {
+                return context.Repair;
+            }
+
+            return context.Attack != null && spec.AttackDroneAfterTowers > 0 && !view.Drones.Contains(context.Attack.Id) ? context.Attack : null;
         }
 
         private static bool Gadgets(Context context, PlanEvaluator.PolicyView view, List<(int Tower, int Level, Cell Cell)> standing, int wave, float groundCover, ref int money, List<PlanStep> steps)
@@ -476,23 +494,6 @@ namespace Game.Balance
             StrategySpec spec = context.Spec;
             int keep = context.CheapestGun;
             bool pressed = standing.Count >= MinesAfterTowers;
-            // Drones by the strategy's timing: the repair drone once the gate has worn, the attack drone with a full line.
-            if (context.Repair != null && spec.RepairDroneWear < 1f && view.Wear >= spec.RepairDroneWear && standing.Count >= RepairAfterTowers && !view.Drones.Contains(context.Repair.Id) && money >= context.Repair.Cost)
-            {
-                steps.Add(new PlanStep { Kind = PlanStep.Drone, Item = context.Repair.Id });
-                view.Drones.Add(context.Repair.Id);
-                money -= context.Repair.Cost;
-                return true;
-            }
-
-            if (context.Attack != null && spec.AttackDroneAfterTowers > 0 && standing.Count >= spec.AttackDroneAfterTowers && !view.Drones.Contains(context.Attack.Id) && money >= context.Attack.Cost)
-            {
-                steps.Add(new PlanStep { Kind = PlanStep.Drone, Item = context.Attack.Id });
-                view.Drones.Add(context.Attack.Id);
-                money -= context.Attack.Cost;
-                return true;
-            }
-
             if (context.Mine != null && context.Queue.Count > 0 && pressed && context.MinesThisWave < MinesPerWave && money >= context.Mine.Cost + keep)
             {
                 bool wanted = false;
@@ -638,6 +639,18 @@ namespace Game.Balance
             Ledger.Option gate = Ledger.GateCapacity(level, load, rules, gateLevel);
             stream += gate.Stream;
             single += gate.Single;
+
+            // Round 88j: on a split map every gun counts for the fronts it covers; the hero and the gate's gun stand on the first.
+            LevelGeometry geometry = level.Geometry;
+            bool split = geometry != null && geometry.SplitFronts;
+            float[] frontStream = split ? new float[geometry.Fronts.Count] : null;
+            float[] frontSingle = split ? new float[geometry.Fronts.Count] : null;
+            if (split)
+            {
+                frontStream[0] = stream;
+                frontSingle[0] = single;
+            }
+
             foreach ((int t, int l, Cell cell) in standing)
             {
                 TowerStats stats = level.Towers[t];
@@ -646,9 +659,19 @@ namespace Game.Balance
                 stream += option.Stream;
                 single += option.Single;
                 air += sky.Contains(t) ? option.Air : 0f;
+                if (split)
+                {
+                    float[] weights = geometry.FrontWeights(cell, range);
+                    for (int f = 0; f < weights.Length; f++)
+                    {
+                        frontStream[f] += option.Stream * weights[f];
+                        frontSingle[f] += option.Single * weights[f];
+                    }
+                }
             }
 
-            return (load.GroundPressure(stream, single), load.AirHealth > 0f ? load.AirPressure(air) : 0f);
+            float ground = split ? FrontLedger.GroundPressure(geometry, load, frontStream, frontSingle) : load.GroundPressure(stream, single);
+            return (ground, load.AirHealth > 0f ? load.AirPressure(air) : 0f);
         }
 
         private static float Quality(Context context, int tower, Cell cell)
@@ -663,11 +686,13 @@ namespace Game.Balance
             return best > 0f ? Math.Max(MinSpotQuality, pass / best) : 1f;
         }
 
-        private static bool NextFree(Context context, int tower, HashSet<long> used, out Cell cell)
+        // The type's next free spot in its order; with a front (0 and up), the next one whose gun would mostly fire on that front.
+        private static bool NextFree(Context context, int tower, HashSet<long> used, int front, out Cell cell)
         {
+            float reach = context.Level.Towers[tower].Levels[0].Range;
             foreach (Cell candidate in context.Spots[tower])
             {
-                if (!used.Contains(Key(candidate)))
+                if (!used.Contains(Key(candidate)) && (front < 0 || FrontLedger.FrontOf(context.Level.Geometry, candidate, reach) == front))
                 {
                     cell = candidate;
                     return true;

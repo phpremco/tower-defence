@@ -1,0 +1,58 @@
+Measured with: bot 5:9779197d; data 3468550d; game code 25a1210a
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Level_C1_07 Medium    0.4% (abs 0.001, n=3)
+  Level_C1_08 Medium    11.7% (abs 0.053, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          
+  Level_C1_07 Medium    0.411 (0.410-0.412) 3/3
+  Level_C1_08 Medium    0.453 (0.452-0.505) 3/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Level_C1_07 Medium    x1 0.41 (0.41-0.41) 3/3
+    Level_C1_08 Medium    x1 0.45 (0.45-0.50) 3/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Level_C1_07 Medium    A 0.411 (0.410-0.412)  D 0.00 (0.00-0.00)  leaked 0.008 (0.008-0.015)
+  sensible    Level_C1_08 Medium    A 0.414 (0.412-0.416)  D 0.04 (0.04-0.09)  leaked 0.088 (0.074-0.093)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Level_C1_07 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_08 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Level_C1_07 Medium     36  35  36  37  33  35  58  34  41  37  52  49  57  36  40
+                                    base hit: never
+  sensible    Level_C1_08 Medium     31  33  36  38  38  34  42  49  34  41  48  42  48  42  39  45  66
+                                    base hit: w10 3/3, w14 2/3, w17 3/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Level_C1_07 Medium    won w15/15; built 12, upgrades 11, left 43, earned 1477, repairs 0
+                                    w1 build Cannon@7,16; w3 build PulseRifle@6,16; w5 upgrade@6,16; w6 build Rocket@5,7; w6 build PulseRifle@6,15; w6 drone HarvestDrone@0,0; w7 upgrade@6,15; w8 build PulseRifle@8,15; w8 upgrade@8,15; w9 build Cannon@11,14; w11 build Rocket@4,7; w12 upgrade@7,16
+  sensible    Level_C1_08 Medium    won w17/17; built 19, upgrades 14, left 152, earned 1897, repairs 0
+                                    w1 build PulseRifle@17,19; w1 build PulseRifle@15,5; w1 upgrade@17,19; w3 upgrade@15,5; w5 build PulseRifle@18,19; w6 build Rocket@21,18; w6 upgrade@18,19; w6 drone HarvestDrone@0,0; w7 build PulseRifle@14,5; w7 upgrade@14,5; w8 build PulseRifle@16,19; w10 sell@21,18
+
+Cost: 6 runs, 4 machine minutes of play (37 s a run), 0 reference runs for the typical scripts; 1 batches, 3 wall-clock minutes in all.
+  batch 1795779369: 6 units on 5 workers, 2.6 min

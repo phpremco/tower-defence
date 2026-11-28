@@ -1,0 +1,14 @@
+# S5 round C: the English texts of levels 9 and 10, added to Resources/Localization/en.data.txt by hand (the Localisation
+# step is not run). ApplyRoundC.cs prints the lines the table lacks; the two map sites take their level's name.
+data.level.Level_C1_09.displayName = Sparkfield
+data.level.Level_C1_09.regionName = Spark field
+data.level.Level_C1_09.briefing = A plain under a storm that never moves on. They come in tight packs and they come running. The Tesla is yours: put it where they bunch. And watch the sky, it strikes down here too.
+data.level.Level_C1_09.reward.credit = Blade drill from the garrison
+data.level.Level_C1_10.displayName = Thousand Steps
+data.level.Level_C1_10.regionName = Thousand steps
+data.level.Level_C1_10.briefing = Terraces cut into the mountain, and more contacts than we have ever counted. The road comes down three steps. A gun on a terrace's edge sees the step above and the step below: take the high ground.
+data.dialogue.Dlg_L09_Start.lines.0.segments.0.text = Tesla online. Power source: Crysium. Consumption: zero.
+data.dialogue.Dlg_L10_Start.lines.0.segments.0.text = Contact count exceeds all previous engagements.
+data.dialogue.Dlg_L10_Start.lines.1.segments.0.text = Good thing I sharpened the blade.
+data.campaignCatalog.CampaignCatalog.nodes.8.displayName = Sparkfield
+data.campaignCatalog.CampaignCatalog.nodes.9.displayName = Thousand Steps

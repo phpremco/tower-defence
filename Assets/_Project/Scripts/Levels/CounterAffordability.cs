@@ -188,17 +188,16 @@ namespace Game.Levels
             trait == EnemyTraits.Airborne ? enemy.Flies : trait == EnemyTraits.Armoured && enemy.HasArmor && !enemy.Flies;
 
         /// <summary>
-        /// The towers the player of a cell owns: the starting set, the reward of every level before, and the level's own reward
-        /// when a player of the difficulty has cleared it on a lower one first (<see cref="Progression.OwnLevelPathOf"/>).
+        /// The towers the player of a cell owns: the starting set and the reward of every level before, never the level's own
+        /// (<see cref="Progression.OwnsRewardOf"/>; the same on every difficulty).
         /// </summary>
         public static List<string> OwnedTowers(CampaignCatalog catalog, IReadOnlyList<string> startingTowerIds, int node, int difficulty)
         {
             var owned = new List<string>(startingTowerIds);
-            int last = Progression.OwnLevelPathOf(difficulty).Length > 0 ? node : node - 1;
-            for (int i = 0; i <= last && i < catalog.Nodes.Count; i++)
+            for (int i = 0; i < catalog.Nodes.Count; i++)
             {
                 TowerDefinition reward = catalog.Nodes[i].Level != null ? catalog.Nodes[i].Level.Reward.NewTower : null;
-                if (reward != null && !owned.Contains(reward.Id))
+                if (reward != null && Progression.OwnsRewardOf(i, node) && !owned.Contains(reward.Id))
                 {
                     owned.Add(reward.Id);
                 }

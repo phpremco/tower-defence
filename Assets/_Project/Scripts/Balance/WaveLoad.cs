@@ -29,13 +29,16 @@ namespace Game.Balance
         /// </summary>
         public int Layer = Balance.Layer.Ground;
 
+        /// <summary>The creature's family number (<see cref="EnemyStats.Family"/>).</summary>
+        public int Family;
+
         /// <summary>Share of the route already behind the group where it joins (a boss's escorts come out mid-road); zero for a normal spawn.</summary>
         public float StartShare;
 
         public float Total => Health + Armour;
 
         /// <summary>Share of a weapon's damage that counts against this creature, by the weapon's armour factor (<see cref="ArmourMix.Share"/>).</summary>
-        public float Share(float armourFactor) => Armour <= 0f || armourFactor <= 0f ? 1f : Total / (Health + Armour / armourFactor);
+        public float Share(float armourFactor) => Armour <= 0f || armourFactor <= 0f ? 1f : ArmourMix.ShareOf(Health, Armour, armourFactor);
     }
 
     /// <summary>
@@ -81,6 +84,52 @@ namespace Game.Balance
 
         /// <summary>As <see cref="StreamShareFor"/> for the bosses on the ground.</summary>
         public float BossShareFor(int targets) => ShareFor(targets, BossSkyHealth, BossHealth);
+
+        // Health of the wave's own ground stream and of its bosses per creature family (by the family's number), for the
+        // plans that read the family table. Family 0 (none) is not kept: its factor is one.
+        private readonly List<float> _streamFamilies = new List<float>();
+        private readonly List<float> _bossFamilies = new List<float>();
+
+        /// <summary>
+        /// What a tower's fire on the wave's ground stream is multiplied by through the creatures' families: the mean
+        /// of its family factors over the stream's health (a Laser on a stream that is half Wisps: 1.25). One for a
+        /// tower without family rows and for a wave without such creatures.
+        /// </summary>
+        public float StreamFamilyLift(TowerStats tower) => FamilyLift(tower, _streamFamilies, StreamHealth - CarriedHealth);
+
+        /// <summary>As <see cref="StreamFamilyLift"/> for the wave's bosses.</summary>
+        public float BossFamilyLift(TowerStats tower) => FamilyLift(tower, _bossFamilies, BossHealth);
+
+        private static float FamilyLift(TowerStats tower, List<float> families, float all)
+        {
+            if (tower.FamilyFactors == null || all <= 0f)
+            {
+                return 1f;
+            }
+
+            float lift = 1f;
+            for (int family = 1; family < families.Count; family++)
+            {
+                lift += Math.Min(1f, families[family] / all) * (tower.FamilyFactor(family) - 1f);
+            }
+
+            return lift;
+        }
+
+        private static void AddFamily(List<float> families, int family, float health)
+        {
+            if (family <= 0)
+            {
+                return;
+            }
+
+            while (families.Count <= family)
+            {
+                families.Add(0f);
+            }
+
+            families[family] += health;
+        }
 
         private static float ShareFor(int targets, float sky, float all)
         {
@@ -143,6 +192,9 @@ namespace Game.Balance
         public float BossStrike;
         public float AirBaseDamage;
 
+        /// <summary>Round 88n: the mean seconds a flyer of the wave hovers to strike guns and a gate on its way to the base.</summary>
+        public float AirHover;
+
         /// <summary>Structure damage per second one flyer does when it lays siege to the base (mean).</summary>
         public float AirStrike;
 
@@ -185,8 +237,9 @@ namespace Game.Balance
         /// The share of a hit this size that lands on the stream: wasted on the wave's own creatures where it is bigger than
         /// they are, whole on what earlier waves carried in. Read on the wave's own mean alone, a wave of paper creatures
         /// between carried tanks took all firepower away, and its pressure rose as its creatures got weaker (round 83).
+        /// A weapon that bypasses armour is measured against the body alone (<see cref="ArmourMix.HitCeiling"/>).
         /// </summary>
-        public float StreamOverkill(float hit)
+        public float StreamOverkill(float hit, float armourFactor)
         {
             if (StreamHealth <= 0f)
             {
@@ -194,7 +247,7 @@ namespace Game.Balance
             }
 
             float own = Math.Max(0f, StreamHealth - CarriedHealth);
-            return (own * Ledger.Overkill(hit, MeanHealth) + Math.Min(StreamHealth, CarriedHealth)) / StreamHealth;
+            return (own * Ledger.Overkill(hit, StreamArmour.MeanHitCeiling(MeanHealth, armourFactor)) + Math.Min(StreamHealth, CarriedHealth)) / StreamHealth;
         }
 
         public float AirPressure(float air) => AirHealth > 0f ? Ratio(AirHealth, air) : 0f;
@@ -233,6 +286,7 @@ namespace Game.Balance
             float strikeSum = 0f;
             float bossStrikeSum = 0f;
             float airBaseDamage = 0f;
+            float airHover = 0f;
             float airStrikeSum = 0f;
             // When the ground stream and the flyers are really coming: a breather is no time the towers can use (round 79).
             var stretches = new List<(float Start, float End)>();
@@ -251,14 +305,35 @@ namespace Game.Balance
                 int count = enemy.IsBoss ? group.Count : Math.Max(1, (int)Math.Ceiling(group.Count * difficulty.Count));
                 // A level's boss only: a continent boss has its own health share per difficulty and never takes a wave's boss scale.
                 float own = enemy.IsBoss && !enemy.IsContinentBoss ? bossScale : 1f;
-                float each = enemy.EffectiveHealth * scale * own * difficulty.ShareFor(enemy);
+                // Round 88p: a plated creature that is no boss carries the difficulty's own factor on body and armour, as spawned.
+                float share = difficulty.ShareFor(enemy) * difficulty.PlatedFor(enemy);
+                float each = enemy.EffectiveHealth * scale * own * share;
+                if (enemy.RegrowPerSecond > 0f)
+                {
+                    // S5 3.3: what a regrower knits back on the road between the kill zones is body the defence deals twice.
+                    each += enemy.Health * scale * own * share * (RegrowFactor(level, enemy, group, rules) - 1f);
+                }
+
                 float health = each * count;
-                float armour = enemy.Armor * scale * own * difficulty.ShareFor(enemy) * count;
+                float armour = enemy.Armor * scale * own * share * count;
+                if (enemy.IsBoss && enemy.ArmourRegrowPerSecond > 0f)
+                {
+                    // S5 3.4: a boss's plate that grows back is armour to strip again (a slug that bypasses it never
+                    // pays, ArmourMix), unless the level sells the film that blocks healing: the counter is owned.
+                    // In the plate's own scale, as the game grows it back (BossAbilities, Regrow).
+                    float regrown = PlateRegrown(level, enemy, rules) * scale * own * share * count;
+                    health += regrown;
+                    armour += regrown;
+                    each = health / count;
+                }
+
                 float start = group.Delay + group.Stagger * difficulty.Interval;
                 float end = group.Delay + (group.Stagger + (count - 1) * group.Interval) * difficulty.Interval;
                 load.KillMoney += (int)Math.Round(enemy.Reward * count * level.Income);
                 load.HasBoss |= enemy.IsBoss;
-                float strike = enemy.AttackInterval > 0f ? enemy.BlockadeDamage / enemy.AttackInterval * difficulty.StructureDamage : 0f;
+                // A flyer besieges the base at its own tempo (round 88n).
+                float siegeInterval = enemy.BaseSiegeInterval > 0f ? enemy.BaseSiegeInterval : enemy.AttackInterval;
+                float strike = siegeInterval > 0f ? enemy.BlockadeDamage / siegeInterval * difficulty.StructureDamage : 0f;
                 load.Groups.Add(new WaveGroup
                 {
                     Count = count,
@@ -271,6 +346,7 @@ namespace Game.Balance
                     IsBoss = enemy.IsBoss,
                     Flies = !Layer.Has(enemy.Layer, Layer.Ground),
                     Layer = enemy.Layer,
+                    Family = enemy.Family,
                 });
 
                 if (!Layer.Has(enemy.Layer, Layer.Ground))
@@ -281,6 +357,7 @@ namespace Game.Balance
                     airSpeed += enemy.InRangeSpeed * count;
                     air += count;
                     airBaseDamage += enemy.BaseDamage * count;
+                    airHover += enemy.StrikeSeconds * count;
                     airStrikeSum += strike * count;
                     // Round 88b: the brood of a level boss that flies (flyers out of its body) is NOT in the load. Added to the
                     // air health it moved the ledger's purchase and with it the ground pressure of the same wave by a hair as
@@ -293,17 +370,21 @@ namespace Game.Balance
                 if (enemy.IsBoss)
                 {
                     load.BossHealth += health;
+                    AddFamily(load._bossFamilies, enemy.Family, health);
                     load.BossSkyHealth += Layer.Has(enemy.Layer, Layer.Air) ? health : 0f;
                     load.BossArmour.Add(health - armour, armour);
                     bossReachWeighted += reach * health;
                     bossSpeed += enemy.InRangeSpeed * count;
                     bosses += count;
-                    bossGateDps += strike;
+                    bossGateDps += strike * (enemy.IsContinentBoss ? 1f : rules.BossGateShare);
                     bossStrikeSum += strike * count;
                     // Its walk down the main road is the fight its timed powers run over (the gate hold is not known yet; conservative).
                     float walk = level.Shape.MainLength / Math.Max(0.01f, enemy.InRangeSpeed);
                     load.BossMechanicLoss += (enemy.MechanicLossSeconds + enemy.WardShare * walk) * count;
-                    float eachSummon = (enemy.SummonHealth + enemy.SummonArmor) * scale;
+                    // A continent boss's plated minion walks in as any plated creature does (round 88p); a ruled brood's
+                    // health is the rule's own.
+                    float summonScale = scale * (!enemy.RuledEscort && enemy.SummonArmor > 0f ? difficulty.PlatedHealth : 1f);
+                    float eachSummon = (enemy.SummonHealth + enemy.SummonArmor) * summonScale;
                     // A continent boss calls at a rate; a level boss (round 88b) sends a brood worth the difficulty's share
                     // of its bar over the walk, whatever the creature, and most of it late (BalanceRules.EscortStartShare).
                     int summons = enemy.RuledEscort
@@ -313,13 +394,14 @@ namespace Game.Balance
                     if (summons > 0)
                     {
                         // Escorts out of its body: a stream that joins mid-road and keeps coming for the whole walk.
-                        float summonArmour = enemy.SummonArmor * scale * summons;
-                        float summonStrike = enemy.SummonAttackInterval > 0f ? enemy.SummonBlockadeDamage / enemy.SummonAttackInterval * difficulty.StructureDamage : 0f;
+                        float summonArmour = enemy.SummonArmor * summonScale * summons;
+                        // A level boss's brood bites a gate with its share (round 88n, BalanceRules.EscortGateShare).
+                        float summonStrike = enemy.SummonAttackInterval > 0f ? enemy.SummonBlockadeDamage / enemy.SummonAttackInterval * difficulty.StructureDamage * (enemy.RuledEscort ? rules.EscortGateShare : 1f) : 0f;
                         load.Groups.Add(new WaveGroup
                         {
                             Count = summons,
-                            Health = eachSummon - enemy.SummonArmor * scale,
-                            Armour = enemy.SummonArmor * scale,
+                            Health = eachSummon - enemy.SummonArmor * summonScale,
+                            Armour = enemy.SummonArmor * summonScale,
                             Speed = enemy.SummonSpeed,
                             Path = group.Path,
                             Source = group.Source,
@@ -339,6 +421,7 @@ namespace Game.Balance
                 }
 
                 load.StreamHealth += health;
+                AddFamily(load._streamFamilies, enemy.Family, health);
                 load.StreamSkyHealth += Layer.Has(enemy.Layer, Layer.Air) ? health : 0f;
                 load.StreamArmour.Add(health - armour, armour);
                 reachWeighted += reach * health;
@@ -357,6 +440,7 @@ namespace Game.Balance
             load.GroundStrike = ground > 0 ? strikeSum / ground : 0f;
             load.BossStrike = bosses > 0 ? bossStrikeSum / bosses : 0f;
             load.AirBaseDamage = air > 0 ? airBaseDamage / air : 0f;
+            load.AirHover = air > 0 ? airHover / air : 0f;
             load.AirStrike = air > 0 ? airStrikeSum / air : 0f;
             load.GroundSpeed = ground > 0 ? speed / ground : 1f;
             load.AirSpeed = air > 0 ? airSpeed / air : 1f;
@@ -382,6 +466,67 @@ namespace Game.Balance
             load.BossFight = bosses > 0 ? level.Shape.MainLength / Math.Max(0.01f, load.BossSpeed) + load.BossWindow : 0f;
             load.AirWindow = airSpan;
             return load;
+        }
+
+        /// <summary>
+        /// The body a regrowing kind costs the defence, as a factor on its own body (S5 3.3, <see cref="ConditionRule.BodyFactor"/>):
+        /// one plus what it knits back on every stretch of its road between two gates that no kill zone holds
+        /// (<see cref="BalanceRules.RegrowHeldCells"/> on either side of a gate), weighed by <see cref="BalanceRules.RegrowSpreadShare"/>.
+        /// With a film gun on the level's list the film it leaves a zone with holds the regrowth off for the film's
+        /// seconds, and no longer: the heal block lasts as long as the film does, in the model as in the game.
+        /// </summary>
+        public static float RegrowFactor(LevelInput level, EnemyStats enemy, GroupSpec group, BalanceRules rules)
+        {
+            LevelShape.Lane lane = level.Shape.LaneFor(group.Path) ?? (level.Shape.Lanes.Count > 0 ? level.Shape.Lanes[0] : null);
+            if (lane == null || enemy.RegrowPerSecond <= 0f)
+            {
+                return 1f;
+            }
+
+            var gates = new List<float>();
+            foreach (LevelShape.Gate gate in level.Shape.Gates)
+            {
+                if (gate.OnTrunk || gate.PathIndex == lane.PathIndex)
+                {
+                    gates.Add(gate.Progress * lane.Length);
+                }
+            }
+
+            gates.Sort();
+            float film = FilmSeconds(level);
+            float factor = 1f;
+            for (int i = 1; i < gates.Count; i++)
+            {
+                float bare = gates[i] - gates[i - 1] - 2f * rules.RegrowHeldCells;
+                float alone = bare / Math.Max(0.01f, enemy.Speed) - film;
+                factor += ConditionRule.BodyFactor(enemy.RegrowPerSecond, enemy.RegrowDelay, alone, rules.RegrowSpreadShare) - 1f;
+            }
+
+            return factor;
+        }
+
+        /// <summary>The longest film a gun on the level's list lays at its first level (the counter the model's player owns); zero without one.</summary>
+        public static float FilmSeconds(LevelInput level)
+        {
+            float seconds = 0f;
+            foreach (TowerStats tower in level.Towers)
+            {
+                seconds = Math.Max(seconds, tower.FilmSeconds);
+            }
+
+            return seconds;
+        }
+
+        /// <summary>
+        /// Armour one boss grows back over its walk down the main road (its Regrow powers), in points: its rate over the
+        /// walk, at most its own plate once again (a first reading; the as-played probe measures the boss), times what
+        /// healing is worth on it under a film when the level sells a film gun ("counter owned"), else whole.
+        /// </summary>
+        public static float PlateRegrown(LevelInput level, EnemyStats enemy, BalanceRules rules)
+        {
+            float walk = level.Shape.MainLength / Math.Max(0.01f, enemy.InRangeSpeed);
+            float heal = FilmSeconds(level) > 0f ? enemy.HealFactorUnderFilm(rules) : 1f;
+            return Math.Min(enemy.Armor, enemy.ArmourRegrowPerSecond * walk) * heal;
         }
 
         // The defence a group meets: all of it on the trunk, the separate front's own share off it; creatures from a nest,

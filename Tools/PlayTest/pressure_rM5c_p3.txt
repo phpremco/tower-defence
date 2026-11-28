@@ -1,0 +1,67 @@
+Measured with: bot 5:a7876448; data 683be01b; game code ebdef503
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Level_C1_15 Psycho    -
+  Level_C1_16 Psycho    -
+  Level_C1_17 Psycho    -
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          
+  Level_C1_15 Psycho    0.424 (0.424-0.424) 1/1
+  Level_C1_16 Psycho    1.507 (1.507-1.507) 0/1
+  Level_C1_17 Psycho    1.362 (1.362-1.362) 0/1
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Level_C1_15 Psycho    x1 0.42 (0.42-0.42) 1/1
+    Level_C1_16 Psycho    x1 1.51 (1.51-1.51) 0/1
+    Level_C1_17 Psycho    x1 1.36 (1.36-1.36) 0/1
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Level_C1_15 Psycho    A 0.424 (0.424-0.424)  D 0.00 (0.00-0.00)  leaked 0.046 (0.046-0.046)
+  sensible    Level_C1_16 Psycho    A 0.507 (0.507-0.507)  D 1.00 (1.00-1.00)  leaked 0.010 (0.010-0.010)
+  sensible    Level_C1_17 Psycho    A 0.362 (0.362-0.362)  D 1.00 (1.00-1.00)  leaked 0.054 (0.054-0.054)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Level_C1_15 Psycho    median >1     pooled <1     per seed: >1                                   spread -
+    Level_C1_16 Psycho    median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_17 Psycho    median <1     pooled <1     per seed: <1                                   spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Level_C1_15 Psycho     27  27  26  27  26  27  27  55  60  47  62  56  30  51  40  54  35  34  43  36  51  61  48  42  31  53  52  42  58  34  54  40
+                                    base hit: never
+  sensible    Level_C1_16 Psycho     30  27  30  29  26  28  29  28  21  36  29  29  36  31  28  31  36  47  33  35  38  78  49  31  35  40  33   0   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w19 1/1, w27 1/1, w28 1/1
+  sensible    Level_C1_17 Psycho     35  29  35  25  31  30  28  35  29  31  37  38  25  28  25  29  36  40  36  41  36  36  37  37  40  38  40  46  28  45  51  43  38  73
+                                    base hit: w25 1/1, w29 1/1, w32 1/1, w34 1/1
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Level_C1_15 Psycho    won w32/32; built 45, upgrades 45, left 278, earned 6238, repairs 1323
+                                    w1 build Cannon@34,6; w1 build Railgun@32,5; w1 build Railgun@33,4; w1 build Tesla@35,6; w3 build PulseRifle@35,5; w3 drone HarvestDrone@0,0; w4 upgrade@35,5; w4 build PulseRifle@35,10; w5 build PulseRifle@34,5; w6 upgrade@35,10; w7 build Rocket@36,18; w7 upgrade@34,5
+  sensible    Level_C1_16 Psycho    lost w28/38; built 37, upgrades 36, left 20, earned 3928, repairs 403
+                                    w1 build PulseRifle@12,22; w1 build PulseRifle@35,5; w1 build Cannon@13,22; w1 build Railgun@16,12; w1 build Railgun@35,7; w1 build Railgun@17,12; w1 build Railgun@34,7; w1 build Cannon@35,4; w2 upgrade@12,22; w2 upgrade@35,5; w3 drone HarvestDrone@0,0; w3 build PulseRifle@11,22
+  sensible    Level_C1_17 Psycho    lost w34/34; built 64, upgrades 73, left 22, earned 7135, repairs 216
+                                    w1 build PulseRifle@14,9; w1 build PulseRifle@21,3; w1 build Cannon@15,8; w1 build Railgun@15,5; w1 build Railgun@17,4; w1 build Railgun@14,5; w1 build Railgun@18,5; w1 build AcidSprayer@15,9; w2 upgrade@14,9; w3 upgrade@21,3; w3 drone HarvestDrone@0,0; w4 upgrade@15,9
+
+Cost: 3 runs, 4 machine minutes of play (72 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795873539: 3 units on 3 workers, 2.1 min

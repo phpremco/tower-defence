@@ -105,6 +105,23 @@ namespace Game.Editor
                 text.Append(patch.Cell).Append((int)patch.Kind);
             }
 
+            // S5 M4: only a level that floods cells hashes them.
+            if (level.FloodedCells.Length > 0)
+            {
+                text.Append("|flooded").Append(string.Join(",", level.FloodedCells));
+            }
+
+            // Round 88i: only a level that has cleared cells hashes them, so every other level's hash stays what it was.
+            if (level.ClearedCells.Length > 0)
+            {
+                text.Append("|cleared").Append(string.Join(",", level.ClearedCells));
+            }
+
+            if (level.SecondLineCells.Length > 0)
+            {
+                text.Append("|second").Append(string.Join(",", level.SecondLineCells));
+            }
+
             text.Append('|').Append(EditorJsonUtility.ToJson(level.Theme));
             return Hash(text.ToString());
         }
@@ -180,6 +197,8 @@ namespace Game.Editor
             SetShape(roster.Tesla, "_shape", (int)TowerShape.Tesla);
             SetShape(roster.Railgun, "_shape", (int)TowerShape.Railgun);
             SetShape(roster.Support, "_shape", (int)TowerShape.Support);
+            SetShape(roster.AcidSprayer, "_shape", (int)TowerShape.AcidSprayer);
+            SetShape(roster.AcidSprayer, "_projectileStyle", (int)ProjectileStyle.AcidSpray);
             SetShape(roster.Artillery, "_shape", (int)TowerShape.Artillery);
             SetShape(roster.StormRifle, "_shape", (int)TowerShape.StormRifle);
             SetShape(roster.CryoBeam, "_shape", (int)TowerShape.CryoBeam);
@@ -264,17 +283,20 @@ namespace Game.Editor
 
         // Resource nodes for the collector drones: a few free cells a little off the road, spread apart. The same seed
         // always gives the same cells.
-        private static Vector2Int[] PickMineCells(Vector2Int size, HashSet<Vector2Int> road, TerrainPatch[] terrain, Vector2Int[] blocked, Vector2Int[] blockades, int seed)
+        // Round 88i: with <paramref name="within"/> only those cells are candidates (the closed approach of a forward-defence map).
+        private static Vector2Int[] PickMineCells(Vector2Int size, HashSet<Vector2Int> road, TerrainPatch[] terrain, Vector2Int[] blocked, Vector2Int[] blockades, int seed, Vector2Int[] within = null)
         {
             var taken = new HashSet<Vector2Int>(terrain.Select(p => p.Cell));
             taken.UnionWith(blocked);
+            HashSet<Vector2Int> allowed = within != null ? new HashSet<Vector2Int>(within) : null;
             var candidates = new List<Vector2Int>();
             for (int x = 2; x < size.x - 2; x++)
             {
                 for (int y = 2; y < size.y - 2; y++)
                 {
                     var cell = new Vector2Int(x, y);
-                    if (!taken.Contains(cell) && !NearAny(road, cell, MineMinRoadDistance - 1) && NearAny(road, cell, MineMinRoadDistance + 2) && !NearAny(blockades, cell, 2))
+                    bool open = allowed == null || allowed.Contains(cell);
+                    if (open && !taken.Contains(cell) && !NearAny(road, cell, MineMinRoadDistance - 1) && NearAny(road, cell, MineMinRoadDistance + 2) && !NearAny(blockades, cell, 2))
                     {
                         candidates.Add(cell);
                     }

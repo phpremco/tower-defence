@@ -1,0 +1,96 @@
+Measured with: bot 5:01f228e9; data 54aa2989; game code 786d02f7
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Glass Meadows Medium  1.6% (abs 0.005, n=3)
+  Glass Meadows Hard    76.5% (abs 1.033, n=3)
+  Shard Ridge Medium    12.6% (abs 0.046, n=3)
+  Shard Ridge Hard      258.4% (abs 0.946, n=3)
+  Shard Ridge Psycho    -
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy13                        strategy15                        
+  Glass Meadows Medium  0.314 (0.313-0.318) 3/3           -                                 -
+  Glass Meadows Hard    1.350 (0.319-1.352) 1/3           -                                 -
+  Shard Ridge Medium    0.369 (0.335-0.382) 3/3           -                                 -
+  Shard Ridge Hard      0.366 (0.352-1.298) 2/3           0.374 (0.338-0.403) 3/3           -
+  Shard Ridge Psycho    -                                 -                                 1.443 (1.411-1.466) 0/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Glass Meadows Medium  x1 0.31 (0.31-0.32) 3/3
+    Glass Meadows Hard    x1 1.35 (0.32-1.35) 1/3
+    Shard Ridge Medium    x1 0.37 (0.34-0.38) 3/3
+    Shard Ridge Hard      x1 0.37 (0.35-1.30) 2/3
+  strategy13
+    Shard Ridge Hard      x1 0.37 (0.34-0.40) 3/3
+  strategy15
+    Shard Ridge Psycho    x1 1.44 (1.41-1.47) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Glass Meadows Medium  A 0.314 (0.313-0.318)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  sensible    Glass Meadows Hard    A 0.350 (0.319-0.352)  D 1.00 (0.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Shard Ridge Medium    A 0.294 (0.292-0.299)  D 0.08 (0.04-0.09)  leaked 0.007 (0.007-0.025)
+  sensible    Shard Ridge Hard      A 0.306 (0.298-0.309)  D 0.06 (0.05-1.00)  leaked 0.006 (0.000-0.008)
+  strategy13  Shard Ridge Hard      A 0.300 (0.292-0.305)  D 0.07 (0.05-0.10)  leaked 0.002 (0.000-0.004)
+  strategy15  Shard Ridge Psycho    A 0.443 (0.411-0.466)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Glass Meadows Medium  median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 >1 <1                             spread -
+    Shard Ridge Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 >1 >1                             spread -
+  strategy13
+    Shard Ridge Hard      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+  strategy15
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Glass Meadows Medium   32  32  25  31  30  30  33  31  31  36  34  32
+                                    base hit: never
+  sensible    Glass Meadows Hard     31  31  23  29  30  31  34  31  61  52  51  15
+                                    base hit: w12 2/3
+  sensible    Shard Ridge Medium     22  25  24  23  23  25  24  24  25  23  47  53  26  20  49  38
+                                    base hit: w12 3/3, w13 3/3, w16 3/3
+  sensible    Shard Ridge Hard       24  23  20  21  24  26  22  21  28  42  38  49  31  45  44  35
+                                    base hit: w12 2/3, w13 3/3, w15 1/3, w16 1/3
+  strategy13  Shard Ridge Hard       22  20  18  20  20  22  21  20  26  42  46  46  32  44  45  36
+                                    base hit: w12 2/3, w13 2/3, w16 1/3
+  strategy15  Shard Ridge Psycho     22  17  17  20  20  24  19  18  51  28  33  11   .   .   .   .
+                                    base hit: w11 2/3, w12 2/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Glass Meadows Medium  won w12/12; built 9, upgrades 5, left 149, earned 1219, repairs 60
+                                    w1 build Cannon@9,11; w1 build Cannon@9,12; w3 build PulseRifle@8,7; w4 upgrade@8,7; w6 build PulseRifle@9,10; w8 upgrade@9,11; w8 build PulseRifle@16,16; w10 build Cannon@8,11; w11 drone RepairDrone@0,0; w11 build Cannon@20,14; w11 upgrade@9,12; w11 upgrade@9,10
+  sensible    Glass Meadows Hard    lost w12/12; built 7, upgrades 6, left 78, earned 1031, repairs 184
+                                    w1 build Cannon@9,11; w1 build Cannon@9,12; w3 build PulseRifle@8,7; w4 upgrade@8,7; w5 build PulseRifle@9,10; w6 upgrade@9,10; w8 upgrade@9,11; w8 build PulseRifle@16,16; w8 build PulseRifle@8,11; w8 upgrade@16,16; w10 drone RepairDrone@0,0; w10 build Cannon@20,14
+  sensible    Shard Ridge Medium    won w16/16; built 13, upgrades 12, left 19, earned 1420, repairs 0
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w6 upgrade@22,17; w7 upgrade@15,3; w7 drone HarvestDrone@0,0; w8 build PulseRifle@23,17; w9 upgrade@23,17; w9 build Cannon@16,3; w10 build Rocket@36,16; w10 build PulseRifle@14,3; w10 upgrade@14,3
+  sensible    Shard Ridge Hard      lost w16/16; built 19, upgrades 15, left 10, earned 1965, repairs 233
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w2 upgrade@22,17; w2 upgrade@15,3; w5 build PulseRifle@23,17; w5 upgrade@23,17; w6 build PulseRifle@14,3; w7 upgrade@14,3; w8 build Cannon@16,3; w8 drone HarvestDrone@0,0; w9 build PulseRifle@20,17
+  strategy13  Shard Ridge Hard      won w16/16; built 19, upgrades 15, left 172, earned 2096, repairs 220
+                                    w1 build Cannon@22,17; w1 build PulseRifle@23,17; w1 build PulseRifle@13,0; w1 build PulseRifle@21,17; w1 build PulseRifle@13,3; w1 upgrade@23,17; w2 upgrade@21,17; w5 upgrade@13,3; w5 upgrade@13,0; w6 build Cannon@15,0; w8 drone HarvestDrone@0,0; w8 upgrade@22,17
+  strategy15  Shard Ridge Psycho    lost w12/16; built 9, upgrades 11, left 18, earned 1459, repairs 240
+                                    w1 build Cannon@22,17; w1 gate gates@20,14; w1 build Laser@23,17; w1 upgrade@23,17; w1 upgrade@23,17; w1 build PulseRifle@13,0; w1 upgrade@13,0; w1 build PulseRifle@13,3; w1 upgrade@13,3; w1 build PulseRifle@21,17; w1 upgrade@21,17; w1 upgrade@21,17
+
+Cost: 18 runs, 9 machine minutes of play (30 s a run), 0 reference runs for the typical scripts; 1 batches, 3 wall-clock minutes in all.
+  batch 1795769936: 18 units on 5 workers, 3.0 min

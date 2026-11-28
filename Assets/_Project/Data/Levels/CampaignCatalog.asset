@@ -90,57 +90,57 @@ MonoBehaviour:
     Longitude: -16
     Latitude: 6.5
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 305087237637a4c4599147c33723b91c, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.7.displayName
     Longitude: -12.48
     Latitude: 12.13
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 52fdda5dd5f46564e89565e8f1c1804a, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.8.displayName
     Longitude: -18.81
     Latitude: 12.13
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 17dcfd322d37ae14d8a3fe9297afa652, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.9.displayName
     Longitude: -24.43
     Latitude: 8.61
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 2e8a2306e0460034aa7a25fb3caab7a2, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.10.displayName
     Longitude: -32.87
     Latitude: 6.5
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: bf85bbcef91836a47b207d6dd913f6e5, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.11.displayName
     Longitude: -41.31
     Latitude: 5.1
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 2cbf594805f3ac14184a2db7e3d40a90, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.12.displayName
     Longitude: -49.04
     Latitude: 2.29
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 743592fe7a1ac0d47b300ad57b49fe8e, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.13.displayName
     Longitude: -57.48
     Latitude: -1.93
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: f490286092ef97f418d0ff7c96b6b165, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.14.displayName
     Longitude: -61.7
     Latitude: 2.99
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: eec5b79946fe5f848b2f9b7a68ccff68, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.15.displayName
     Longitude: -55.37
     Latitude: 4.39
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 8c0fd50732fa3ac4eaef1543d0d20a6a, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.16.displayName
     Longitude: -48.34
     Latitude: 8.61
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 714144715e47735498cbb6ae04c2a267, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.17.displayName
     Longitude: -43.42
     Latitude: 13.54

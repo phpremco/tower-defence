@@ -105,6 +105,8 @@ namespace Game.Tests
 
                     solution = solution ?? WaveSolver.Solve(cell.Script, model.Enemies, d, model.Facts[cell.Index].SecondRoad, rules, cell.Script.TargetScaleFor(d), model.ContinentIndexOf(cell.Index), model.Difficulties[d].Health * model.Facts[cell.Index].HealthScale);
                     float plain = WaveFormula.WalkIn(rules, d, cell.Script.TargetScaleFor(d), WaveFormula.Phase(number, cell.Script.Waves), WaveComposer.Kind.Rush, false, WaveComposer.BossOn(cell.Script, d, number - 1) != null, false);
+                    // Round 88l: on a split map the walkers carry the split-front factor (Fault Line and Crysium Vein joined Shard Ridge).
+                    plain *= cell.Script.SplitFronts && model.Facts[cell.Index].SecondRoad >= 0 ? rules.SplitFrontWalkersFor(d) : 1f;
                     // The stored multiplier is rounded to three decimals before the composer's lift comes back on.
                     Assert.AreEqual(plain, solution.WalkIn[number - 1], plain * 0.01f + Slack, $"{cell.Name} wave {number}: a swarm between two raids walks in on the ramp and the rush factor, without the peak");
                     judged++;

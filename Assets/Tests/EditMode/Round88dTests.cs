@@ -104,26 +104,23 @@ namespace Game.Tests
             Assert.Greater(cells, 0);
         }
 
+        private const int ShardRidgeHardPin = 350;
+
         [Test]
-        public void ShardRidge_StartsHardOnFourHundred_AndPsychoAboveTheSharedRule()
+        public void ShardRidge_StartsHardOnRemcosPin_ThroughTheLevelsOwnSum()
         {
-            // Round 88e, Remco: "make Hard 400 money, and Psycho needs more too", through the level's own start money
-            // (LevelDefinition.TryGetStartMoney), not the shared ratios. Shard Ridge is the level he named: its sums are pinned.
+            // Round 88e, Remco: "make Hard 400 money", through the level's own start money (LevelDefinition.TryGetStartMoney),
+            // not the shared ratios. Since round 88h every other cell's own sum is the closed loop's against the level
+            // ladder (Tools/PlayTest/start_money.py; Round88hTests holds the assets to its file); this one is his pin.
+            // 2026-11-25: 350 on the forward-defence map ("a tiny fraction harder"; Tools/PlayTest/start_money_pins.txt).
             var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(ShardRidgePath);
             var catalog = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(CatalogPath);
             Assert.IsNotNull(level, ShardRidgePath);
             DifficultyProfile hard = catalog.Difficulties[2];
-            DifficultyProfile psycho = catalog.Difficulties[3];
-            int gun = FirstRaidRule.SkyGunPrice(level.AvailableTowers);
 
-            Assert.AreEqual(400, StartMoneyRule.For(level, hard));
-            // Round 88g, Remco after winning it "quite easily": "a very little less start money", 1000 -> 920.
-            Assert.AreEqual(920, StartMoneyRule.For(level, psycho));
-            Assert.Greater(StartMoneyRule.For(level, psycho), StartMoneyRule.Shared(level, psycho), "Psycho still starts above the shared rule of round 88d");
-            Assert.Greater(gun, 0, "the level sells a sky gun");
-            Assert.IsTrue(level.TryGetStartMoney(hard, out int own) && own == 400, "the sum is the level's own entry");
-            Assert.IsFalse(level.TryGetStartMoney(catalog.Difficulties[0], out _), "Easy and Medium stay on the shared rule");
-            Assert.AreEqual(StartMoneyRule.Shared(level, catalog.Difficulties[1]), StartMoneyRule.For(level, catalog.Difficulties[1]));
+            Assert.AreEqual(ShardRidgeHardPin, StartMoneyRule.For(level, hard));
+            Assert.Greater(FirstRaidRule.SkyGunPrice(level.AvailableTowers), 0, "the level sells a sky gun");
+            Assert.IsTrue(level.TryGetStartMoney(hard, out int own) && own == ShardRidgeHardPin, "the sum is the level's own entry");
             Assert.AreEqual(1f, BalanceRules.Default.RaidStartGunsFor(2), "the shared ratio is as round 88d left it");
         }
 

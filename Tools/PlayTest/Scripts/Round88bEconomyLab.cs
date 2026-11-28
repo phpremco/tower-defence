@@ -544,7 +544,7 @@ public static class Round88bEconomyLab
     {
         LevelInput input = model.InputFor(index, d);
         DifficultyStats difficulty = model.Difficulties[d];
-        text.Append(Line($"\n{cell.Key} {DifficultyNames[d]}: start {cell.Start} (x{difficulty.StartMoney:0.##}), income x{difficulty.Income:0.##}, count x{difficulty.Count:0.##}, health x{difficulty.Health:0.##}, script budget {script.Budget:0.#} -> {script.FinalBudget:0.#} over {script.Waves} waves; mines {input.MineCount} x {input.MineStock}, harvester {(cell.Harvest ? "offered (" + input.HarvesterCost + " coins)" : "not offered: the ore pays nothing")}\n"));
+        text.Append(Line($"\n{cell.Key} {DifficultyNames[d]}: start {cell.Start} (x{difficulty.StartMoney:0.##}), income x{difficulty.Income:0.##}, count x{difficulty.Count:0.##}, health x{difficulty.Health:0.##}, script budget {script.Budget:0.#} -> {script.FinalBudget:0.#} over {script.Waves} waves; mines {input.MineCount}, harvester {(cell.Harvest ? "offered (" + input.HarvesterCost + " coins)" : "not offered: the ore pays nothing")}\n"));
         text.Append("  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger\n");
         foreach (Row row in cell.Rows)
         {

@@ -271,15 +271,16 @@ namespace Game.Tests
             return built;
         }
 
-        // As many drones of every kind as the level lets fly, paid for so the purse is not the limit.
+        // As many drones of every kind as the level lets fly, their energy handed over so the store is not the limit.
         private static int LaunchDrones(LevelContext context)
         {
             int launched = 0;
             foreach (DroneDefinition drone in context.Level.Drones)
             {
-                for (int i = context.ActiveDrones(drone); i < context.MaxDrones(drone); i++)
+                int most = context.MaxDrones(drone);
+                for (int i = context.ActiveDrones(drone); i < most; i++)
                 {
-                    context.Wallet.Add(drone.Cost);
+                    context.DroneEnergy.Add(drone.EnergyCost);
                     context.DroneRequested.Raise(drone);
                 }
 

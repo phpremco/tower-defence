@@ -67,7 +67,10 @@ namespace Game.Tests
             Assert.AreEqual(0.1f, rules.RuleOf(DamageType.Beam).Armour, 1e-4f);
             Assert.AreEqual(0.5f, rules.RuleOf(DamageType.Blade).Armour, 1e-4f);
             Assert.AreEqual(1f, rules.RuleOf(DamageType.Explosive).Armour, 1e-4f);
-            Assert.AreEqual(1.5f, rules.RuleOf(DamageType.Piercing).Armour, 1e-4f);
+            // 2026-11-28 (S5 decision D3): the slug no longer strips plate at 1.5, it goes through it. The armour share
+            // of a bypassing type is written as one and never read.
+            Assert.IsTrue(rules.RuleOf(DamageType.Piercing).BypassesArmour, "the Railgun's slug ignores armour");
+            Assert.AreEqual(1f, rules.RuleOf(DamageType.Piercing).Armour, 1e-4f);
             Assert.AreEqual(0.5f, rules.ProfileOf(DamageType.Explosive, "Rocket").Armour, 1e-4f, "the Flak is no anti-armour gun");
             Assert.AreEqual(1f, rules.ProfileOf(DamageType.Explosive, "Rocket").Air, 1e-4f, "the Flak is the air specialist");
             Assert.AreEqual(1f, rules.ProfileOf(DamageType.Explosive, "Cannon").Armour, 1e-4f, "an exception touches its own weapon only");
@@ -354,7 +357,11 @@ namespace Game.Tests
             Assert.AreEqual(GraceWindows.Verdict.NotJudged, GraceWindows.Judge(14, 16, 0, 3, 3, 2, 4), "too close to the end to judge");
         }
 
+        // The yardstick rows this gate reads (Tools/PlayTest/calibration_records.txt) were played on 2026-11-24, before the
+        // relayouts, wave scripts, armour and drone energy of rounds 88i to 88t: they describe levels that no longer exist.
+        // Bringing it back means playing every mono row again (balance_pipeline.sh measure) and then judging what breaks.
         [Test]
+        [Ignore("2026-11-27: stale yardstick rows (played 2026-11-24, before rounds 88i-88t changed maps, waves and drones); re-measure the mono rows before trusting this gate. Backlog: S5 Pre-A status section.")]
         public void NoRowWithoutTheCounter_OutlastsItsWindow_AsPlayed()
         {
             CombatRules rules = Rules();

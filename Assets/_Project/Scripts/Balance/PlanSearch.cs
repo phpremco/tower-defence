@@ -25,6 +25,12 @@ namespace Game.Balance
         public int LocalMutations = 24;
         public int SpotsPerType = 6;
         public int ShowPlans = 5;
+
+        /// <summary>The most kinds of gun one searched strategy may build (<see cref="TowerTypeCap"/>); 0 for no cap.</summary>
+        public int MaxTowerTypes;
+
+        /// <summary>Per role the level's creatures ask for, the owned guns made for it; a capped strategy takes one of each.</summary>
+        public List<string[]> RoleGuns = new List<string[]>();
     }
 
     /// <summary>The search's findings for one cell.</summary>

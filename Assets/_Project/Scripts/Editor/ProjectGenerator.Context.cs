@@ -77,18 +77,22 @@ namespace Game.Editor
         /// <summary>A generated campaign level, the spec it came from and where it sits: continent and index within it.</summary>
         private sealed class SpecLevel
         {
-            public SpecLevel(CampaignLevelSpec spec, LevelDefinition level, int continent, int index)
+            public SpecLevel(CampaignLevelSpec spec, LevelDefinition level, int continent, int index, bool created)
             {
                 Spec = spec;
                 Level = level;
                 Continent = continent;
                 Index = index;
+                Created = created;
             }
 
             public CampaignLevelSpec Spec { get; }
             public LevelDefinition Level { get; }
             public int Continent { get; }
             public int Index { get; }
+
+            /// <summary>True when this run made the level's asset: such a level has no measured start money yet (round 88h).</summary>
+            public bool Created { get; }
         }
     }
 }

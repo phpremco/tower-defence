@@ -72,6 +72,11 @@ namespace Game.Levels
                 _zones.Add(new Zone($"Nest {nest.Cell}", grid.CellToWorld(nest.Cell), SpawnClearance.NestRadiusCells * cell + margin, true));
             }
 
+            foreach (LevelLandmark landmark in level.Landmarks)
+            {
+                _zones.Add(new Zone($"Landmark {landmark.Mesh}", grid.CellToWorld(landmark.Cell), landmark.ClearCells * cell, false));
+            }
+
             // Found against the zones above only, so the rig never blocks itself; from here on every decor builder keeps
             // its ground free like a structure's.
             ColonyRigDefinition rig = theme != null && theme.Environment != null ? theme.Environment.ColonyRig : null;

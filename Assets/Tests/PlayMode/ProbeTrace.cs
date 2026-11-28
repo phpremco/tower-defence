@@ -34,6 +34,9 @@ namespace Game.Tests
         // Round 65: where every boss of the level fell (a share of the main road), so "does it reach the first gate" is a number.
         private readonly Dictionary<Enemy, (int Wave, float Time, float Health)> _bosses = new Dictionary<Enemy, (int Wave, float Time, float Health)>();
         private int _recordedWave;
+        private const float BossSampleSeconds = 10f;
+        private float _nextBossSample;
+        private readonly SortedDictionary<string, int> _bossBaseHits = new SortedDictionary<string, int>();
 
         public ProbeTrace(LevelContext context)
         {
@@ -85,6 +88,7 @@ namespace Game.Tests
                 }
             }
 
+            SampleBoss(towers);
             _frames++;
             _frameTime += UnityEngine.Time.deltaTime;
             if (_context.WaveNumber == _recordedWave)
@@ -127,6 +131,71 @@ namespace Game.Tests
             }
 
             _lines.Add(line.ToString());
+        }
+
+        // Round 88k: while a boss walks, one line every ten seconds: where it is, what it has left, how many creatures walk
+        // ahead of it and behind it, the guns still firing and who hit the base since the last line. A boss wave that
+        // loses the base in one go (Shard Ridge wave 16) is read from these lines.
+        private void SampleBoss(List<Tower> towers)
+        {
+            if (_bosses.Count == 0 || UnityEngine.Time.time < _nextBossSample)
+            {
+                return;
+            }
+
+            _nextBossSample = UnityEngine.Time.time + BossSampleSeconds;
+            UnityEngine.Vector2Int[] road = Walk(_context.Level.MainRoad);
+            _living.RemoveAll(e => e == null || !e.IsAlive);
+            foreach (KeyValuePair<Enemy, (int Wave, float Time, float Health)> boss in _bosses)
+            {
+                int ahead = 0;
+                int behind = 0;
+                foreach (Enemy enemy in _living)
+                {
+                    if (enemy == boss.Key || enemy.Definition.Flies)
+                    {
+                        continue;
+                    }
+
+                    if (enemy.DistanceToGoal < boss.Key.DistanceToGoal)
+                    {
+                        ahead++;
+                    }
+                    else
+                    {
+                        behind++;
+                    }
+                }
+
+                int firing = 0;
+                foreach (Tower tower in towers)
+                {
+                    firing += tower.IsAlive ? 1 : 0;
+                }
+
+                // Round 88o: the gates still standing, so a boss's and its brood's bite on a gate group is a number.
+                int gates = 0;
+                int standing = 0;
+                for (int i = 0; i < _context.Structures.Count; i++)
+                {
+                    if (_context.Structures[i] is Tower gate && gate.BlocksGround)
+                    {
+                        gates++;
+                        standing += gate.IsAlive ? 1 : 0;
+                    }
+                }
+
+                var line = new StringBuilder($"  boss +{UnityEngine.Time.time - boss.Value.Time,3:0}s {boss.Key.Definition.name} at {Along(road, _context.Level.Grid.WorldToCell(boss.Key.Position)):0.00}");
+                line.Append($" health {boss.Key.Health.Current:0}+{boss.Key.Health.Armor:0} ahead {ahead} behind {behind} base {_context.BaseHealth.Current:0} guns {firing}/{towers.Count} gates {standing}/{gates} shots {_shots} basehits");
+                foreach (KeyValuePair<string, int> pair in _bossBaseHits)
+                {
+                    line.Append($" {pair.Key}x{pair.Value}");
+                }
+
+                _lines.Add(line.ToString());
+            }
+
+            _bossBaseHits.Clear();
         }
 
         /// <summary>Where the gates and the bot's towers sit along the main road, as a share of its length (0 = spawn, 1 = base).</summary>
@@ -201,6 +270,7 @@ namespace Game.Tests
                 {
                     FlyerBaseHits += flies ? 1 : 0;
                     _baseHits[name] = (_baseHits.TryGetValue(name, out int hits) ? hits : 0) + 1;
+                    _bossBaseHits[name] = (_bossBaseHits.TryGetValue(name, out int bossHits) ? bossHits : 0) + 1;
                 }
             };
             enemy.Attacked += onAttacked;

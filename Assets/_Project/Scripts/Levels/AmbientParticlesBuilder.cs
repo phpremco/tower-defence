@@ -53,9 +53,9 @@ namespace Game.Levels
             var velocity = system.velocityOverLifetime;
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.World;
-            velocity.x = 0f;
+            velocity.x = theme.AmbientDrift.x;
             velocity.y = theme.AmbientRise;
-            velocity.z = 0f;
+            velocity.z = theme.AmbientDrift.y;
 
             var noise = system.noise;
             noise.enabled = true;

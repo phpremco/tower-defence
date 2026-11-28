@@ -145,6 +145,52 @@ namespace Game.Editor
             return KeyOrText(ReadTable(DataTablePath), asset.GetType().Name, asset.name, propertyPath, text);
         }
 
+        /// <summary>
+        /// For a project the "Localisation" step never runs on (S5 round A): every localised field that still holds its
+        /// English text gets its key when the table already holds exactly that text under it. Fields whose key or text
+        /// the table lacks are returned as "key = text" lines, to be added to <c>en.data.txt</c> by hand; the table
+        /// itself is never written. Safe to run again.
+        /// </summary>
+        public static List<string> KeyKnownTexts(out int keyed)
+        {
+            Dictionary<string, string> table = ReadTable(DataTablePath);
+            var pending = new List<(ScriptableObject Asset, string Path, string Key)>();
+            var missing = new List<string>();
+            foreach (ScriptableObject asset in Definitions())
+            {
+                string kind = KindOf(asset.GetType().Name);
+                SerializedProperty property = new SerializedObject(asset).GetIterator();
+                while (property.Next(true))
+                {
+                    if (property.propertyType != SerializedPropertyType.String || !IsLocalised(asset.GetType().Name, property.propertyPath))
+                    {
+                        continue;
+                    }
+
+                    string value = property.stringValue;
+                    string key = KeyFor(kind, asset.name, property.propertyPath);
+                    // A field may hold another asset's key on purpose (a boss arena borrows its level's texts).
+                    if (string.IsNullOrEmpty(value) || table.ContainsKey(value))
+                    {
+                        continue;
+                    }
+
+                    if (value != key && table.TryGetValue(key, out string known) && known == value)
+                    {
+                        pending.Add((asset, property.propertyPath, key));
+                    }
+                    else
+                    {
+                        missing.Add($"{key} = {(value == key ? "(the asset holds the key, the table has no text)" : StringTableParser.Escape(value))}");
+                    }
+                }
+            }
+
+            ApplyKeys(pending);
+            keyed = pending.Count;
+            return missing;
+        }
+
         /// <summary>The same choice against a given table (pure, for the tests).</summary>
         public static string KeyOrText(IReadOnlyDictionary<string, string> table, string typeName, string assetName, string propertyPath, string text)
         {

@@ -1,0 +1,69 @@
+Measured with: bot 5:01f228e9; data 5157731b; game code dcbe1c0b
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Glass Meadows Psycho  -
+  Shard Ridge Psycho    6.1% (abs 0.079, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy13                        strategy14                        
+  Glass Meadows Psycho  -                                 -                                 0.031 (0.030-0.031) 3/3
+  Shard Ridge Psycho    1.312 (1.308-1.388) 0/3           0.552 (0.304-0.648) 3/3           -
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Shard Ridge Psycho    x1 1.31 (1.31-1.39) 0/3
+  strategy13
+    Shard Ridge Psycho    x1 0.55 (0.30-0.65) 3/3
+  strategy14
+    Glass Meadows Psycho  x1 0.03 (0.03-0.03) 3/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Shard Ridge Psycho    A 0.312 (0.308-0.388)  D 1.00 (1.00-1.00)  leaked 0.007 (0.005-0.014)
+  strategy13  Shard Ridge Psycho    A 0.284 (0.276-0.286)  D 0.27 (0.03-0.36)  leaked 0.008 (0.005-0.017)
+  strategy14  Glass Meadows Psycho  A 0.031 (0.030-0.031)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy13
+    Shard Ridge Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+  strategy14
+    Glass Meadows Psycho  median >1     pooled <1     per seed: >1 >1 >1                             spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Shard Ridge Psycho     21  19  16  20  21  26  20  19  29  41  42  52  29  43  58  42
+                                    base hit: w11 1/3, w12 3/3, w13 3/3, w15 1/3, w16 2/3
+  strategy13  Shard Ridge Psycho     22  17  17  19  20  23  18  18  29  40  38  45  26  40  44  36
+                                    base hit: w13 2/3, w16 3/3
+  strategy14  Glass Meadows Psycho    0   0   0   2   5   3   3   2   5   9   5   3
+                                    base hit: never
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Shard Ridge Psycho    lost w13/16; built 14, upgrades 10, left 41, earned 1673, repairs 60
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w1 build Laser@23,17; w1 build Laser@14,3; w1 build Laser@15,12; w1 build Laser@20,17; w1 upgrade@23,17; w2 upgrade@22,17; w2 upgrade@15,3; w4 build PulseRifle@16,3; w5 upgrade@16,3
+  strategy13  Shard Ridge Psycho    won w16/16; built 18, upgrades 28, left 163, earned 2981, repairs 451
+                                    w1 build Cannon@22,17; w1 build PulseRifle@23,17; w1 build PulseRifle@21,17; w1 build PulseRifle@13,0; w1 gate gates@20,14; w1 upgrade@23,17; w1 upgrade@21,17; w1 upgrade@13,0; w1 upgrade@23,17; w1 upgrade@21,17; w1 upgrade@13,0; w1 build PulseRifle@13,3
+  strategy14  Glass Meadows Psycho  won w12/12; built 9, upgrades 16, left 188, earned 2515, repairs 167
+                                    w1 build Cannon@1,15; w1 build Cannon@4,15; w1 build PulseRifle@1,14; w1 upgrade@1,14; w1 upgrade@1,14; w1 upgrade@4,15; w1 upgrade@1,15; w1 build PulseRifle@1,13; w1 upgrade@1,13; w1 build PulseRifle@4,13; w3 upgrade@4,13; w5 upgrade@4,13
+
+Cost: 9 runs, 5 machine minutes of play (31 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795770812: 9 units on 5 workers, 2.2 min

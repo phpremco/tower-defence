@@ -144,6 +144,7 @@ namespace Game.Hero
         private int _shoot;
         private int _reload;
         private int _slash;
+        private int _slashWide;
         private int _ability;
         private int _repair;
         private int _hit;
@@ -273,18 +274,18 @@ namespace Game.Hero
             root.transform.SetParent(parent, false);
             ArtModel body = ArtModel.CreateStill(root.transform, art.Body);
             body.Sample(ModelClipRole.Idle, idleSeconds, loop: true);
-            Attach(art.Pistol, body.Find(art.HolsterSocket), art.HiddenParts);
-            Attach(art.SwordHilt, body.Find(art.BackSocket), art.HiddenParts);
+            Attach(art, art.Pistol, body.Find(art.HolsterSocket));
+            Attach(art, art.SwordHilt, body.Find(art.BackSocket));
             HeroArmourPlates.Build(body.Find, art.Gear, gear);
             HeroCompanionDrone.CreateStill(root.transform, art.Gear, gear);
             return root;
         }
 
-        private static void Attach(ModelArtDefinition weapon, Transform socket, string[] hidden)
+        private static void Attach(HeroArtDefinition art, ModelArtDefinition weapon, Transform socket)
         {
             if (weapon != null && socket != null)
             {
-                Hide(ArtModel.CreateStill(socket, weapon), hidden);
+                Hide(art, ArtModel.CreateStill(socket, weapon), wideBlade: false);
             }
         }
 
@@ -298,6 +299,7 @@ namespace Game.Hero
             _shoot = body.IndexOf(ModelClipRole.Shoot);
             _reload = body.IndexOf(ModelClipRole.Reload);
             _slash = body.IndexOf(ModelClipRole.Slash);
+            _slashWide = body.IndexOf(ModelClipRole.SlashWide);
             _ability = body.IndexOf(ModelClipRole.Ability);
             _repair = body.IndexOf(ModelClipRole.Repair);
             _hit = body.IndexOf(ModelClipRole.Hit);
@@ -377,7 +379,7 @@ namespace Game.Hero
             {
                 _pistol = ArtModel.Create(_holster, _art.Pistol, ownMaterial: false);
                 _pistol.Root.localScale *= _art.PistolScale;
-                Hide(_pistol, _art.HiddenParts);
+                Hide(_art, _pistol, wideBlade: false);
                 _muzzle = new GameObject("Muzzle").transform;
                 _muzzle.SetParent(_pistol.Root, false);
                 _muzzle.localPosition = _art.Muzzle;
@@ -389,8 +391,10 @@ namespace Game.Hero
 
             if (_art.SwordHilt != null && definition.Weapon != null)
             {
+                // Wide Slash wears the forked emitter and its wider blade in place of the plain pair.
+                bool wideBlade = _hero.Perks.MeleeTargets > 1;
                 _hilt = ArtModel.Create(_back, _art.SwordHilt, ownMaterial: false);
-                Hide(_hilt, _art.HiddenParts);
+                Hide(_art, _hilt, wideBlade);
                 if (_art.SwordBlade != null)
                 {
                     // Halfway up its damage upgrade the blade burns orange in a calm aura, at the last tier red (the gear art's
@@ -400,7 +404,7 @@ namespace Game.Hero
                     _bladeColour = mastered ? stage.BladeColor : definition.Weapon.Color;
                     _bladeMaterial = GlowDecal.BladeMaterial(_bladeColour * BladeEmission);
                     _blade = ArtModel.Create(_hilt.Root, _art.SwordBlade, _bladeMaterial);
-                    Hide(_blade, _art.HiddenParts);
+                    Hide(_art, _blade, wideBlade);
                     foreach (Renderer renderer in _blade.Renderers)
                     {
                         renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -409,6 +413,12 @@ namespace Game.Hero
                     if (mastered)
                     {
                         _bladeAura = BladeAura.Create(_blade, _art.Gear, stage, transform);
+                    }
+
+                    if (wideBlade)
+                    {
+                        // Wide Slash: every cut leaves an arc of the blade's own light across his reach.
+                        WideSlashView.Create(transform.parent, _hero, _bladeColour);
                     }
 
                     _blade.SetActive(false);
@@ -430,11 +440,11 @@ namespace Game.Hero
             _companion = HeroCompanionDrone.Create(transform.parent, _body.Find(gear.MendBone), gear, _hero.Gear, transform.position, Facing());
         }
 
-        private static void Hide(ArtModel model, string[] parts)
+        private static void Hide(HeroArtDefinition art, ArtModel model, bool wideBlade)
         {
             foreach (Renderer renderer in model.Renderers)
             {
-                if (System.Array.IndexOf(parts, renderer.name) >= 0)
+                if (art.Hides(renderer.name, wideBlade))
                 {
                     renderer.enabled = false;
                 }
@@ -527,8 +537,10 @@ namespace Game.Hero
                 return;
             }
 
-            float hit = _slash >= 0 ? _body.Art.Clips[_slash].EventSeconds : 0f;
-            _player.PlayUpper(_slash, Mathf.Max(0f, hit - SlashLeadSeconds));
+            // Wide Slash (S5 3.7): a blade that cuts several bodies sweeps flat and wide instead of chopping.
+            int slash = _slashWide >= 0 && _hero.Perks.MeleeTargets > 1 ? _slashWide : _slash;
+            float hit = slash >= 0 ? _body.Art.Clips[slash].EventSeconds : 0f;
+            _player.PlayUpper(slash, Mathf.Max(0f, hit - SlashLeadSeconds));
         }
 
         private void OnReloading(float seconds)

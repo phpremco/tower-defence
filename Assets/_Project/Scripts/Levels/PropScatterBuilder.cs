@@ -25,6 +25,9 @@ namespace Game.Levels
         private const int SpireChancePercent = 9;
         private const float LiquidAvoid = 0.12f;
         private const float SinkIntoGround = 0.03f;
+        // Closed ground's rubble: how far from the middle of its cell a piece may lie, and how far it keeps from a side that is road.
+        private const float ClosedSpreadCells = 0.8f;
+        private const float ClosedRoadGapCells = 0.1f;
         private const float RubbleChance = 0.55f;
         private const float RubbleOffsetCells = 0.47f;
         private const float RubbleScaleMin = 0.28f;
@@ -81,9 +84,10 @@ namespace Game.Levels
 
             var placer = new Placer(theme, field, root, instancer, new StructureClearance(level));
             GridMap grid = level.Grid;
-            TerrainMap terrain = level.Terrain;
+            TerrainMap terrain = level.ViewTerrain;
             var road = new HashSet<Vector2Int>(level.Road.Cells);
             var blocked = new HashSet<Vector2Int>(level.BlockedCells);
+            var cleared = new HashSet<Vector2Int>(level.ClearedCells);
 
             foreach (Vector2Int cell in blocked)
             {
@@ -131,6 +135,11 @@ namespace Game.Levels
                     {
                         PlaceTuft(placer, cell, hash, centre, road, blocked, terrain);
                         PlaceRubble(placer, cell, hash, centre, grid, road, terrain);
+                        if (cleared.Contains(cell))
+                        {
+                            PlaceClosedGround(placer, theme, cell, hash, centre, grid, road, cleared, terrain);
+                        }
+
                         continue;
                     }
 
@@ -198,6 +207,48 @@ namespace Game.Levels
             }
         }
 
+        // Round 88m: closed ground (LevelDefinition.ClearedCells) is strewn with low broken rock, scree and crystal
+        // splinters, so it reads as ground no tower can stand on (flat dark ground read as floor). Low on purpose (the
+        // theme's scale): a piece is under a creature's knee and never stands between the camera and the road, and on a
+        // cell that touches the road or build ground the pieces keep to the half away from it.
+        private static void PlaceClosedGround(Placer placer, VisualTheme theme, Vector2Int cell, int hash, Vector3 centre, GridMap grid, HashSet<Vector2Int> road, HashSet<Vector2Int> cleared, TerrainMap terrain)
+        {
+            float perCell = theme.ClosedRubble;
+            if (perCell <= 0f || terrain.IsLiquid(cell))
+            {
+                return;
+            }
+
+            int pieces = (int)perCell + ((hash >> 6) % 100 < (perCell - (int)perCell) * 100f ? 1 : 0);
+            Vector2 size = theme.ClosedRubbleScale;
+            for (int i = 0; i < pieces; i++)
+            {
+                int roll;
+                unchecked
+                {
+                    roll = (hash * 31 + (i + 1) * 7919) & 0x7fffffff;
+                }
+
+                float dx = ((roll % 100) / 100f - 0.5f) * ClosedSpreadCells;
+                float dz = (((roll >> 8) % 100) / 100f - 0.5f) * ClosedSpreadCells;
+                // Away from the road and from build ground: no piece on the half of the cell that faces either.
+                dx = KeepOff(dx, Open(cell + Vector2Int.right, grid, road, cleared), Open(cell + Vector2Int.left, grid, road, cleared));
+                dz = KeepOff(dz, Open(cell + Vector2Int.up, grid, road, cleared), Open(cell + Vector2Int.down, grid, road, cleared));
+                int pick = (roll >> 4) % 100;
+                PropKind kind = pick < theme.ClosedShards * 100f ? PropKind.Crystal : (roll >> 15) % 2 == 0 ? PropKind.Scree : PropKind.Rock;
+                float scale = Mathf.Lerp(size.x, size.y, ((roll >> 12) % 100) / 100f);
+                placer.Place(kind, roll, centre.x + dx * grid.CellSize, centre.z + dz * grid.CellSize, scale, formation: false);
+            }
+        }
+
+        // A neighbour the rubble keeps off: the road, and ground a tower may stand on (a second-line plate above all).
+        private static bool Open(Vector2Int neighbour, GridMap grid, HashSet<Vector2Int> road, HashSet<Vector2Int> cleared) =>
+            road.Contains(neighbour) || (grid.Contains(neighbour) && !cleared.Contains(neighbour));
+
+        // An offset in a cell, held on the half away from an open side; in the middle where both sides are open.
+        private static float KeepOff(float offset, bool openAhead, bool openBehind) =>
+            openAhead && openBehind ? 0f : openAhead ? Mathf.Min(offset, -ClosedRoadGapCells) : openBehind ? Mathf.Max(offset, ClosedRoadGapCells) : offset;
+
         // Broken rock and basalt teeth on the crater rim around a lava pool, wherever the rim is not the road.
         // Decoration along the shore of a pool: spikes and rock around lava, shards and drifts around ice, reeds
         // and dead trees around a bog. The first kind wins the given percentage of the spots.
@@ -251,6 +302,9 @@ namespace Game.Levels
             private readonly StructureClearance _clearance;
             private readonly bool _low;
             private readonly Dictionary<Material, Material> _dimmed = new Dictionary<Material, Material>();
+            private readonly Dictionary<Material, Material> _glowing = new Dictionary<Material, Material>();
+            private readonly Dictionary<Material, Material> _plain = new Dictionary<Material, Material>();
+            private readonly VisualTheme _theme;
             private readonly Material[][] _materials;
             private readonly Dictionary<(PropKind, int), Mesh> _meshes = new Dictionary<(PropKind, int), Mesh>();
             private readonly List<(Transform Prop, PropKind Kind, float Scale, int Hash, Color Colour)> _lit = new List<(Transform, PropKind, float, int, Color)>();
@@ -258,9 +312,12 @@ namespace Game.Levels
             public Placer(VisualTheme theme, TerrainField field, Transform root, EnvironmentInstancer instancer, StructureClearance clearance)
             {
                 _clearance = clearance;
+                _theme = theme;
                 _field = field;
                 _root = root;
                 _instancer = instancer;
+                // The remains of a smashed crystal glow as the standing crystal does on this level.
+                instancer?.UseDecorGlow(theme);
                 _set = instancer != null ? theme.Environment : null;
                 _low = ModelQuality.IsLow;
                 _materials = new Material[PropFactory.ColourVariants][];
@@ -355,7 +412,8 @@ namespace Game.Levels
                     return;
                 }
 
-                Material material = far ? Dimmed(variant.MaterialFor(_low)) : null;
+                Material own = _theme.IsPlain(kind) ? Plain(variant.MaterialFor(_low)) : Glowing(variant.MaterialFor(_low));
+                Material material = far ? Dimmed(own ?? variant.MaterialFor(_low)) : own;
                 _instancer.AddDecor(variant, matrix, _low, material, castShadows: !far, formation: formation);
                 if (!PropFactory.IsGlowing(kind) || kind == PropKind.Spike)
                 {
@@ -366,10 +424,12 @@ namespace Game.Levels
                 holder.SetParent(_root, false);
                 holder.position = position;
                 _instancer.AttachToLast(holder);
-                LayOnSlope(GlowDecal.PlacePool(holder, decor.Glow * PoolBrightness, PoolRadius * scale), x, z, PoolRadius * scale);
+                // S5: the pool, the light and the sparks take the level's decor glow where it has one, as the material does.
+                Color glow = _theme.GlowFor(decor.Glow);
+                LayOnSlope(GlowDecal.PlacePool(holder, glow * PoolBrightness, PoolRadius * scale), x, z, PoolRadius * scale);
                 if (formation)
                 {
-                    _lit.Add((holder, kind, scale, hash, decor.Glow));
+                    _lit.Add((holder, kind, scale, hash, glow));
                 }
             }
 
@@ -382,6 +442,44 @@ namespace Game.Levels
                 Transform transform = pool.transform;
                 transform.rotation = Quaternion.FromToRotation(Vector3.up, normal) * transform.rotation;
                 transform.position = new Vector3(x, _field.HeightAt(x, z), z) + normal * PoolLift;
+            }
+
+            // S5 look variety: on a level with a decor glow of its own, a copy of the material whose glow keeps its
+            // strength and takes the level's hue (the set's crystals are pink on every level otherwise); null where
+            // the theme names none or the material does not glow, and the set's own material is used.
+            private Material Glowing(Material source)
+            {
+                if (!_theme.HasDecorGlow)
+                {
+                    return null;
+                }
+
+                if (!_glowing.TryGetValue(source, out Material copy))
+                {
+                    Color baked = source.GetColor(EmissionColorId);
+                    copy = baked.maxColorComponent > 0f ? _instancer.Own(source) : null;
+                    if (copy != null)
+                    {
+                        copy.SetColor(EmissionColorId, _theme.GlowFor(baked));
+                    }
+
+                    _glowing[source] = copy;
+                }
+
+                return copy;
+            }
+
+            // S5 M4e: a kind the level keeps plain (VisualTheme.IsPlain) wears a copy without its glow.
+            private Material Plain(Material source)
+            {
+                if (!_plain.TryGetValue(source, out Material copy))
+                {
+                    copy = _instancer.Own(source);
+                    copy.SetColor(EmissionColorId, Color.black);
+                    _plain[source] = copy;
+                }
+
+                return copy;
             }
 
             // The far wilderness wears a darker, dimmer copy of each material, as the painter darkens the far ground.

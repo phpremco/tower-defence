@@ -33,7 +33,8 @@ namespace Game.Balance
 
         /// <summary>
         /// The peak waves of a difficulty of a level: ground waves without a boss and not the breather after one, by
-        /// preference a wave that carries a surprise or is a heavy one (<see cref="WaveFormula.Peaks"/>). A swarm that
+        /// preference a wave that carries a surprise, swings the lean of a split map or is a heavy one
+        /// (<see cref="WaveFormula.Peaks"/>). A swarm that
         /// comes between two air raids gives its peak up and no other wave takes it
         /// (<see cref="BalanceRules.PeakOnARushBetweenRaids"/>, round 88b).
         /// </summary>
@@ -42,7 +43,11 @@ namespace Game.Balance
             bool Open(int number) => WaveComposer.KindOf(script, difficulty, number) != WaveComposer.Kind.Air
                 && WaveComposer.BossOn(script, difficulty, number) == null && WaveComposer.BossOn(script, difficulty, number - 1) == null;
             bool Marked(int number) => WaveComposer.KindOf(script, difficulty, number) == WaveComposer.Kind.Heavy
-                || WaveGrammar.SurpriseOn(script, enemies, difficulty, number, secondRoad, rules) != SurpriseKind.None;
+                || WaveGrammar.SurpriseOn(script, enemies, difficulty, number, secondRoad, rules) != SurpriseKind.None
+                // Round 88m: the wave a lean swings to the other front on is a threat the player is told of, like a surprise.
+                // Not a swarm, as for a surprise: a peak on top of a swarm's own factor with two thirds of it on one front
+                // is a wave of another size (Fault Line Hard wave 13: 116 Skitters on the bend at the peak's multiplier).
+                || (WaveGrammar.LeanOn(script, difficulty, number, secondRoad, rules).Swing && WaveComposer.KindOf(script, difficulty, number) != WaveComposer.Kind.Rush);
             List<int> peaks = WaveFormula.Peaks(rules, script.Waves, Open, Marked);
             if (!rules.PeakOnARushBetweenRaids)
             {
@@ -73,6 +78,13 @@ namespace Game.Balance
         {
             var solution = new Solution { Healths = new float[script.Waves], BossScales = new float[script.Waves], WalkIn = new float[script.Waves], Peaks = PeaksOf(script, enemies, difficulty, secondRoad, rules) };
             var yardstick = new BossYardstick();
+            // Round 88j: on a split map (every road a front of its own) a walker meets one front's guns, never the whole
+            // defence the formula was measured against: the split-map factor (SplitFrontWalkers, round 88k; the model's FrontEfficiency in round 88j) comes off the walkers.
+            // Flyers cross to the base whatever the roads, so a raid keeps its size; a boss keeps its formula bar (the last
+            // boss grows with the level, WaveFormulaTests), and a gate takes a share of its bite instead (BossGateShare).
+            // Round 88l: but for the difficulty's own share on a split map (SplitFrontBoss; Psycho alone is under one).
+            float frontBoss = script.SplitFronts && secondRoad >= 0 ? rules.SplitFrontBossFor(difficulty) : 1f;
+            float fronts = script.SplitFronts && secondRoad >= 0 ? rules.SplitFrontWalkersFor(difficulty) : 1f;
             for (int i = 0; i < script.Waves; i++)
             {
                 int number = i + 1;
@@ -85,7 +97,7 @@ namespace Game.Balance
                 // A troop capped at the largest group size makes every creature of its wave tougher by what it could not
                 // buy (the composer's lift): the formula is the multiplier the creatures walk in with, so the lift comes off.
                 float lift = WaveComposer.Compose(script, enemies, difficulty, number, 1f, secondRoad, rules).HealthMultiplier;
-                float health = walkIn / lift;
+                float health = walkIn / lift * (raid ? 1f : fronts);
                 if (raid)
                 {
                     // A flyer in a raid is never softer than the rule says, whatever the level's scalar (BalanceRules.RaidHealthFloor).
@@ -98,7 +110,7 @@ namespace Game.Balance
                 solution.Healths[i] = health;
                 solution.WalkIn[i] = wave.HealthMultiplier;
                 solution.BossScales[i] = boss != null && enemies.TryGetValue(boss.Enemy, out EnemyStats stats) && stats.IsBoss && !stats.IsContinentBoss
-                    ? (float)Math.Round(BossMultiple(stats, yardstick, rules, continentIndex, difficulty, phase, spawnScale) / wave.HealthMultiplier, 3)
+                    ? (float)Math.Round(BossMultiple(stats, yardstick, rules, continentIndex, difficulty, phase, spawnScale, frontBoss * (number < script.Waves ? script.EarlyBossShareFor(difficulty) : script.LastBossShareFor(difficulty))) / wave.HealthMultiplier, 3)
                     : 1f;
                 if (!raid)
                 {
@@ -111,12 +123,14 @@ namespace Game.Balance
 
         /// <summary>
         /// The multiple of its book health and armour a level's boss walks in with: its formula bar over its book bar as
-        /// the game spawns it, and never under the floor of <see cref="BossYardstick"/>.
+        /// the game spawns it, and never under the floor of <see cref="BossYardstick"/>. <paramref name="share"/> is the
+        /// share of the formula bar the map leaves it (a split map's <see cref="BalanceRules.SplitFrontBoss"/>); the floor
+        /// is not moved by it, so a boss stays the toughest thing its level has sent.
         /// </summary>
-        public static float BossMultiple(EnemyStats boss, BossYardstick met, BalanceRules rules, int continentIndex, int difficulty, float phase, float spawnScale)
+        public static float BossMultiple(EnemyStats boss, BossYardstick met, BalanceRules rules, int continentIndex, int difficulty, float phase, float spawnScale, float share = 1f)
         {
             float book = BossYardstick.Bar(boss) * Math.Max(0.001f, spawnScale);
-            float multiple = book > 0f ? WaveFormula.BossBar(rules, continentIndex, difficulty, phase, boss.Flies) / book : 1f;
+            float multiple = book > 0f ? WaveFormula.BossBar(rules, continentIndex, difficulty, phase, boss.Flies) * share / book : 1f;
             // Round 88b: a flying boss takes the flying share of the floor too, as it does of the formula (few guns reach it).
             // Without it the floor sized Fault Line's flying Medium boss above its Hard one (tougher Medium walkers).
             float floorShare = boss.Flies ? rules.FlyingBossShare : 1f;

@@ -54,6 +54,7 @@ namespace Game.Levels
         private EnvironmentSet _remainsSet;
         private bool _remainsLow;
         private Color _crystalGlow;
+        private VisualTheme _decorGlow;
         private Material _crystalRemains;
         private Batch _lastBatch;
         private Matrix4x4 _lastMatrix;
@@ -399,6 +400,12 @@ namespace Game.Levels
         /// <summary>How many remains lie on the field (smashed pieces), for probes and tests.</summary>
         public int RemainsCount { get; private set; }
 
+        /// <summary>The level whose decor glow the crystal remains take (S5, <see cref="VisualTheme.GlowFor"/>); none keeps the set's.</summary>
+        public void UseDecorGlow(VisualTheme theme)
+        {
+            _decorGlow = theme;
+        }
+
         /// <summary>Where a smashed piece's remains come from (the level's environment set); none leaves nothing behind.</summary>
         public void UseRemains(EnvironmentSet set, bool low)
         {
@@ -543,7 +550,8 @@ namespace Game.Levels
 
             if (_crystalRemains == null)
             {
-                Color hue = _crystalGlow / _crystalGlow.maxColorComponent;
+                Color glow = _decorGlow != null ? _decorGlow.GlowFor(_crystalGlow) : _crystalGlow;
+                Color hue = glow / glow.maxColorComponent;
                 hue.a = 1f;
                 _crystalRemains = Own(source);
                 _crystalRemains.SetColor(BaseColorId, source.GetColor(BaseColorId) * RemainsAlbedoLift);

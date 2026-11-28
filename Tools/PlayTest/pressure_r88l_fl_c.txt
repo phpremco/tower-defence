@@ -1,0 +1,94 @@
+Measured with: bot 4:381f3d76; data d128081f; game code b37b7587
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Fault Line Psycho     0.5% (abs 0.008, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         strategy4                         strategy5                         
+  Fault Line Psycho     1.537 (1.533-1.541) 0/2           1.545 (1.532-1.557) 0/2           1.538 (1.519-1.557) 0/2           1.178 (0.854-1.503) 1/2           1.496 (1.451-1.541) 0/2           1.505 (1.500-1.510) 0/2
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Fault Line Psycho     x1 1.54 (1.53-1.54) 0/2
+  strategy1
+    Fault Line Psycho     x1 1.54 (1.53-1.56) 0/2
+  strategy2
+    Fault Line Psycho     x1 1.54 (1.52-1.56) 0/2
+  strategy3
+    Fault Line Psycho     x1 1.18 (0.85-1.50) 1/2
+  strategy4
+    Fault Line Psycho     x1 1.50 (1.45-1.54) 0/2
+  strategy5
+    Fault Line Psycho     x1 1.50 (1.50-1.51) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Fault Line Psycho     A 0.537 (0.533-0.541)  D 1.00 (1.00-1.00)  leaked 0.022 (0.015-0.029)
+  strategy1   Fault Line Psycho     A 0.545 (0.532-0.557)  D 1.00 (1.00-1.00)  leaked 0.007 (0.005-0.009)
+  strategy2   Fault Line Psycho     A 0.538 (0.519-0.557)  D 1.00 (1.00-1.00)  leaked 0.008 (0.007-0.008)
+  strategy3   Fault Line Psycho     A 0.486 (0.469-0.503)  D 0.69 (0.38-1.00)  leaked 0.043 (0.008-0.079)
+  strategy4   Fault Line Psycho     A 0.496 (0.451-0.541)  D 1.00 (1.00-1.00)  leaked 0.007 (0.005-0.009)
+  strategy5   Fault Line Psycho     A 0.505 (0.500-0.510)  D 1.00 (1.00-1.00)  leaked 0.011 (0.011-0.011)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy1
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy2
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy3
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 >1                                spread -
+  strategy4
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy5
+    Fault Line Psycho     median <1     pooled <1     per seed: <1 <1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Fault Line Psycho      20  19  50  36  85  42  40  63  64  59  54  73  48   8   .   .
+                                    base hit: w10 1/2, w13 2/2, w14 2/2
+  strategy1   Fault Line Psycho      19  19  50  35  85  47  45  66  62  55  42  50  32   .   .   .
+                                    base hit: w10 2/2, w11 2/2, w12 2/2, w13 2/2, w14 1/2
+  strategy2   Fault Line Psycho      21  17  37  30  83  36  39  58  58  47  46  52   .   .   .   .
+                                    base hit: w10 1/2, w11 1/2, w12 1/2, w13 1/2, w14 1/2
+  strategy3   Fault Line Psycho      21  17  40  31  86  35  41  59  58  50  45  62  37  38   .   .
+                                    base hit: w10 2/2, w11 1/2, w13 1/2, w14 1/2
+  strategy4   Fault Line Psycho      22  22  50  34  84  40  39  54  56  57  49  51  44  38   .   .
+                                    base hit: w14 2/2, w15 1/2
+  strategy5   Fault Line Psycho      21  19  37  30  85  34  38  59  61  43  37  39   4   .   .   .
+                                    base hit: w10 2/2, w11 2/2, w12 2/2, w13 2/2
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Fault Line Psycho     lost w14/16; built 15, upgrades 4, left 30, earned 1729, repairs 260
+                                    w1 build PulseRifle@23,17; w1 build PulseRifle@14,3; w1 build Cannon@22,18; w1 build Laser@23,18; w1 build Laser@13,3; w1 build Laser@24,17; w1 build Laser@12,3; w2 build Rocket@34,11; w2 upgrade@23,17; w2 upgrade@14,3; w5 build Rocket@35,11; w7 build Cannon@15,3
+  strategy1   Fault Line Psycho     lost w13/16; built 10, upgrades 11, left 23, earned 1736, repairs 142
+                                    w1 build Cannon@14,3; w1 build Rocket@34,11; w1 build Laser@23,17; w1 drone HarvestDrone@0,0; w1 build Laser@12,3; w1 build Rocket@35,11; w1 upgrade@23,17; w1 upgrade@12,3; w2 build PulseRifle@12,0; w3 upgrade@34,11; w4 drone RepairDrone@0,0; w4 upgrade@12,0
+  strategy2   Fault Line Psycho     lost w14/16; built 11, upgrades 12, left 28, earned 1806, repairs 428
+                                    w1 build Cannon@14,4; w1 build Rocket@34,11; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@22,18; w1 build Rocket@35,11; w1 build PulseRifle@23,18; w1 upgrade@22,18; w1 upgrade@22,18; w1 upgrade@23,18; w1 upgrade@23,18; w1 upgrade@12,0
+  strategy3   Fault Line Psycho     lost w14/16; built 12, upgrades 10, left 89, earned 1974, repairs 300
+                                    w1 build Cannon@14,0; w1 build Rocket@34,11; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@22,18; w1 build Rocket@35,11; w1 build PulseRifle@23,17; w1 drone AttackDrone@0,0; w1 upgrade@23,17; w2 build PulseRifle@23,18; w2 upgrade@22,18; w3 upgrade@23,18
+  strategy4   Fault Line Psycho     lost w14/16; built 13, upgrades 8, left 31, earned 1843, repairs 480
+                                    w1 build Cannon@22,18; w1 build Rocket@35,11; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@12,3; w1 build Rocket@34,11; w1 upgrade@12,3; w1 upgrade@12,3; w1 upgrade@12,0; w1 upgrade@12,0; w2 upgrade@35,11; w3 build Cannon@14,0
+  strategy5   Fault Line Psycho     lost w13/16; built 10, upgrades 14, left 13, earned 1598, repairs 215
+                                    w1 build Cannon@14,0; w1 build Rocket@34,11; w1 gate gates@20,16; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@22,18; w1 build Rocket@35,11; w1 build PulseRifle@23,18; w1 upgrade@22,18; w1 upgrade@22,18; w1 upgrade@23,18; w2 upgrade@34,11
+
+Cost: 12 runs, 4 machine minutes of play (18 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795598426: 12 units on 2 workers, 2.3 min

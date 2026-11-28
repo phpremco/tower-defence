@@ -31,6 +31,7 @@ namespace Game.Levels
             }
 
             CheckWaves(level, errors);
+            CheckRoutes(level, errors);
             return errors.Count == 0;
         }
 
@@ -140,7 +141,8 @@ namespace Game.Levels
                         continue;
                     }
 
-                    bool shared = false;
+                    // Round 88i: two roads that each carry a gate the other never walks are two fronts by design.
+                    bool shared = HasOwnGate(level, p, q) && HasOwnGate(level, q, p);
                     for (int g = 0; g < coveredBy.Length && !shared; g++)
                     {
                         shared = coveredBy[g].Contains(p) && coveredBy[g].Contains(q);
@@ -152,6 +154,35 @@ namespace Game.Levels
                     }
                 }
             }
+        }
+
+        private static bool HasOwnGate(LevelDefinition level, int path, int other)
+        {
+            foreach (BlockadeSpot spot in level.Blockades)
+            {
+                if (OnPath(level.Paths[path], spot.Cell) && !OnPath(level.Paths[other], spot.Cell))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool OnPath(EnemyPath path, Vector2Int cell)
+        {
+            for (int i = 1; i < path.Waypoints.Length; i++)
+            {
+                Vector2Int a = path.Waypoints[i - 1];
+                Vector2Int b = path.Waypoints[i];
+                bool between = cell.x >= Mathf.Min(a.x, b.x) && cell.x <= Mathf.Max(a.x, b.x) && cell.y >= Mathf.Min(a.y, b.y) && cell.y <= Mathf.Max(a.y, b.y);
+                if (between && (a.x == b.x || a.y == b.y))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool Inside(Vector3 point, Vector3 centre, Vector2 half) =>
@@ -359,6 +390,19 @@ namespace Game.Levels
                 }
             }
 
+            foreach (Vector2Int cell in level.ClearedCells)
+            {
+                if (!grid.Contains(cell) || level.Road.IsRoad(cell) || level.Terrain.IsLiquid(cell))
+                {
+                    errors.Add($"Cleared cell {cell} is outside the grid, on the road or in a liquid.");
+                }
+
+                if (!seen.Add(cell))
+                {
+                    errors.Add($"Cleared cell {cell} is listed twice, or is a blocked cell too.");
+                }
+            }
+
             if (level.GridSize.x * level.GridSize.y - level.Road.Cells.Count - seen.Count <= 0)
             {
                 errors.Add("Level has no buildable cells.");
@@ -488,6 +532,42 @@ namespace Game.Levels
             }
         }
 
+        /// <summary>
+        /// What a level may be generated with but a round must know of (S5 review, ruling 7): an event of a kind the
+        /// schedule gives no behaviour yet does nothing on its wave (<see cref="LevelEventSchedule.HasBehaviour"/>).
+        /// No error, so the level specs can name the kind before its mechanics land; the generator logs these and
+        /// the tests hold the list to the kinds known to be pending.
+        /// </summary>
+        public static void Warnings(LevelDefinition level, List<string> warnings)
+        {
+            var pending = new List<LevelEventKind>();
+            LevelEventSchedule.Pending(level.Events, pending);
+            foreach (LevelEventKind kind in pending)
+            {
+                warnings.Add($"{level.name}: a {kind} event is written on the level, but the kind has no behaviour yet: nothing happens on its wave.");
+            }
+        }
+
+        // S5: roads that open or close during the level, against its gates and the waves of every difficulty it stores.
+        private static void CheckRoutes(LevelDefinition level, List<string> errors)
+        {
+            if (level.Routes.Length == 0)
+            {
+                return;
+            }
+
+            var difficulties = new List<DifficultyProfile>();
+            foreach (DifficultyWaves set in level.DifficultyWaves)
+            {
+                if (set.Difficulty != null)
+                {
+                    difficulties.Add(set.Difficulty);
+                }
+            }
+
+            RouteChecks.Check(level, difficulties, errors);
+        }
+
         private static void CheckWaves(LevelDefinition level, List<string> errors)
         {
             if (level.DifficultyWaves.Length == 0)
@@ -580,9 +660,15 @@ namespace Game.Levels
         // one of those, and a small group of walkers with a choice of nests must have one.
         private static void CheckNestGroup(LevelDefinition level, string wave, SpawnGroup group, DifficultyProfile difficulty, List<string> errors)
         {
+            // S5 round A: a walker without an element may come out of the nest the level names for it, and of no other.
             if (group.Enemy.Element == Element.None)
             {
-                errors.Add($"Wave '{wave}' sends {group.Enemy.name} out of a nest, but it has no element.");
+                bool named = group.Nest > 0 && group.Nest <= level.Nests.Length && NestAssignment.MaySend(level.Nests[group.Nest - 1].Element, group.Enemy);
+                if (!named)
+                {
+                    errors.Add($"Wave '{wave}' sends {group.Enemy.name} out of a nest, but it has no element and the wave names no nest for it.");
+                }
+
                 return;
             }
 

@@ -9,7 +9,7 @@ namespace Game.Towers
     /// Finds a target in range and fires projectiles, can be damaged, repaired, upgraded and sold.
     /// Has no knowledge of how it looks.
     /// </summary>
-    public sealed class Tower : MonoBehaviour, IStructure, ICrewRaisable, IRepairFocus, IGuardable, ISupportSource, IBridgeable
+    public sealed class Tower : MonoBehaviour, IStructure, ICrewRaisable, IRepairFocus, IGuardable, IMendable, ISupportSource, IBridgeable, IChargeable
     {
         private const float MuzzleHeight = 1f;
         private const float MuzzleForward = 0.55f;
@@ -19,6 +19,9 @@ namespace Game.Towers
         private const float HealthKeptAfterToss = 1f;
 
         private TowerDefinition _definition;
+
+        // Read once from the definition: a tower that lays a film aims at the creature that wears none yet.
+        private bool _laysCondition;
         private TargetRegistry _registry;
         private StructureRegistry _structures;
         private ProjectilePool _projectiles;
@@ -163,11 +166,54 @@ namespace Game.Towers
         private float _raised;
         private float _upsetRemaining;
         private float _frozenRemaining;
+        private float _jamRemaining;
+        private float _overchargeRate = 1f;
+        private float _overchargeRemaining;
         private float _overgrowthRate = 1f;
         private bool _drained;
 
         // The top of a gate's beam, where a walker following a boss over it climbs (ClimbLayer.GateHeight in the bosses).
         private const float BridgedHeight = 1.15f;
+
+        /// <summary>What its damage is made of (<see cref="IChargeable"/>).</summary>
+        public DamageType DamageType => _definition.DamageType;
+
+        /// <summary>True while a burst of charge keeps it silent (a lightning strike beside it): it stands, whole, and fires nothing.</summary>
+        public bool IsJammed => _jamRemaining > 0f && !IsWrecked;
+
+        /// <summary>True while a burst of charge it feeds on makes it fire faster.</summary>
+        public bool IsOvercharged => _overchargeRemaining > 0f && !IsWrecked;
+
+        /// <summary>Raised with the tower and the seconds it falls silent for.</summary>
+        public event Action<Tower, float> Jammed;
+
+        /// <summary>Raised with the tower and the seconds it stays overcharged.</summary>
+        public event Action<Tower, float> Overcharged;
+
+        public void Jam(float seconds)
+        {
+            if (IsWrecked || seconds <= 0f)
+            {
+                return;
+            }
+
+            _jamRemaining = Mathf.Max(_jamRemaining, seconds);
+            _beamTarget = null;
+            _beamLive = false;
+            Jammed?.Invoke(this, seconds);
+        }
+
+        public void Overcharge(float rate, float seconds)
+        {
+            if (IsWrecked || seconds <= 0f || rate <= 1f)
+            {
+                return;
+            }
+
+            _overchargeRate = IsOvercharged ? Mathf.Max(_overchargeRate, rate) : rate;
+            _overchargeRemaining = Mathf.Max(_overchargeRemaining, seconds);
+            Overcharged?.Invoke(this, seconds);
+        }
 
         /// <summary>True while the tower lies tilted after a boss threw it: it fires nothing until it has righted itself.</summary>
         public bool IsUpset => _upsetRemaining > 0f;
@@ -332,6 +378,7 @@ namespace Game.Towers
         public void Initialize(TowerDefinition definition, TargetRegistry registry, ProjectilePool projectiles, PlayerModifiers modifiers)
         {
             _definition = definition;
+            _laysCondition = definition.LaysCondition;
             _registry = registry;
             _projectiles = projectiles;
             _modifiers = modifiers;
@@ -384,6 +431,18 @@ namespace Game.Towers
             {
                 Thaw();
                 ClearOvergrowth();
+                Health.Heal(Health.Max * fraction);
+            }
+        }
+
+        // The hero's Field Repair on the guns around him (IMendable): health only. It leaves ice and vines where they
+        // are, which stay the guarded gate's repair (Restore above), a blast or their own clock to end.
+        public bool CanMend => !IsWrecked && Health.Current < Health.Max;
+
+        public void Mend(float fraction)
+        {
+            if (!IsWrecked)
+            {
                 Health.Heal(Health.Max * fraction);
             }
         }
@@ -487,6 +546,19 @@ namespace Game.Towers
                 return;
             }
 
+            if (_overchargeRemaining > 0f)
+            {
+                _overchargeRemaining -= Time.deltaTime;
+            }
+
+            if (_jamRemaining > 0f)
+            {
+                _jamRemaining -= Time.deltaTime;
+                _beamTarget = null;
+                _beamLive = false;
+                return;
+            }
+
             if (_frozenRemaining > 0f)
             {
                 _frozenRemaining -= Time.deltaTime;
@@ -550,7 +622,7 @@ namespace Game.Towers
                     }
                 }
 
-                float interval = level.FireInterval / (_modifiers.TowerFireRateMultiplier * (1f + _supportRate) * Mathf.Max(0.05f, Power) * _overgrowthRate);
+                float interval = level.FireInterval / (_modifiers.TowerFireRateMultiplier * (1f + _supportRate) * Mathf.Max(0.05f, Power) * _overgrowthRate * (_overchargeRemaining > 0f ? _overchargeRate : 1f));
                 if (!_definition.IsBeam)
                 {
                     // The swing to a new creature is owed like a reload, so a long frame pays it in full and shoots on.
@@ -591,7 +663,10 @@ namespace Game.Towers
         }
 
         // The creature furthest along in reach; a beam passes over the ones its pulses of this frame are about to kill.
-        private ITargetable FindTarget() => _registry.FindBest(transform.position, Range, _definition.Targets, _beamDoomed, _beamDoomedCount);
+        // A tower that lays a film (the Acid Sprayer) first looks for the creature nearest its goal that wears none yet.
+        private ITargetable FindTarget() => _laysCondition
+            ? _registry.FindBestUnconditioned(transform.position, Range, _definition.Targets)
+            : _registry.FindBest(transform.position, Range, _definition.Targets, _beamDoomed, _beamDoomedCount);
 
         // A beam holds its creature until it dies or walks out of reach, then it is free for the next one. A kill by its own
         // pulse is settled when the pulse is fired (Update, BeamBudget): it wastes nothing on a body that is already dead,
@@ -626,7 +701,7 @@ namespace Game.Towers
             // A chilling tower grows its slow with its stars instead of its damage.
             float slowFactor = level.SlowFactor > 0f ? level.SlowFactor : _definition.SlowFactor;
             float slowSeconds = level.SlowSeconds > 0f ? level.SlowSeconds : _definition.SlowSeconds;
-            _projectiles.Fire(muzzle, target, damage, _definition.ProjectileSpeed, _definition.SplashRadius, _definition.Targets, slowFactor, slowSeconds, _definition.ProjectileStyle, _definition.Color, _definition.FuseRadius, this, _definition.RetargetRadius, _definition.Homing, _definition.SplashTargetsAt(LevelIndex), _definition.Profile);
+            _projectiles.Fire(muzzle, target, damage, _definition.ProjectileSpeed, _definition.SplashRadius, _definition.Targets, slowFactor, slowSeconds, _definition.ProjectileStyle, _definition.Color, _definition.FuseRadius, this, _definition.RetargetRadius, _definition.Homing, _definition.SplashTargetsAt(LevelIndex), _definition.Profile, _definition.ConditionAt(LevelIndex).Stronger(_modifiers.TowerDamageMultiplier, _definition.FilmUpgradeShare));
             Fired?.Invoke(target.Position);
         }
 

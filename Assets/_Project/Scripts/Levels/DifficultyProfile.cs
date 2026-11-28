@@ -30,6 +30,30 @@ namespace Game.Levels
         [Tooltip("Round 88d: a level whose waves on this difficulty hold an air raid starts with extra money worth this many of the sky gun the level sells (StartMoneyRule). Zero: no extra (Easy and Medium, where the first-flyer rule already waits for the bounties).")]
         [FormerlySerializedAs("_firstRaidPurseGuns")]
         [SerializeField] [Range(0f, 4f)] private float _raidStartGuns;
+        [Tooltip("Round 88p: the health of a plated creature that is no boss (body and armour) on this difficulty, on top of the health multiplier. Written by the generator from BalanceRules.PlatedHealth.")]
+        [SerializeField] [Range(0.5f, 2f)] private float _platedHealth = 1f;
+
+        [Header("Drone energy (round 88t)")]
+        [Tooltip("Drone energy in store when the level starts. Nought: no drone is free at the start. Written by the generator from BalanceRules.DroneEnergyStart.")]
+        [SerializeField] [Min(0)] private int _droneEnergyStart;
+        [Tooltip("Drone energy gained per second of play, from the first wave on. Drones cost energy only, never money. Written by the generator from BalanceRules.DroneEnergyPerSecond and the difficulty's DroneEnergyFactor.")]
+        [SerializeField] [Min(0f)] private float _droneEnergyPerSecond;
+        [Tooltip("Drone energy gained when a wave has come out in full. Written by the generator from BalanceRules.DroneEnergyPerWave and the difficulty's DroneEnergyFactor.")]
+        [SerializeField] [Min(0)] private int _droneEnergyPerWave;
+        [Tooltip("The most drone energy the base stores. Written by the generator from BalanceRules.DroneEnergyCap.")]
+        [SerializeField] [Min(0)] private int _droneEnergyCap;
+
+        /// <summary>Round 88t: the drone energy a level starts with on this difficulty.</summary>
+        public int DroneEnergyStart => _droneEnergyStart;
+
+        /// <summary>Round 88t: drone energy gained per second of play.</summary>
+        public float DroneEnergyPerSecond => _droneEnergyPerSecond;
+
+        /// <summary>Round 88t: drone energy gained per wave that has come out in full.</summary>
+        public int DroneEnergyPerWave => _droneEnergyPerWave;
+
+        /// <summary>Round 88t: the most drone energy the base stores.</summary>
+        public int DroneEnergyCap => _droneEnergyCap;
 
         public string DisplayName => Loc.Get(_displayName);
 
@@ -90,6 +114,15 @@ namespace Game.Levels
         /// </summary>
         public float EscortWorth => _escortWorth;
 
+        /// <summary>
+        /// The health of a plated creature that is no boss, body and armour alike, over <see cref="HealthMultiplier"/>
+        /// (round 88p). A level boss's brood keeps the health its rule gives it.
+        /// </summary>
+        public float PlatedHealth => _platedHealth;
+
+        /// <summary>That factor for one kind: one for a boss and for a creature without plates.</summary>
+        public float PlatedHealthFor(Game.Enemies.EnemyDefinition enemy) => enemy != null && !enemy.IsBoss && enemy.HasArmor ? _platedHealth : 1f;
+
         // Past this a single bite reads as a different game: the siege model and the grace windows were measured well inside it.
         private const float MaxStructureDamage = 2f;
 
@@ -98,6 +131,16 @@ namespace Game.Levels
             if (_structureDamageFactor <= 0f || _structureDamageFactor > 1f)
             {
                 Debug.LogWarning($"DifficultyProfile '{name}': structure damage factor {_structureDamageFactor} must be above 0 and at most 1 (it only softens; harder bites belong in the multiplier, which the wave solver reads).", this);
+            }
+
+            if (_droneEnergyCap <= 0 || (_droneEnergyPerSecond <= 0f && _droneEnergyPerWave <= 0))
+            {
+                Debug.LogWarning($"DifficultyProfile '{name}': drone energy never builds (cap {_droneEnergyCap}, {_droneEnergyPerSecond} a second, {_droneEnergyPerWave} a wave), so no drone can ever be bought.", this);
+            }
+
+            if (_droneEnergyStart > _droneEnergyCap)
+            {
+                Debug.LogWarning($"DifficultyProfile '{name}': drone energy starts at {_droneEnergyStart}, above its cap of {_droneEnergyCap}.", this);
             }
 
             if (StructureDamageMultiplier > MaxStructureDamage)

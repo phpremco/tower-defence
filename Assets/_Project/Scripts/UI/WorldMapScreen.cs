@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Game.Core;
 using Game.Levels;
 using Game.PathObjects;
@@ -296,7 +296,7 @@ namespace Game.UI
                 Vector3 from = _catalog.Nodes[i - 1].Direction;
                 Vector3 to = _catalog.Nodes[i].Direction;
                 bool travelled = CampaignRules.IsCompleted(_catalog, i, Progress);
-                bool open = CampaignRules.IsOpen(_catalog, i, Progress);
+                bool open = IsNodeOpen(i);
                 Color colour = travelled ? RouteDone : open ? RouteOpen : RouteLocked;
                 int count = Mathf.Max(2, Mathf.RoundToInt(PlanetCoordinates.AngleBetween(from, to) / RouteSpacingDegrees));
                 for (int k = 1; k < count; k++)
@@ -371,7 +371,7 @@ namespace Game.UI
         private Marker CreateMarker(RectTransform view, int index)
         {
             MapNode node = _catalog.Nodes[index];
-            bool open = CampaignRules.IsOpen(_catalog, index, Progress);
+            bool open = IsNodeOpen(index);
             Color colour = open ? LevelColour(node.Level) : LockedPlate;
 
             RectTransform holder = CreateRect("Marker", view, new Vector2(MarkerSize, MarkerSize));
@@ -816,6 +816,11 @@ namespace Game.UI
         }
 
         // The planet turns with the left stick, which is no rebindable action: its glyph is drawn from the control itself.
+        // The developer switch opens every built level so new ones can be tested; the save itself is never touched.
+        private bool IsNodeOpen(int index) =>
+            CampaignRules.IsOpen(_catalog, index, Progress)
+            || (_catalog.Nodes[index].Level != null && Services.TryGet(out PlaytestSettings playtest) && playtest.OpenAllLevels);
+
         private static Sprite StickGlyph()
         {
             PadLayout layout = Services.TryGet(out IInputBindings bindings) ? bindings.ActivePadLayout : PadLayout.Xbox;

@@ -28,6 +28,12 @@ MonoBehaviour:
   _attackRange: 0.5
   _attackInterval: 1
   _gateStrikes: 0
+  _gunStrikes: 0
+  _gunDamage: 0
+  _gunStrikeInterval: 0
+  _strikeWindUp: 0
+  _baseSiegeInterval: 0
+  _strikeRest: 0
   _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
   _turnRate: 60
   _bankDegrees: 28
@@ -48,6 +54,9 @@ MonoBehaviour:
   _color: {r: 0.5, g: 0.15, b: 0.05, a: 1}
   _eyeColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   _accentColor: {r: 1, g: 0.5, b: 0.1, a: 1}
+  _strikeColor: {r: 1, g: 0.55, b: 0.12, a: 1}
+  _strikeStyle: 0
+  _strikeTheme: 0
   _bloodColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   _scale: 1
   _bodyHalfWidth: 0

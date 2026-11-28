@@ -1,0 +1,106 @@
+{
+ "round": "S5",
+ "script": "Tools/Blender/build_ui_s5.py",
+ "texture": "UI_Icons_S5.png",
+ "texture_2x": "UI_Icons_S5@2x.png",
+ "size": [
+  512,
+  128
+ ],
+ "cell": 128,
+ "format": "as UI_Icons.json: white glyphs with a soft dark rim, tint with Image.color",
+ "sprites": {
+  "Regrow": {
+   "index": 0,
+   "x": 0,
+   "y": 0,
+   "w": 128,
+   "h": 128,
+   "unity_rect": [
+    0,
+    0,
+    128,
+    128
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "use": "wave preview chip and Codex: this species regrows"
+  },
+  "Conditioned": {
+   "index": 1,
+   "x": 128,
+   "y": 0,
+   "w": 128,
+   "h": 128,
+   "unity_rect": [
+    128,
+    0,
+    128,
+    128
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "use": "health bar and Codex: healing blocked by the reagent film"
+  },
+  "Film": {
+   "index": 2,
+   "x": 256,
+   "y": 0,
+   "w": 128,
+   "h": 128,
+   "unity_rect": [
+    256,
+    0,
+    128,
+    128
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "use": "Acid Sprayer role line / Codex: lays a film that keeps eating"
+  },
+  "WeakPoint": {
+   "index": 3,
+   "x": 384,
+   "y": 0,
+   "w": 128,
+   "h": 128,
+   "unity_rect": [
+    384,
+    0,
+    128,
+    128
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "use": "BossCueView / Codex: the boss is exposed"
+  }
+ },
+ "strips": {
+  "UI_RegrowChevrons.png": {
+   "size": [
+    128,
+    32
+   ],
+   "tile_u_px": 32,
+   "wrap": "repeat in U (and in V for the chevrons)",
+   "tint": "white; tint gold-green (0.75, 1, 0.35), scroll V upward ~1.5 tiles/s"
+  },
+  "UI_ConditionFilm.png": {
+   "size": [
+    128,
+    32
+   ],
+   "tile_u_px": 32,
+   "wrap": "repeat in U (and in V for the chevrons)",
+   "tint": "white; tint pale reagent (1, 0.95, 0.7) at 0.6 alpha"
+  }
+ }
+}

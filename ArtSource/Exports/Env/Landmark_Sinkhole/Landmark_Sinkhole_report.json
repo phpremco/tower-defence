@@ -1,0 +1,42 @@
+{
+  "asset": "Landmark_Sinkhole",
+  "game_tris": 2600,
+  "source_tris": 498844,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 150,
+    "folded_fallback_faces": 8,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.738,
+    "world_per_uv": 10.111176090419287
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 84.3,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 144.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.648,
+    5.605,
+    2.3
+  ],
+  "level": "C1_14",
+  "role": "landmark: sinkhole with burrows",
+  "emission": "violet (0.65, 0.42, 1.0) in the throat, on the fang veins and the tendril tips, strength 2-3; a violet point light 0.4 above the floor sells the depth",
+  "placement": "one piece, scale 1 (0.9 to 1.2 is fine), any yaw; its front is -y in Blender (Unity +z towards the camera reads best); keep decor and build cells 3 units clear of the pivot",
+  "replaces": "the enlarged decor mesh of LandmarkSpec (Count and Scale no longer apply)",
+  "script": "build_s5_landmarks.py"
+}

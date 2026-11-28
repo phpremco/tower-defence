@@ -4,7 +4,7 @@
   "body_tris": 17209,
   "crystal_tris": 6884,
   "source_tris": 864444,
-  "bones": 47,
+  "bones": 48,
   "texture_size": 1024,
   "low_texture_size": 512,
   "materials": {
@@ -76,7 +76,9 @@
     "Surface_Throw": 96,
     "Gate_Mount": 168,
     "Gate_Straddle_Loop": 96,
-    "Gate_Dismount": 150
+    "Gate_Dismount": 150,
+    "Exposed": 88,
+    "Exposed_Loop": 66
   },
   "size_m": [
     2.785,
@@ -106,12 +108,13 @@
     "Debris_L2",
     "Debris_R2",
     "Debris_L3",
-    "Debris_R3"
+    "Debris_R3",
+    "WeakPoint"
   ],
   "lod1": {
     "fbx": "Gravemaw_LOD1.fbx",
     "tris": 9542,
-    "bones": 39
+    "bones": 40
   },
   "round28": {
     "clips": {
@@ -1275,5 +1278,78 @@
     ],
     "unity": "extra parts (BlenderArtEntry.ExtraParts): 'Eyes' -> Gravemaw_Eyes / Gravemaw_Eyes_LOD1, maps Gravemaw_Eyes_*.png (+ Low/), 'Claws' -> Gravemaw_Claws / Gravemaw_Claws_LOD1, maps Gravemaw_Claws_*.png (+ Low/)",
     "note": "round 45: detail parts (eyes, teeth, claws); bones, clips and events unchanged"
+  },
+  "weak_point": {
+    "object": "Gravemaw_WeakPoint",
+    "material": "Gravemaw_WeakPoint_Mat",
+    "maps": "Gravemaw_WeakPoint_*.png (512, Low 256)",
+    "tris": 644,
+    "lod1_object": "Gravemaw_WeakPoint_LOD1",
+    "lod1_tris": 260,
+    "source_tris": 165744,
+    "uv": {
+      "islands": 23,
+      "closed_islands_cut": 0,
+      "folded_fallback_faces": 0,
+      "mirrored_faces": 321,
+      "uv_coverage": 0.694,
+      "world_per_uv": 1.2427184514021568
+    },
+    "detail": {
+      "membrane": {
+        "map": "Detail_Membrane_Normal.png",
+        "tiling": 12.9,
+        "mask": "B"
+      },
+      "chitin": {
+        "map": "Detail_Chitin_Normal.png",
+        "tiling": 17.3,
+        "mask": "A"
+      }
+    },
+    "bone": "WeakPoint",
+    "bone_parent": "Seg_1",
+    "surface_top": 1.087,
+    "centre_blender": [
+      0.0,
+      -1.2,
+      1.087
+    ],
+    "radius_m": 0.462,
+    "emission_colour_srgb": [
+      1.0,
+      0.62,
+      0.12
+    ],
+    "hidden_scale": 0.001,
+    "clips": {
+      "Exposed": {
+        "frames": 88,
+        "loop": false,
+        "open": [
+          0,
+          10
+        ],
+        "hold": [
+          10,
+          76
+        ],
+        "close": [
+          76,
+          88
+        ],
+        "gland_fully_out_frame": 9,
+        "gland_gone_frame": 84,
+        "heave_frames": 22,
+        "note": "2.93 s at 30 fps; the 2.5 s window is frames 9-84 (the gland is out); starts and ends on the rest pose (Idle frame 0 without the breath)"
+      },
+      "Exposed_Loop": {
+        "frames": 66,
+        "loop": true,
+        "note": "the held part alone (three heaves); for an extended window play Exposed to frame 76, loop this, then Exposed 76-88, or simply hold Exposed_Loop"
+      }
+    },
+    "every_other_clip": "keys WeakPoint scale 0.001 (constant)",
+    "staged": "ArtSource/Exports/_staging/Gravemaw_S5 (copy over Exports/Gravemaw for the import)"
   }
 }

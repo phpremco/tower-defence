@@ -26,17 +26,31 @@ namespace Game.Levels
         private const float BossWaveQuake = 0.5f;
         private const float BossGroundEntrance = 0.9f;
         private const float BossEntrance = 0.4f;
+        // S5: the rumble before a level's quake kicks at this share of the jolt, this often, until the jolt comes.
+        private const float QuakeRumbleShare = 0.3f;
+        private const float QuakeRumbleInterval = 0.45f;
 
         private FixedCameraRig _rig;
         private LevelContext _context;
         private float _lastBaseHealth;
         private float _nextBaseShake;
         private float _nextBlastShake;
+        private LevelEventSchedule _events;
+        private float _rumble;
+        private float _rumbleLeft;
+        private float _nextRumble;
 
         public void Initialize(FixedCameraRig rig, LevelContext context)
         {
             _rig = rig;
             _context = context;
+            _events = context.Events;
+            if (_events != null)
+            {
+                _events.Marked += OnEventMarked;
+                _events.Landed += OnEventLanded;
+            }
+
             _lastBaseHealth = context.BaseHealth.Current;
             context.Projectiles.Exploded += OnExploded;
             context.Projectiles.Burst += OnBurst;
@@ -65,6 +79,49 @@ namespace Game.Levels
 
         private void OnBossWave() => Kick(BossWaveQuake);
 
+        // A quake of the level's own (LevelEventKind.Quake): small kicks for the seconds of its rumble, then the jolt.
+        private void OnEventMarked(LevelEvent levelEvent, Vector2Int cell, float seconds)
+        {
+            if (levelEvent.Kind == LevelEventKind.Quake)
+            {
+                _rumble = levelEvent.Strength * QuakeRumbleShare;
+                _rumbleLeft = seconds;
+                _nextRumble = 0f;
+            }
+        }
+
+        private void OnEventLanded(LevelEvent levelEvent, Vector2Int cell)
+        {
+            if (levelEvent.Kind == LevelEventKind.Quake)
+            {
+                _rumbleLeft = 0f;
+                Kick(levelEvent.Strength);
+            }
+        }
+
+        private void Update()
+        {
+            if (_rumbleLeft <= 0f)
+            {
+                return;
+            }
+
+            // The schedule drops a quake when the level ends; so does its rumble (no kick over the result screen).
+            if (_context.Outcome != LevelOutcome.Running)
+            {
+                _rumbleLeft = 0f;
+                return;
+            }
+
+            _rumbleLeft -= Time.deltaTime;
+            _nextRumble -= Time.deltaTime;
+            if (_nextRumble <= 0f)
+            {
+                _nextRumble = QuakeRumbleInterval;
+                Kick(_rumble);
+            }
+        }
+
         // A boss breaking out of the ground shakes harder than one stepping through the gate.
         private void OnEnemySpawned(Enemy enemy)
         {
@@ -90,6 +147,12 @@ namespace Game.Levels
             if (_context == null)
             {
                 return;
+            }
+
+            if (_events != null)
+            {
+                _events.Marked -= OnEventMarked;
+                _events.Landed -= OnEventLanded;
             }
 
             _context.Projectiles.Exploded -= OnExploded;

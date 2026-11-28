@@ -47,6 +47,8 @@ Shader "Game/EnvironmentGround"
         _Blend ("Height blend, cliff slope start, full, detail strength", Vector) = (0.35, 0.28, 0.5, 0.5)
         _Paint ("Painting: influence, blur, occlusion, smoothness", Vector) = (0.6, 2.5, 0.6, 1)
         _PaintReference ("Painting's neutral colour", Color) = (0.2, 0.2, 0.25, 1)
+        _GroundTint ("Level's ground hue (S5)", Color) = (1, 1, 1, 1)
+        _RoadTint ("Level's road hue (S5)", Color) = (1, 1, 1, 1)
         _SparkleColour ("Sparkle colour", Color) = (1, 0.7, 0.95, 1)
         _DetailFade ("Detail fade (tiles per pixel: full, gone)", Vector) = (0.004, 0.02, 0, 0)
         _PlazaCount ("Plaza count", Float) = 0
@@ -71,6 +73,8 @@ Shader "Game/EnvironmentGround"
         float4 _Blend;
         float4 _Paint;
         half4 _PaintReference;
+        half4 _GroundTint;
+        half4 _RoadTint;
         half4 _SparkleColour;
         float4 _DetailFade;
         float _PlazaCount;
@@ -284,6 +288,9 @@ Shader "Game/EnvironmentGround"
                     Mix(result, height, alt, HeightWeight(splat.b, alt.mask.b, height, _Sharpness.z));
                 }
 
+                // S5: the level's own hue on the plain ground and its patches; element rock, cliffs, road and plazas keep theirs.
+                result.albedo *= _GroundTint.rgb;
+
                 // The element terrain (rift rock).
                 UNITY_BRANCH
                 if (splat.a > 0.01h)
@@ -321,6 +328,7 @@ Shader "Game/EnvironmentGround"
                 {
                     tile = _TileA.z;
                     Layer road = SampleLayer(TEXTURE2D_ARGS(_RoadAlbedo, TILE_SAMPLER), TEXTURE2D_ARGS(_RoadNormal, TILE_SAMPLER), TEXTURE2D_ARGS(_RoadMask, TILE_SAMPLER), xz / tile, gx / tile, gy / tile, true);
+                    road.albedo *= _RoadTint.rgb;
                     half weight = HeightWeight(splat.r, road.mask.b, height, _Sharpness.x);
                     Mix(result, height, road, weight);
                     natural -= weight * natural;

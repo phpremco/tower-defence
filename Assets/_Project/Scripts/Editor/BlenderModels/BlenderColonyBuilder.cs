@@ -116,6 +116,33 @@ namespace Game.Editor
             return art.Flag != null;
         }
 
+        /// <summary>
+        /// Syncs and builds only one path object model (S5 M2: the R.A.T. with its Park take) and points the path objects
+        /// of that look at it, leaving every other colony export alone. Returns how many wear it.
+        /// </summary>
+        public static int RebuildGadget(PathObjectLook look)
+        {
+            if (!BlenderColonyCatalog.PathObjects.TryGetValue(look, out string asset))
+            {
+                return 0;
+            }
+
+            BlenderSync.Sync(new[] { asset });
+            ModelArtDefinition art = BuildSingle(asset, SmallLodScreenHeight);
+            int assigned = 0;
+            foreach (PathObjectDefinition pathObject in Load<PathObjectDefinition>())
+            {
+                if (pathObject.Look == look)
+                {
+                    assigned += Assign(pathObject, "_art", art);
+                    EditorUtility.SetDirty(pathObject);
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            return assigned;
+        }
+
         /// <summary>Points every owner at its art (or at none when the export is missing); returns how many wear one.</summary>
         public static int Apply(Built built)
         {

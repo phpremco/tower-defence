@@ -1,0 +1,661 @@
+Round 88b economy lab: the stored waves as spawned and as paid. Data stamp 09eccb38.
+Columns per wave: creatures as spawned | walk-in health of the crowd (body + armour) | of the level boss | coins the crowd pays (after the income multiplier) | the boss pays |
+  money before the wave, every earlier wave killed in full: start + kills (no harvester) | the same + the mines as the model books them | the model's KillPurse (kills paid when the creature reaches the first gate, mines in) |
+  pressure index = health of the wave / money before it (no harvester) | health per coin the wave itself pays |
+  the ledger's window for the wave in seconds (spawn span without the idle part of breathers, plus the time in reach) | rate index = health per second of that window per 100 coins held: the fire a coin must deliver |
+  the paper ledger's pressure for its own expected player (health over the capacity of the defence its purse buys; under one the towers alone hold).
+Rewards: Threat.Reward = MoneyPerThreat 1.3 x threat^0.9, a boss x BossRewardFactor 1.5; the factor is ALREADY in the stored reward of a boss (the lab recomputes it below), and the reward is a fixed number of coins: it does not move with the boss's bar as spawned.
+Boss bounties (book): id | health | armour | stored reward | Threat.Reward now | the same boss without armour | with a fifth of the body as armour (round 86)
+  BroodMother | 900 | 450 | 126 | 126 | 81 | 99
+  CoreWisp | 600 | 300 | 87 | 87 | 56 | 69
+  StormMatriarch | 700 | 350 | 141 | 141 | 91 | 111
+  PackAlpha | 800 | 400 | 133 | 133 | 86 | 105
+
+C1_01 Easy: start 160 (x0.8), income x0.8, count x0.9, health x0.68, script budget 7 -> 95 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.56     12        50        0      10      0 |     160     160     160 |  0.31     5.2 |     16   1.92    0.12
+     2 Plain         0.62     16        74        0      13      0 |     170     170     166 |  0.43     5.8 |     19   2.27    0.15
+     3 Rush          0.74     23       128        0      18      0 |     182     182     179 |  0.70     7.0 |     22   3.23    0.22
+     4 Heavy         1.15     24       207        0      19      0 |     201     201     199 |  1.03    10.8 |     20   5.27    0.34
+     5 Plain         0.82     32       195        0      26      0 |     220     220     218 |  0.89     7.6 |     34   2.63    0.19
+     6 Rush          0.99     46       339        0      37      0 |     246     246     244 |  1.38     9.2 |     30   4.66    0.34
+     7 Plain         0.98     16       397        0      35      0 |     282     282     280 |  1.41    11.3 |     24   5.93    0.61
+     8 Heavy         1.68     28       590        0      34      0 |     318     318     305 |  1.86    17.5 |     27   6.98    0.94
+     9 Rush          1.31     94       918        0      75      0 |     351     351     350 |  2.61    12.2 |     46   5.74    0.49
+    10 Plain         1.30     48      1208        0      83      0 |     426     426     424 |  2.83    14.5 |     36   7.89    0.81
+    11 Heavy         1.65     51      2264        0     119      0 |     510     510     508 |  4.44    19.0 |     34  12.94    1.32
+    12 Plain+boss    0.86     46      1396     1085     137    101 |     629     629     627 |  3.95    10.4 |    232   1.70    1.87
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x12.36 (thirds x6.02); without boss waves x13.89 (thirds x5.71); ground waves without a boss x13.89 (thirds x5.71); without boss waves, mines in x13.89 (thirds x5.71); without boss waves, KillPurse x13.85 (thirds x5.66)
+    ground waves without a boss: rate index x5.82 (thirds x2.85); the ledger's pressure x11.23 (thirds x4.18)
+  money: start 160 + kills 706 = 866; in the last quarter of the waves 62 % of the kills, the LAST wave alone 34 % (nobody can spend it); bosses 14 %, of which bosses before the last wave 0 coins (0 %); start is 18 % of all the money; health per coin over the level 10.2
+
+C1_01 Medium: start 200 (x1), income x0.95, count x1, health x1, script budget 7 -> 95 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.75     12        98        0      11      0 |     200     200     200 |  0.49     8.6 |     16   3.13    0.22
+     2 Plain         0.82     16       144        0      15      0 |     211     211     207 |  0.68     9.5 |     18   3.73    0.23
+     3 Rush          0.99     24       261        0      23      0 |     227     227     223 |  1.15    11.4 |     21   5.46    0.35
+     4 Heavy         1.53     25       421        0      24      0 |     249     249     247 |  1.69    17.7 |     19   8.89    0.55
+     5 Plain         1.08     32       381        0      30      0 |     273     273     271 |  1.40    12.5 |     31   4.58    0.33
+     6 Rush          1.31     48       691        0      46      0 |     304     304     302 |  2.28    15.2 |     28   8.05    0.58
+     7 Plain         1.31     16       776        0      42      0 |     349     349     347 |  2.22    18.6 |     23   9.88    0.78
+     8 Heavy         2.23     30      1666        0      55      0 |     391     391     376 |  4.26    30.2 |     27  16.07    1.73
+     9 Rush          1.73     98      1868        0      93      0 |     446     446     444 |  4.19    20.1 |     40  10.38    0.87
+    10 Plain         1.73     39      2550        0     104      0 |     539     539     537 |  4.73    24.6 |     28  16.66    1.21
+    11 Heavy         2.19     68      6201        0     198      0 |     643     643     628 |  9.65    31.4 |     35  27.81    1.94
+    12 Plain+boss    1.15     46      2725     1550     162    120 |     840     840     795 |  5.09    15.2 |    227   2.24    2.45
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x13.32 (thirds x6.22); without boss waves x17.86 (thirds x6.41); ground waves without a boss x17.86 (thirds x6.41); without boss waves, mines in x17.86 (thirds x6.41); without boss waves, KillPurse x17.99 (thirds x6.41)
+    ground waves without a boss: rate index x8.00 (thirds x3.46); the ledger's pressure x10.35 (thirds x4.02)
+  money: start 200 + kills 922 = 1122; in the last quarter of the waves 63 % of the kills, the LAST wave alone 31 % (nobody can spend it); bosses 13 %, of which bosses before the last wave 0 coins (0 %); start is 18 % of all the money; health per coin over the level 17.2
+
+C1_01 Hard: start 200 (x1), income x1.1, count x1.3, health x1.15, script budget 7 -> 95 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.49     16        99        0      18      0 |     200     200     200 |  0.50     5.6 |     15   3.20    0.25
+     2 Plain         0.54     22       150        0      24      0 |     218     218     212 |  0.69     6.2 |     17   3.94    0.28
+     3 Rush          0.65     32       263        0      35      0 |     242     242     237 |  1.09     7.5 |     22   4.91    0.37
+     4 Heavy         1.01     35       446        0      39      0 |     277     277     274 |  1.61    11.6 |     20   7.92    0.55
+     5 Plain         0.71     44       396        0      48      0 |     316     316     313 |  1.26     8.2 |     33   3.79    0.28
+     6 Rush          0.86     65       707        0      72      0 |     364     364     362 |  1.94     9.9 |     30   6.41    0.46
+     7 Plain         0.86     24      1087        0      88      0 |     435     435     433 |  2.50    12.3 |     26   9.47    0.75
+     8 Heavy+boss    0.60     27       483     1259      59    139 |     523     523     506 |  3.33     8.8 |    220   1.51    2.33
+     9 Rush          0.91    132      1521        0     145      0 |     721     721     582 |  2.11    10.5 |     43   4.91    0.55
+    10 Plain         1.47     56      4218        0     200      0 |     867     867     864 |  4.87    21.1 |     28  17.45    1.45
+    11 Heavy         1.44     91      6140        0     300      0 |    1067    1067    1017 |  5.76    20.4 |     38  15.33    1.36
+    12 Plain+boss    0.75     63      2766     1689     253    139 |    1367    1367    1364 |  3.26    11.4 |    228   1.43    1.78
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x8.24 (thirds x4.24); without boss waves x10.84 (thirds x4.43); ground waves without a boss x10.84 (thirds x4.43); without boss waves, mines in x10.84 (thirds x4.43); without boss waves, KillPurse x11.75 (thirds x4.77)
+    ground waves without a boss: rate index x4.45 (thirds x2.33); the ledger's pressure x5.84 (thirds x2.94)
+  money: start 200 + kills 1559 = 1759; in the last quarter of the waves 57 % of the kills, the LAST wave alone 25 % (nobody can spend it); bosses 18 %, of which bosses before the last wave 139 coins (9 %); start is 11 % of all the money; health per coin over the level 12.1
+
+C1_01 Psycho: start 600 (x3), income x1.1, count x1.65, health x1.65, script budget 7 -> 95 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.63     20       228        0      22      0 |     600     600     600 |  0.38    10.4 |     15   2.51    0.17
+     2 Plain         0.69     27       339        0      30      0 |     622     622     615 |  0.54    11.4 |     17   3.27    0.22
+     3 Rush          0.84     40       606        0      44      0 |     652     652     646 |  0.93    13.8 |     22   4.14    0.30
+     4 Heavy         1.29     43      1010        0      47      0 |     696     696     693 |  1.45    21.4 |     21   6.97    0.50
+     5 Plain+boss    0.50     31       274     1547      33    139 |     743     743     740 |  2.45    10.6 |    219   1.12    1.69
+     6 Rush          0.88     81      1300        0      89      0 |     915     915     776 |  1.42    14.6 |     28   5.02    0.45
+     7 Plain         1.10     28      2082        0      92      0 |    1004    1004    1001 |  2.07    22.5 |     23   8.85    0.57
+     8 Heavy+boss    0.77     35      1529     2080      99    139 |    1096    1096    1079 |  3.29    15.2 |    216   1.52    1.84
+     9 Rush          1.17    165      3507        0     182      0 |    1334    1334    1195 |  2.63    19.3 |     42   6.25    0.63
+    10 Plain         1.89     69      9526        0     245      0 |    1515    1515    1512 |  6.29    38.8 |     25  25.11    1.19
+    11 Heavy         1.85    114     13997        0     372      0 |    1761    1761    1710 |  7.95    37.6 |     38  20.82    1.56
+    12 Plain+boss    0.97     77      6015     2791     299    139 |    2132    2132    2130 |  4.13    20.1 |    225   1.83    1.44
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x13.66 (thirds x6.64); without boss waves x20.08 (thirds x6.99); ground waves without a boss x20.08 (thirds x6.99); without boss waves, mines in x20.08 (thirds x6.99); without boss waves, KillPurse x21.04 (thirds x7.28)
+    ground waves without a boss: rate index x8.31 (thirds x3.78); the ledger's pressure x8.24 (thirds x3.84)
+  money: start 600 + kills 1970 = 2570; in the last quarter of the waves 54 % of the kills, the LAST wave alone 22 % (nobody can spend it); bosses 21 %, of which bosses before the last wave 277 coins (14 %); start is 23 % of all the money; health per coin over the level 18.2
+
+C1_02 Easy: start 176 (x0.8), income x0.8, count x0.9, health x0.68, script budget 8 -> 115 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.65     14        68        0      11      0 |     176     176     176 |  0.39     6.1 |     32   1.19    0.08
+     2 Rush          0.78     19       111        0      15      0 |     187     187     187 |  0.60     7.3 |     29   2.06    0.13
+     3 Plain         0.78     23       135        0      18      0 |     202     202     202 |  0.67     7.3 |     44   1.51    0.10
+     4 Heavy         1.34     28       280        0      22      0 |     221     221     220 |  1.27    12.5 |     33   3.86    0.28
+     5 Rush          1.04     41       319        0      33      0 |     243     243     243 |  1.31     9.7 |     36   3.62    0.26
+     6 Plain         1.04     28       400        0      37      0 |     276     276     276 |  1.45    10.9 |     37   3.96    0.48
+     7 Heavy         1.31     24       466        0      34      0 |     313     313     312 |  1.49    13.9 |     28   5.30    0.65
+     8 Rush          1.38     83       854        0      66      0 |     346     346     346 |  2.46    12.9 |     60   4.14    0.35
+     9 Plain         1.37     43      1144        0      76      0 |     413     413     412 |  2.77    15.0 |     42   6.55    0.64
+    10 Heavy         1.95     47      2788        0     124      0 |     489     489     488 |  5.70    22.5 |     36  15.73    1.77
+    11 Rush          1.82    109      1485        0      87      0 |     613     613     612 |  2.42    17.0 |     58   4.16    0.43
+    12 Plain+boss    1.00     49      1723     1259     147    101 |     700     700     699 |  4.26    12.0 |    213   2.00    1.70
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x10.02 (thirds x5.39); without boss waves x10.98 (thirds x5.08); ground waves without a boss x10.98 (thirds x5.08); without boss waves, mines in x10.98 (thirds x5.08); without boss waves, KillPurse x10.99 (thirds x5.08)
+    ground waves without a boss: rate index x6.89 (thirds x3.88); the ledger's pressure x12.95 (thirds x5.95)
+  money: start 176 + kills 772 = 948; in the last quarter of the waves 59 % of the kills, the LAST wave alone 32 % (nobody can spend it); bosses 13 %, of which bosses before the last wave 0 coins (0 %); start is 19 % of all the money; health per coin over the level 11.6
+
+C1_02 Medium: start 130 (x1), income x0.95, count x1, health x1, script budget 8 -> 115 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.86     14       133        0      13      0 |     130     130     130 |  1.02    10.0 |     30   3.41    0.20
+     2 Rush          1.04     21       241        0      20      0 |     143     143     143 |  1.68    12.1 |     28   6.00    0.33
+     3 Plain         1.04     23       263        0      22      0 |     163     163     163 |  1.61    12.0 |     40   4.03    0.22
+     4 Heavy         1.77     29       566        0      28      0 |     185     185     185 |  3.06    20.5 |     31   9.86    0.60
+     5 Rush          1.38     44       668        0      42      0 |     213     213     212 |  3.14    16.0 |     35   9.08    0.57
+     6 Plain         1.38     28       781        0      44      0 |     254     254     254 |  3.07    17.9 |     34   9.17    0.81
+     7 Heavy         1.74     26      1312        0      55      0 |     298     298     298 |  4.40    23.8 |     28  15.71    1.07
+     8 Rush          1.83     89      1790        0      85      0 |     353     353     353 |  5.07    21.2 |     57   8.95    0.71
+     9 Plain         1.82     46      2676        0     106      0 |     438     438     437 |  6.11    25.1 |     38  15.91    1.65
+    10 Heavy         2.59     33      4920        0     130      0 |     544     544     544 |  9.04    37.8 |     30  29.67    2.15
+    11 Rush          2.42    116      3088        0     110      0 |     674     674     674 |  4.58    28.0 |     53   8.59    0.85
+    12 Plain+boss    1.33     49      3368     1798     175    120 |     785     785     784 |  6.58    17.5 |    209   3.15    2.52
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x6.06 (thirds x3.75); without boss waves x7.08 (thirds x3.71); ground waves without a boss x7.08 (thirds x3.71); without boss waves, mines in x7.08 (thirds x3.71); without boss waves, KillPurse x7.08 (thirds x3.71)
+    ground waves without a boss: rate index x4.71 (thirds x2.99); the ledger's pressure x8.76 (thirds x4.71)
+  money: start 130 + kills 949 = 1079; in the last quarter of the waves 56 % of the kills, the LAST wave alone 31 % (nobody can spend it); bosses 13 %, of which bosses before the last wave 0 coins (0 %); start is 12 % of all the money; health per coin over the level 20.0
+
+C1_02 Hard: start 130 (x1), income x1.1, count x1.3, health x1.15, script budget 8 -> 115 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.57     20       143        0      22      0 |     130     130     130 |  1.10     6.5 |     33   3.31    0.19
+     2 Rush          0.69     28       243        0      31      0 |     152     152     152 |  1.60     7.9 |     30   5.36    0.30
+     3 Plain         0.68     16       138        0      18      0 |     183     183     182 |  0.76     7.9 |     30   2.53    0.16
+     4 Heavy         1.17     23       339        0      25      0 |     200     200     200 |  1.69    13.4 |     33   5.14    0.32
+     5 Rush          0.91     59       677        0      65      0 |     226     226     225 |  3.00    10.4 |     37   8.13    0.51
+     6 Plain         0.91     30       831        0      68      0 |     291     291     290 |  2.86    12.2 |     28  10.25    0.91
+     7 Heavy         1.54     15      1495        0      67      0 |     359     359     325 |  4.17    22.3 |     25  16.73    1.13
+     8 Rush          1.20    119      1808        0     131      0 |     426     426     425 |  4.25    13.8 |     60   7.02    0.53
+     9 Plain+boss    0.66     35      1430     1586     150     96 |     557     557     556 |  5.42    12.3 |    126   4.29    2.62
+    10 Heavy         1.21     30      5186        0     284      0 |     802     802     706 |  6.47    18.3 |     26  24.96    1.38
+    11 Rush          1.59    155      3120        0     171      0 |    1086    1086    1019 |  2.87    18.3 |     55   5.21    0.56
+    12 Plain+boss    0.87     51      4220     1960     326    139 |    1256    1256    1256 |  4.92    13.3 |    203   2.42    1.67
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x5.43 (thirds x3.85); without boss waves x5.81 (thirds x3.52); ground waves without a boss x5.81 (thirds x3.52); without boss waves, mines in x5.81 (thirds x3.52); without boss waves, KillPurse x6.49 (thirds x3.86)
+    ground waves without a boss: rate index x4.09 (thirds x2.92); the ledger's pressure x6.27 (thirds x3.80)
+  money: start 130 + kills 1591 = 1721; in the last quarter of the waves 58 % of the kills, the LAST wave alone 29 % (nobody can spend it); bosses 15 %, of which bosses before the last wave 96 coins (6 %); start is 8 % of all the money; health per coin over the level 13.5
+
+C1_02 Psycho: start 730 (x3), income x1.1, count x1.65, health x1.65, script budget 8 -> 115 over 12 waves; mines 3 x 140, harvester not offered: the ore pays nothing
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.73     24       318        0      26      0 |     730     730     730 |  0.44    12.0 |     33   1.30    0.09
+     2 Rush          0.88     35       559        0      39      0 |     756     756     756 |  0.74    14.5 |     30   2.44    0.17
+     3 Plain         0.88     20       319        0      22      0 |     795     795     794 |  0.40    14.5 |     31   1.31    0.09
+     4 Heavy         1.50     29       788        0      32      0 |     817     817     816 |  0.97    24.7 |     33   2.90    0.20
+     5 Rush+boss     0.64     47       535     1795      51    139 |     849     849     848 |  2.74    12.3 |    205   1.34    1.33
+     6 Plain         0.93     37      1344        0      76      0 |    1038    1038     899 |  1.29    17.7 |     27   4.76    0.47
+     7 Heavy         1.98     19      4269        0     102      0 |    1114    1114    1080 |  3.83    41.7 |     22  17.25    0.70
+     8 Rush          1.54    150      4203        0     165      0 |    1216    1216    1216 |  3.46    25.5 |     59   5.85    0.47
+     9 Plain+boss    0.85     44      3360     2619     190     96 |    1381    1381    1381 |  4.33    20.9 |    126   3.44    1.71
+    10 Heavy         1.56     36     11347        0     337      0 |    1667    1667    1571 |  6.81    33.7 |     25  26.98    1.00
+    11 Rush          2.04    196      7269        0     216      0 |    2004    2004    1921 |  3.63    33.7 |     55   6.63    0.59
+    12 Plain+boss    1.12     61      9145     3237     383    139 |    2219    2219    2219 |  5.58    23.7 |    202   2.76    1.15
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x15.63 (thirds x8.32); without boss waves x19.75 (thirds x8.36); ground waves without a boss x19.75 (thirds x8.36); without boss waves, mines in x19.75 (thirds x8.36); without boss waves, KillPurse x20.95 (thirds x8.79)
+    ground waves without a boss: rate index x14.60 (thirds x7.17); the ledger's pressure x12.31 (thirds x5.97)
+  money: start 730 + kills 2011 = 2741; in the last quarter of the waves 53 % of the kills, the LAST wave alone 26 % (nobody can spend it); bosses 19 %, of which bosses before the last wave 234 coins (12 %); start is 27 % of all the money; health per coin over the level 18.6
+
+C1_03 Easy: start 192 (x0.8), income x0.8, count x0.9, health x0.68, script budget 9 -> 150 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.56     16        67        0      13      0 |     192     192     192 |  0.35     5.2 |     23   1.52    0.11
+     2 Rush          0.66     21       104        0      17      0 |     205     205     192 |  0.51     6.2 |     24   2.09    0.14
+     3 Plain         0.64     22       106        0      18      0 |     222     222     197 |  0.48     6.0 |     31   1.56    0.12
+     4 Heavy         0.79     27       160        0      22      0 |     239     239     214 |  0.67     7.4 |     25   2.65    0.28
+     5 Plain         0.74     33       182        0      26      0 |     261     261     227 |  0.70     6.9 |     37   1.91    0.19
+     6 Rush          0.87     46       299        0      37      0 |     287     287     272 |  1.04     8.1 |     32   3.24    0.25
+     7 Plain         1.14     51       436        0      41      0 |     324     324     287 |  1.35    10.7 |     43   3.16    0.38
+     8 Plain         0.91     30       379        0      40      0 |     365     365     324 |  1.04     9.5 |     33   3.15    0.55
+     9 Heavy         1.51     25       573        0      36      0 |     405     430     394 |  1.42    15.9 |     27   5.20    0.58
+    10 Rush          1.14     98       839        0      78      0 |     441     501     464 |  1.90    10.7 |     46   4.11    0.42
+    11 Plain         1.50     49       918        0      60      0 |     519     614     551 |  1.77    15.3 |     30   5.87    0.86
+    12 Air raid      1.07     26       618        0      56      0 |     579     709     625 |  1.07    11.0 |     27   3.97    0.97
+    13 Heavy         1.47     51      1362        0      86      0 |     635     800     680 |  2.14    15.9 |     34   6.35    0.82
+    14 Rush          1.51    123      1386        0      98      0 |     721     907     783 |  1.92    14.1 |     57   3.36    0.42
+    15 Air raid      1.32     37      1264        0      92      0 |     819    1005     938 |  1.54    13.7 |     32   4.85    0.83
+    16 Heavy+boss    0.93     54       887     1433      89    101 |     911    1097     985 |  2.55    12.2 |    234   1.09    1.45
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x5.47 (thirds x3.37); without boss waves x5.50 (thirds x3.14); ground waves without a boss x8.06 (thirds x3.70); without boss waves, mines in x4.07 (thirds x2.55); without boss waves, KillPurse x4.34 (thirds x2.64)
+    ground waves without a boss: rate index x4.21 (thirds x2.62); the ledger's pressure x9.18 (thirds x4.25)
+  money: start 192 + kills 909 = 1101; in the last quarter of the waves 51 % of the kills, the LAST wave alone 21 % (nobody can spend it); bosses 11 %, of which bosses before the last wave 0 coins (0 %); start is 17 % of all the money; health per coin over the level 10.0
+
+C1_03 Medium: start 140 (x1), income x0.95, count x1, health x1, script budget 9 -> 150 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.75     16       131        0      15      0 |     140     140     140 |  0.94     8.6 |     22   4.28    0.22
+     2 Rush          0.88     22       212        0      21      0 |     155     155     140 |  1.37    10.2 |     24   5.73    0.31
+     3 Plain         0.86     22       207        0      21      0 |     176     176     146 |  1.17     9.9 |     29   4.12    0.35
+     4 Heavy         1.05     27       313        0      26      0 |     197     197     168 |  1.59    12.2 |     24   6.70    0.42
+     5 Plain         0.98     33       356        0      31      0 |     223     223     186 |  1.60    11.4 |     34   4.77    0.54
+     6 Rush          1.16     48       610        0      46      0 |     254     254     210 |  2.40    13.4 |     31   7.72    0.60
+     7 Plain         1.52     50       835        0      48      0 |     300     300     275 |  2.79    17.6 |     39   7.14    0.55
+     8 Plain         1.21     30       740        0      47      0 |     347     363     325 |  2.13    15.6 |     30   7.03    0.72
+     9 Heavy         2.00     26      1142        0      44      0 |     395     453     388 |  2.89    26.1 |     27  10.80    1.00
+    10 Rush          1.52    102      1705        0      97      0 |     438     537     449 |  3.89    17.6 |     42   9.22    0.77
+    11 Air raid      1.33     22      1035        0      61      0 |     535     676     648 |  1.93    17.0 |     25   7.80    0.95
+    12 Air raid      1.43     27      1321        0      73      0 |     596     778     702 |  2.22    18.1 |     26   8.69    1.13
+    13 Heavy         2.24     55      3145        0     105      0 |     669     893     749 |  4.70    29.8 |     25  18.96    1.58
+    14 Rush          2.00    128      2818        0     122      0 |     775    1024     820 |  3.64    23.2 |     51   7.16    1.04
+    15 Air raid      1.75     39      2749        0     123      0 |     896    1145    1016 |  3.07    22.4 |     28  11.15    1.23
+    16 Heavy+boss    1.23     55      1831     2046     112    120 |    1019    1268    1074 |  3.81    16.7 |    230   1.66    2.03
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x3.46 (thirds x2.36); without boss waves x3.62 (thirds x2.26); ground waves without a boss x5.61 (thirds x3.16); without boss waves, mines in x2.47 (thirds x1.74); without boss waves, KillPurse x2.59 (thirds x1.75)
+    ground waves without a boss: rate index x3.21 (thirds x2.31); the ledger's pressure x6.81 (thirds x3.64)
+  money: start 140 + kills 1111 = 1251; in the last quarter of the waves 52 % of the kills, the LAST wave alone 21 % (nobody can spend it); bosses 11 %, of which bosses before the last wave 0 coins (0 %); start is 11 % of all the money; health per coin over the level 16.9
+
+C1_03 Hard: start 400 (x1), income x1.1, count x1.3, health x1.15, script budget 9 -> 150 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.49     22       136        0      24      0 |     400     400     400 |  0.34     5.6 |     21   1.61    0.13
+     2 Rush          0.58     30       219        0      33      0 |     424     424     400 |  0.52     6.6 |     25   2.05    0.20
+     3 Plain         0.56     22       156        0      24      0 |     457     457     408 |  0.34     6.5 |     26   1.31    0.12
+     4 Heavy         0.69     16       473        0      48      0 |     481     481     431 |  0.98     9.8 |     25   4.00    0.42
+     5 Plain         0.64     22       179        0      24      0 |     530     530     476 |  0.34     7.4 |     27   1.25    0.19
+     6 Rush          0.76     65       624        0      72      0 |     554     554     537 |  1.13     8.7 |     33   3.44    0.27
+     7 Plain         1.00     30       858        0      64      0 |     626     626     542 |  1.37    13.5 |     28   4.84    0.62
+     8 Plain         0.79     31       782        0      74      0 |     689     731     607 |  1.14    10.6 |     26   4.39    0.49
+     9 Heavy         1.32     23      1092        0      61      0 |     763     854     764 |  1.43    18.0 |     24   5.99    0.46
+    10 Rush+boss     0.55     84       577     1606      91     96 |     824     963     838 |  2.65    11.7 |    152   1.74    1.49
+    11 Air raid      0.70     26       996        0     110      0 |    1011    1198    1014 |  0.99     9.1 |     24   4.10    0.42
+    12 Air raid      0.94     29      1444        0     120      0 |    1121    1356    1089 |  1.29    12.0 |     23   5.56    0.61
+    13 Heavy         1.47     47      3245        0     157      0 |    1240    1523    1159 |  2.62    20.6 |     21  12.30    1.13
+    14 Air raid      1.08     39      2196        0     162      0 |    1398    1710    1263 |  1.57    13.6 |     22   7.20    0.98
+    15 Air raid      1.15     41      2530        0     175      0 |    1559    1871    1353 |  1.62    14.5 |     23   7.12    0.90
+    16 Heavy+boss    0.81     42      2429     2230     210    139 |    1734    2046    1584 |  2.69    13.4 |    224   1.20    1.40
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x6.15 (thirds x3.68); without boss waves x5.63 (thirds x3.35); ground waves without a boss x13.38 (thirds x5.72); without boss waves, mines in x4.27 (thirds x2.77); without boss waves, KillPurse x5.72 (thirds x3.32)
+    ground waves without a boss: rate index x14.08 (thirds x6.65); the ledger's pressure x13.83 (thirds x5.90)
+  money: start 400 + kills 1683 = 2083; in the last quarter of the waves 50 % of the kills, the LAST wave alone 21 % (nobody can spend it); bosses 14 %, of which bosses before the last wave 96 coins (6 %); start is 19 % of all the money; health per coin over the level 10.5
+
+C1_03 Psycho: start 560 (x3), income x1.1, count x1.65, health x1.65, script budget 9 -> 150 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.63     27       308        0      30      0 |     560     560     560 |  0.55    10.4 |     20   2.70    0.16
+     2 Rush          0.74     38       511        0      42      0 |     590     590     560 |  0.87    12.2 |     26   3.38    0.27
+     3 Plain         0.72     27       354        0      30      0 |     632     632     572 |  0.56    11.9 |     27   2.08    0.25
+     4 Heavy         1.20     20      1263        0      53      0 |     661     661     587 |  1.91    23.9 |     25   7.70    0.46
+     5 Plain         0.83     27       406        0      30      0 |     714     714     639 |  0.57    13.7 |     26   2.17    0.15
+     6 Rush+boss     0.54     52       497     1964      56    139 |     744     744     691 |  3.31    12.6 |    223   1.48    1.58
+     7 Plain         0.76     42      1104        0      77      0 |     938     938     739 |  1.18    14.3 |     29   4.05    0.53
+     8 Plain         1.02     41      1626        0      85      0 |    1015    1057     796 |  1.60    19.2 |     22   7.40    0.81
+     9 Heavy         1.69     40      2675        0      84      0 |    1100    1191     887 |  2.43    32.0 |     18  13.27    1.08
+    10 Rush+boss     0.71    105      1333     2651     114     96 |    1184    1323    1042 |  3.37    19.0 |    152   2.22    1.87
+    11 Air raid      0.90     32      2140        0     130      0 |    1394    1581    1211 |  1.54    16.5 |     21   7.41    0.81
+    12 Air raid      1.21     35      3068        0     140      0 |    1524    1759    1302 |  2.01    22.0 |     20  10.12    1.15
+    13 Heavy         1.89     56      6293        0     167      0 |    1663    1946    1385 |  3.78    37.6 |     19  19.52    1.47
+    14 Air raid      1.38     46      4538        0     183      0 |    1831    2143    1631 |  2.48    24.9 |     20  12.71    1.14
+    15 Air raid      1.48     51      5672        0     215      0 |    2013    2325    1794 |  2.82    26.4 |     19  14.59    1.18
+    16 Heavy+boss    1.04     54      5935     3683     283    139 |    2228    2540    2059 |  4.32    22.8 |    221   1.95    1.90
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x5.50 (thirds x3.40); without boss waves x5.59 (thirds x3.09); ground waves without a boss x9.95 (thirds x4.85); without boss waves, mines in x4.54 (thirds x2.67); without boss waves, KillPurse x6.18 (thirds x3.30)
+    ground waves without a boss: rate index x13.39 (thirds x6.17); the ledger's pressure x17.00 (thirds x6.20)
+  money: start 560 + kills 2089 = 2649; in the last quarter of the waves 47 % of the kills, the LAST wave alone 20 % (nobody can spend it); bosses 18 %, of which bosses before the last wave 234 coins (11 %); start is 21 % of all the money; health per coin over the level 17.4
+
+C1_04 Easy: start 160 (x0.8), income x0.8, count x0.9, health x0.68, script budget 9 -> 100 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.77     16        92        0      13      0 |     160     160     160 |  0.57     7.2 |     23   2.53    0.19
+     2 Rush          0.90     21       142        0      17      0 |     173     173     160 |  0.82     8.5 |     24   3.39    0.24
+     3 Plain         0.88     22       145        0      18      0 |     190     190     160 |  0.76     8.2 |     31   2.50    0.22
+     4 Plain         0.94     26       183        0      21      0 |     207     207     176 |  0.89     8.8 |     33   2.68    0.35
+     5 Heavy         1.16     28       243        0      22      0 |     228     228     191 |  1.07    10.9 |     25   4.23    0.35
+     6 Rush          1.19     41       365        0      33      0 |     250     250     212 |  1.46    11.1 |     31   4.74    0.48
+     7 Plain         1.56     23       545        0      33      0 |     283     283     245 |  1.92    16.6 |     30   6.41    1.00
+     8 Plain         1.24     26       481        0      37      0 |     316     316     252 |  1.52    13.1 |     31   4.94    0.92
+     9 Rush          1.46     65       711        0      52      0 |     353     378     321 |  2.01    13.7 |     38   5.31    0.54
+    10 Heavy         2.21     24       824        0      35      0 |     405     465     400 |  2.03    23.4 |     27   7.47    0.99
+    11 Air raid      1.37     17       609        0      42      0 |     440     535     447 |  1.38    14.4 |     24   5.89    1.14
+    12 Plain         2.21     39      1457        0      62      0 |     482     612     529 |  3.02    23.7 |     31   9.77    1.42
+    13 Rush          1.92    118      1698        0      94      0 |     544     709     598 |  3.12    18.0 |     56   5.55    0.79
+    14 Air raid      1.69     24      1024        0      59      0 |     638     824     761 |  1.60    17.3 |     26   6.24    0.90
+    15 Heavy         2.30     47      2208        0      87      0 |     698     884     788 |  3.17    25.3 |     33   9.45    1.24
+    16 Plain+boss    1.18     35       737      964      58    113 |     785     971     807 |  2.17    10.0 |     33   6.66    1.14
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x4.14 (thirds x2.84); without boss waves x4.83 (thirds x2.87); ground waves without a boss x6.77 (thirds x3.85); without boss waves, mines in x3.43 (thirds x2.26); without boss waves, KillPurse x3.57 (thirds x2.31)
+    ground waves without a boss: rate index x4.13 (thirds x2.67); the ledger's pressure x8.33 (thirds x4.27)
+  money: start 160 + kills 795 = 955; in the last quarter of the waves 52 % of the kills, the LAST wave alone 21 % (nobody can spend it); bosses 14 %, of which bosses before the last wave 0 coins (0 %); start is 17 % of all the money; health per coin over the level 13.0
+
+C1_04 Medium: start 290 (x1), income x0.95, count x1, health x1, script budget 9 -> 100 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         1.02     16       180        0      15      0 |     290     290     290 |  0.62    11.8 |     22   2.87    0.25
+     2 Rush          1.20     22       291        0      21      0 |     305     305     290 |  0.95    13.9 |     24   3.98    0.33
+     3 Plain         1.17     22       283        0      21      0 |     326     326     290 |  0.87    13.5 |     29   3.05    0.38
+     4 Plain         1.25     26       358        0      25      0 |     347     347     310 |  1.03    14.5 |     31   3.39    0.30
+     5 Heavy         1.54     29       492        0      28      0 |     372     372     336 |  1.32    17.9 |     24   5.43    0.66
+     6 Air raid      1.29     11       246        0      16      0 |     399     399     339 |  0.62    15.2 |     22   2.86    1.13
+     7 Plain         2.08     23      1064        0      39      0 |     415     415     357 |  2.56    27.3 |     28   9.15    1.83
+     8 Plain         1.65     26       940        0      44      0 |     454     470     407 |  2.07    21.5 |     29   7.22    1.27
+     9 Air raid      1.59     13       486        0      26      0 |     498     556     480 |  0.98    19.0 |     22   4.54    0.77
+    10 Heavy         2.94     24      1609        0      42      0 |     524     623     521 |  3.07    38.5 |     26  11.77    1.22
+    11 Plain         2.03     32      1515        0      57      0 |     566     707     591 |  2.68    26.6 |     26  10.31    1.21
+    12 Air raid      1.95     19      1318        0      52      0 |     623     805     685 |  2.12    25.2 |     24   9.01    1.25
+    13 Rush          2.56    123      3458        0     117      0 |     675     899     758 |  5.12    29.6 |     50  10.35    1.43
+    14 Plain         3.06     43      3551        0      86      0 |     792    1041     957 |  4.49    41.1 |     27  16.62    1.78
+    15 Air raid      2.40     26      2195        0      72      0 |     878    1127    1035 |  2.50    30.4 |     26   9.80    1.78
+    16 Plain+boss    1.57     36      1565     1376      75    134 |     950    1199    1051 |  3.10    14.1 |     25  12.38    1.26
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x5.79 (thirds x3.40); without boss waves x6.59 (thirds x3.42); ground waves without a boss x9.96 (thirds x4.24); without boss waves, mines in x4.53 (thirds x2.64); without boss waves, KillPurse x4.91 (thirds x2.80)
+    ground waves without a boss: rate index x6.86 (thirds x3.32); the ledger's pressure x9.53 (thirds x4.01)
+  money: start 290 + kills 869 = 1159; in the last quarter of the waves 56 % of the kills, the LAST wave alone 24 % (nobody can spend it); bosses 15 %, of which bosses before the last wave 0 coins (0 %); start is 25 % of all the money; health per coin over the level 18.1
+
+C1_04 Hard: start 240 (x1), income x1.1, count x1.3, health x1.15, script budget 9 -> 100 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.67     22       186        0      24      0 |     240     240     240 |  0.78     7.7 |     21   3.71    0.31
+     2 Rush          0.79     30       300        0      33      0 |     264     264     240 |  1.13     9.1 |     25   4.52    0.47
+     3 Air raid      0.69     16       250        0      31      0 |     297     297     240 |  0.84     8.1 |     23   3.70    0.52
+     4 Plain         0.82     39       537        0      56      0 |     328     328     254 |  1.64     9.6 |     34   4.85    0.82
+     5 Heavy         1.37     40       693        0      44      0 |     384     384     305 |  1.80    15.7 |     27   6.75    0.98
+     6 Air raid      0.85     18       463        0      46      0 |     428     428     333 |  1.08    10.0 |     23   4.76    0.57
+     7 Plain         1.37     38      1687        0      95      0 |     474     474     355 |  3.56    17.8 |     25  14.08    2.27
+     8 Air raid      0.98     20       612        0      53      0 |     569     611     448 |  1.08    11.6 |     23   4.73    0.63
+     9 Air raid      1.05     21       669        0      54      0 |     622     713     533 |  1.08    12.4 |     24   4.56    0.67
+    10 Heavy+boss    0.79     23       642     1800      59    139 |     676     815     618 |  3.61    12.3 |    219   1.65    3.54
+    11 Plain         1.07     48      1592        0     114      0 |     874    1061     784 |  1.82    13.9 |     27   6.64    0.90
+    12 Air raid      1.28     29      1772        0     107      0 |     988    1223     893 |  1.79    16.6 |     25   7.30    1.06
+    13 Rush          1.68    168      3570        0     185      0 |    1095    1378     985 |  3.26    19.3 |     53   6.18    0.82
+    14 Plain         2.01     67      4676        0     177      0 |    1280    1592    1276 |  3.65    26.4 |     25  14.34    1.63
+    15 Air raid      1.58     40      2738        0     136      0 |    1457    1769    1386 |  1.88    20.1 |     24   7.96    0.94
+    16 Plain+boss    1.03     58      2353     1500     173    155 |    1593    1905    1427 |  2.42    11.8 |     27   8.85    1.17
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x2.92 (thirds x2.03); without boss waves x2.96 (thirds x2.02); ground waves without a boss x3.99 (thirds x2.20); without boss waves, mines in x2.19 (thirds x1.64); without boss waves, KillPurse x2.65 (thirds x1.85)
+    ground waves without a boss: rate index x2.63 (thirds x1.73); the ledger's pressure x3.19 (thirds x1.83)
+  money: start 240 + kills 1681 = 1921; in the last quarter of the waves 49 % of the kills, the LAST wave alone 20 % (nobody can spend it); bosses 17 %, of which bosses before the last wave 139 coins (8 %); start is 12 % of all the money; health per coin over the level 13.6
+
+C1_04 Psycho: start 670 (x3), income x1.1, count x1.65, health x1.65, script budget 9 -> 100 over 16 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.86     27       422        0      30      0 |     670     670     670 |  0.63    14.2 |     20   3.12    0.21
+     2 Rush          1.02     38       700        0      42      0 |     700     700     670 |  1.00    16.7 |     26   3.90    0.35
+     3 Air raid      0.89     20       525        0      35      0 |     742     742     670 |  0.71    14.9 |     23   3.03    0.75
+     4 Plain         1.43     47      1543        0      65      0 |     777     777     689 |  1.99    23.8 |     30   6.72    0.79
+     5 Heavy+boss    0.72     32       403     2009      34     96 |     842     842     737 |  2.87    18.6 |    135   2.12    2.31
+     6 Air raid      0.87     20       516        0      35      0 |     971     971     782 |  0.53    14.7 |     23   2.27    0.40
+     7 Plain         1.76     46      3365        0     103      0 |    1007    1007     822 |  3.34    32.5 |     22  15.16    1.25
+     8 Air raid      1.25     24      1220        0      57      0 |    1110    1152     906 |  1.10    21.3 |     23   4.70    0.91
+     9 Air raid      1.34     25      1331        0      58      0 |    1167    1258    1004 |  1.14    22.8 |     24   4.73    0.96
+    10 Heavy+boss    1.01     27      1257     2972      64    139 |    1226    1365    1071 |  3.45    20.9 |    214   1.61    2.53
+    11 Plain         1.37     57      3357        0     131      0 |    1428    1615    1172 |  2.35    25.6 |     24   9.73    1.26
+    12 Air raid      1.65     34      3417        0     112      0 |    1559    1794    1439 |  2.19    30.5 |     20  11.21    1.02
+    13 Rush          2.16    208      8150        0     229      0 |    1671    1954    1569 |  4.88    35.6 |     52   9.47    1.22
+    14 Air raid      1.89     44      5067        0     147      0 |    1900    2212    1914 |  2.67    34.4 |     20  13.33    1.49
+    15 Air raid      2.03     46      5499        0     150      0 |    2047    2359    2040 |  2.69    36.8 |     20  13.43    1.57
+    16 Plain+boss    1.33     74      5382     2476     219    155 |    2197    2509    2065 |  3.58    21.0 |     24  15.16    1.36
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x4.41 (thirds x2.44); without boss waves x4.93 (thirds x2.91); ground waves without a boss x7.68 (thirds x3.14); without boss waves, mines in x4.02 (thirds x2.52); without boss waves, KillPurse x4.76 (thirds x2.92)
+    ground waves without a boss: rate index x3.99 (thirds x2.21); the ledger's pressure x7.48 (thirds x3.21)
+  money: start 670 + kills 1901 = 2571; in the last quarter of the waves 47 % of the kills, the LAST wave alone 20 % (nobody can spend it); bosses 20 %, of which bosses before the last wave 234 coins (12 %); start is 26 % of all the money; health per coin over the level 19.3
+
+C1_05 Easy: start 170 (x0.8), income x0.8, count x0.9, health x0.68, script budget 10 -> 185 over 17 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.66     17        84        0      14      0 |     170     170     170 |  0.50     6.2 |     23   2.14    0.13
+     2 Plain         0.71     21       111        0      17      0 |     184     184     180 |  0.61     6.6 |     31   1.98    0.11
+     3 Rush          0.83     29       180        0      23      0 |     200     200     198 |  0.90     7.8 |     27   3.31    0.19
+     4 Plain         0.81     21       127        0      17      0 |     224     224     221 |  0.57     7.5 |     31   1.85    0.12
+     5 Heavy         0.99     18       273        0      26      0 |     240     240     238 |  1.14    10.7 |     26   4.31    0.52
+     6 Plain         0.92     28       322        0      34      0 |     266     266     264 |  1.21     9.6 |     34   3.54    0.40
+     7 Rush          1.45     60       651        0      48      0 |     300     300     286 |  2.17    13.6 |     37   5.84    0.41
+     8 Plain         1.04     37       436        0      41      0 |     348     348     346 |  1.26    10.7 |     41   3.08    0.36
+     9 Air raid      1.00     18       405        0      38      0 |     388     403     401 |  1.04    10.5 |     25   4.25    0.68
+    10 Plain         1.60     42       866        0      53      0 |     427     475     456 |  2.03    16.4 |     38   5.31    0.67
+    11 Rush          1.39    121      1258        0      97      0 |     480     561     558 |  2.62    13.0 |     58   4.49    0.40
+    12 Plain         1.82     55      1728        0      86      0 |     576     690     688 |  3.00    20.2 |     34   8.85    0.82
+    13 Air raid      1.29     30       844        0      64      0 |     662     808     806 |  1.27    13.2 |     31   4.17    0.68
+    14 Heavy         1.76     59      1909        0     100      0 |     726     905     886 |  2.63    19.1 |     35   7.60    0.67
+    15 Rush          1.80    126      2057        0     113      0 |     826    1012    1010 |  2.49    18.2 |     58   4.27    0.36
+    16 Plain         1.74     91      2841        0     151      0 |     939    1125    1123 |  3.03    18.8 |     52   5.80    0.59
+    17 Heavy+boss    1.10     64      1326     1780     111     70 |    1090    1276    1274 |  2.85    17.2 |    164   1.73    1.43
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x5.41 (thirds x3.17); without boss waves x5.82 (thirds x3.08); ground waves without a boss x6.84 (thirds x3.60); without boss waves, mines in x4.39 (thirds x2.53); without boss waves, KillPurse x4.36 (thirds x2.52)
+    ground waves without a boss: rate index x3.29 (thirds x2.36); the ledger's pressure x5.27 (thirds x2.89)
+  money: start 170 + kills 1101 = 1271; in the last quarter of the waves 49 % of the kills, the LAST wave alone 16 % (nobody can spend it); bosses 6 %, of which bosses before the last wave 0 coins (0 %); start is 13 % of all the money; health per coin over the level 13.5
+
+C1_05 Medium: start 280 (x1), income x0.95, count x1, health x1, script budget 10 -> 185 over 17 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.88     17       165        0      16      0 |     280     280     280 |  0.59    10.2 |     22   2.67    0.17
+     2 Plain         0.94     21       217        0      20      0 |     296     296     292 |  0.73    10.9 |     29   2.58    0.18
+     3 Rush          1.10     30       364        0      29      0 |     316     316     314 |  1.15    12.8 |     26   4.38    0.25
+     4 Plain         1.07     21       247        0      20      0 |     345     345     341 |  0.72    12.4 |     29   2.52    0.16
+     5 Heavy         1.31     18       534        0      30      0 |     365     365     362 |  1.47    17.6 |     25   5.77    0.49
+     6 Air raid      1.10     12       220        0      17      0 |     395     395     393 |  0.56    12.9 |     23   2.48    0.89
+     7 Rush          1.93     63      1336        0      60      0 |     412     412     410 |  3.24    22.3 |     36   9.03    0.99
+     8 Plain         1.38     37       853        0      48      0 |     472     478     475 |  1.81    17.6 |     37   4.84    0.81
+     9 Heavy         2.29     28      1836        0      59      0 |     520     566     564 |  3.53    31.2 |     30  11.96    1.34
+    10 Air raid      1.42     21       988        0      54      0 |     579     664     656 |  1.71    18.2 |     25   6.88    0.81
+    11 Rush          1.85    126      2560        0     120      0 |     633     757     735 |  4.04    21.4 |     51   7.87    0.73
+    12 Plain         2.42     34      3281        0      93      0 |     753     916     913 |  4.36    35.2 |     31  13.94    0.80
+    13 Plain         1.91     65      2993        0     119      0 |     846    1048    1028 |  3.54    25.2 |     33  10.80    0.92
+    14 Heavy         2.34     65      4159        0     132      0 |     965    1206    1204 |  4.31    31.5 |     34  12.60    1.12
+    15 Air raid      1.96     44      3533        0     132      0 |    1097    1346    1344 |  3.22    26.8 |     28  11.57    1.54
+    16 Plain         2.32     73      5547        0     174      0 |    1229    1478    1441 |  4.51    31.9 |     37  12.22    1.19
+    17 Heavy+boss    1.46     67      2739     2542     141     83 |    1403    1652    1649 |  3.76    23.7 |    160   2.36    1.50
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x7.92 (thirds x4.81); without boss waves x9.33 (thirds x4.85); ground waves without a boss x10.18 (thirds x4.74); without boss waves, mines in x6.94 (thirds x3.96); without boss waves, KillPurse x7.00 (thirds x3.97)
+    ground waves without a boss: rate index x6.43 (thirds x3.66); the ledger's pressure x9.13 (thirds x4.37)
+  money: start 280 + kills 1346 = 1626; in the last quarter of the waves 49 % of the kills, the LAST wave alone 17 % (nobody can spend it); bosses 6 %, of which bosses before the last wave 0 coins (0 %); start is 17 % of all the money; health per coin over the level 21.0
+
+C1_05 Hard: start 240 (x1), income x1.1, count x1.3, health x1.15, script budget 10 -> 185 over 17 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.58     24       176        0      26      0 |     240     240     240 |  0.73     6.7 |     21   3.41    0.22
+     2 Plain         0.62     29       227        0      32      0 |     266     266     259 |  0.85     7.1 |     30   2.81    0.17
+     3 Rush          0.73     41       377        0      45      0 |     298     298     296 |  1.26     8.3 |     28   4.56    0.26
+     4 Air raid      0.63     16       229        0      31      0 |     343     343     340 |  0.67     7.4 |     23   2.93    0.47
+     5 Heavy         0.86     25       688        0      58      0 |     374     374     371 |  1.84    11.8 |     28   6.68    0.71
+     6 Air raid      0.72     17       269        0      32      0 |     433     433     429 |  0.62     8.4 |     24   2.64    0.54
+     7 Rush          0.94     84       998        0      92      0 |     464     464     462 |  2.15    10.8 |     38   5.67    0.44
+     8 Air raid      0.82     27       933        0      87      0 |     557     588     584 |  1.68    10.7 |     26   6.41    0.60
+     9 Heavy         1.12     41      1512        0     100      0 |     644     720     684 |  2.35    15.1 |     28   8.45    0.81
+    10 Plain         1.40     44      2603        0     136      0 |     744     866     862 |  3.50    19.1 |     31  11.40    0.87
+    11 Rush+boss     0.67    107       896     1226     117    155 |     880    1047    1004 |  2.41     7.8 |     40   5.98    0.76
+    12 Plain         0.94     71      2883        0     220      0 |    1152    1364    1208 |  2.50    13.1 |     28   8.91    0.75
+    13 Air raid      1.13     44      1897        0     132      0 |    1372    1630    1619 |  1.38    14.4 |     29   4.76    0.44
+    14 Heavy         1.74     98      5635        0     240      0 |    1504    1807    1771 |  3.75    23.5 |     38   9.76    0.83
+    15 Rush          1.57    176      4215        0     216      0 |    1744    2056    2052 |  2.42    19.6 |     55   4.43    0.33
+    16 Air raid      1.37     64      3677        0     211      0 |    1959    2271    2267 |  1.88    17.4 |     27   6.83    0.71
+    17 Heavy+boss    0.96    105      3455     2770     271     96 |    2171    2483    2447 |  2.87    17.0 |    167   1.72    0.95
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x3.64 (thirds x2.56); without boss waves x3.73 (thirds x2.46); ground waves without a boss x4.69 (thirds x2.58); without boss waves, mines in x2.93 (thirds x2.08); without boss waves, KillPurse x2.98 (thirds x2.12)
+    ground waves without a boss: rate index x2.63 (thirds x1.76); the ledger's pressure x3.49 (thirds x2.03)
+  money: start 240 + kills 2297 = 2537; in the last quarter of the waves 45 % of the kills, the LAST wave alone 16 % (nobody can spend it); bosses 11 %, of which bosses before the last wave 155 coins (7 %); start is 9 % of all the money; health per coin over the level 13.7
+
+C1_05 Psycho: start 660 (x3), income x1.1, count x1.65, health x1.65, script budget 10 -> 185 over 17 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Plain         0.75     29       392        0      32      0 |     660     660     660 |  0.59    12.3 |     21   2.88    0.14
+     2 Plain         0.80     36       519        0      40      0 |     692     692     683 |  0.75    13.1 |     30   2.48    0.13
+     3 Rush          0.93     51       863        0      56      0 |     732     732     729 |  1.18    15.4 |     28   4.19    0.21
+     4 Air raid      0.81     19       465        0      34      0 |     788     788     783 |  0.59    13.7 |     23   2.60    0.69
+     5 Heavy+boss    0.61     22       653     2174      54    139 |     822     822     819 |  3.44    14.7 |    232   1.48    1.50
+     6 Air raid      0.74     21       451        0      36      0 |    1014    1014     875 |  0.44    12.4 |     24   1.84    0.62
+     7 Rush          1.21    106      2320        0     117      0 |    1051    1051     909 |  2.21    19.9 |     37   5.96    0.44
+     8 Air raid      1.05     32      1816        0      92      0 |    1167    1198    1193 |  1.56    19.6 |     26   5.94    0.79
+     9 Heavy         1.94     50      4747        0     125      0 |    1260    1336    1300 |  3.77    37.9 |     26  14.66    0.74
+    10 Air raid      1.20     38      2568        0     117      0 |    1385    1507    1503 |  1.85    22.0 |     26   7.13    1.06
+    11 Rush+boss     0.86    133      2056     2025     145    155 |    1502    1669    1626 |  2.72    13.6 |     39   6.98    0.94
+    12 Plain         1.21     88      6409        0     264      0 |    1802    2014    1858 |  3.56    24.3 |     31  11.65    0.58
+    13 Air raid      1.45     54      4152        0     158      0 |    2066    2324    2288 |  2.01    26.2 |     25   7.96    0.78
+    14 Heavy         2.24    120     11467        0     268      0 |    2224    2527    2491 |  5.16    42.7 |     37  13.92    0.67
+    15 Rush          2.02    221      9742        0     271      0 |    2493    2805    2801 |  3.91    36.0 |     55   7.15    0.48
+    16 Air raid      1.76     78      8310        0     257      0 |    2763    3075    3070 |  3.01    32.3 |     26  11.73    1.22
+    17 Heavy+boss    1.23    132      8059     4576     347     96 |    3021    3333    3297 |  4.18    28.6 |    166   2.53    0.99
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x6.58 (thirds x3.95); without boss waves x8.35 (thirds x5.00); ground waves without a boss x9.71 (thirds x5.15); without boss waves, mines in x7.09 (thirds x4.45); without boss waves, KillPurse x6.99 (thirds x4.40)
+    ground waves without a boss: rate index x5.29 (thirds x3.39); the ledger's pressure x6.01 (thirds x3.70)
+  money: start 660 + kills 2803 = 3463; in the last quarter of the waves 44 % of the kills, the LAST wave alone 16 % (nobody can spend it); bosses 14 %, of which bosses before the last wave 294 coins (10 %); start is 19 % of all the money; health per coin over the level 21.3
+
+C1_06 Easy: start 240 (x0.8), income x0.8, count x0.9, health x0.68, script budget 10 -> 210 over 18 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Rush          0.64     21       101        0      17      0 |     240     240     240 |  0.42     6.0 |     26   1.61    0.12
+     2 Plain         0.62     14       106        0      15      0 |     257     257     240 |  0.41     7.0 |     26   1.57    0.13
+     3 Plain         0.66     19       138        0      19      0 |     272     272     244 |  0.51     7.2 |     34   1.49    0.19
+     4 Heavy         0.80     15       198        0      20      0 |     291     291     259 |  0.68     9.9 |     26   2.64    0.24
+     5 Rush          0.82     42       257        0      34      0 |     311     311     281 |  0.82     7.6 |     33   2.48    0.20
+     6 Plain         0.79     22       265        0      29      0 |     345     345     315 |  0.77     9.2 |     34   2.26    0.18
+     7 Plain         0.84     22       401        0      40      0 |     374     374     348 |  1.07    10.0 |     34   3.16    0.45
+     8 Rush          0.98     71       520        0      57      0 |     414     414     359 |  1.26     9.2 |     41   3.11    0.36
+     9 Heavy         1.47     18       658        0      37      0 |     470     476     450 |  1.40    17.9 |     30   4.69    0.48
+    10 Air raid      0.91     17       398        0      39      0 |     507     544     507 |  0.78    10.1 |     28   2.79    0.72
+    11 Rush          1.17    108       949        0      86      0 |     546     614     543 |  1.74    11.0 |     53   3.30    0.42
+    12 Plain         1.53     37      1204        0      66      0 |     633     732     683 |  1.90    18.4 |     38   5.03    0.58
+    13 Air raid      1.09     23       781        0      65      0 |     698     828     760 |  1.12    12.1 |     30   3.79    0.62
+    14 Heavy         1.75     35      1991        0      93      0 |     763     924     798 |  2.61    21.5 |     37   7.06    0.72
+    15 Plain         1.36     58      1907        0     113      0 |     856    1042     911 |  2.23    16.9 |     30   7.43    1.05
+    16 Air raid      1.30     35      1416        0      98      0 |     969    1155    1001 |  1.46    14.5 |     35   4.16    0.90
+    17 Plain         1.54     74      2979        0     157      0 |    1066    1252    1047 |  2.79    19.0 |     39   7.24    0.99
+    18 Heavy+boss    0.96     39      1248     1953     104    106 |    1223    1409    1216 |  2.62    15.2 |     76   3.47    2.09
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x6.07 (thirds x3.50); without boss waves x6.26 (thirds x3.32); ground waves without a boss x8.74 (thirds x4.37); without boss waves, mines in x4.86 (thirds x2.78); without boss waves, KillPurse x5.32 (thirds x2.94)
+    ground waves without a boss: rate index x6.13 (thirds x3.71); the ledger's pressure x10.08 (thirds x5.28)
+  money: start 240 + kills 1194 = 1434; in the last quarter of the waves 48 % of the kills, the LAST wave alone 18 % (nobody can spend it); bosses 9 %, of which bosses before the last wave 0 coins (0 %); start is 17 % of all the money; health per coin over the level 12.2
+
+C1_06 Medium: start 180 (x1), income x0.95, count x1, health x1, script budget 10 -> 210 over 18 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Rush          0.85     21       197        0      20      0 |     180     180     180 |  1.09     9.9 |     25   4.38    0.26
+     2 Plain         0.82     14       208        0      18      0 |     200     200     180 |  1.04    11.5 |     26   4.05    0.23
+     3 Plain         0.87     19       269        0      23      0 |     218     218     185 |  1.23    11.8 |     32   3.82    0.37
+     4 Heavy         1.07     15       388        0      24      0 |     241     241     210 |  1.61    16.3 |     25   6.36    0.47
+     5 Rush          1.09     43       514        0      41      0 |     265     265     233 |  1.94    12.6 |     32   6.05    0.52
+     6 Plain         1.05     22       518        0      34      0 |     305     305     255 |  1.70    15.1 |     32   5.25    0.45
+     7 Plain         1.50     22      1057        0      48      0 |     340     340     288 |  3.11    22.3 |     32   9.64    0.93
+     8 Air raid      1.07     12       393        0      28      0 |     387     387     347 |  1.02    14.3 |     27   3.83    0.92
+     9 Heavy         1.95     18      1456        0      49      0 |     415     450     387 |  3.51    29.5 |     30  11.89    1.26
+    10 Plain         1.34     32      1379        0      70      0 |     464     536     442 |  2.97    19.6 |     34   8.79    1.20
+    11 Air raid      1.28     19      1120        0      62      0 |     534     643     553 |  2.10    18.1 |     30   7.10    1.42
+    12 Plain         2.04     39      2738        0      93      0 |     596     742     620 |  4.59    29.4 |     26  17.63    2.43
+    13 Plain         1.60     48      2784        0     118      0 |     689     871     718 |  4.04    23.6 |     31  12.92    1.66
+    14 Air raid      1.53     27      1947        0      91      0 |     807    1026     901 |  2.41    21.4 |     30   8.04    1.30
+    15 Plain         1.81     59      4176        0     157      0 |     898    1147     994 |  4.65    26.6 |     24  19.01    1.37
+    16 Rush          2.11    128      2975        0     122      0 |    1055    1304    1093 |  2.82    24.5 |     53   5.35    0.82
+    17 Air raid      1.84     40      3731        0     144      0 |    1177    1426    1303 |  3.17    25.8 |     30  10.49    1.07
+    18 Heavy+boss    1.28     40      2541     2790     130    126 |    1321    1570    1395 |  4.04    20.8 |     71   5.66    3.42
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x3.62 (thirds x2.46); without boss waves x3.74 (thirds x2.38); ground waves without a boss x5.03 (thirds x2.69); without boss waves, mines in x2.70 (thirds x1.90); without boss waves, KillPurse x2.86 (thirds x1.95)
+    ground waves without a boss: rate index x3.77 (thirds x2.24); the ledger's pressure x8.09 (thirds x3.35)
+  money: start 180 + kills 1397 = 1577; in the last quarter of the waves 49 % of the kills, the LAST wave alone 18 % (nobody can spend it); bosses 9 %, of which bosses before the last wave 0 coins (0 %); start is 11 % of all the money; health per coin over the level 19.8
+
+C1_06 Hard: start 250 (x1), income x1.1, count x1.3, health x1.15, script budget 10 -> 210 over 18 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Rush          0.56     29       205        0      32      0 |     250     250     250 |  0.82     6.4 |     24   3.37    0.22
+     2 Plain         0.54     23       281        0      36      0 |     282     282     250 |  1.00     7.7 |     27   3.62    0.30
+     3 Plain         0.58     31       356        0      45      0 |     318     318     250 |  1.12     7.9 |     35   3.21    0.31
+     4 Heavy         0.70     21       426        0      40      0 |     363     363     310 |  1.17    10.8 |     26   4.50    0.34
+     5 Rush          0.71     59       532        0      65      0 |     403     403     372 |  1.32     8.2 |     34   3.92    0.33
+     6 Plain         0.69     39       658        0      67      0 |     468     468     417 |  1.41     9.8 |     34   4.16    0.37
+     7 Plain         0.99     37      1394        0      96      0 |     535     535     449 |  2.61    14.6 |     31   8.46    0.91
+     8 Air raid      0.70     18       541        0      57      0 |     631     652     528 |  0.86     9.5 |     28   3.11    0.49
+     9 Heavy         1.28     26      1502        0      79      0 |     688     752     629 |  2.18    19.0 |     32   6.91    0.56
+    10 Plain         0.88     52      1545        0     125      0 |     767     874     776 |  2.01    12.3 |     32   6.33    0.71
+    11 Air raid      0.84     31      1455        0     122      0 |     892    1041     923 |  1.63    11.9 |     30   5.51    0.64
+    12 Plain+boss    0.55     41       876     2290     112     96 |    1015    1207     977 |  3.12    15.2 |    151   2.06    1.98
+    13 Plain         0.84     71      2342        0     197      0 |    1222    1457    1186 |  1.92    11.9 |     29   6.58    0.66
+    14 Air raid      1.01     41      2111        0     153      0 |    1419    1697    1421 |  1.49    13.8 |     29   5.14    0.86
+    15 Plain         1.53     98      6259        0     281      0 |    1572    1884    1523 |  3.98    22.3 |     29  13.59    1.40
+    16 Rush          1.39    172      3022        0     189      0 |    1853    2165    1809 |  1.63    16.0 |     58   2.83    0.27
+    17 Air raid      1.21     63      4204        0     253      0 |    2042    2354    2167 |  2.06    16.6 |     28   7.26    0.90
+    18 Heavy+boss    0.84     68      3197     3041     255    146 |    2295    2607    2346 |  2.72    15.5 |     72   3.75    1.65
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x2.65 (thirds x1.93); without boss waves x2.48 (thirds x1.85); ground waves without a boss x3.18 (thirds x2.06); without boss waves, mines in x1.96 (thirds x1.56); without boss waves, KillPurse x2.08 (thirds x1.65)
+    ground waves without a boss: rate index x2.14 (thirds x1.68); the ledger's pressure x2.97 (thirds x2.05)
+  money: start 250 + kills 2446 = 2696; in the last quarter of the waves 46 % of the kills, the LAST wave alone 16 % (nobody can spend it); bosses 10 %, of which bosses before the last wave 96 coins (4 %); start is 9 % of all the money; health per coin over the level 13.4
+
+C1_06 Psycho: start 610 (x3), income x1.1, count x1.65, health x1.65, script budget 10 -> 210 over 18 waves; mines 3 x 140, harvester offered (150 coins)
+  wave kind         mult  creat   crowdHP   bossHP  crowd$  boss$ | $before  +mines   purse | index  HP/coin | window   rate  ledger
+     1 Rush          0.72     36       470        0      40      0 |     610     610     610 |  0.77    11.9 |     24   3.24    0.17
+     2 Plain         0.70     28       580        0      42      0 |     650     650     610 |  0.89    13.9 |     27   3.34    0.27
+     3 Plain         0.74     37       737        0      52      0 |     691     691     610 |  1.07    14.2 |     33   3.19    0.31
+     4 Heavy         0.90     27      1031        0      52      0 |     743     743     666 |  1.39    19.9 |     25   5.49    0.45
+     5 Air raid      0.75     21       457        0      36      0 |     795     795     737 |  0.57    12.6 |     27   2.15    0.63
+     6 Plain         1.20     49      2228        0      95      0 |     831     831     760 |  2.68    23.6 |     28   9.58    1.01
+     7 Plain+boss    0.52     26       521     1648      52    155 |     926     926     835 |  2.34    10.5 |     31   7.66    1.28
+     8 Air raid      0.72     22       851        0      62      0 |    1133    1154     930 |  0.75    13.8 |     29   2.57    0.29
+     9 Heavy         1.65     32      3186        0      92      0 |    1194    1258    1007 |  2.67    34.5 |     32   8.42    0.80
+    10 Plain         1.13     62      3147        0     140      0 |    1287    1394    1113 |  2.45    22.5 |     29   8.54    1.55
+    11 Air raid      1.08     38      3032        0     140      0 |    1426    1575    1411 |  2.13    21.7 |     23   9.13    0.67
+    12 Plain+boss    0.70     51      1801     3782     127     96 |    1566    1758    1482 |  3.56    25.1 |    150   2.38    2.06
+    13 Plain         1.08     85      5068        0     230      0 |    1788    2023    1641 |  2.83    22.0 |     26  10.78    1.00
+    14 Air raid      1.29     50      4507        0     179      0 |    2018    2296    2006 |  2.23    25.1 |     24   9.35    0.54
+    15 Air raid      1.38     56      5252        0     199      0 |    2197    2509    2145 |  2.39    26.4 |     26   9.14    0.66
+    16 Rush          1.79    218      7065        0     240      0 |    2396    2708    2270 |  2.95    29.5 |     57   5.21    0.59
+    17 Air raid      1.55     75      9009        0     295      0 |    2636    2948    2797 |  3.42    30.6 |     25  13.72    0.90
+    18 Heavy+boss    1.08     85      7075     5023     312    146 |    2931    3243    2912 |  4.13    26.4 |     70   5.93    2.00
+  pressure index, log-linear fit over the phase (x from the first to the last wave) and last third over first third (geometric means):
+    all waves x4.49 (thirds x2.72); without boss waves x4.35 (thirds x2.54); ground waves without a boss x4.78 (thirds x2.36); without boss waves, mines in x3.66 (thirds x2.24); without boss waves, KillPurse x4.01 (thirds x2.40)
+    ground waves without a boss: rate index x2.76 (thirds x1.67); the ledger's pressure x5.18 (thirds x2.11)
+  money: start 610 + kills 2780 = 3390; in the last quarter of the waves 43 % of the kills, the LAST wave alone 17 % (nobody can spend it); bosses 14 %, of which bosses before the last wave 251 coins (9 %); start is 18 % of all the money; health per coin over the level 19.6
+
+==== Summary per cell ====
+cell | start | kills | total | last quarter | last wave | bosses | mid bosses (coins) | index trend without boss waves: fit, thirds | ground only: fit, thirds | index at first / middle / last third (geometric mean, no boss waves) | HP per coin of the wave itself: first third / last third | rate index (ground, no boss): fit, thirds; first / middle / last third | ledger pressure (ground, no boss): fit, thirds; first / middle / last third
+C1_01 Easy | 160 | 706 | 866 | 62 % | 34 % | 14 % | 0 | x13.89 (thirds x5.71) | x13.89 (thirds x5.71) | 0.56 / 1.34 / 3.20 | 6.9 / 15.0 | x5.82 (thirds x2.85); 2.94 / 4.75 / 8.37 | x11.23 (thirds x4.18); 0.19 / 0.44 / 0.81
+C1_01 Medium | 200 | 922 | 1122 | 63 % | 31 % | 13 % | 0 | x17.86 (thirds x6.41) | x17.86 (thirds x6.41) | 0.90 / 2.34 / 5.76 | 11.3 / 24.9 | x8.00 (thirds x3.46); 4.88 / 8.74 / 16.88 | x10.35 (thirds x4.02); 0.32 / 0.71 / 1.27
+C1_01 Hard | 200 | 1559 | 1759 | 57 % | 25 % | 18 % | 139 | x10.84 (thirds x4.43) | x10.84 (thirds x4.43) | 0.88 / 1.83 / 3.89 | 7.4 / 16.5 | x4.45 (thirds x2.33); 4.71 / 6.13 / 10.95 | x5.84 (thirds x2.94); 0.35 / 0.46 / 1.03
+C1_01 Psycho | 600 | 1970 | 2570 | 54 % | 22 % | 21 % | 277 | x20.08 (thirds x6.99) | x20.08 (thirds x6.99) | 0.73 / 1.72 / 5.08 | 13.7 / 30.5 | x8.31 (thirds x3.78); 3.92 / 6.67 / 14.84 | x8.24 (thirds x3.84); 0.27 / 0.51 / 1.05
+C1_02 Easy | 176 | 772 | 948 | 59 % | 32 % | 13 % | 0 | x10.98 (thirds x5.08) | x10.98 (thirds x5.08) | 0.66 / 1.62 / 3.37 | 8.0 / 17.9 | x6.89 (thirds x3.88); 1.94 / 4.21 / 7.54 | x12.95 (thirds x5.95); 0.13 / 0.41 / 0.79
+C1_02 Medium | 130 | 949 | 1079 | 56 % | 31 % | 13 % | 0 | x7.08 (thirds x3.71) | x7.08 (thirds x3.71) | 1.71 / 3.83 / 6.32 | 13.1 / 29.9 | x4.71 (thirds x2.99); 5.34 / 10.40 / 15.95 | x8.76 (thirds x4.71); 0.31 / 0.77 / 1.45
+C1_02 Hard | 130 | 1591 | 1721 | 58 % | 29 % | 15 % | 96 | x5.81 (thirds x3.52) | x5.81 (thirds x3.52) | 1.23 / 3.51 / 4.31 | 8.6 / 18.3 | x4.09 (thirds x2.92); 3.90 / 9.95 / 11.40 | x6.27 (thirds x3.80); 0.23 / 0.72 / 0.88
+C1_02 Psycho | 730 | 2011 | 2741 | 53 % | 26 % | 19 % | 234 | x19.75 (thirds x8.36) | x19.75 (thirds x8.36) | 0.59 / 2.58 / 4.97 | 15.8 / 33.7 | x14.60 (thirds x7.17); 1.86 / 7.83 / 13.38 | x12.31 (thirds x5.97); 0.13 / 0.53 / 0.77
+C1_03 Easy | 192 | 909 | 1101 | 51 % | 21 % | 11 % | 0 | x5.50 (thirds x3.14) | x8.06 (thirds x3.70) | 0.52 / 1.38 / 1.61 | 6.3 / 13.6 | x4.21 (thirds x2.62); 1.91 / 3.99 / 4.62 | x9.18 (thirds x4.25); 0.16 / 0.47 / 0.59
+C1_03 Medium | 140 | 1111 | 1251 | 52 % | 21 % | 11 % | 0 | x3.62 (thirds x2.26) | x5.61 (thirds x3.16) | 1.31 / 2.60 / 3.28 | 10.4 / 23.0 | x3.21 (thirds x2.31); 5.03 / 8.27 / 11.65 | x6.81 (thirds x3.64); 0.35 / 0.71 / 1.28
+C1_03 Hard | 400 | 1683 | 2083 | 50 % | 21 % | 14 % | 96 | x5.63 (thirds x3.35) | x13.38 (thirds x5.72) | 0.46 / 1.20 / 1.71 | 7.1 / 14.9 | x14.08 (thirds x6.65); 1.85 / 4.57 / 12.30 | x13.83 (thirds x5.90); 0.19 / 0.44 / 1.13
+C1_03 Psycho | 560 | 2089 | 2649 | 47 % | 20 % | 18 % | 234 | x5.59 (thirds x3.09) | x9.95 (thirds x4.85) | 0.78 / 1.63 / 2.70 | 13.8 / 27.1 | x13.39 (thirds x6.17); 3.17 / 7.36 / 19.52 | x17.00 (thirds x6.20); 0.24 / 0.77 / 1.47
+C1_04 Easy | 160 | 795 | 955 | 52 % | 21 % | 14 % | 0 | x4.83 (thirds x2.87) | x6.77 (thirds x3.85) | 0.81 / 1.70 / 2.63 | 8.6 / 20.8 | x4.13 (thirds x2.67); 3.00 / 5.69 / 8.01 | x8.33 (thirds x4.27); 0.26 / 0.75 / 1.12
+C1_04 Medium | 290 | 869 | 1159 | 56 % | 24 % | 15 % | 0 | x6.59 (thirds x3.42) | x9.96 (thirds x4.24) | 0.93 / 1.72 / 3.32 | 14.2 / 31.1 | x6.86 (thirds x3.32); 3.64 / 9.46 / 13.11 | x9.53 (thirds x4.01); 0.36 / 1.36 / 1.60
+C1_04 Hard | 240 | 1681 | 1921 | 49 % | 20 % | 17 % | 139 | x2.96 (thirds x2.02) | x3.99 (thirds x2.20) | 1.17 / 1.52 / 2.52 | 9.7 / 20.3 | x2.63 (thirds x1.73); 4.84 / 9.67 / 9.41 | x3.19 (thirds x1.83); 0.58 / 1.43 / 1.16
+C1_04 Psycho | 670 | 1901 | 2571 | 47 % | 20 % | 20 % | 234 | x4.93 (thirds x2.91) | x7.68 (thirds x3.14) | 0.97 / 1.39 / 2.96 | 17.0 / 34.2 | x3.99 (thirds x2.21); 4.34 / 12.15 / 9.47 | x7.48 (thirds x3.21); 0.39 / 1.25 / 1.22
+C1_05 Easy | 170 | 1101 | 1271 | 49 % | 16 % | 6 % | 0 | x5.82 (thirds x3.08) | x6.84 (thirds x3.60) | 0.77 / 1.72 / 2.38 | 7.9 / 17.7 | x3.29 (thirds x2.36); 2.71 / 4.55 / 6.39 | x5.27 (thirds x2.89); 0.20 / 0.45 / 0.59
+C1_05 Medium | 280 | 1346 | 1626 | 49 % | 17 % | 6 % | 0 | x9.33 (thirds x4.85) | x10.18 (thirds x4.74) | 0.81 / 2.70 / 3.95 | 12.6 / 29.9 | x6.43 (thirds x3.66); 3.37 / 8.01 / 12.34 | x9.13 (thirds x4.37); 0.23 / 0.94 / 1.00
+C1_05 Hard | 240 | 2297 | 2537 | 45 % | 16 % | 11 % | 155 | x3.73 (thirds x2.46) | x4.69 (thirds x2.58) | 0.92 / 2.33 / 2.26 | 8.1 / 17.2 | x2.63 (thirds x1.76); 4.14 / 8.17 / 7.28 | x3.49 (thirds x2.03); 0.29 / 0.67 / 0.59
+C1_05 Psycho | 660 | 2803 | 3463 | 44 % | 16 % | 14 % | 294 | x8.35 (thirds x5.00) | x9.71 (thirds x5.15) | 0.67 / 2.21 / 3.37 | 13.3 / 31.6 | x5.29 (thirds x3.39); 3.10 / 9.35 / 10.51 | x6.01 (thirds x3.70); 0.15 / 0.57 / 0.57
+C1_06 Easy | 240 | 1194 | 1434 | 48 % | 18 % | 9 % | 0 | x6.26 (thirds x3.32) | x8.74 (thirds x4.37) | 0.58 / 1.30 / 1.93 | 7.7 / 16.5 | x6.13 (thirds x3.71); 1.95 / 3.77 / 7.24 | x10.08 (thirds x5.28); 0.17 / 0.45 / 0.91
+C1_06 Medium | 180 | 1397 | 1577 | 49 % | 18 % | 9 % | 0 | x3.74 (thirds x2.38) | x5.03 (thirds x2.69) | 1.40 / 2.61 / 3.32 | 12.7 / 24.3 | x3.77 (thirds x2.24); 4.89 / 11.54 / 10.95 | x8.09 (thirds x3.35); 0.37 / 1.36 / 1.23
+C1_06 Hard | 250 | 2446 | 2696 | 46 % | 16 % | 10 % | 96 | x2.48 (thirds x1.85) | x3.18 (thirds x2.06) | 1.12 / 1.74 / 2.07 | 8.4 / 15.8 | x2.14 (thirds x1.68); 3.77 / 7.18 / 6.33 | x2.97 (thirds x2.05); 0.31 / 0.71 / 0.63
+C1_06 Psycho | 610 | 2780 | 3390 | 43 % | 17 % | 14 % | 251 | x4.35 (thirds x2.54) | x4.78 (thirds x2.36) | 1.08 / 1.80 / 2.73 | 15.5 / 26.5 | x2.76 (thirds x1.67); 4.49 / 8.48 / 7.49 | x5.18 (thirds x2.11); 0.36 / 1.11 / 0.77
+
+==== What other constants would do (paper: the formula's factors on the same bodies, the bounties re-summed) ====
+Rate index = health per second of the wave's window per 100 coins held before it; ground waves without a boss; thirds of the level by phase (geometric means over the waves, then over the six levels).
+scenario | difficulty | rate index first / middle / last third | last over first | last over middle | cells of 6 whose last third is under the middle | money over the level (mean of the six levels) | held before the last wave
+as stored | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+as stored | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+as stored | Hard | 3.70 / 7.35 / 9.34 | x2.53 | x1.27 | 3 | 2119 | 1736
+as stored | Psycho | 3.34 / 8.47 / 11.93 | x3.57 | x1.41 | 2 | 2897 | 2455
+ramp 0.65..1.55 | Easy | 2.50 / 4.46 / 6.58 | x2.63 | x1.48 | 0 | 1096 | 890
+ramp 0.65..1.55 | Medium | 4.73 / 9.33 / 12.80 | x2.71 | x1.37 | 1 | 1302 | 1053
+ramp 0.65..1.55 | Hard | 3.92 / 7.38 / 9.06 | x2.31 | x1.23 | 3 | 2119 | 1736
+ramp 0.65..1.55 | Psycho | 3.56 / 8.47 / 11.50 | x3.23 | x1.36 | 2 | 2897 | 2455
+ramp 0.6..1.68 | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+ramp 0.6..1.68 | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+ramp 0.6..1.68 | Hard | 3.70 / 7.35 / 9.34 | x2.53 | x1.27 | 3 | 2119 | 1736
+ramp 0.6..1.68 | Psycho | 3.34 / 8.47 / 11.93 | x3.57 | x1.41 | 2 | 2897 | 2455
+ramp 0.55..1.82 | Easy | 2.22 / 4.43 / 7.18 | x3.24 | x1.62 | 0 | 1096 | 890
+ramp 0.55..1.82 | Medium | 4.18 / 9.28 / 13.79 | x3.30 | x1.49 | 1 | 1302 | 1053
+ramp 0.55..1.82 | Hard | 3.47 / 7.30 / 9.59 | x2.77 | x1.31 | 3 | 2119 | 1736
+ramp 0.55..1.82 | Psycho | 3.12 / 8.44 / 12.33 | x3.95 | x1.46 | 2 | 2897 | 2455
+ramp 0.5..2 | Easy | 2.07 / 4.42 / 7.44 | x3.60 | x1.69 | 0 | 1096 | 890
+ramp 0.5..2 | Medium | 3.90 / 9.26 / 14.26 | x3.66 | x1.54 | 0 | 1302 | 1053
+ramp 0.5..2 | Hard | 3.23 / 7.26 / 9.79 | x3.03 | x1.35 | 2 | 2119 | 1736
+ramp 0.5..2 | Psycho | 2.90 / 8.43 / 12.68 | x4.37 | x1.50 | 2 | 2897 | 2455
+no breather after a boss (AfterBossFactor 1) | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+no breather after a boss (AfterBossFactor 1) | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+no breather after a boss (AfterBossFactor 1) | Hard | 3.70 / 7.49 / 9.88 | x2.67 | x1.32 | 3 | 2119 | 1736
+no breather after a boss (AfterBossFactor 1) | Psycho | 3.34 / 9.01 / 12.70 | x3.80 | x1.41 | 2 | 2897 | 2455
+peaks later (PeakPhases 0.5 / 0.85, long level 0.68) | Easy | 2.30 / 4.37 / 7.02 | x3.05 | x1.61 | 0 | 1096 | 890
+peaks later (PeakPhases 0.5 / 0.85, long level 0.68) | Medium | 4.35 / 9.21 / 13.76 | x3.16 | x1.49 | 0 | 1302 | 1053
+peaks later (PeakPhases 0.5 / 0.85, long level 0.68) | Hard | 3.61 / 7.48 / 9.40 | x2.60 | x1.26 | 3 | 2119 | 1736
+peaks later (PeakPhases 0.5 / 0.85, long level 0.68) | Psycho | 3.26 / 8.69 / 12.00 | x3.68 | x1.38 | 2 | 2897 | 2455
+a boss before the last wave pays the ordinary rule (factor 1, not 3) | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+a boss before the last wave pays the ordinary rule (factor 1, not 3) | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+a boss before the last wave pays the ordinary rule (factor 1, not 3) | Hard | 3.70 / 7.39 / 9.68 | x2.62 | x1.31 | 3 | 2079 | 1696
+a boss before the last wave pays the ordinary rule (factor 1, not 3) | Psycho | 3.34 / 8.86 / 12.53 | x3.75 | x1.41 | 2 | 2812 | 2370
+a boss before the last wave pays factor 1.5 | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+a boss before the last wave pays factor 1.5 | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+a boss before the last wave pays factor 1.5 | Hard | 3.70 / 7.35 / 9.34 | x2.53 | x1.27 | 3 | 2119 | 1736
+a boss before the last wave pays factor 1.5 | Psycho | 3.34 / 8.47 / 11.93 | x3.57 | x1.41 | 2 | 2897 | 2455
+every boss pays factor 1 | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1063 | 890
+every boss pays factor 1 | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1263 | 1053
+every boss pays factor 1 | Hard | 3.70 / 7.39 / 9.68 | x2.62 | x1.31 | 3 | 2034 | 1696
+every boss pays factor 1 | Psycho | 3.34 / 8.86 / 12.53 | x3.75 | x1.41 | 2 | 2767 | 2370
+income Hard and Psycho x1.0 (now x1.1) | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+income Hard and Psycho x1.0 (now x1.1) | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+income Hard and Psycho x1.0 (now x1.1) | Hard | 3.76 / 7.73 / 10.07 | x2.68 | x1.30 | 3 | 1949 | 1600
+income Hard and Psycho x1.0 (now x1.1) | Psycho | 3.37 / 8.81 / 12.67 | x3.76 | x1.44 | 2 | 2692 | 2290
+income Hard x1.0, Psycho x0.9 | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+income Hard x1.0, Psycho x0.9 | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+income Hard x1.0, Psycho x0.9 | Hard | 3.76 / 7.73 / 10.07 | x2.68 | x1.30 | 3 | 1949 | 1600
+income Hard x1.0, Psycho x0.9 | Psycho | 3.39 / 9.18 / 13.51 | x3.98 | x1.47 | 2 | 2486 | 2124
+Psycho starts with x2 (now x3) | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+Psycho starts with x2 (now x3) | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+Psycho starts with x2 (now x3) | Hard | 3.70 / 7.35 / 9.34 | x2.53 | x1.27 | 3 | 2119 | 1736
+Psycho starts with x2 (now x3) | Psycho | 4.83 / 10.50 / 13.55 | x2.80 | x1.29 | 2 | 2685 | 2242
+Psycho starts with x1.5 | Easy | 2.36 / 4.45 / 6.90 | x2.92 | x1.55 | 0 | 1096 | 890
+Psycho starts with x1.5 | Medium | 4.46 / 9.33 / 13.31 | x2.98 | x1.43 | 1 | 1302 | 1053
+Psycho starts with x1.5 | Hard | 3.70 / 7.35 / 9.34 | x2.53 | x1.27 | 3 | 2119 | 1736
+Psycho starts with x1.5 | Psycho | 6.23 / 11.93 / 14.53 | x2.33 | x1.22 | 3 | 2578 | 2135
+together: ramp 0.6..1.68, breather 0.9, peaks later, mid boss factor 1, income Hard and Psycho x1.0 | Easy | 2.30 / 4.37 / 7.02 | x3.05 | x1.61 | 0 | 1096 | 890
+together: ramp 0.6..1.68, breather 0.9, peaks later, mid boss factor 1, income Hard and Psycho x1.0 | Medium | 4.35 / 9.21 / 13.76 | x3.16 | x1.49 | 0 | 1302 | 1053
+together: ramp 0.6..1.68, breather 0.9, peaks later, mid boss factor 1, income Hard and Psycho x1.0 | Hard | 3.67 / 7.97 / 10.80 | x2.95 | x1.35 | 3 | 1913 | 1564
+together: ramp 0.6..1.68, breather 0.9, peaks later, mid boss factor 1, income Hard and Psycho x1.0 | Psycho | 3.28 / 9.73 / 13.80 | x4.20 | x1.42 | 2 | 2615 | 2213
+
+Per cell, last third over middle third of the rate index, per scenario (in the order above):
+C1_01 Easy: x1.76 x1.68 x1.76 x1.84 x1.92 x1.76 x1.78 x1.76 x1.76 x1.76 x1.76 x1.76 x1.76 x1.76 x1.78
+C1_01 Medium: x1.93 x1.83 x1.93 x2.02 x2.10 x1.93 x2.10 x1.93 x1.93 x1.93 x1.93 x1.93 x1.93 x1.93 x2.10
+C1_01 Hard: x1.79 x1.71 x1.79 x1.84 x1.88 x1.92 x1.62 x1.89 x1.79 x1.89 x1.84 x1.84 x1.79 x1.79 x1.83
+C1_01 Psycho: x2.23 x2.15 x2.23 x2.28 x2.31 x2.14 x1.92 x2.26 x2.23 x2.26 x2.28 x2.33 x2.03 x1.91 x1.95
+C1_02 Easy: x1.79 x1.73 x1.79 x1.86 x1.89 x1.79 x1.66 x1.79 x1.79 x1.79 x1.79 x1.79 x1.79 x1.79 x1.66
+C1_02 Medium: x1.53 x1.48 x1.53 x1.59 x1.62 x1.53 x1.42 x1.53 x1.53 x1.53 x1.53 x1.53 x1.53 x1.53 x1.42
+C1_02 Hard: x1.15 x1.08 x1.15 x1.22 x1.26 x1.28 x1.19 x1.19 x1.15 x1.19 x1.18 x1.18 x1.15 x1.15 x1.34
+C1_02 Psycho: x1.71 x1.62 x1.71 x1.80 x1.84 x1.77 x1.77 x1.71 x1.71 x1.71 x1.75 x1.80 x1.54 x1.44 x1.85
+C1_03 Easy: x1.16 x1.10 x1.16 x1.22 x1.29 x1.16 x1.30 x1.16 x1.16 x1.16 x1.16 x1.16 x1.16 x1.16 x1.30
+C1_03 Medium: x1.41 x1.36 x1.41 x1.46 x1.51 x1.41 x1.41 x1.41 x1.41 x1.41 x1.41 x1.41 x1.41 x1.41 x1.41
+C1_03 Hard: x2.69 x2.66 x2.69 x2.73 x2.77 x2.69 x2.69 x2.76 x2.69 x2.76 x2.77 x2.77 x2.69 x2.69 x2.84
+C1_03 Psycho: x2.65 x2.64 x2.65 x2.68 x2.70 x2.46 x2.65 x2.66 x2.65 x2.66 x2.71 x2.77 x2.44 x2.31 x2.61
+C1_04 Easy: x1.41 x1.33 x1.41 x1.46 x1.50 x1.41 x1.49 x1.41 x1.41 x1.41 x1.41 x1.41 x1.41 x1.41 x1.49
+C1_04 Medium: x1.39 x1.36 x1.39 x1.42 x1.45 x1.39 x1.39 x1.39 x1.39 x1.39 x1.39 x1.39 x1.39 x1.39 x1.39
+C1_04 Hard: x0.97 x0.96 x0.97 x0.99 x1.02 x0.87 x0.97 x0.99 x0.97 x0.99 x0.99 x0.99 x0.97 x0.97 x0.95
+C1_04 Psycho: x0.78 x0.75 x0.78 x0.81 x0.86 x0.70 x0.78 x0.78 x0.78 x0.78 x0.79 x0.81 x0.73 x0.70 x0.75
+C1_05 Easy: x1.40 x1.33 x1.40 x1.48 x1.56 x1.40 x1.56 x1.40 x1.40 x1.40 x1.40 x1.40 x1.40 x1.40 x1.56
+C1_05 Medium: x1.54 x1.47 x1.54 x1.62 x1.71 x1.54 x1.71 x1.54 x1.54 x1.54 x1.54 x1.54 x1.54 x1.54 x1.71
+C1_05 Hard: x0.89 x0.86 x0.89 x0.92 x0.95 x0.96 x0.89 x0.92 x0.89 x0.92 x0.91 x0.91 x0.89 x0.89 x0.98
+C1_05 Psycho: x1.12 x1.08 x1.12 x1.17 x1.22 x1.21 x1.12 x1.13 x1.12 x1.13 x1.15 x1.19 x1.01 x0.95 x1.21
+C1_06 Easy: x1.92 x1.84 x1.92 x2.01 x2.09 x1.92 x1.92 x1.92 x1.92 x1.92 x1.92 x1.92 x1.92 x1.92 x1.92
+C1_06 Medium: x0.95 x0.90 x0.95 x1.00 x1.04 x0.95 x1.11 x0.95 x0.95 x0.95 x0.95 x0.95 x0.95 x0.95 x1.11
+C1_06 Hard: x0.88 x0.85 x0.88 x0.92 x0.95 x0.95 x0.88 x0.90 x0.88 x0.90 x0.90 x0.90 x0.88 x0.88 x0.96
+C1_06 Psycho: x0.88 x0.84 x0.88 x0.93 x0.96 x0.99 x0.88 x0.88 x0.88 x0.88 x0.90 x0.92 x0.82 x0.78 x0.95

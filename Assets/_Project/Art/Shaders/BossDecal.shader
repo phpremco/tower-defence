@@ -71,6 +71,7 @@ Shader "Game/BossDecal"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SquallFog.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_GlowMap); SAMPLER(sampler_GlowMap);
@@ -266,7 +267,7 @@ Shader "Game/BossDecal"
                 half pulse = 1.0h + _Pulse.x * sin(_Time.y * _Pulse.y + input.positionWS.x * 0.7 + input.positionWS.z * 0.5);
                 // Vertex alpha also dims the glow: a strip faded off a footprint must not glow under it.
                 half3 glow = (pack.r * core + _LipGlow * lip * ragged) * heat * _EmissionColor.rgb * _GlowFade * pulse * input.open * input.color.a * ends;
-                half3 colour = MixFog(lit + glow, input.fog);
+                half3 colour = SquallFog(MixFog(lit + glow, input.fog), input.positionWS);
                 // The glow may outshine a thin coverage at the fissure's edge.
                 alpha = saturate(max(alpha, saturate(dot(glow, half3(0.3h, 0.4h, 0.3h))) * shown * _Fade));
                 // A draw-once mark must not claim a pixel it hardly covers, or it would cut a seam into the trail it crosses.

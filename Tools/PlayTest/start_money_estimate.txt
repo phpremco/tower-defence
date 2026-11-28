@@ -1,0 +1,6 @@
+# The weights of the start money estimate for a NEW level (StartMoneyEstimate, StartMoneyEstimator; round 88h).
+# Fitted by Tools/PlayTest/start_money.py --fit --write on the measured levels: a weight per feature on the
+# logarithm of the factor on the shared rule's sum.
+short_road -0.624
+gate_run 1.138
+raid_share -1.212

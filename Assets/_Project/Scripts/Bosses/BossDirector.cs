@@ -20,6 +20,8 @@ namespace Game.Bosses
         private EnemySpawner _spawner;
         private RootOmen _omen;
         private WaveDefinition[] _waves;
+        private LevelEventSchedule _events;
+        private readonly BurrowCameo _cameo = new BurrowCameo();
 
         public void Initialize(LevelContext context, EnemySpawner spawner, ProgressService progress, WaveDefinition[] waves = null)
         {
@@ -37,14 +39,53 @@ namespace Game.Bosses
         /// <summary>The roots that announce a rooted boss over the waves before it, for the tests and probes.</summary>
         public RootOmen Omen => _omen;
 
+        /// <summary>
+        /// The timeline of the level's boss cameo (a <see cref="LevelEventKind.BossCameo"/> event of the level): announced
+        /// when the schedule marks its cell, exposed for the event's seconds, then dived. Views and the boss's body
+        /// (round J) listen to it; <see cref="CameoCell"/> is where.
+        /// </summary>
+        public BurrowCameo Cameo => _cameo;
+
+        /// <summary>The cell of the cameo under way or last played; <see cref="LevelEvent.NoCell"/> before the first.</summary>
+        public Vector2Int CameoCell { get; private set; } = LevelEvent.NoCell;
+
+        private void Update()
+        {
+            if (_context != null && _context.Outcome == LevelOutcome.Running)
+            {
+                _cameo.Tick(Time.deltaTime);
+            }
+        }
+
         private void OnDestroy()
         {
+            if (_events != null)
+            {
+                _events.Marked -= OnEventMarked;
+            }
+
             _context?.EnemySpawned.Unsubscribe(OnSpawned);
             _context?.WaveStarted.Unsubscribe(OnWaveStarted);
         }
 
+        private void OnEventMarked(LevelEvent levelEvent, Vector2Int cell, float seconds)
+        {
+            if (levelEvent.Kind == LevelEventKind.BossCameo)
+            {
+                CameoCell = cell;
+                _cameo.Begin(seconds, levelEvent.Exposed);
+            }
+        }
+
         private void OnWaveStarted()
         {
+            // The level controller makes the schedule after this director is set up, and before its first wave.
+            if (_events == null && _context.Events != null)
+            {
+                _events = _context.Events;
+                _events.Marked += OnEventMarked;
+            }
+
             // Only a level that sends a boss with roots builds the boss field this early.
             if (_omen == null && !RootOmen.Needed(_waves))
             {

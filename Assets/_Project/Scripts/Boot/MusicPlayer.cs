@@ -218,7 +218,8 @@ namespace Game.Boot
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            bool heavy = _context.BossesAlive > 0 || Time.unscaledTime < _intenseUntil;
+            // A surge of the level's own (waves that run as one) plays on the heavy loop, as a boss does.
+            bool heavy = _context.BossesAlive > 0 || Time.unscaledTime < _intenseUntil || (_context.Events != null && _context.Events.Surge != null);
             _intensity = Mathf.MoveTowards(_intensity, heavy ? 1f : 0f, dt / CrossfadeSeconds);
             if (_context.Outcome != LevelOutcome.Running)
             {

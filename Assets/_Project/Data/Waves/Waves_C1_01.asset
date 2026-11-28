@@ -38,6 +38,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -69,6 +70,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -100,6 +102,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -139,6 +142,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -186,6 +190,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -233,6 +238,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -280,6 +286,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -327,6 +334,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -414,6 +422,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -485,6 +494,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -556,6 +566,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -643,6 +654,7 @@ MonoBehaviour:
       _bossHealthScale: 1.368
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
   - Difficulty: {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}
     Waves:
     - _startDelay: 10
@@ -668,6 +680,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -699,6 +712,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -730,6 +744,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -769,6 +784,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -816,6 +832,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -863,6 +880,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -910,6 +928,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -957,6 +976,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1044,6 +1064,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1107,6 +1128,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1186,6 +1208,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1273,6 +1296,7 @@ MonoBehaviour:
       _bossHealthScale: 1.001
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
   - Difficulty: {fileID: 11400000, guid: 6de3e0655bb4a7d48bde2842156a2f73, type: 2}
     Waves:
     - _startDelay: 10
@@ -1298,6 +1322,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1329,6 +1354,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1360,6 +1386,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1399,6 +1426,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1446,6 +1474,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1493,6 +1522,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1540,6 +1570,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1584,9 +1615,10 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       _healthMultiplier: 0.596
-      _bossHealthScale: 1.361
+      _bossHealthScale: 1.523
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1674,6 +1706,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1737,6 +1770,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1816,6 +1850,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1908,9 +1943,10 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       _healthMultiplier: 0.754
-      _bossHealthScale: 1.443
+      _bossHealthScale: 1.615
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
   - Difficulty: {fileID: 11400000, guid: 2d7d67a99b6a2364e84932a937d2a887, type: 2}
     Waves:
     - _startDelay: 10
@@ -1936,6 +1972,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1967,6 +2004,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -1998,6 +2036,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2037,6 +2076,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2084,6 +2124,7 @@ MonoBehaviour:
       _bossHealthScale: 1.381
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2131,6 +2172,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2178,6 +2220,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2225,6 +2268,7 @@ MonoBehaviour:
       _bossHealthScale: 1.219
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2312,6 +2356,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 0
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2375,6 +2420,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2454,6 +2500,7 @@ MonoBehaviour:
       _bossHealthScale: 1
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0
     - _startDelay: 8
       _spawnJitter: 0.45
       _groups:
@@ -2549,3 +2596,4 @@ MonoBehaviour:
       _bossHealthScale: 1.293
       _counterCheck: 1
       _airRaid: 0
+      _leanRoad: 0

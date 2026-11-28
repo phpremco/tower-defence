@@ -11,10 +11,15 @@ namespace Game.Balance
 
         /// <summary>Start money per difficulty beyond the multiplied sum (Levels.StartMoneyRule.BeyondBase): the air-raid money of round 88d, or the difference to the level's own sum (round 88e; may be negative). Coins as the game counts them, not through the start-money multiplier.</summary>
         public int[] RaidStartMoney = new int[0];
+
+        /// <summary>
+        /// Drone energy in store at the start per difficulty (Levels.StartEnergyRule: the level's own figure or the
+        /// difficulty's). Empty for "the difficulty's" on every difficulty.
+        /// </summary>
+        public int[] StartEnergy = new int[0];
         public float HealthScale = 1f;
         public LevelShape Shape = new LevelShape();
         public int MineCount;
-        public int MineStock;
 
         /// <summary>False when the level offers no harvest drone (yet): its ore pays nothing.</summary>
         public bool Harvest = true;
@@ -80,11 +85,11 @@ namespace Game.Balance
                 Key = facts.Key,
                 // Rounded as the game rounds it (to even) plus the coins beyond it (air-raid money, or the level's own sum), so the model's purse is the wallet's (Levels.StartMoneyRule).
                 StartingMoney = (int)Math.Round(facts.StartingMoney * stats.StartMoney) + (difficulty >= 0 && difficulty < facts.RaidStartMoney.Length ? facts.RaidStartMoney[difficulty] : 0),
+                StartEnergy = difficulty >= 0 && difficulty < facts.StartEnergy.Length ? facts.StartEnergy[difficulty] : stats.DroneEnergyStart,
                 Income = stats.Income,
                 HealthScale = facts.HealthScale,
                 Shape = facts.Shape,
                 MineCount = facts.MineCount,
-                MineStock = facts.MineStock,
                 Harvest = facts.Harvest,
                 HarvesterCost = HarvesterCost,
                 Hero = Hero,

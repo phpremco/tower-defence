@@ -1,0 +1,165 @@
+Measured with: bot 4:bbb28bf4; data 6bf63386; game code 26836f86
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 33 of 36 curves monotone = 91.7%  ->  FAIL
+  sensible       5 of 6   curves (83%); 1 of 12 steps drop by more than the tolerance
+  strategy1      6 of 6   curves (100%); 0 of 12 steps drop by more than the tolerance
+  strategy13     3 of 3   curves (100%); 0 of 6 steps drop by more than the tolerance
+  strategy14     3 of 3   curves (100%); 0 of 6 steps drop by more than the tolerance
+  strategy2      6 of 6   curves (100%); 0 of 12 steps drop by more than the tolerance
+  strategy3      6 of 6   curves (100%); 0 of 12 steps drop by more than the tolerance
+  strategy4      3 of 3   curves (100%); 0 of 6 steps drop by more than the tolerance
+  strategy5      1 of 3   curves (33%); 2 of 6 steps drop by more than the tolerance
+  the same check on other scores (all rungs): P 33 of 36; A 34 of 36; R+D (furthest creature) 32 of 36; D 32 of 36; won/lost 34 of 36
+  curves that are not monotone (P per multiple, the drops marked):
+    Quartz Flats Psycho   sensible     seed 1: 0.9:0.48 1:1.52L 1.12:0.84!  (worst drop -0.682)
+    Quartz Flats Psycho   strategy5    seed 1: 0.9:1.13 1:0.60! 1.12:1.56L  (worst drop -0.530)
+    Quartz Flats Psycho   strategy5    seed 3: 0.9:1.48L 1:0.84! 1.12:1.55L  (worst drop -0.645)
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Glass Meadows Psycho  5.3% (abs 0.074, n=3)
+  Quartz Flats Psycho   50.0% (abs 0.758, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy13                        strategy14                        strategy2                         strategy3                         strategy4                         strategy5                         
+  Glass Meadows Psycho  1.416 (1.414-1.488) 0/3           1.232 (0.211-1.248) 1/3           1.251 (1.249-1.251) 0/3           0.031 (0.030-0.031) 3/3           1.233 (1.226-1.244) 0/3           1.233 (0.225-1.244) 1/3           -                                 -
+  Quartz Flats Psycho   1.517 (0.760-1.518) 1/3           1.464 (0.739-1.488) 1/3           -                                 -                                 1.492 (1.479-1.499) 0/3           1.515 (1.200-1.581) 1/3           0.755 (0.665-0.838) 3/3           0.838 (0.597-1.501) 2/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Glass Meadows Psycho  x0.9 1.40 (1.36-1.41) 0/3 | x1 1.42 (1.41-1.49) 0/3 | x1.12 1.50 (1.42-1.51) 0/3
+    Quartz Flats Psycho   x0.9 0.58 (0.48-0.63) 3/3 | x1 1.52 (0.76-1.52) 1/3 | x1.12 1.54 (0.84-1.64) 1/3
+  strategy1
+    Glass Meadows Psycho  x0.9 0.20 (0.20-0.21) 3/3 | x1 1.23 (0.21-1.25) 1/3 | x1.12 1.25 (1.24-1.25) 0/3
+    Quartz Flats Psycho   x0.9 0.64 (0.62-1.23) 3/3 | x1 1.46 (0.74-1.49) 1/3 | x1.12 1.56 (1.52-1.57) 0/3
+  strategy13
+    Glass Meadows Psycho  x0.9 1.23 (0.22-1.24) 1/3 | x1 1.25 (1.25-1.25) 0/3 | x1.12 1.25 (1.25-1.26) 0/3
+  strategy14
+    Glass Meadows Psycho  x0.9 0.03 (0.03-0.03) 3/3 | x1 0.03 (0.03-0.03) 3/3 | x1.12 0.03 (0.03-0.03) 3/3
+  strategy2
+    Glass Meadows Psycho  x0.9 0.20 (0.20-0.21) 3/3 | x1 1.23 (1.23-1.24) 0/3 | x1.12 1.25 (1.25-1.25) 0/3
+    Quartz Flats Psycho   x0.9 1.41 (0.53-1.48) 1/3 | x1 1.49 (1.48-1.50) 0/3 | x1.12 1.57 (1.50-1.58) 0/3
+  strategy3
+    Glass Meadows Psycho  x0.9 0.20 (0.20-0.21) 3/3 | x1 1.23 (0.22-1.24) 1/3 | x1.12 1.25 (1.25-1.25) 0/3
+    Quartz Flats Psycho   x0.9 0.98 (0.64-1.46) 2/3 | x1 1.51 (1.20-1.58) 1/3 | x1.12 1.58 (1.57-1.61) 0/3
+  strategy4
+    Quartz Flats Psycho   x0.9 0.67 (0.62-0.75) 3/3 | x1 0.75 (0.66-0.84) 3/3 | x1.12 1.46 (0.70-1.48) 1/3
+  strategy5
+    Quartz Flats Psycho   x0.9 1.13 (0.66-1.48) 2/3 | x1 0.84 (0.60-1.50) 2/3 | x1.12 1.55 (1.52-1.56) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Glass Meadows Psycho  A 0.416 (0.414-0.488)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Quartz Flats Psycho   A 0.517 (0.443-0.518)  D 1.00 (0.32-1.00)  leaked 0.086 (0.052-0.101)
+  strategy1   Glass Meadows Psycho  A 0.232 (0.211-0.248)  D 1.00 (0.00-1.00)  leaked 0.000 (0.000-0.011)
+  strategy1   Quartz Flats Psycho   A 0.464 (0.418-0.488)  D 1.00 (0.32-1.00)  leaked 0.072 (0.051-0.078)
+  strategy13  Glass Meadows Psycho  A 0.251 (0.249-0.251)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy14  Glass Meadows Psycho  A 0.031 (0.030-0.031)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Glass Meadows Psycho  A 0.233 (0.226-0.244)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.011)
+  strategy2   Quartz Flats Psycho   A 0.492 (0.479-0.499)  D 1.00 (1.00-1.00)  leaked 0.083 (0.082-0.086)
+  strategy3   Glass Meadows Psycho  A 0.233 (0.225-0.244)  D 1.00 (0.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy3   Quartz Flats Psycho   A 0.515 (0.442-0.581)  D 1.00 (0.76-1.00)  leaked 0.056 (0.004-0.078)
+  strategy4   Quartz Flats Psycho   A 0.424 (0.422-0.438)  D 0.33 (0.23-0.41)  leaked 0.051 (0.051-0.054)
+  strategy5   Quartz Flats Psycho   A 0.454 (0.449-0.501)  D 0.39 (0.14-1.00)  leaked 0.047 (0.044-0.073)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<0.9' / '>1.12' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Glass Meadows Psycho  median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+    Quartz Flats Psycho   median 0.95   pooled 0.94   per seed: 0.95 1.03 0.94                       spread 10% (n=3)
+  strategy1
+    Glass Meadows Psycho  median 0.95   pooled 0.95   per seed: 0.95 0.95 1.06                       spread 12% (n=3)
+    Quartz Flats Psycho   median 0.93   pooled 0.93   per seed: 0.93 <0.9 1.03                       spread 11% (n=2)
+  strategy13
+    Glass Meadows Psycho  median <0.9   pooled <0.9   per seed: <0.9 <0.9 0.95                       spread -
+  strategy14
+    Glass Meadows Psycho  median >1.12  pooled >1.12  per seed: >1.12 >1.12 >1.12                    spread -
+  strategy2
+    Glass Meadows Psycho  median 0.95   pooled 0.95   per seed: 0.95 0.95 0.95                       spread 0% (n=3)
+    Quartz Flats Psycho   median <0.9   pooled <0.9   per seed: 0.94 <0.9 <0.9                       spread -
+  strategy3
+    Glass Meadows Psycho  median 0.95   pooled 0.95   per seed: 1.06 0.95 0.95                       spread 12% (n=3)
+    Quartz Flats Psycho   median <0.9   pooled <0.9   per seed: <0.9 <0.9 0.93                       spread -
+  strategy4
+    Quartz Flats Psycho   median 1.03   pooled 1.03   per seed: >1.12 1.02 1.03                      spread 1% (n=2)
+  strategy5
+    Quartz Flats Psycho   median <0.9   pooled <0.9   per seed: <0.9 0.93 <0.9                       spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x0.9   x1     x1.12  H50
+  sensible    Glass Meadows Psycho  0/3    0/3    0/3    <0.9
+  sensible    Quartz Flats Psycho   3/3    1/3    1/3    0.97
+  strategy1   Glass Meadows Psycho  3/3    1/3    0/3    0.97
+  strategy1   Quartz Flats Psycho   3/3    1/3    0/3    0.97
+  strategy13  Glass Meadows Psycho  1/3    0/3    0/3    <0.9
+  strategy14  Glass Meadows Psycho  3/3    3/3    3/3    >1.12
+  strategy2   Glass Meadows Psycho  3/3    0/3    0/3    0.95
+  strategy2   Quartz Flats Psycho   1/3    0/3    0/3    <0.9
+  strategy3   Glass Meadows Psycho  3/3    1/3    0/3    0.97
+  strategy3   Quartz Flats Psycho   2/3    1/3    0/3    0.95
+  strategy4   Quartz Flats Psycho   3/3    3/3    1/3    1.09
+  strategy5   Quartz Flats Psycho   2/3    2/3    0/3    1.03
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Glass Meadows Psycho   18  20  19  26  43  43  58  51  16   1   .   .
+                                    base hit: w9 3/3, w10 2/3
+  sensible    Quartz Flats Psycho    31  31  26  52  40  52  39  49  53  54  67  51  61  40  30   .   .
+                                    base hit: w14 3/3, w15 2/3
+  strategy1   Glass Meadows Psycho   11  14  11  20  24  20  31  21  34  36  28  22
+                                    base hit: w12 2/3
+  strategy1   Quartz Flats Psycho    20  24  26  48  36  42  29  40  38  52  64  49  59  45  41   .   .
+                                    base hit: w14 3/3, w15 3/3
+  strategy13  Glass Meadows Psycho   11  12  11  17  26  20  31  25  49  42  43  13
+                                    base hit: w12 3/3
+  strategy14  Glass Meadows Psycho    0   0   0   2   5   3   3   2   5   9   5   3
+                                    base hit: never
+  strategy2   Glass Meadows Psycho   11  12  11  17  23  18  30  19  49  41  33  21
+                                    base hit: w12 3/3
+  strategy2   Quartz Flats Psycho    19  19  22  47  38  45  34  43  42  56  65  51  63  40  34   .   .
+                                    base hit: w14 2/3, w15 3/3
+  strategy3   Glass Meadows Psycho   11  12  11  17  23  18  30  19  49  41  33  21
+                                    base hit: w12 2/3
+  strategy3   Quartz Flats Psycho    19  19  22  47  38  49  36  47  44  56  64  54  62  46  51   .   .
+                                    base hit: w12 1/3, w14 2/3, w15 2/3, w16 1/3
+  strategy4   Quartz Flats Psycho    23  27  31  49  38  46  33  42  36  53  64  48  59  49  39  51  37
+                                    base hit: w14 2/3, w15 1/3
+  strategy5   Quartz Flats Psycho    23  28  33  49  36  45  34  44  43  52  66  51  60  47  43  51  60
+                                    base hit: w14 2/3, w15 3/3, w17 1/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Glass Meadows Psycho  lost w10/12; built 8, upgrades 2, left 5, earned 1154, repairs 232
+                                    w1 build Cannon@9,11; w1 build Laser@7,6; w1 build Laser@9,10; w1 build Laser@8,7; w1 build Laser@16,17; w1 build PulseRifle@16,16; w3 upgrade@16,16; w5 build Cannon@9,12; w8 upgrade@9,11; w9 build Cannon@8,11
+  sensible    Quartz Flats Psycho   lost w15/17; built 13, upgrades 11, left 18, earned 2059, repairs 304
+                                    w1 build Cannon@14,16; w1 build Laser@13,15; w1 build Laser@13,16; w2 build PulseRifle@15,16; w3 build Rocket@34,4; w3 upgrade@15,16; w4 build PulseRifle@15,15; w5 upgrade@15,15; w7 build Rocket@34,3; w8 build PulseRifle@8,7; w8 upgrade@8,7; w9 upgrade@34,4
+  strategy1   Glass Meadows Psycho  lost w12/12; built 11, upgrades 12, left 41, earned 1831, repairs 467
+                                    w1 build Cannon@7,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 upgrade@8,7; w1 build PulseRifle@13,17; w1 build PulseRifle@5,7; w1 build PulseRifle@8,6; w1 upgrade@8,6; w1 upgrade@8,6; w1 upgrade@5,7; w1 upgrade@5,7; w1 upgrade@13,17
+  strategy1   Quartz Flats Psycho   lost w15/17; built 19, upgrades 11, left 180, earned 2182, repairs 585
+                                    w1 build Cannon@14,16; w1 build Rocket@33,4; w1 build PulseRifle@7,7; w1 drone HarvestDrone@0,0; w1 build PulseRifle@8,6; w1 build PulseRifle@8,7; w2 sell@7,7; w2 build Rocket@34,3; w3 upgrade@8,7; w4 build PulseRifle@7,7; w5 upgrade@8,7; w6 upgrade@7,7
+  strategy13  Glass Meadows Psycho  lost w12/12; built 10, upgrades 14, left 38, earned 1796, repairs 426
+                                    w1 build Cannon@7,6; w1 build PulseRifle@5,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 upgrade@8,7; w1 build PulseRifle@5,7; w1 upgrade@5,7; w1 upgrade@5,7; w1 upgrade@5,6; w1 upgrade@5,6; w1 build PulseRifle@32,16; w1 build PulseRifle@8,6
+  strategy14  Glass Meadows Psycho  won w12/12; built 9, upgrades 16, left 188, earned 2515, repairs 167
+                                    w1 build Cannon@1,15; w1 build Cannon@4,15; w1 build PulseRifle@1,14; w1 upgrade@1,14; w1 upgrade@1,14; w1 upgrade@4,15; w1 upgrade@1,15; w1 build PulseRifle@1,13; w1 upgrade@1,13; w1 build PulseRifle@4,13; w3 upgrade@4,13; w5 upgrade@4,13
+  strategy2   Glass Meadows Psycho  lost w12/12; built 9, upgrades 16, left 34, earned 2500, repairs 775
+                                    w1 build Cannon@7,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 upgrade@8,7; w1 build PulseRifle@5,6; w1 upgrade@5,6; w1 upgrade@5,6; w1 build PulseRifle@5,7; w1 upgrade@5,7; w1 upgrade@5,7; w1 build PulseRifle@8,6; w1 upgrade@8,6
+  strategy2   Quartz Flats Psycho   lost w15/17; built 19, upgrades 9, left 48, earned 2218, repairs 559
+                                    w1 build Cannon@14,16; w1 build Rocket@33,3; w1 build PulseRifle@7,7; w1 build PulseRifle@8,7; w1 build PulseRifle@15,16; w1 build PulseRifle@13,15; w1 build PulseRifle@8,6; w1 upgrade@8,7; w3 sell@7,7; w3 build Rocket@34,3; w4 upgrade@15,16; w5 build PulseRifle@7,7
+  strategy3   Glass Meadows Psycho  won w12/12; built 9, upgrades 16, left 60, earned 2515, repairs 775
+                                    w1 build Cannon@7,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 upgrade@8,7; w1 build PulseRifle@5,6; w1 upgrade@5,6; w1 upgrade@5,6; w1 build PulseRifle@5,7; w1 upgrade@5,7; w1 upgrade@5,7; w1 build PulseRifle@8,6; w1 upgrade@8,6
+  strategy3   Quartz Flats Psycho   won w17/17; built 21, upgrades 24, left 4, earned 3095, repairs 353
+                                    w1 build Cannon@14,16; w1 build Rocket@34,3; w1 build PulseRifle@7,7; w1 build PulseRifle@8,7; w1 build PulseRifle@8,6; w1 build PulseRifle@13,15; w1 build PulseRifle@15,16; w1 upgrade@8,7; w3 sell@7,7; w3 build Rocket@33,3; w4 upgrade@15,16; w7 drone RepairDrone@0,0
+  strategy4   Quartz Flats Psycho   won w17/17; built 22, upgrades 16, left 35, earned 3095, repairs 852
+                                    w1 build Cannon@14,16; w1 build Rocket@34,3; w1 build PulseRifle@8,7; w1 drone HarvestDrone@0,0; w1 build PulseRifle@7,7; w1 build PulseRifle@13,15; w2 sell@8,7; w2 build Rocket@33,3; w3 build PulseRifle@8,7; w4 upgrade@8,7; w5 drone RepairDrone@0,0; w6 build PulseRifle@8,6
+  strategy5   Quartz Flats Psycho   won w17/17; built 32, upgrades 20, left 7, earned 3095, repairs 630
+                                    w1 build Cannon@14,16; w1 build Rocket@34,3; w1 build PulseRifle@8,6; w1 drone HarvestDrone@0,0; w1 build PulseRifle@7,7; w1 build PulseRifle@20,6; w2 sell@8,6; w2 build Rocket@33,3; w3 build PulseRifle@8,6; w4 build PulseRifle@8,7; w5 upgrade@8,7; w5 build PulseRifle@15,16
+
+Cost: 108 runs, 54 machine minutes of play (30 s a run), 0 reference runs for the typical scripts; 1 batches, 13 wall-clock minutes in all.
+  batch 1795741428: 36 units on 5 workers, 12.6 min

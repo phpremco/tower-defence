@@ -1,0 +1,10 @@
+Strategy search (stage A, round 22e) 2026-11-24 21:44, 1500 strategies per cell. calibration 2026-11-24 10:19 (factors of 2026-11-15 21:53 kept), seeds 1,2,3, step 0.2, inputs 875dddb5 (STALE, data now e573ca59)
+Per cell: the best strategy on paper (stars and base left, or the fall wave), its worst-wave margin, how many of the top strategies hold,
+the distinct winners (different spots, mix or timing), the creative reference on the same paper, and the obvious family.
+The paper is a pre-screen; stage B (the replay with the adaptive bot) is the judge. Details: Tools/PlayTest/Plans/<level>_<difficulty>.txt.
+
+level        diff    best strategy    margin  holding/top  distinct  creative          obvious
+Level_C1_03  Easy    falls w2           0.61     0/30             0  falls w2          mono PulseRifle falls w2, mono Cannon falls w2, mono Laser falls w2, naive falls w2
+Level_C1_03  Medium  falls w2           0.17     0/30             0  falls w2          mono PulseRifle falls w2, mono Cannon falls w2, mono Laser falls w2, naive falls w2
+Level_C1_03  Hard    falls w4           0.66     0/30             0  falls w2          mono PulseRifle falls w2, mono Cannon falls w2, mono Laser falls w2, naive falls w2
+Level_C1_03  Psycho  falls w13          0.81     0/30             0  falls w2          mono PulseRifle falls w2, mono Cannon falls w2, mono Laser falls w2, naive falls w2

@@ -54,6 +54,11 @@ namespace Game.Towers
         /// <summary>A proximity fuse: the shell bursts this close to its target. Zero bursts on impact.</summary>
         [SerializeField] [Min(0f)] private float _fuseRadius;
         [SerializeField] [Min(1f)] private float _maxHealth = 100f;
+        /// <summary>
+        /// The share of the permanent damage upgrade's bonus this tower's film takes (S5 M4b): 1 is the whole
+        /// multiplier, 0 none of it. Written by the generator from the balance rules (BalanceRules.FilmUpgradeShare).
+        /// </summary>
+        [SerializeField] [Range(0f, 1f)] private float _filmUpgradeShare = 1f;
 
         /// <summary>Share of everything spent on the tower that selling gives back.</summary>
         [SerializeField] [Range(0f, 1f)] private float _sellRefundFraction = 0.7f;
@@ -119,6 +124,39 @@ namespace Game.Towers
             return own > 0 ? own : _splashTargets;
         }
 
+        /// <summary>
+        /// The film a hit of this tower leaves at a level (S5 3.4), or <see cref="Condition.None"/>: the level's share,
+        /// seconds and ceiling, worth against armour and in the air what the tower's own damage type is. The one
+        /// reader for the game (Tower) and the balance model (BalanceLedger.Stats).
+        /// </summary>
+        public Condition ConditionAt(int levelIndex)
+        {
+            if (_levels == null || levelIndex < 0 || levelIndex >= _levels.Length || _levels[levelIndex].ConditionShare <= 0f)
+            {
+                return Condition.None;
+            }
+
+            TowerLevel level = _levels[levelIndex];
+            return new Condition(level.ConditionShare, level.ConditionSeconds, level.ConditionCap, Profile);
+        }
+
+        /// <summary>True when the tower lays a film at any level: it aims at the creature that wears none yet.</summary>
+        public bool LaysCondition
+        {
+            get
+            {
+                for (int i = 0; _levels != null && i < _levels.Length; i++)
+                {
+                    if (_levels[i].ConditionShare > 0f)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>True when the blast's cap is not the same at every level: an upgrade then also widens what one blast hurts.</summary>
         public bool SplashTargetsGrow => _splashRadius > 0f && SplashTargetsAt(0) != SplashTargetsAt(MaxLevelIndex);
 
@@ -136,6 +174,7 @@ namespace Game.Towers
 
         /// <summary>The role in one line.</summary>
         public string RoleLine => Loc.Get(_roleLine);
+        public float FilmUpgradeShare => _filmUpgradeShare;
 
         /// <summary>True when any of its roles answers creatures of this trait.</summary>
         public bool Answers(EnemyTraits trait)
@@ -225,6 +264,51 @@ namespace Game.Towers
             {
                 Debug.LogWarning($"TowerDefinition '{name}': {step}", this);
             }
+
+            string film = ConditionProblem();
+            if (film != null)
+            {
+                Debug.LogWarning($"TowerDefinition '{name}': {film}", this);
+            }
+        }
+
+        /// <summary>
+        /// Null when the films per level make sense, otherwise what is wrong: a film has a share and a length together,
+        /// only a tower that aims at the ground alone lays one (the reagent never reaches the sky), and an upgrade never
+        /// makes it weaker or shorter.
+        /// </summary>
+        public string ConditionProblem()
+        {
+            for (int i = 0; _levels != null && i < _levels.Length; i++)
+            {
+                TowerLevel level = _levels[i];
+                if ((level.ConditionShare > 0f) != (level.ConditionSeconds > 0f))
+                {
+                    return $"level {i + 1} has a film with a share or a length, but not both.";
+                }
+
+                if (level.ConditionShare <= 0f && level.ConditionCap > 0f)
+                {
+                    return $"level {i + 1} has a ceiling for a film it does not lay.";
+                }
+
+                if (level.ConditionShare > 0f && (_targets & TargetLayers.Air) != 0)
+                {
+                    return "lays a film and aims at the sky: a film clings to what walks.";
+                }
+
+                if (level.ConditionShare > 0f && IsBeam)
+                {
+                    return "lays a film with a beam: a film is laid by a projectile that lands, and a beam fires none.";
+                }
+
+                if (i > 0 && (level.ConditionShare < _levels[i - 1].ConditionShare || level.ConditionSeconds < _levels[i - 1].ConditionSeconds))
+                {
+                    return $"the film is weaker or shorter at level {i + 1} than at level {i}.";
+                }
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -279,9 +363,14 @@ namespace Game.Towers
                 bool range = !Mathf.Approximately(from.Range, to.Range);
                 bool slow = !Mathf.Approximately(from.SlowFactor, to.SlowFactor) || !Mathf.Approximately(from.SlowSeconds, to.SlowSeconds);
                 bool support = !Mathf.Approximately(from.SupportScale, to.SupportScale);
-                int changed = (damage ? 1 : 0) + (rate ? 1 : 0) + (range ? 1 : 0) + (slow ? 1 : 0) + (support ? 1 : 0);
+                // The film is one thing with two handles: its strength (the share) or its length. A step turns one.
+                // S5 M4: the ceiling grows with the tower's level whatever the step (30 / 75 / 150), so it is no handle.
+                bool filmStrength = !Mathf.Approximately(from.ConditionShare, to.ConditionShare);
+                bool filmLength = !Mathf.Approximately(from.ConditionSeconds, to.ConditionSeconds);
+                bool film = filmStrength != filmLength;
+                int changed = (damage ? 1 : 0) + (rate ? 1 : 0) + (range ? 1 : 0) + (slow ? 1 : 0) + (support ? 1 : 0) + (filmStrength ? 1 : 0) + (filmLength ? 1 : 0);
                 bool named = (to.Step == TowerStep.Damage && damage) || (to.Step == TowerStep.FireRate && rate) || (to.Step == TowerStep.Range && range)
-                    || (to.Step == TowerStep.Slow && slow) || (to.Step == TowerStep.Support && support);
+                    || (to.Step == TowerStep.Slow && slow) || (to.Step == TowerStep.Support && support) || (to.Step == TowerStep.Condition && film);
                 if (changed != 1 || !named)
                 {
                     return $"the step '{to.StepName}' to level {i + 1} must improve its {to.Step} and nothing else (it changes {changed} things).";

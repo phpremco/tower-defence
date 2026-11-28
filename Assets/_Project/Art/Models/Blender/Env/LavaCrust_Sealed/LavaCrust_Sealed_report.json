@@ -1,0 +1,43 @@
+{
+  "asset": "LavaCrust_Sealed",
+  "game_tris": 1100,
+  "source_tris": 206928,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 59,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.497,
+    "world_per_uv": 4.84638619338905
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 40.4,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 69.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    2.082,
+    2.463,
+    0.197
+  ],
+  "level": "C1_17",
+  "role": "RouteSchedule view of the sealed road: sealed (wave 1 to the opening)",
+  "tile_along_m": 2.0,
+  "tile_across_m": 2.4,
+  "placement": "one per 2 units of road, x along the road, pivot on the road centre line; alternate yaw 0 / 180; made for a 2-cell road, scale across for others",
+  "emission": "orange; sealed: raise the strength each wave (0.6 -> 4), flash on opening; broken: 2 cooling to 0.6",
+  "script": "build_s5_props.py"
+}

@@ -15,7 +15,8 @@ namespace Game.Editor
     /// The role matrix (round 67): every damage source in the data against the reference fight of every creature trait
     /// (<see cref="CombatRules.Scenarios"/>), played through the game's own <see cref="Health"/> and the weapon's own
     /// <see cref="DamageProfile"/>, so the armour pool, the air share, the blast cap, the wasted part of a big hit on a
-    /// small creature and the unguided shell are all in the number. The role tests assert on it and the rules page
+    /// small creature and the unguided shell are all in the number; the fight itself is the pure <see cref="RoleFight"/>
+    /// (S5 follow-up), which also plays a sprayer's film and a regrower's knitting. The role tests assert on it and the rules page
     /// (Docs/COMBAT_RULES.md) prints it. It reads the assets it finds, so a new weapon or creature is in it by existing,
     /// and it takes the rules it is handed, so a test can ask what a changed rule would break.
     /// </summary>
@@ -26,9 +27,6 @@ namespace Game.Editor
 
         // A shot is fired from about this share of the tower's reach: how long an unguided shell is in the air.
         private const float TypicalShotReach = 0.7f;
-
-        // Past this many shots a source is not clearing the group at all.
-        private const int MaxShots = 50000;
 
         public enum SourceKind
         {
@@ -69,6 +67,12 @@ namespace Game.Editor
             /// <summary>A roller: its speed along the road; zero for everything that stands still.</summary>
             public float RollSpeed;
 
+            /// <summary>The film a hit leaves at this level (the Acid Sprayer); <see cref="Condition.None"/> for every other source.</summary>
+            public Condition Film;
+
+            /// <summary>The share of the permanent damage upgrade's bonus the film takes (TowerDefinition.FilmUpgradeShare).</summary>
+            public float FilmUpgradeShare;
+
             public bool IsHelper => Kind != SourceKind.Tower && Kind != SourceKind.Hybrid;
         }
 
@@ -92,7 +96,7 @@ namespace Game.Editor
         public static EnemyDefinition Enemy(string id) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{DataRoot}/Enemies/{id}.asset");
 
         public static EnemyTraits TraitsOf(CombatRules rules, EnemyDefinition enemy) =>
-            rules.TraitsOf(enemy.MaxHealth, enemy.Armor, enemy.AverageSpeed, enemy.Layer, enemy.IsBoss);
+            rules.TraitsOf(enemy.MaxHealth, enemy.Armor, enemy.AverageSpeed, enemy.Layer, enemy.IsBoss, enemy.RegrowPerSecond);
 
         /// <summary>Every tower the player can build or combine, at a level; gates and the base's turret come as structures.</summary>
         public static List<Source> Towers(CombatRules rules, int level)
@@ -139,6 +143,8 @@ namespace Game.Editor
                     Homing = tower.Homing,
                     ProjectileSpeed = tower.ProjectileSpeed,
                     Range = stats.Range,
+                    Film = tower.ConditionAt(at),
+                    FilmUpgradeShare = tower.FilmUpgradeShare,
                 });
             }
 
@@ -225,29 +231,35 @@ namespace Game.Editor
                 return float.PositiveInfinity;
             }
 
-            Health[] group = Group(scenario, enemy, healthScale);
-            float damage = source.Damage * boost.Damage;
-            float interval = source.Interval / boost.Rate;
-            // An unguided shell bursts where its creature stood when it was fired: that far behind the creature by the time it lands.
-            float lag = !source.Homing && scenario.Moving ? enemy.AverageSpeed * TypicalShotReach * source.Range / source.ProjectileSpeed : 0f;
-            for (int shot = 0; shot < MaxShots; shot++)
+            var shooter = new RoleFight.Shooter
             {
-                int lead = Lead(group);
-                if (lead < 0)
-                {
-                    return shot * interval;
-                }
+                Damage = source.Damage * boost.Damage,
+                Interval = source.Interval / boost.Rate,
+                Profile = source.Profile,
+                SplashRadius = source.SplashRadius,
+                SplashTargets = source.SplashTargets,
+                // An unguided shell bursts where its creature stood when it was fired: that far behind the creature by the time it lands.
+                Lag = !source.Homing && scenario.Moving ? enemy.AverageSpeed * TypicalShotReach * source.Range / source.ProjectileSpeed : 0f,
+                Film = source.Film.Stronger(boost.Damage, source.FilmUpgradeShare),
+            };
+            return RoleFight.ClearSeconds(shooter, BodyOf(enemy, healthScale), scenario.Count, scenario.Spacing);
+        }
 
-                if (source.SplashRadius <= 0f)
-                {
-                    Hit(group[lead], damage, source.Profile, enemy);
-                    continue;
-                }
-
-                Blast(group, scenario.Spacing, -lead * scenario.Spacing - lag, source.SplashRadius, source.SplashTargets, damage, source.Profile, enemy);
-            }
-
-            return float.PositiveInfinity;
+        /// <summary>A creature as the reference fight needs it: its bars at a health scale, what it is, its regrowth and the film's two rules on it.</summary>
+        public static RoleFight.Body BodyOf(EnemyDefinition enemy, float healthScale)
+        {
+            CombatRules rules = enemy.Rules;
+            return new RoleFight.Body
+            {
+                Health = enemy.MaxHealth * healthScale,
+                Armour = enemy.Armor * healthScale,
+                Layer = enemy.Layer,
+                Family = enemy.Family,
+                RegrowShare = enemy.RegrowPerSecond,
+                RegrowDelay = enemy.RegrowDelay,
+                PulseSeconds = rules != null ? rules.ConditionPulseSeconds : CombatRules.DefaultConditionPulseSeconds,
+                ConditionedHealFactor = enemy.ConditionHealFactorOr(rules != null ? rules.ConditionedHealFactor : 0f),
+            };
         }
 
         /// <summary>The group cleared by a hundred coins of the source in one second (higher is better): what the role margins compare.</summary>
@@ -275,70 +287,11 @@ namespace Game.Editor
                 return 0f;
             }
 
-            Health[] group = Group(scenario, enemy, 1f);
-            float total = 0f;
-            float taken = 0f;
-            // A mine bursts under the first creature; a roller touches every creature for the time its width takes to pass.
-            float perCreature = source.RollSpeed > 0f
-                ? source.Damage * 2f * source.SplashRadius / (source.RollSpeed + (scenario.Moving ? enemy.AverageSpeed : 0f))
-                : source.Damage;
-            for (int i = 0; i < group.Length; i++)
-            {
-                total += group[i].Max + group[i].ArmorMax;
-                bool reached = source.RollSpeed > 0f || i * scenario.Spacing <= source.SplashRadius;
-                taken += reached ? group[i].TakeDamage(perCreature * source.Profile.Against(enemy.Layer, enemy.Family), source.Profile.Armour) : 0f;
-            }
-
-            return total > 0f ? taken / total * per : 0f;
-        }
-
-        private static Health[] Group(RoleScenario scenario, EnemyDefinition enemy, float healthScale)
-        {
-            var group = new Health[Mathf.Max(1, scenario.Count)];
-            for (int i = 0; i < group.Length; i++)
-            {
-                group[i] = new Health(enemy.MaxHealth * healthScale, enemy.Armor * healthScale);
-            }
-
-            return group;
-        }
-
-        private static int Lead(Health[] group)
-        {
-            for (int i = 0; i < group.Length; i++)
-            {
-                if (!group[i].IsDead)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-
-        private static void Hit(Health health, float damage, DamageProfile profile, EnemyDefinition enemy) =>
-            health.TakeDamage(damage * profile.Against(enemy.Layer, enemy.Family), profile.Armour);
-
-        // Hurts the living creatures within the radius of the burst point, nearest first, up to the cap (zero: all of them).
-        private static void Blast(Health[] group, float spacing, float centre, float radius, int cap, float damage, DamageProfile profile, EnemyDefinition enemy)
-        {
-            int hit = 0;
-            // Creature i stands at -i * spacing; walk outwards from the burst point so the nearest are taken first.
-            int nearest = Mathf.Clamp(Mathf.RoundToInt(-centre / spacing), 0, group.Length - 1);
-            for (int ring = 0; ring < group.Length && (cap <= 0 || hit < cap); ring++)
-            {
-                for (int side = -1; side <= 1 && (cap <= 0 || hit < cap); side += 2)
-                {
-                    int i = nearest + side * ring;
-                    if ((ring == 0 && side > 0) || i < 0 || i >= group.Length || group[i].IsDead || Mathf.Abs(-i * spacing - centre) > radius)
-                    {
-                        continue;
-                    }
-
-                    Hit(group[i], damage, profile, enemy);
-                    hit++;
-                }
-            }
+            // A mine bursts under the first creature; a roller touches every creature for the time it needs to get past
+            // it. Both rollers drive with the creatures, so on a group that moves that is its width over the difference
+            // of the speeds (the curator's ruling for round H, 2026-11-28; it was their sum, as if they met head-on).
+            float share = RoleFight.SingleUseShare(source.Damage, source.Profile, source.SplashRadius, source.RollSpeed, scenario.Moving ? enemy.AverageSpeed : 0f, BodyOf(enemy, 1f), scenario.Count, scenario.Spacing);
+            return share * per;
         }
     }
 }

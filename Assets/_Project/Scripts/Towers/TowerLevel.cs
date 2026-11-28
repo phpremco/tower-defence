@@ -32,5 +32,14 @@ namespace Game.Towers
 
         [Tooltip("Splash guns only: most creatures one blast hurts at this level (the nearest to the impact); zero keeps the tower's own cap. Read it through TowerDefinition.SplashTargetsAt.")]
         [Min(0)] public int SplashTargets;
+
+        [Tooltip("Acid Sprayer only: share of a creature's maximum body the film eats a second at this level (0.04 is four percent). Zero: this level lays no film.")]
+        [Range(0f, 1f)] public float ConditionShare;
+
+        [Tooltip("Seconds one application of the film lasts; a new hit refreshes it.")]
+        [Min(0f)] public float ConditionSeconds;
+
+        [Tooltip("The most damage a second the film does on any body, so a boss is not melted. Zero: no ceiling.")]
+        [Min(0f)] public float ConditionCap;
     }
 }

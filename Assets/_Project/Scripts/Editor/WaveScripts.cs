@@ -51,13 +51,17 @@ namespace Game.Editor
             return null;
         }
 
-        public static TroopSpec Join(string enemy, int firstWave, float weight, float interval, int source = 0, float delay = 0f, int minDifficulty = 0, int pack = 0, bool loose = false, int maxDifficulty = int.MaxValue, int nest = 0) =>
-            new TroopSpec { Enemy = enemy, FirstWave = firstWave, Weight = weight, Interval = interval, Source = source, Delay = delay, MinDifficulty = minDifficulty, Pack = pack, Loose = loose, MaxDifficulty = maxDifficulty, Nest = nest };
+        public static TroopSpec Join(string enemy, int firstWave, float weight, float interval, int source = 0, float delay = 0f, int minDifficulty = 0, int pack = 0, bool loose = false, int maxDifficulty = int.MaxValue, int nest = 0, int lastWave = 0) =>
+            new TroopSpec { Enemy = enemy, FirstWave = firstWave, LastWave = lastWave, Weight = weight, Interval = interval, Source = source, Delay = delay, MinDifficulty = minDifficulty, Pack = pack, Loose = loose, MaxDifficulty = maxDifficulty, Nest = nest };
 
         public static BossSpec Boss(int wave, string enemy, int minDifficulty = 0, BossRoute[] routes = null) =>
             new BossSpec { Wave = wave, Enemy = enemy, MinDifficulty = minDifficulty, Routes = routes ?? Gate };
 
         public static TeaserSpec Teaser(string enemy, int wave, int count) => new TeaserSpec { Enemy = enemy, Wave = wave, Count = count };
+
+        /// <summary>A stretch of waves whose crowd is a share of the script's budget on a range of difficulties (S5 round C4).</summary>
+        public static CrowdSpec Crowd(int fromWave, int toWave, int minDifficulty, int maxDifficulty, float share) =>
+            new CrowdSpec { FromWave = fromWave, ToWave = toWave, MinDifficulty = minDifficulty, MaxDifficulty = maxDifficulty, Share = share };
 
         /// <summary>The level's own surprise on one wave, on every difficulty: its entries replace the grammar's default there.</summary>
         public static SurpriseSpec Surprise(int wave, params SurpriseEntrySpec[] entries) => new SurpriseSpec { Wave = wave, Entries = entries };

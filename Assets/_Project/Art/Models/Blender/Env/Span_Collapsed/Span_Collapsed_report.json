@@ -1,0 +1,43 @@
+{
+  "asset": "Span_Collapsed",
+  "game_tris": 1898,
+  "source_tris": 389296,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 179,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.577,
+    "world_per_uv": 9.345355334350723
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 77.9,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 133.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.602,
+    2.7,
+    2.039
+  ],
+  "level": "C1_19",
+  "role": "the north span, state Collapsed",
+  "length_m": 6.0,
+  "width_m": 2.4,
+  "placement": "x along the road, pivot mid-span on the deck top (z = 0 is the ground); abutments and ribs hang to z = -1.9 in the ravine",
+  "states": "Intact -> Cracking (wave 11, groans) -> Collapsed (wave 14)",
+  "script": "build_s5_props.py"
+}

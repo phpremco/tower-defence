@@ -7,118 +7,117 @@
         {
             "Tower": "PulseRifle",
             "X": [
-                12,
+                22,
                 13,
-                11,
-                12,
+                23,
                 13,
-                14,
                 21,
+                13,
+                8,
                 34
             ],
             "Y": [
-                11,
-                11,
-                11,
-                10,
-                10,
-                11,
-                11,
-                11
+                17,
+                0,
+                17,
+                3,
+                17,
+                4,
+                12,
+                12
             ]
         },
         {
             "Tower": "Cannon",
             "X": [
-                34,
-                12,
-                13,
-                13,
-                11,
-                11,
-                33,
-                12
+                15,
+                22,
+                23,
+                16,
+                21,
+                15,
+                8,
+                34
             ],
             "Y": [
-                11,
-                11,
-                10,
-                11,
-                10,
-                11,
-                11,
-                10
+                0,
+                17,
+                17,
+                0,
+                17,
+                3,
+                12,
+                12
             ]
         },
         {
             "Tower": "Laser",
             "X": [
-                11,
-                13,
-                10,
-                13,
-                21,
+                23,
                 12,
-                33,
-                11
+                25,
+                13,
+                22,
+                14,
+                34
             ],
             "Y": [
-                10,
-                10,
-                10,
-                12,
-                10,
-                10,
-                10,
+                17,
+                3,
+                17,
+                3,
+                17,
+                3,
                 12
             ]
         },
         {
             "Tower": "Rocket",
             "X": [
-                32,
-                33,
-                34,
-                34,
-                34,
-                35
+                36,
+                37,
+                35,
+                36,
+                36,
+                36
             ],
             "Y": [
-                10,
-                10,
-                11,
-                10,
-                7,
-                7
+                16,
+                17,
+                8,
+                17,
+                18,
+                19
             ]
         }
     ],
     "Weights": [
         {
             "Threat": "swarm",
-            "Tower": "Cannon",
-            "Weight": 2.045684337615967
+            "Tower": "PulseRifle",
+            "Weight": 1.2036921977996826
         },
         {
-            "Threat": "pack",
-            "Tower": "Cannon",
-            "Weight": 2.0814266204833984
+            "Threat": "plated",
+            "Tower": "Laser",
+            "Weight": 1.186488389968872
         },
         {
             "Threat": "boss",
-            "Tower": "PulseRifle",
-            "Weight": 2.0934104919433594
+            "Tower": "Laser",
+            "Weight": 0.5526992082595825
         }
     ],
-    "UpgradeBias": 1.7799999713897705,
-    "TowersBeforeUpgrades": 4,
-    "MineCoverBelow": 1.0,
-    "MineOnBoss": false,
+    "Types": [],
+    "UpgradeBias": 1.6299999952316284,
+    "TowersBeforeUpgrades": 2,
+    "MineCoverBelow": 1.2999999523162842,
+    "MineOnBoss": true,
     "FieldCoverBelow": 1.0,
-    "HarvesterCover": 1.0,
-    "HarvesterShare": 0.5,
+    "HarvesterCover": 1.2000000476837158,
+    "HarvesterShare": 0.4000000059604645,
     "RepairDroneWear": 0.10000000149011612,
     "AttackDroneAfterTowers": 0,
-    "GateUpgradeBias": 0.800000011920929,
+    "GateUpgradeBias": 0.0,
     "AllowSell": true
 }

@@ -1,0 +1,133 @@
+{
+  "asset": "Lichenhide",
+  "game_tris": 3950,
+  "source_tris": 926144,
+  "bones": 24,
+  "texture_size": 1024,
+  "low_texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 1163,
+    "folded_fallback_faces": 26,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.144,
+    "world_per_uv": 4.955580519459044
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 41.3,
+      "mask": "B"
+    },
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 61.9,
+      "mask": "A"
+    }
+  },
+  "actions": {
+    "Walk": 36,
+    "Idle": 72,
+    "Hit": 14,
+    "Death": 44,
+    "Strike": 24,
+    "Regrow": 48
+  },
+  "unity_scale": 0.9,
+  "scale_keyed_bones": [
+    "Lichen_1",
+    "Lichen_2",
+    "Lichen_3",
+    "Lichen_4",
+    "Lichen_5",
+    "Lichen_6"
+  ],
+  "lod1": {
+    "fbx": "Lichenhide_LOD1.fbx",
+    "tris": 1700,
+    "bones": 16
+  },
+  "lichen_bones_in_shed_order": [
+    "Lichen_1",
+    "Lichen_2",
+    "Lichen_3",
+    "Lichen_4",
+    "Lichen_5",
+    "Lichen_6"
+  ],
+  "regrow_start_frames": {
+    "Lichen_6": 4,
+    "Lichen_5": 9,
+    "Lichen_4": 14,
+    "Lichen_3": 19,
+    "Lichen_2": 24,
+    "Lichen_1": 29
+  },
+  "regrow_stub_scale": 0.12,
+  "strike_impact_frame": 10,
+  "walk_distance_per_loop": 0.312,
+  "pivot": "ground, body centre",
+  "regrowth": "scale Lichen_n (LateUpdate, over the clip's keys): 1 = whole, 0 = shed; shed in list order as health falls, regrow in reverse; the red trench under them is in the body maps",
+  "r46_detail": {
+    "parts": {
+      "Face": {
+        "object": "Lichenhide_Face",
+        "material": "Lichenhide_Face_Mat",
+        "maps": "Lichenhide_Face_*.png (1024, Low 512)",
+        "tris": 288,
+        "lod1_object": "Lichenhide_Face_LOD1",
+        "lod1_tris": 76,
+        "source_tris": 39736,
+        "uv": {
+          "islands": 14,
+          "closed_islands_cut": 2,
+          "folded_fallback_faces": 4,
+          "mirrored_faces": 144,
+          "uv_coverage": 0.633,
+          "world_per_uv": 0.19686337178659727
+        },
+        "symmetry_error": 0.003838
+      },
+      "Claws": {
+        "object": "Lichenhide_Claws",
+        "material": "Lichenhide_Claws_Mat",
+        "maps": "Lichenhide_Claws_*.png (1024, Low 512)",
+        "tris": 244,
+        "lod1_object": "Lichenhide_Claws_LOD1",
+        "lod1_tris": 82,
+        "source_tris": 67896,
+        "uv": {
+          "islands": 9,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 0,
+          "mirrored_faces": 122,
+          "uv_coverage": 0.545,
+          "world_per_uv": 0.28098254504732395
+        },
+        "symmetry_error": 0.0
+      }
+    },
+    "body_tris": 3920,
+    "extra_tris": 532,
+    "extra_share": 0.136,
+    "body_lod1_tris": 1700,
+    "extra_lod1_tris": 158,
+    "extra_lod1_share": 0.093,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle",
+      "Regrow",
+      "Strike",
+      "Walk"
+    ],
+    "unity": "ExtraParts { \"Face\", \"Claws\" }: objects Lichenhide_<Part> (+ _LOD1 in Lichenhide_LOD1.fbx), maps Lichenhide_<Part>_*.png (+ Low/)",
+    "body_maps": "unchanged",
+    "note": "S5: two pairs of wet amber eyes under stone lids, a rasp of lip teeth, three digging claws per foot; no bone, clip or event changes"
+  }
+}

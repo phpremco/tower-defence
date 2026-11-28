@@ -1,0 +1,103 @@
+Measured with: bot 5:a7876448; data eb2d3746; game code 20e2869a
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Shard Ridge Medium    9.9% (abs 0.036, n=3)
+  Shard Ridge Hard      266.7% (abs 0.950, n=3)
+  Level_C1_08 Medium    3.8% (abs 0.016, n=3)
+  Level_C1_09 Hard      1.7% (abs 0.007, n=3)
+  Level_C1_15 Psycho    -
+  Level_C1_16 Psycho    -
+  Level_C1_17 Psycho    -
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          
+  Shard Ridge Medium    0.368 (0.333-0.370) 3/3
+  Shard Ridge Hard      0.356 (0.351-1.301) 2/3
+  Level_C1_08 Medium    0.424 (0.416-0.432) 3/3
+  Level_C1_09 Hard      0.411 (0.407-0.414) 3/3
+  Level_C1_15 Psycho    1.465 (1.465-1.465) 0/1
+  Level_C1_16 Psycho    1.507 (1.507-1.507) 0/1
+  Level_C1_17 Psycho    1.362 (1.362-1.362) 0/1
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Shard Ridge Medium    x1 0.37 (0.33-0.37) 3/3
+    Shard Ridge Hard      x1 0.36 (0.35-1.30) 2/3
+    Level_C1_08 Medium    x1 0.42 (0.42-0.43) 3/3
+    Level_C1_09 Hard      x1 0.41 (0.41-0.41) 3/3
+    Level_C1_15 Psycho    x1 1.46 (1.46-1.46) 0/1
+    Level_C1_16 Psycho    x1 1.51 (1.51-1.51) 0/1
+    Level_C1_17 Psycho    x1 1.36 (1.36-1.36) 0/1
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Shard Ridge Medium    A 0.297 (0.290-0.298)  D 0.07 (0.04-0.08)  leaked 0.007 (0.007-0.025)
+  sensible    Shard Ridge Hard      A 0.306 (0.301-0.310)  D 0.05 (0.05-1.00)  leaked 0.008 (0.000-0.019)
+  sensible    Level_C1_08 Medium    A 0.388 (0.382-0.389)  D 0.04 (0.03-0.05)  leaked 0.002 (0.001-0.005)
+  sensible    Level_C1_09 Hard      A 0.411 (0.407-0.414)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.002)
+  sensible    Level_C1_15 Psycho    A 0.465 (0.465-0.465)  D 1.00 (1.00-1.00)  leaked 0.039 (0.039-0.039)
+  sensible    Level_C1_16 Psycho    A 0.507 (0.507-0.507)  D 1.00 (1.00-1.00)  leaked 0.010 (0.010-0.010)
+  sensible    Level_C1_17 Psycho    A 0.362 (0.362-0.362)  D 1.00 (1.00-1.00)  leaked 0.056 (0.056-0.056)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Shard Ridge Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 >1 >1                             spread -
+    Level_C1_08 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_09 Hard      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_15 Psycho    median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_16 Psycho    median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_17 Psycho    median <1     pooled <1     per seed: <1                                   spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Shard Ridge Medium     22  25  24  23  23  25  24  24  25  23  52  53  26  20  49  38
+                                    base hit: w12 3/3, w13 3/3, w16 3/3
+  sensible    Shard Ridge Hard       24  23  20  21  24  26  22  21  28  42  38  49  30  46  45  36
+                                    base hit: w12 2/3, w13 3/3, w15 1/3, w16 1/3
+  sensible    Level_C1_08 Medium     35  35  36  41  39  35  34  36  51  35  39  43  36  34  43  35  39  52  39  30  40  49  38  30  43  37  40  36
+                                    base hit: w11 2/3, w12 2/3, w23 3/3, w24 2/3
+  sensible    Level_C1_09 Hard       36  34  32  30  37  37  72  43  35  62  39  42  37  42  41  41  43  39  52  42  34  35  38  52  36  36
+                                    base hit: never
+  sensible    Level_C1_15 Psycho     27  27  27  27  26  27  27  55  61  47  63  56  30  51  39  54  35  34  43  37  63  59  50  42  31  58  71  41  51  29   .   .
+                                    base hit: w27 1/1, w29 1/1, w30 1/1
+  sensible    Level_C1_16 Psycho     30  27  30  29  26  28  29  28  21  36  29  29  36  31  28  31  36  47  33  35  38  78  49  31  35  40  33   0   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w19 1/1, w27 1/1, w28 1/1
+  sensible    Level_C1_17 Psycho     35  29  35  25  31  30  28  35  29  31  37  38  25  28  25  29  36  40  36  41  36  36  37  37  40  38  40  46  28  45  51  43  38  73
+                                    base hit: w25 1/1, w29 1/1, w32 1/1, w34 1/1
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Shard Ridge Medium    won w16/16; built 13, upgrades 11, left 149, earned 1420, repairs 0
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w6 upgrade@22,17; w7 upgrade@15,3; w7 drone HarvestDrone@0,0; w8 build PulseRifle@23,17; w9 upgrade@23,17; w9 build Cannon@16,3; w10 build Rocket@36,16; w10 build PulseRifle@14,3; w10 upgrade@14,3
+  sensible    Shard Ridge Hard      lost w16/16; built 18, upgrades 15, left 2, earned 1912, repairs 231
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w2 upgrade@22,17; w2 upgrade@15,3; w5 build PulseRifle@23,17; w5 upgrade@23,17; w6 build PulseRifle@14,3; w7 upgrade@14,3; w8 build Cannon@16,3; w8 drone HarvestDrone@0,0; w9 build PulseRifle@20,17
+  sensible    Level_C1_08 Medium    won w28/28; built 33, upgrades 29, left 136, earned 2978, repairs 60
+                                    w1 build PulseRifle@17,19; w1 build PulseRifle@15,5; w1 upgrade@17,19; w3 upgrade@15,5; w5 build PulseRifle@18,19; w6 drone HarvestDrone@0,0; w6 upgrade@18,19; w7 build PulseRifle@14,5; w8 build Rocket@21,18; w8 upgrade@14,5; w9 build PulseRifle@16,19; w10 upgrade@16,19
+  sensible    Level_C1_09 Hard      won w26/26; built 37, upgrades 37, left 154, earned 3468, repairs 91
+                                    w1 build Cannon@31,6; w3 build PulseRifle@32,6; w4 upgrade@32,6; w6 build Rocket@34,14; w6 build PulseRifle@32,7; w7 drone HarvestDrone@0,0; w7 upgrade@32,7; w9 build Rocket@35,14; w10 build PulseRifle@30,7; w11 build Cannon@27,8; w12 upgrade@30,7; w13 drone RepairDrone@0,0
+  sensible    Level_C1_15 Psycho    lost w30/32; built 38, upgrades 36, left 30, earned 4454, repairs 787
+                                    w1 build Cannon@34,6; w1 build Railgun@32,5; w1 build Railgun@33,4; w1 build Tesla@35,6; w3 build PulseRifle@35,5; w3 drone HarvestDrone@0,0; w4 upgrade@35,5; w4 build PulseRifle@35,10; w5 build PulseRifle@34,5; w6 upgrade@35,10; w7 build Rocket@36,18; w7 upgrade@34,5
+  sensible    Level_C1_16 Psycho    lost w28/38; built 37, upgrades 36, left 20, earned 3928, repairs 403
+                                    w1 build PulseRifle@12,22; w1 build PulseRifle@35,5; w1 build Cannon@13,22; w1 build Railgun@16,12; w1 build Railgun@35,7; w1 build Railgun@17,12; w1 build Railgun@34,7; w1 build Cannon@35,4; w2 upgrade@12,22; w2 upgrade@35,5; w3 drone HarvestDrone@0,0; w3 build PulseRifle@11,22
+  sensible    Level_C1_17 Psycho    lost w34/34; built 64, upgrades 73, left 22, earned 7135, repairs 216
+                                    w1 build PulseRifle@14,9; w1 build PulseRifle@21,3; w1 build Cannon@15,8; w1 build Railgun@15,5; w1 build Railgun@17,4; w1 build Railgun@14,5; w1 build Railgun@18,5; w1 build AcidSprayer@15,9; w2 upgrade@14,9; w3 upgrade@21,3; w3 drone HarvestDrone@0,0; w4 upgrade@15,9
+
+Cost: 15 runs, 14 machine minutes of play (58 s a run), 0 reference runs for the typical scripts; 1 batches, 5 wall-clock minutes in all.
+  batch 1795875140: 15 units on 5 workers, 4.7 min

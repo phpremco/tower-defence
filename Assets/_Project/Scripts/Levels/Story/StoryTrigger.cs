@@ -23,6 +23,9 @@ namespace Game.Levels
         /// <summary>FirstUse: the path object (gadget) whose first placement starts the dialogue.</summary>
         public PathObjectDefinition PathObject;
 
+        /// <summary>RouteChanged: the level path index of the road that opens or closes.</summary>
+        [Min(0)] public int PathIndex;
+
         public DialogueDefinition Dialogue;
         public StoryRepeat Repeat;
 

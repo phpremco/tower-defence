@@ -25,6 +25,10 @@ namespace Game.Balance
         public float GateLeft;
         public float DroneRepaired;
 
+        /// <summary>What the hero's Field Repair restored on his gate during the wave, and the uses he paid for (S5 3.7).</summary>
+        public float FieldRepaired;
+        public int FieldRepairs;
+
         /// <summary>True when the hero went down in this wave's siege.</summary>
         public bool HeroFell;
 
@@ -97,6 +101,9 @@ namespace Game.Balance
         {
             public int WaveIndex;
             public int Money;
+
+            /// <summary>Round 88t: the drone energy in store at the start of the wave; a drone costs this, never money.</summary>
+            public int Energy;
             public readonly List<(int Tower, int Level, Cell Cell)> Standing = new List<(int, int, Cell)>();
             public SiegeState Siege;
             public bool Harvester;
@@ -139,6 +146,11 @@ namespace Game.Balance
             int spent = 0;
             int next = 0;
             int harvestWave = 0;
+            // Round 88t: drones are paid from a store of their own that fills by the second and by the wave; a drone
+            // step that is due waits in this queue for its energy and holds no money step back.
+            var droneQueue = new List<PlanStep>();
+            float energy = Math.Min(level.StartEnergy, difficulty.DroneEnergyCap);
+            float lastWaveSeconds = 0f;
             int trunkGates = TrunkGates(level);
             SiegeState siege = SiegeState.Start(level, trunkGates);
             float repairRate = 0f;
@@ -157,15 +169,21 @@ namespace Game.Balance
             {
                 int wave = i + 1;
                 purse.Begin(waves[i]);
-                WaveLoad load = Ledger.LoadOf(level, waves[i], difficulty, rules, purse.Carried(waves[i]), trunkGates > 0 ? siege.GatesLeft / trunkGates : -1f);
+                WaveLoad load = Ledger.LoadOf(level, waves[i], difficulty, rules, purse.Carried(waves[i]), trunkGates > 0 ? siege.GatesLeft / siege.AllGates : -1f);
                 int money = level.StartingMoney + (int)purse.Paid + MineIncome(level, i, waves.Count, rules, harvestWave) - spent;
                 var line = new PlanWaveLine { Wave = wave, Boss = load.HasBoss, Money = money, KillMoney = load.KillMoney };
+                if (i > 0)
+                {
+                    energy = Math.Min(difficulty.DroneEnergyCap, energy + difficulty.DroneEnergyPerSecond * lastWaveSeconds + difficulty.DroneEnergyPerWave);
+                }
+
                 var mines = new List<GadgetStats>();
                 var fields = new List<(GadgetStats Gadget, Cell Cell)>();
                 if (policy != null)
                 {
                     view.WaveIndex = i;
                     view.Money = money;
+                    view.Energy = (int)energy;
                     view.Siege = siege;
                     view.Harvester = harvestWave > 0;
                     view.Standing.Clear();
@@ -182,6 +200,46 @@ namespace Game.Balance
                     }
 
                     steps.InsertRange(next, chosen);
+                }
+
+                // Due drone steps leave the order for their own queue and are launched, first come first served, as the
+                // energy allows; in a policy's concrete order a launch stands where it was taken.
+                for (int s = next; s < steps.Count && steps[s].Wave <= wave;)
+                {
+                    if (steps[s].Kind != PlanStep.Drone)
+                    {
+                        s++;
+                        continue;
+                    }
+
+                    if (Drone(level, steps[s].Item) != null)
+                    {
+                        droneQueue.Add(steps[s]);
+                    }
+
+                    steps.RemoveAt(s);
+                }
+
+                while (droneQueue.Count > 0 && Drone(level, droneQueue[0].Item).EnergyCost <= energy)
+                {
+                    PlanStep launch = droneQueue[0];
+                    droneQueue.RemoveAt(0);
+                    DroneStats drone = Drone(level, launch.Item);
+                    energy -= drone.EnergyCost;
+                    outcome.StepsTaken++;
+                    view?.Drones.Add(launch.Item);
+                    harvestWave = drone.Role == DroneRole.Harvest && harvestWave == 0 ? wave : harvestWave;
+                    attackDps += drone.Role == DroneRole.Attack ? drone.Dps : 0f;
+                    attackArmourFactor = drone.Role == DroneRole.Attack ? drone.ArmourFactor : attackArmourFactor;
+                    attackAirFactor = drone.Role == DroneRole.Attack ? drone.AirFactor : attackAirFactor;
+                    attackTargets |= drone.Role == DroneRole.Attack ? drone.Targets : 0;
+                    repairRate += drone.Role == DroneRole.Repair ? drone.RepairPerSecond : 0f;
+                    if (policy != null)
+                    {
+                        launch.Wave = wave;
+                        steps.Insert(next, launch);
+                        next++;
+                    }
                 }
 
                 // Due steps in order, while the purse has them.
@@ -237,16 +295,6 @@ namespace Game.Balance
                         case PlanStep.Field:
                             fields.Add((Gadget(level, step.Item), step.Cell));
                             break;
-                        case PlanStep.Drone:
-                            DroneStats drone = Drone(level, step.Item);
-                            view?.Drones.Add(step.Item);
-                            harvestWave = drone.Role == DroneRole.Harvest && harvestWave == 0 ? wave : harvestWave;
-                            attackDps += drone.Role == DroneRole.Attack ? drone.Dps : 0f;
-                            attackArmourFactor = drone.Role == DroneRole.Attack ? drone.ArmourFactor : attackArmourFactor;
-                            attackAirFactor = drone.Role == DroneRole.Attack ? drone.AirFactor : attackAirFactor;
-                            attackTargets |= drone.Role == DroneRole.Attack ? drone.Targets : 0;
-                            repairRate += drone.Role == DroneRole.Repair ? drone.RepairPerSecond : 0f;
-                            break;
                         case PlanStep.Repair:
                             outcome.RepairSpent += price;
                             outcome.Repairs++;
@@ -267,6 +315,16 @@ namespace Game.Balance
                 float stream = Ledger.HeroStream(level, load, rules);
                 float single = Ledger.HeroSingle(level, load, rules);
                 float air = 0f;
+                // Round 88j: per front on a split map (the hero and the gate's gun stand on the first front, a drone flies to both).
+                bool split = level.Geometry != null && level.Geometry.SplitFronts;
+                float[] frontStream = split ? new float[level.Geometry.Fronts.Count] : null;
+                float[] frontSingle = split ? new float[level.Geometry.Fronts.Count] : null;
+                if (split)
+                {
+                    frontStream[0] = stream;
+                    frontSingle[0] = single;
+                }
+
                 var guards = new SiegeGuards();
                 Leak.AddBaseTurrets(ref guards, level, load, rules);
                 foreach (Standing tower in standing)
@@ -280,6 +338,15 @@ namespace Game.Balance
                     single += option.Single * slow;
                     air += option.Air;
                     Leak.AddTower(ref guards, level, load, rules, tower.Tower, tower.Level, cover, -1f, slow);
+                    if (split)
+                    {
+                        float[] weights = level.Geometry.FrontWeights(tower.Cell, range);
+                        for (int f = 0; f < weights.Length; f++)
+                        {
+                            frontStream[f] += option.Stream * slow * weights[f];
+                            frontSingle[f] += option.Single * slow * weights[f];
+                        }
+                    }
                 }
 
                 // The defence gate's own gun (round 26): a queue guard that also fires on the approach in its reach.
@@ -288,6 +355,12 @@ namespace Game.Balance
                     Ledger.Option gateGun = Ledger.GateCapacity(level, load, rules, siege.GateLevel);
                     stream += gateGun.Stream;
                     single += gateGun.Single;
+                    if (split)
+                    {
+                        frontStream[0] += gateGun.Stream;
+                        frontSingle[0] += gateGun.Single;
+                    }
+
                     Leak.AddGate(ref guards, level, load, rules, siege.GateLevel);
                 }
 
@@ -304,12 +377,18 @@ namespace Game.Balance
                     guards.WalkStream += droneStream;
                     guards.WalkSingle += droneSingle;
                     guards.WalkAir += droneAir;
+                    for (int f = 0; split && f < frontStream.Length; f++)
+                    {
+                        frontStream[f] += droneStream * level.Geometry.Fronts[f].Share;
+                        frontSingle[f] += droneSingle * level.Geometry.Fronts[f].Share;
+                    }
                 }
 
                 line.Towers = standing.Count;
-                line.GroundPressure = load.GroundPressure(stream, single);
+                line.GroundPressure = split ? FrontLedger.GroundPressure(level.Geometry, load, frontStream, frontSingle) : load.GroundPressure(stream, single);
                 line.AirPressure = load.AirPressure(air);
                 float waveSeconds = waves[i].StartDelay + load.Window;
+                lastWaveSeconds = waveSeconds;
                 SiegeLine leak = Leak.Resolve(level, load, rules, guards, siege, waveSeconds);
                 line.Leaked = leak.GroundLeak + leak.AirLeak;
                 line.GateDamage = leak.GateDamage;
@@ -320,6 +399,25 @@ namespace Game.Balance
                 if (repairRate > 0f && siege.BaseLeft > 0f)
                 {
                     line.DroneRepaired = siege.Restore(level, repairRate * rules.RepairDroneBusyShare * waveSeconds);
+                }
+
+                // Field Repair (S5 3.7): a burst on the hero's own gate, on its cooldown, paid per use and only for damage
+                // that is there. Apart from the drone's busy share: the drone is slow and everywhere, this is at once and here.
+                // The guns it mends beside him are not in the paper model (it carries no gun wear).
+                FieldRepairStats burst = level.Hero != null ? level.Hero.FieldRepair : null;
+                if (burst != null && level.HeroPerks.Contains(burst.PerkId) && siege.HeroUp && siege.BaseLeft > 0f)
+                {
+                    float missing = siege.TrunkGates > 0 && siege.DefenceGate > 0f ? siege.DefenceGateFull(level) - siege.DefenceGate : 0f;
+                    float perUse = burst.Fraction * siege.DefenceGateFull(level);
+                    int uses = FieldRepairRule.UsesTaken(missing, perUse, FieldRepairRule.Uses(waveSeconds, burst.Cooldown), money, burst.Cost);
+                    if (uses > 0)
+                    {
+                        line.FieldRepaired = siege.RestoreDefenceGate(level, uses * perUse);
+                        line.FieldRepairs = uses;
+                        money -= uses * burst.Cost;
+                        spent += uses * burst.Cost;
+                        line.Spent += uses * burst.Cost;
+                    }
                 }
 
                 line.GateLeft = siege.GatesLeft;
@@ -351,7 +449,7 @@ namespace Game.Balance
                 outcome.CoinsLeft = money;
             }
 
-            outcome.StepsBlocked = steps.Count - next;
+            outcome.StepsBlocked = steps.Count - next + droneQueue.Count;
             if (policy != null)
             {
                 outcome.Plan = new PlanSpec { Level = plan.Level, Difficulty = plan.Difficulty, Name = plan.Name, Family = plan.Family, Steps = steps.ToArray() };
@@ -392,7 +490,8 @@ namespace Game.Balance
         public static SpotCover CoverOf(LevelInput level, Cell cell, float range) =>
             level.Geometry != null ? level.Geometry.CoverAt(cell, range) : SpotCover.Ideal(range);
 
-        // Ore the harvester has brought in by a wave: nothing before it is bought, then the mines empty over the level as the ledger reckons.
+        // Ore the harvester has brought in by a wave: nothing before it is bought, then a steady pace to the level's end.
+        // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit (BalanceRules.MineYield).
         private static int MineIncome(LevelInput level, int waveIndex, int waveCount, BalanceRules rules, int harvestWave)
         {
             if (harvestWave <= 0 || level.MineCount == 0)
@@ -406,8 +505,10 @@ namespace Game.Balance
                 return 0;
             }
 
-            float progress = Math.Min(1f, (waveIndex - open) / Math.Max(1f, waveCount * rules.MineDepletionShare));
-            return Math.Max(0, (int)Math.Round(level.MineCount * level.MineStock * progress * level.Income));
+            // Round 88t: lighter loads bring the ore in that much more slowly than the depletion share was measured at.
+            float pace = rules.MineDepletionLoad > 0 ? Math.Min(1f, rules.HarvestLoad / (float)rules.MineDepletionLoad) : 1f;
+            float progress = (waveIndex - open) / Math.Max(1f, waveCount * rules.MineDepletionShare) * pace;
+            return Math.Max(0, (int)Math.Round(level.MineCount * rules.MineYield * progress * level.Income));
         }
 
         // A slow field on a cell the gun reaches holds every creature there longer: the gun's damage per creature grows by the
@@ -449,9 +550,6 @@ namespace Game.Balance
                 case PlanStep.Field:
                     GadgetStats gadget = Gadget(level, step.Item);
                     return gadget != null ? gadget.Cost : -1;
-                case PlanStep.Drone:
-                    DroneStats drone = Drone(level, step.Item);
-                    return drone != null ? drone.Cost : -1;
                 default:
                     return -1;
             }
@@ -504,18 +602,18 @@ namespace Game.Balance
 
         public static int RepairPrice(LevelInput level, WaveLoad load, SiegeState siege, int cheapestGun, int wavesLeft)
         {
-            float full = level.GateHealth * siege.TrunkGates + siege.GateBonus;
+            float full = level.GateHealth * siege.AllGates + siege.GateBonus;
             if (siege.TrunkGates == 0 || siege.GatesLeft >= full)
             {
                 return -1;
             }
 
-            int wrecked = (siege.DefenceGate <= 0f ? 1 : 0) + (siege.TrunkGates > 1 && siege.RestGates <= 0f ? siege.TrunkGates - 1 : 0);
+            int wrecked = (siege.DefenceGate <= 0f ? 1 : 0) + (siege.TrunkGates > 1 && siege.RestGates <= 0f ? siege.TrunkGates - 1 : 0) + siege.FrontsWrecked;
             float missing = full - siege.GatesLeft;
             float repairable = Math.Max(0f, missing - wrecked * level.GateHealth - (siege.DefenceGate <= 0f ? siege.GateBonus : 0f));
             int price = wrecked * level.GateRebuildCost + (int)Math.Ceiling(repairable * level.GateRepairCostPerHealth);
-            float expected = ExpectedGateLoss(load, siege.TrunkGates);
-            bool falls = siege.DefenceGate <= expected;
+            float expected = ExpectedGateLoss(load, siege.AllGates);
+            bool falls = siege.WeakestFirstGate <= expected;
             float repairPerPoint = price / Math.Max(1f, missing);
             float gunPerPoint = cheapestGun / Math.Max(1f, expected * Math.Max(1, wavesLeft));
             return falls || (cheapestGun > 0 && repairPerPoint < gunPerPoint) ? price : -1;

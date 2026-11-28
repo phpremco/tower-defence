@@ -1,0 +1,83 @@
+Measured with: bot 5:453bae2a; data b5d64e5b; game code 21217cdb
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 22 of 24 curves monotone = 91.7%  ->  FAIL
+  sensible      22 of 24  curves (92%); 2 of 96 steps drop by more than the tolerance
+  the same check on other scores (all rungs): P 22 of 24; A 22 of 24; R+D (furthest creature) 20 of 24; D 24 of 24; won/lost 24 of 24
+  curves that are not monotone (P per multiple, the drops marked):
+    Level_C1_10 Psycho    sensible     seed 1: 1.25:0.69 1.5:1.55L 1.75:1.66L 2:1.66L 2.5:1.63L!  (worst drop -0.029)
+    Level_C1_10 Psycho    sensible     seed 3: 1.25:1.42L 1.5:1.59L 1.75:1.45L! 2:1.66L 2.5:1.66L  (worst drop -0.140)
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Level_C1_09 Easy      -
+  Level_C1_09 Medium    -
+  Level_C1_09 Hard      -
+  Level_C1_09 Psycho    -
+  Level_C1_10 Easy      -
+  Level_C1_10 Medium    -
+  Level_C1_10 Hard      -
+  Level_C1_10 Psycho    -
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          
+  Level_C1_09 Easy      -
+  Level_C1_09 Medium    -
+  Level_C1_09 Hard      -
+  Level_C1_09 Psycho    -
+  Level_C1_10 Easy      -
+  Level_C1_10 Medium    -
+  Level_C1_10 Hard      -
+  Level_C1_10 Psycho    -
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Level_C1_09 Easy      x1.25 0.33 (0.32-0.33) 3/3 | x1.5 0.34 (0.34-0.34) 3/3 | x1.75 0.35 (0.34-0.35) 3/3 | x2 0.36 (0.36-0.36) 3/3 | x2.5 0.37 (0.37-0.37) 3/3
+    Level_C1_09 Medium    x1.25 0.37 (0.37-0.37) 3/3 | x1.5 0.39 (0.38-0.39) 3/3 | x1.75 0.40 (0.40-0.41) 3/3 | x2 0.41 (0.41-0.42) 3/3 | x2.5 1.50 (1.48-1.52) 0/3
+    Level_C1_09 Hard      x1.25 0.42 (0.41-0.42) 3/3 | x1.5 0.43 (0.42-1.54) 2/3 | x1.75 1.56 (1.56-1.59) 0/3 | x2 1.57 (1.56-1.61) 0/3 | x2.5 1.71 (1.70-1.71) 0/3
+    Level_C1_09 Psycho    x1.25 1.50 (1.50-1.52) 0/3 | x1.5 1.51 (1.50-1.53) 0/3 | x1.75 1.53 (1.52-1.54) 0/3 | x2 1.58 (1.54-1.58) 0/3 | x2.5 1.58 (1.57-1.62) 0/3
+    Level_C1_10 Easy      x1.25 0.31 (0.31-0.32) 3/3 | x1.5 0.32 (0.32-0.32) 3/3 | x1.75 0.33 (0.33-0.33) 3/3 | x2 0.33 (0.33-0.33) 3/3 | x2.5 0.34 (0.34-0.36) 3/3
+    Level_C1_10 Medium    x1.25 0.37 (0.37-0.37) 3/3 | x1.5 0.37 (0.37-0.38) 3/3 | x1.75 0.44 (0.41-0.45) 3/3 | x2 1.59 (1.58-1.59) 0/3 | x2.5 1.66 (1.63-1.68) 0/3
+    Level_C1_10 Hard      x1.25 0.58 (0.54-0.60) 3/3 | x1.5 1.64 (1.62-1.64) 0/3 | x1.75 1.64 (1.61-1.64) 0/3 | x2 1.64 (1.64-1.64) 0/3 | x2.5 1.64 (1.64-1.64) 0/3
+    Level_C1_10 Psycho    x1.25 1.08 (0.69-1.42) 2/3 | x1.5 1.55 (1.29-1.59) 1/3 | x1.75 1.53 (1.45-1.66) 0/3 | x2 1.66 (1.63-1.66) 0/3 | x2.5 1.63 (1.63-1.66) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1.25' / '>2.5' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Level_C1_09 Easy      median >2.5   pooled >2.5   per seed: >2.5 >2.5 >2.5                       spread -
+    Level_C1_09 Medium    median 2.23   pooled 2.23   per seed: 2.24 2.23 2.23                       spread 0% (n=3)
+    Level_C1_09 Hard      median 1.62   pooled 1.62   per seed: 1.62 1.62 1.37                       spread 18% (n=3)
+    Level_C1_09 Psycho    median <1.25  pooled <1.25  per seed: <1.25 <1.25 <1.25                    spread -
+    Level_C1_10 Easy      median >2.5   pooled >2.5   per seed: >2.5 >2.5 >2.5                       spread -
+    Level_C1_10 Medium    median 1.86   pooled 1.86   per seed: 1.86 1.86 1.87                       spread 0% (n=3)
+    Level_C1_10 Hard      median 1.34   pooled 1.34   per seed: 1.34 1.35 1.34                       spread 1% (n=3)
+    Level_C1_10 Psycho    median <1.25  pooled <1.25  per seed: 1.32 <1.25 <1.25                     spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1.25  x1.5   x1.75  x2     x2.5   H50
+  sensible    Level_C1_09 Easy      3/3    3/3    3/3    3/3    3/3    >2.5
+  sensible    Level_C1_09 Medium    3/3    3/3    3/3    3/3    0/3    2.24
+  sensible    Level_C1_09 Hard      3/3    2/3    0/3    0/3    0/3    1.56
+  sensible    Level_C1_09 Psycho    0/3    0/3    0/3    0/3    0/3    <1.25
+  sensible    Level_C1_10 Easy      3/3    3/3    3/3    3/3    3/3    >2.5
+  sensible    Level_C1_10 Medium    3/3    3/3    3/3    0/3    0/3    1.87
+  sensible    Level_C1_10 Hard      3/3    0/3    0/3    0/3    0/3    1.37
+  sensible    Level_C1_10 Psycho    2/3    1/3    0/3    0/3    0/3    1.37
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+
+Cost: 120 runs, 103 machine minutes of play (51 s a run), 0 reference runs for the typical scripts; 1 batches, 24 wall-clock minutes in all.
+  batch 1795797000: 24 units on 5 workers, 24.3 min

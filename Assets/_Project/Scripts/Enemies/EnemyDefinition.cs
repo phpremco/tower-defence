@@ -25,6 +25,12 @@ namespace Game.Enemies
         [Tooltip("What its body is made of, where the combat rules have a row for it (an energy body is overloaded by beams). None for flesh, shell and stone.")]
         [SerializeField] private CreatureFamily _family;
 
+        [Header("Regrowth (S5): the body knits back when it is left alone")]
+        [Tooltip("Share of its maximum body it regrows a second (0.05 is five percent). Body only, never armour. Zero: it does not regrow. Any value makes it a Regrowing creature in the combat rules.")]
+        [SerializeField] [Range(0f, 1f)] private float _regrowPerSecond;
+        [Tooltip("Seconds without a hit before the regrowth starts.")]
+        [SerializeField] [Min(0f)] private float _regrowDelay;
+
         [Header("Attack")]
         [SerializeField] private AttackStyle _attackStyle;
         [SerializeField] [Min(0f)] private float _attackDamage;
@@ -32,6 +38,20 @@ namespace Game.Enemies
         [SerializeField] [Min(0.5f)] private float _attackRange = 2.5f;
         [SerializeField] [Min(0.1f)] private float _attackInterval = 1.2f;
         [SerializeField] [Min(0)] private int _gateStrikes;
+
+        [Header("One target at a time (rounds 88n, 88o)")]
+        [Tooltip("Blows on the guns beside its way. A flyer has them for its whole flight: it hovers at a gun while it strikes and with none left it flies on. A walker has them per stop: it stands still at one gun for them, then walks on for its rest. Zero: a flyer never strikes a gun; a walker with attack damage strikes once per stop.")]
+        [SerializeField] [Min(0)] private int _gunStrikes;
+        [Tooltip("Damage of one blow on a gun (a tower, a base turret). Zero takes the attack damage.")]
+        [SerializeField] [Min(0f)] private float _gunDamage;
+        [Tooltip("Seconds between two blows on a gun. Zero takes the attack interval.")]
+        [SerializeField] [Min(0f)] private float _gunStrikeInterval;
+        [Tooltip("Seconds a creature braces and aims before a blow on a gun lands (it stands or hovers still). Zero takes half the time between its blows; the rest of that time is the recovery.")]
+        [SerializeField] [Min(0f)] private float _strikeWindUp;
+        [Tooltip("Seconds between its blows on the base, once it is there. Zero takes the attack interval.")]
+        [SerializeField] [Min(0f)] private float _baseSiegeInterval;
+        [Tooltip("Seconds a walker walks on after a stop at a gun before it may brace again. Zero takes the time of one stop times the default rest share. A flyer never rests: its blows are counted over its flight.")]
+        [SerializeField] [Min(0f)] private float _strikeRest;
 
         [Tooltip("The one rule table (Data/Balance/CombatRules): how far the attack style reaches to a tower beside the road comes from there, nothing is typed here (round 88b).")]
         [SerializeField] private CombatRules _rules;
@@ -64,11 +84,19 @@ namespace Game.Enemies
         [SerializeField] private BossAbilityDefinition[] _abilities = new BossAbilityDefinition[0];
         [Tooltip("A continent boss: its phases, signature mechanic, climbing, diving and Codex text. Empty for every other boss.")]
         [SerializeField] private BossDefinition _boss;
+        [Tooltip("A level boss (no continent boss data): what its own healing (regrowing plates) is worth while a film is on it. 0 nothing, 1 as if there were no film, -1 the combat rules' value. A continent boss names its own on its boss data.")]
+        [SerializeField] [Range(-1f, 1f)] private float _conditionHealFactor = BossDefinition.RulesHealFactor;
 
         [Header("Look")]
         [SerializeField] private Color _color = new Color(0.9f, 0.3f, 0.15f);
         [SerializeField] private Color _eyeColor = new Color(1f, 0.9f, 0.35f);
         [SerializeField] private Color _accentColor = new Color(0.4f, 1f, 0.9f);
+        [Tooltip("Round 88p: the colour of its blow on a gun (the mark on the ground under the gun, the glow of its body over the wind-up, the sparks). Warm, as everything alien is: amber, acid green, hot red. Never teal or blue, which are the colony's.")]
+        [ColorUsage(false)] [SerializeField] private Color _strikeColor = new Color(1f, 0.55f, 0.12f);
+        [Tooltip("Round 88p: how its blow on a gun looks. Views read it, logic does not.")]
+        [SerializeField] private StrikeStyle _strikeStyle;
+        [Tooltip("Round 88r: what its attack is made of (lava, charge, acid, crystal, fire, ice, spores, grit, or teeth and claws): what flies from it and what it leaves on the thing it hit. Views read it, logic does not.")]
+        [SerializeField] private StrikeTheme _strikeTheme;
         [SerializeField] private Color _bloodColor = new Color(0.6f, 1f, 0.3f);
         [SerializeField] [Min(0.1f)] private float _scale = 0.6f;
         [Tooltip("Half the width of its body across its heading, legs included (m); 0 estimates it from its scale. The spawner keeps the body this far inside the road's edge stones.")]
@@ -110,10 +138,19 @@ namespace Game.Enemies
         /// <summary>What the body is made of, as the combat rules' family table reads it (CombatRules.FamilyFactor); None for most.</summary>
         public CreatureFamily Family => _family;
 
+        /// <summary>Share of its maximum body it regrows a second once it has been left alone for <see cref="RegrowDelay"/>; zero for most.</summary>
+        public float RegrowPerSecond => _regrowPerSecond;
+
+        /// <summary>Seconds without a hit before its regrowth starts.</summary>
+        public float RegrowDelay => _regrowDelay;
+
+        /// <summary>The rule table this creature reads (its reach, and what a film is worth on it).</summary>
+        public CombatRules Rules => _rules;
+
         /// <summary>How the attack looks; audio and views read it, logic does not.</summary>
         public AttackStyle AttackStyle => _attackStyle;
 
-        /// <summary>Damage to structures per attack. Zero means this enemy does not attack structures in passing.</summary>
+        /// <summary>Damage of a blow on a gun beside its way. Zero means this enemy leaves the guns alone.</summary>
         public float AttackDamage => _attackDamage;
 
         /// <summary>Damage per attack to a blockade that holds this enemy up. Only ground enemies meet blockades.</summary>
@@ -121,7 +158,7 @@ namespace Game.Enemies
         public float AttackRange => _attackRange;
 
         /// <summary>
-        /// How far its attack in passing reaches to a structure that does not bar the road (a tower, a turret, a drone):
+        /// How far its attack reaches to a structure that does not bar the road (a tower, a turret, a drone):
         /// its style's reach from the rule table, and never less than its own range. Gates, the base and the hero are met
         /// at <see cref="AttackRange"/> as before. A creature without rules (a fixture built in memory) keeps its own range.
         /// </summary>
@@ -143,6 +180,60 @@ namespace Game.Enemies
 
         /// <summary>How many times a flyer stops to hit a gate it passes. Zero means it flies straight on.</summary>
         public int GateStrikes => _gateStrikes;
+
+        /// <summary>
+        /// Round 88n (Remco: "when they attack the tower, that costs time, and at that moment they can't attack the
+        /// base; now it all goes in one go"): the blows a flyer has for the guns beside its route, over its whole
+        /// flight. It hovers at a gun in reach while it strikes, one gun at a time, and flies on when they are spent.
+        /// Round 88o: a walker has them per stop, and one with attack damage and none written strikes once per stop, so
+        /// no creature ever fires in passing.
+        /// </summary>
+        public int GunStrikes => _flies || _gunStrikes > 0 || _attackDamage <= 0f ? _gunStrikes : 1;
+
+        /// <summary>Damage of one of a flyer's blows on a gun.</summary>
+        public float GunDamage => _gunDamage > 0f ? _gunDamage : _attackDamage;
+
+        /// <summary>Seconds between a flyer's blows on a gun.</summary>
+        public float GunStrikeInterval => _gunStrikeInterval > 0f ? _gunStrikeInterval : _attackInterval;
+
+        /// <summary>
+        /// Seconds from the moment a creature stops at a gun (or has recovered from its last blow) until the next blow
+        /// lands: the brace the player can read and react to. Never longer than the time between two blows.
+        /// </summary>
+        public float StrikeWindUp => Mathf.Min(GunStrikeInterval, _strikeWindUp > 0f ? _strikeWindUp : GunStrikeInterval * DefaultWindUpShare);
+
+        // A creature without a wind-up of its own braces for half the time between its blows.
+        private const float DefaultWindUpShare = 0.5f;
+
+        /// <summary>Seconds between its blows on the base: the base has a tempo of its own, apart from the guns and the gates.</summary>
+        public float BaseSiegeInterval => _baseSiegeInterval > 0f ? _baseSiegeInterval : _attackInterval;
+
+        /// <summary>
+        /// Round 88o: seconds a walker stands on after the last blow of a stop before it walks again, the rest of the
+        /// time between two blows after the wind-up. A flyer has none: it flies on with the blow.
+        /// </summary>
+        public float StrikeRecovery => _flies ? 0f : GunStrikeInterval - StrikeWindUp;
+
+        /// <summary>Round 88o: seconds one stop at a gun costs a walker (wind-up, its blows, the recovery); zero for a flyer or a creature that strikes no gun.</summary>
+        public float StopSeconds => !_flies && GunStrikes > 0 && GunDamage > 0f ? GunStrikes * GunStrikeInterval : 0f;
+
+        /// <summary>Round 88o: seconds a walker walks on after a stop before it may brace again.</summary>
+        public float StrikeRest => _flies ? 0f : _strikeRest > 0f ? _strikeRest : StopSeconds * DefaultRestShare;
+
+        // A walker without a rest of its own walks two and a half times as long as its stop took.
+        private const float DefaultRestShare = 2.5f;
+
+        /// <summary>
+        /// Round 88o: the share of its walking pace a walker keeps along a stretch where a gun is always in its reach
+        /// (it walks its rest, then stands for a stop); one for a flyer or a creature that strikes no gun.
+        /// </summary>
+        public float StrikingPace => StopSeconds > 0f ? StrikeRest / (StrikeRest + StopSeconds) : 1f;
+
+        /// <summary>Seconds a flyer spends hovering at guns and at a gate on its way, if it lives to spend every blow: time under the guns that it is not at the base.</summary>
+        public float StrikeSeconds => _flies ? GunStrikeSeconds + _gateStrikes * _attackInterval : 0f;
+
+        /// <summary>Seconds a creature stands still to spend all its blows on guns: a wind-up, then a blow every interval.</summary>
+        public float GunStrikeSeconds => _gunStrikes > 0 ? StrikeWindUp + (_gunStrikes - 1) * GunStrikeInterval : 0f;
 
         /// <summary>Degrees per second a flyer can turn; its route's corners are rounded to fit (FlightCurve).</summary>
         public float TurnRate => _turnRate;
@@ -200,11 +291,64 @@ namespace Game.Enemies
         /// <summary>The continent boss data, or null for every other creature.</summary>
         public BossDefinition Boss => _boss;
 
+        /// <summary>
+        /// What healing is worth on this creature while a film is on it (S5 3.4): a continent boss's own factor
+        /// (<see cref="BossDefinition.ConditionHealFactorOr"/>), else this creature's own, else the rules' value handed in.
+        /// </summary>
+        public float ConditionHealFactorOr(float rulesValue) =>
+            _boss != null ? _boss.ConditionHealFactorOr(rulesValue) : BossDefinition.HealFactorOr(_conditionHealFactor, rulesValue);
+
+        /// <summary>The raw field, for the balance model (BalanceLedger): below zero is "the rules' value".</summary>
+        public float OwnConditionHealFactor => _boss != null ? _boss.ConditionHealFactorOr(BossDefinition.RulesHealFactor) : _conditionHealFactor;
+
         public Color Color => _color;
         public Color EyeColor => _eyeColor;
 
         /// <summary>The second glow of the creature: plates, blades, bolts and veins. Views read it, logic does not.</summary>
         public Color AccentColor => _accentColor;
+
+        /// <summary>The colour of its blow on a gun: warm, never the colony's teal or blue. Views read it, logic does not.</summary>
+        public Color StrikeColor => _strikeColor;
+
+        /// <summary>How its blow on a gun looks. Views read it, logic does not.</summary>
+        public StrikeStyle StrikeStyle => _strikeStyle;
+
+        /// <summary>What its attack is made of (round 88r). Views read it, logic does not.</summary>
+        public StrikeTheme StrikeTheme => _strikeTheme;
+
+        /// <summary>True for a creature that can hurt anything the colony built: a gate or the base, a gun, or through a boss power.</summary>
+        public bool Attacks
+        {
+            get
+            {
+                if (_blockadeDamage > 0f || _attackDamage > 0f || _gunDamage > 0f)
+                {
+                    return true;
+                }
+
+                for (int i = 0; i < _abilities.Length; i++)
+                {
+                    if (_abilities[i] != null && _abilities[i].HurtsStructures)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        // The hues between green-cyan and violet are the colony's (towers, drones, Spencer).
+        private const float CoolHueFrom = 0.42f;
+        private const float CoolHueTo = 0.78f;
+        private const float GreySaturation = 0.25f;
+
+        /// <summary>True for a colour the aliens may strike in: saturated, and not in the colony's cool hues.</summary>
+        public static bool IsAlienWarm(Color colour)
+        {
+            Color.RGBToHSV(colour, out float hue, out float saturation, out _);
+            return saturation >= GreySaturation && (hue < CoolHueFrom || hue > CoolHueTo);
+        }
 
         /// <summary>What the creature bleeds: venom, goo, sparks. Views read it, logic does not.</summary>
         public Color BloodColor => _bloodColor;
@@ -243,9 +387,25 @@ namespace Game.Enemies
                 Debug.LogWarning($"EnemyDefinition '{name}' flies but air defence cannot hit it.", this);
             }
 
+            string healProblem = BossDefinition.HealFactorProblem(_conditionHealFactor);
+            if (healProblem != null)
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}': {healProblem}", this);
+            }
+
+            if (_regrowPerSecond <= 0f && _regrowDelay > 0f)
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' has a regrowth delay but regrows nothing.", this);
+            }
+
             if (_rollSeconds > 0f && _walkSeconds <= 0f)
             {
                 Debug.LogWarning($"EnemyDefinition '{name}' rolls but never walks: set a walk time.", this);
+            }
+
+            if (!IsAlienWarm(_strikeColor))
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' strikes in a cool or grey colour: teal and blue are the colony's.", this);
             }
         }
     }

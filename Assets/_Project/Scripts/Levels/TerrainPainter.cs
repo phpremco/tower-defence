@@ -15,6 +15,23 @@ namespace Game.Levels
         private const float GridLineWidth = 0.014f;
         private const float GridLineLift = 0.1f;
         private const float PadLift = 0.06f;
+        private const float ClearedPadLift = 0.35f;
+        private const float ClearedPadLine = 0.6f;
+        private const float ClearedEdgeCells = 0.3f;
+        private const float ClearedTintBlend = 0.55f;
+        private const float ClearedCrackScale = 2.6f;
+        private const float ClearedRimWidth = 0.07f;
+        private const float ClearedRimGlow = 1.4f;
+        // A foundation plate (round 88l), in shares of a cell: the gap to the cell's edge, the lit frame inside it, and
+        // the size of the bolt squares in its corners.
+        private const float PlateGap = 0.06f;
+        private const float PlateFrame = 0.05f;
+        private const float PlateBolt = 0.2f;
+        private const float PlateFrameLift = 1.5f;
+        private const float PlateSeamDarkening = 0.45f;
+        // The share of the frame's glow that the plate's face carries: the ground shader darkens the albedo, so a face
+        // without light of its own reads as dark slate, not as a plate.
+        private const float PlateFaceGlow = 0.14f;
         private const float StoneScale = 6f;
         private const float EdgeGlowWidth = 0.055f;
         private const float EdgeGlowEmission = 1f;
@@ -100,6 +117,15 @@ namespace Game.Levels
             private readonly GridMap _grid;
             private readonly TerrainMap _terrain;
             private readonly HashSet<Vector2Int> _blocked;
+            private readonly HashSet<Vector2Int> _cleared;
+            private readonly HashSet<Vector2Int> _secondLine;
+            private readonly Color _foundation;
+            private readonly float _foundationBlend;
+            private readonly float _foundationGlow;
+            private readonly Color _clearedTint;
+            private readonly float _clearedDarkening;
+            private readonly float _clearedCracks;
+            private readonly float _clearedCrackGlow;
             private readonly RoadCorridor _roadCells;
             private readonly Color _ground;
             private readonly Color _groundLight;
@@ -123,9 +149,18 @@ namespace Game.Levels
                 _field = field;
                 _road = road;
                 _grid = level.Grid;
-                _terrain = level.Terrain;
+                _terrain = level.ViewTerrain;
                 _blocked = new HashSet<Vector2Int>(level.BlockedCells);
                 _blocked.UnionWith(level.MineCells);
+                _cleared = new HashSet<Vector2Int>(level.ClearedCells);
+                _secondLine = new HashSet<Vector2Int>(level.SecondLineCells);
+                _foundation = theme.FoundationColor;
+                _foundationBlend = theme.FoundationBlend;
+                _foundationGlow = theme.FoundationGlow;
+                _clearedTint = theme.ClearedTint;
+                _clearedDarkening = theme.ClearedDarkening;
+                _clearedCracks = theme.ClearedCracks;
+                _clearedCrackGlow = theme.ClearedCrackGlow;
                 _roadCells = level.Road;
                 _ground = theme.GroundColor;
                 _groundLight = Color.Lerp(theme.GroundColor, Color.white, 0.18f);
@@ -176,7 +211,8 @@ namespace Game.Levels
 
                 ShadeLiquids(x, z, medium, ref color, ref glow);
                 ShadeVeins(x, z, outside, ref color, ref glow);
-                ShadeBuildPads(x, z, ref color);
+                ShadeCleared(x, z, medium, ref color, ref glow);
+                ShadeBuildPads(x, z, grain, ref color, ref glow);
                 ShadeBlocked(x, z, medium, ref color);
                 ShadeRoad(x, z, medium, ref color, ref glow);
 
@@ -291,10 +327,10 @@ namespace Game.Levels
             }
 
             // Faint cell edges and a slightly lighter pad show where a tower may be placed.
-            private void ShadeBuildPads(float x, float z, ref Color color)
+            private void ShadeBuildPads(float x, float z, float grain, ref Color color, ref Color glow)
             {
                 Vector2Int cell = _grid.WorldToCell(new Vector3(x, 0f, z));
-                if (!_grid.Contains(cell) || _roadCells.IsRoad(cell) || _blocked.Contains(cell) || _terrain.IsLiquid(cell))
+                if (!_grid.Contains(cell) || _roadCells.IsRoad(cell) || _blocked.Contains(cell) || _cleared.Contains(cell) || _terrain.IsLiquid(cell))
                 {
                     return;
                 }
@@ -302,12 +338,87 @@ namespace Game.Levels
                 Vector3 centre = _grid.CellToWorld(cell);
                 float half = _grid.CellSize * 0.5f;
                 float edge = Mathf.Min(half - Mathf.Abs(x - centre.x), half - Mathf.Abs(z - centre.z));
-                color *= 1f + PadLift;
-                if (edge < GridLineWidth)
+                if (_secondLine.Contains(cell))
                 {
-                    color *= 1f + GridLineLift;
+                    ShadePlate(edge / _grid.CellSize, Mathf.Max(Mathf.Abs(x - centre.x), Mathf.Abs(z - centre.z)) / _grid.CellSize, Mathf.Min(Mathf.Abs(x - centre.x), Mathf.Abs(z - centre.z)) / _grid.CellSize, grain, ref color, ref glow);
+                    return;
+                }
+
+                // A level with cleared ground draws its pads plainly: the two kinds of ground have to read apart at a glance.
+                bool plain = _cleared.Count > 0;
+                color *= 1f + (plain ? ClearedPadLift : PadLift);
+                if (edge < GridLineWidth * (plain ? 2f : 1f))
+                {
+                    color *= 1f + (plain ? ClearedPadLine : GridLineLift);
                 }
             }
+
+            // A second-line cell (round 88l): a foundation plate in the colony's metal, a dark seam to its neighbours, a lit
+            // frame and four corner squares, so the fallback ground reads as "build here" from the whole-map view.
+            // <paramref name="edge"/> is the distance to the cell's edge, <paramref name="far"/> and <paramref name="near"/>
+            // the larger and smaller distance to its centre lines, all in cells.
+            private void ShadePlate(float edge, float far, float near, float grain, ref Color color, ref Color glow)
+            {
+                if (edge < PlateGap)
+                {
+                    color *= 1f - PlateSeamDarkening;
+                    return;
+                }
+
+                color = Color.Lerp(color, _foundation * (0.85f + 0.3f * grain), _foundationBlend);
+                glow += _foundation * (_foundationGlow * PlateFaceGlow);
+                bool frame = edge < PlateGap + PlateFrame;
+                bool bolt = far > 0.5f - PlateGap - PlateBolt && near > 0.5f - PlateGap - PlateBolt;
+                if (frame || bolt)
+                {
+                    color = Color.Lerp(color, _foundation * PlateFrameLift, frame ? 1f : 0.5f);
+                    glow += _foundation * (_foundationGlow * (frame ? 1f : 0.4f));
+                }
+            }
+
+            // Cleared ground (round 88j): broken, dark scree no foundation holds on. Washed with the theme's tint, darkened,
+            // crazed with fine cracks that carry a little of the level's glow, and closed off by a thin lit rim where it
+            // meets ground a tower may stand on. The wash fades in over a third of a cell, so the border follows the cells
+            // without reading as a drawn rectangle.
+            private void ShadeCleared(float x, float z, float noise, ref Color color, ref Color glow)
+            {
+                if (_cleared.Count == 0)
+                {
+                    return;
+                }
+
+                Vector2Int cell = _grid.WorldToCell(new Vector3(x, 0f, z));
+                if (!_cleared.Contains(cell))
+                {
+                    return;
+                }
+
+                Vector3 centre = _grid.CellToWorld(cell);
+                float half = _grid.CellSize * 0.5f;
+                float dx = x - centre.x;
+                float dz = z - centre.z;
+                // Distance to the nearest side of the cell beyond which a tower may stand.
+                float border = float.MaxValue;
+                border = Mathf.Min(border, IsBuildGround(cell + Vector2Int.right) ? half - dx : float.MaxValue);
+                border = Mathf.Min(border, IsBuildGround(cell + Vector2Int.left) ? half + dx : float.MaxValue);
+                border = Mathf.Min(border, IsBuildGround(cell + Vector2Int.up) ? half - dz : float.MaxValue);
+                border = Mathf.Min(border, IsBuildGround(cell + Vector2Int.down) ? half + dz : float.MaxValue);
+                bool bordered = border < float.MaxValue;
+                float inside = bordered ? TerrainNoise.SmoothStep(0f, ClearedEdgeCells * _grid.CellSize, border + (noise - 0.5f) * 0.12f) : 1f;
+
+                Color wash = Color.Lerp(color, _clearedTint * (0.8f + 0.5f * noise), ClearedTintBlend) * (1f - _clearedDarkening);
+                float crack = TerrainNoise.SmoothStep(0.86f, 0.95f, TerrainNoise.Ridge(x * ClearedCrackScale + 7f, z * ClearedCrackScale, _seed + 31f));
+                wash *= 1f - crack * _clearedCracks;
+                color = Color.Lerp(color, wash, inside);
+                glow += _accent * (crack * _clearedCracks * _clearedCrackGlow * inside * (0.3f + 0.7f * noise));
+
+                float rim = bordered ? 1f - Mathf.Clamp01(Mathf.Abs(border - ClearedRimWidth) / ClearedRimWidth) : 0f;
+                glow += _accent * (rim * rim * ClearedRimGlow);
+                color = Color.Lerp(color, _accent * 0.5f, rim * rim * 0.35f);
+            }
+
+            private bool IsBuildGround(Vector2Int cell) =>
+                _grid.Contains(cell) && !_cleared.Contains(cell) && !_blocked.Contains(cell) && !_roadCells.IsRoad(cell) && !_terrain.IsLiquid(cell);
 
             private void ShadeBlocked(float x, float z, float noise, ref Color color)
             {

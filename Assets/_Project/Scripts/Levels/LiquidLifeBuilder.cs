@@ -36,7 +36,10 @@ namespace Game.Levels
         private const float GlintGlow = 4f;
 
         private const float SteamRatePerCell = 0.3f;
-        private const float SteamAlpha = 0.4f;
+        private const float SteamAlpha = 0.3f;
+        // S5 M5c: the share of white in the steam (0.65 read as grey smoke on an amber level) and the puff's pivot, in puff sizes.
+        private const float SteamWhite = 0.4f;
+        private const float SteamPivot = 0.5f;
 
         private const float DustRatePerCell = 0.3f;
         private const float DustAlpha = 0.35f;
@@ -157,9 +160,13 @@ namespace Game.Levels
         // Pale steam hanging low over the mire, drifting sideways more than it rises.
         private static void BuildSteam(Mesh emitter, VisualTheme theme, float cellSize, float surface, float budget, Transform parent)
         {
-            Color steam = Color.Lerp(Color.Lerp(theme.BogColor, theme.AccentColor, 0.3f), Color.white, 0.65f);
+            Color steam = Color.Lerp(Color.Lerp(theme.BogColor, theme.AccentColor, 0.3f), Color.white, SteamWhite);
             ParticleSystem system = Surface(parent, "BogSteam", emitter, surface, steam, SteamAlpha, budget * SteamRatePerCell, 3f, 5.5f, 0.9f * cellSize, 1.6f * cellSize, ParticleSystemRenderMode.Billboard);
-            system.GetComponent<ParticleSystemRenderer>().sharedMaterial = ParticleMaterial(SpriteKit.Puff());
+            var renderer = system.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = ParticleMaterial(SpriteKit.Puff());
+            // S5 M5c: a puff stands on the surface. Centred on it, its lower half sank into the bank and the ground cut
+            // it off in a straight line (pale boxes over the pools of Lichen Terraces and Corroded Basin).
+            renderer.pivot = new Vector3(0f, SteamPivot, 0f);
             Rise(system, 0.06f, 0.16f, 0.35f);
             Grow(system, 1f, 1.8f);
             Fade(system, 0f, 1f, 0f);

@@ -22,10 +22,12 @@ namespace Game.Balance
 
         /// <summary>What a bounty or a load of ore really pays on this difficulty, as a share (<see cref="DifficultyStats.Income"/>).</summary>
         public float Income = 1f;
+
+        /// <summary>Drone energy in store when the level starts on this difficulty (the level's own figure or the difficulty's).</summary>
+        public int StartEnergy;
         public float HealthScale = 1f;
         public LevelShape Shape = new LevelShape();
         public int MineCount;
-        public int MineStock;
 
         /// <summary>False when this level offers no harvest drone yet: the ore stays in the ground.</summary>
         public bool Harvest = true;
@@ -33,6 +35,35 @@ namespace Game.Balance
 
         /// <summary>The guns the player owns at this point of the campaign and this level sells.</summary>
         public List<TowerStats> Towers = new List<TowerStats>();
+
+        /// <summary>The same level for a player who owns these towers only (everything else shared, nothing copied).</summary>
+        public LevelInput WithTowers(List<TowerStats> towers)
+        {
+            var copy = (LevelInput)MemberwiseClone();
+            copy.Towers = towers;
+            return copy;
+        }
+
+        /// <summary>
+        /// True for a plan that reads the combat rules' family table when it prices a gun (S5 round C): a tower's fire
+        /// counts with its family factor on the wave's creatures (<see cref="WaveLoad.StreamFamilyLift"/>). False for
+        /// the wave ledger and every plan written before: the waves are solved without it, so no stored wave moves.
+        /// </summary>
+        public bool ReadsFamilies;
+
+        /// <summary>The same level read with or without the family table (everything else shared, nothing copied).</summary>
+        public LevelInput WithFamilies(bool reads)
+        {
+            if (reads == ReadsFamilies)
+            {
+                return this;
+            }
+
+            var copy = (LevelInput)MemberwiseClone();
+            copy.ReadsFamilies = reads;
+            return copy;
+        }
+
         public Dictionary<string, TowerBoost> Boosts = new Dictionary<string, TowerBoost>();
         public HeroStats Hero;
         public float HeroDamage = 1f;
@@ -257,8 +288,10 @@ namespace Game.Balance
                 return 0;
             }
 
-            float progress = Clamp01((waveIndex - rules.MinesOpenFromWave) / Math.Max(1f, waveCount * rules.MineDepletionShare));
-            return Math.Max(0, (int)Math.Round(level.MineCount * level.MineStock * progress * level.Income) - level.HarvesterCost);
+            // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit.
+            // The pace is not capped at the wave the nodes used to be empty (BalanceRules.MineYield).
+            float progress = (waveIndex - rules.MinesOpenFromWave) / Math.Max(1f, waveCount * rules.MineDepletionShare);
+            return Math.Max(0, (int)Math.Round(level.MineCount * rules.MineYield * progress * level.Income) - level.HarvesterCost);
         }
 
         // The blade at a gate and half the blaster for the lulls, over half the window.
@@ -277,7 +310,7 @@ namespace Game.Balance
                 return 0f;
             }
 
-            return HeroBladeDps(level) * Share(armour, level.Hero.BladeArmourFactor)
+            return HeroBladeDps(level) * level.Hero.BladeBodies(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.BladeArmourFactor)
                 + HeroGunDps(level) * Share(armour, level.Hero.GunArmourFactor)
                 + HeroPulseDps(level, pulseTargets) * Share(armour, level.Hero.PulseArmourFactor);
         }
@@ -413,6 +446,12 @@ namespace Game.Balance
             // Without a boss the number is read by the purchase alone (Gain, while the ground is still open) and stays what
             // it was, so the defence bought for a plain wave does not move with the rule.
             float single = landed * (load.BossHealth > 0f ? rules.BossFire : rules.Utilisation) * tower.GroundFactor * load.BossArmour.Share(tower.ArmourFactor);
+            if (level.ReadsFamilies)
+            {
+                stream *= load.StreamFamilyLift(tower);
+                single *= load.BossFamilyLift(tower);
+            }
+
             float sky = field * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor);
             float cap = SplashCap(tower, towerLevel, rules);
             // What of the ground the gun reaches at all: everything for a gun that aims at the ground, the creatures of both
@@ -422,15 +461,30 @@ namespace Game.Balance
             float pass = cover.GroundPass / Math.Max(0.01f, load.GroundSpeed);
             float queue = cover.Gate ? load.GateSeconds : 0f;
             float bossQueue = cover.Gate ? load.BossWindow : 0f;
+            float filmStream = 0f;
+            float filmSingle = 0f;
+            if (stats.ConditionShare > 0f && ground)
+            {
+                // S5 3.4, the film's damage: a share of each marked body a second with its ceiling, on as many bodies as
+                // the gun keeps marked, for the seconds its shots are counted. No blast, no overkill: a film eats what is there.
+                float worth = (efficiency >= 0f ? efficiency : tower.Efficiency) * tower.GroundFactor;
+                float interval = stats.Interval / Math.Max(0.01f, boost.Rate);
+                float bodies = Math.Min(load.GroundCount, ConditionRule.BodiesUnderFilm(stats.ConditionSeconds, interval, load.GroundDensity, cover.GroundPass, load.GroundSpeed));
+                float body = load.GroundCount > 0 ? load.StreamArmour.Health / load.GroundCount : 0f;
+                float bossBody = load.BossCount > 0 ? load.BossArmour.Health / load.BossCount : 0f;
+                filmStream = streamShare * worth * rules.Utilisation * bodies * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, body) * load.StreamArmour.Share(tower.ArmourFactor) * (load.Span + pass + queue);
+                filmSingle = bossShare * worth * (load.BossHealth > 0f ? rules.BossFire : rules.Utilisation) * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, bossBody) * load.BossArmour.Share(tower.ArmourFactor) * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules);
+            }
+
             return new Option
             {
                 Tower = -1,
                 Level = towerLevel,
                 Cost = stats.Cost,
                 AirOnly = air && !ground,
-                Stream = streamShare > 0f ? streamShare * stream * load.StreamOverkill(groundHit) * ((load.Span + pass) * Splash(tower.Splash, load.GroundDensity, cap) + queue * (tower.Splash > 0f ? cap : 1f)) : 0f,
-                Single = bossShare > 0f ? bossShare * single * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules) : 0f,
-                Air = air ? sky * Overkill(airHit, load.MeanAirHealth) * Splash(tower.Splash, load.AirDensity, cap) * (load.AirWindow + cover.AirPass / Math.Max(0.01f, load.AirSpeed)) : 0f,
+                Stream = (streamShare > 0f ? streamShare * stream * load.StreamOverkill(groundHit, tower.ArmourFactor) * ((load.Span + pass) * Splash(tower.Splash, load.GroundDensity, cap) + queue * (tower.Splash > 0f ? cap : 1f)) : 0f) + filmStream,
+                Single = (bossShare > 0f ? bossShare * single * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules) : 0f) + filmSingle,
+                Air = air ? sky * Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * Splash(tower.Splash, load.AirDensity, cap) * (load.AirWindow + cover.AirPass / Math.Max(0.01f, load.AirSpeed) + (cover.AirPass > 0f ? load.AirHover * rules.AirHoverCover : 0f)) : 0f,
             };
         }
 

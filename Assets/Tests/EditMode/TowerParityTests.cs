@@ -106,6 +106,18 @@ namespace Game.Tests
             { "Railgun L2 swarm", KnownPrefix + "Railgun slugs overkill small creatures, about 0.16x the median" },
             { "Railgun L1 swarm upgrade", KnownPrefix + "Railgun upgrades add overkill, not value, against swarms (about 0.68x)" },
             { "Railgun L2 swarm upgrade", KnownPrefix + "Railgun upgrades add overkill, not value, against swarms (about 0.46x)" },
+            // S5 M1 (2026-11-28): the slug is 40 / 66 / 66 and goes through plate (the curator's ruling, RoleDuel in the
+            // combat rules). Its worth is the plate it skips, which these streams of plain health do not carry, so it
+            // reads low on the heavy and the boss stream; RailgunDuelAssetTests holds its job against the Cannon. With
+            // the Railgun low, the boss median falls and the Gun Turret reads above its band on a lone boss.
+            { "Railgun L0 heavy", KnownPrefix + "a slug of 40 on plain health, about 0.41x the median; its job is plate (RoleDuel)" },
+            { "Railgun L1 heavy", KnownPrefix + "a slug of 66 on plain health, about 0.38x the median; its job is plate (RoleDuel)" },
+            { "Railgun L0 boss", KnownPrefix + "a slug of 40 on a boss of plain health, about 0.64x the median; its job is plate (RoleDuel)" },
+            { "Railgun L1 boss", KnownPrefix + "a slug of 66 on a boss of plain health, about 0.59x the median; its job is plate (RoleDuel)" },
+            { "Railgun L2 boss", KnownPrefix + "a slug of 66 on a boss of plain health, about 0.55x the median; its job is plate (RoleDuel)" },
+            { "PulseRifle L0 boss", KnownPrefix + "the boss median fell with the Railgun's slug (S5 M1), about 1.58x the median" },
+            { "PulseRifle L1 boss", KnownPrefix + "the boss median fell with the Railgun's slug (S5 M1), about 1.48x the median" },
+            { "PulseRifle L2 boss", KnownPrefix + "the boss median fell with the Railgun's slug (S5 M1), about 1.38x the median" },
             { "Railgun L2 heavy", KnownPrefix + "Railgun L2 costs 625 for 100 DPS, about 0.70x the median on armoured walkers" },
             { "Railgun L0 air", KnownPrefix + "Railgun slugs overkill bats, about 0.46x the median" },
             { "Railgun L1 air", KnownPrefix + "Railgun slugs overkill bats, about 0.33x the median" },
@@ -379,6 +391,13 @@ namespace Game.Tests
                 if (slow < 1f && stats.Levels[0].Dps < ControlTowerMaxDps)
                 {
                     return Invariant($"slow mast ({stats.Levels[0].Dps:0.0} DPS): its worth is the time it buys the other towers");
+                }
+
+                // S5 M2: the Acid Sprayer. Its hit is a token; its worth is the film (a share of the body a second and the
+                // heal block), which these streams of plain health do not carry. TowerRoles and the role matrix hold it.
+                if (tower.LaysCondition)
+                {
+                    return "film gun: its worth is the condition it lays, which the parity streams do not model";
                 }
 
                 if (tower.BuildCost <= 0 && !_recipes.ContainsKey(tower))

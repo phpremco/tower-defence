@@ -29,6 +29,8 @@ namespace Game.Hero
         private const float GlintHeight = 1.1f;
         private static readonly Color DustColor = new Color(0.62f, 0.56f, 0.48f, 0.7f);
         private static readonly Color WeldColor = new Color(0.45f, 1f, 0.55f);
+        // Field Repair on a gun in reach: a burst of sparks on it, more than one tick of the gate's weld.
+        private const int MendSparkCount = 14;
         private static readonly Color ReloadColor = new Color(0.35f, 0.95f, 1f);
         private static readonly Color FastReloadColor = new Color(1f, 0.9f, 0.35f);
 
@@ -78,6 +80,7 @@ namespace Game.Hero
 
             _hero.AbilityUsed += OnAbilityUsed;
             _hero.Reloading += OnReloading;
+            _hero.StructureMended += OnStructureMended;
         }
 
         private static int Scaled(int count, float scale) => Mathf.Max(1, Mathf.RoundToInt(count * scale));
@@ -88,6 +91,7 @@ namespace Game.Hero
             {
                 _hero.AbilityUsed -= OnAbilityUsed;
                 _hero.Reloading -= OnReloading;
+                _hero.StructureMended -= OnStructureMended;
             }
 
             if (_weld != null)
@@ -118,11 +122,19 @@ namespace Game.Hero
 
                     break;
                 case HeroAbilityKind.GateRepair:
+                case HeroAbilityKind.FieldRepair:
                     _beamLeft = BeamSeconds;
                     _beamColor = Color.Lerp(ability.Tint, Color.white, 0.3f);
                     _beam.enabled = true;
                     break;
             }
+        }
+
+        // A placeholder for the weld beams to each gun (S5 3.7): the sparks of the gate's weld, once, on the mended gun.
+        private void OnStructureMended(Vector3 hero, Vector3 gun)
+        {
+            _weld.transform.position = gun + Vector3.up * BeamHeight;
+            _weld.Emit(MendSparkCount);
         }
 
         // The dust leaves the hero outwards along the ground, so the ring reads as a blast and not a puff.

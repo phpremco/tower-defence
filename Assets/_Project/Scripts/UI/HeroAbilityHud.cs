@@ -22,7 +22,7 @@ namespace Game.UI
                 return ability.Icon;
             }
 
-            return IconFactory.Get(ability.Kind == HeroAbilityKind.GateRepair ? IconType.Repair : IconType.Shockwave);
+            return IconFactory.Get(ability.Kind == HeroAbilityKind.GateRepair || ability.Kind == HeroAbilityKind.FieldRepair ? IconType.Repair : IconType.Shockwave);
         }
 
         /// <summary>The key or pad button of a slot on the device in use ("F" or "LT"); empty without input or slot.</summary>

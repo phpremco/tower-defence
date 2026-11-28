@@ -1,0 +1,41 @@
+{
+  "asset": "RigBeacon",
+  "game_tris": 700,
+  "source_tris": 84760,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 62,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.669,
+    "world_per_uv": 1.4688860189275197
+  },
+  "detail": {
+    "ceramic": {
+      "map": "Detail_Ceramic_Normal.png",
+      "tiling": 24.5,
+      "mask": "B"
+    },
+    "weave": {
+      "map": "Detail_Weave_Normal.png",
+      "tiling": 58.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.795,
+    0.688,
+    1.92
+  ],
+  "level": "C1_20",
+  "role": "hazard beacon mast for the colony rig (three or four round the enlarged Cutscene_Drill)",
+  "emission": "yellow lamp and two white strobes in one map: pulse the whole emission at 1 Hz, or add a Unity point light per beacon",
+  "height_m": 1.9,
+  "script": "build_s5_props.py"
+}

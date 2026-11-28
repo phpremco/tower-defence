@@ -47,6 +47,7 @@ namespace Game.Tests
         private static readonly Dictionary<string, string> UpgradeExceptions = new Dictionary<string, string>
         {
             ["Cryo"] = "a slow mast: its stars buy a stronger, longer chill (Remco 2026-11-01), its damage stays a token 2",
+            ["AcidSprayer"] = "a film gun (S5 3.4): its stars buy a stronger and a longer film, its spray stays a token 4; a film does not stack, so a second sprayer on the same creatures adds nothing",
         };
 
         // The spot lens: cells beside the road a tower may stand on, the road sampled every half cell, and what counts as

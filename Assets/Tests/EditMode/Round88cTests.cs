@@ -13,7 +13,7 @@ namespace Game.Tests
 {
     /// <summary>
     /// Round 88c, the rules that came out of Remco's playtest of round 88b: the ceiling on a late peak
-    /// (<see cref="BalanceRules.WaveCeiling"/>), the first air raid announced (<see cref="FirstRaidRule"/>; its coins are start money since round 88d, <see cref="StartMoneyRule"/>),
+    /// (<see cref="BalanceRules.WaveCeiling"/>), the first air raid paid for in the start money (<see cref="FirstRaidRule"/>, <see cref="StartMoneyRule"/>; the note on the screen of round 88c was taken out in round 88m),
     /// a brood that runs ahead of its boss (<see cref="EscortDash"/>), and the win rule read as Remco asked it ("every
     /// enemy needs to be dead").
     /// </summary>
@@ -59,19 +59,17 @@ namespace Game.Tests
             Assert.Less(rules.WaveCeiling, rules.RampEnd * toughestKind * rules.PeakFactor, "a peak at the very end is cut: the ceiling is a rule, not decoration");
         }
 
-        // ---- the first air raid: warned, and paid for where nothing held the flyers back ------------------------------
+        // ---- the first air raid: paid for where nothing held the flyers back ------------------------------
 
         private static WaveDefinition Wave(bool raid) => new WaveDefinition(new SpawnGroup[0], airRaid: raid);
 
         [Test]
-        public void TheWarning_ComesSoManyWavesBeforeTheFirstRaid_AndNeverBeforeTheFirstWave()
+        public void TheFirstRaid_IsTheFirstWaveThatIsOne()
         {
+            // Round 88m: the note on the screen two waves ahead is gone (Remco); the start money still reads the raid.
             var waves = new[] { Wave(false), Wave(false), Wave(false), Wave(false), Wave(true), Wave(false), Wave(true) };
             Assert.AreEqual(4, FirstRaidRule.FirstRaid(waves));
-            Assert.AreEqual(2, FirstRaidRule.WarningWave(4, 2));
-            Assert.AreEqual(0, FirstRaidRule.WarningWave(1, 2), "a raid in the second wave is announced with the first");
             Assert.AreEqual(FirstRaidRule.None, FirstRaidRule.FirstRaid(new[] { Wave(false), Wave(false) }));
-            Assert.AreEqual(FirstRaidRule.None, FirstRaidRule.WarningWave(FirstRaidRule.None, 2), "no raid, no warning");
         }
 
         private TowerDefinition Tower(int cost, TargetLayers targets, bool support = false)
@@ -110,7 +108,6 @@ namespace Game.Tests
 
             Assert.AreEqual(0f, rules.RaidStartGunsFor(0), "Easy waits for the bounties already (FlyersAfterBounties)");
             Assert.Greater(rules.RaidStartGunsFor(2), 0f, "Hard held nothing back: the extra start money is its answer");
-            Assert.GreaterOrEqual(rules.FirstRaidWarningWaves, 2, "one wave ahead is the preview; the warning must come in time to save up");
 
             int raidCells = 0;
             foreach (MapNode node in catalog.Nodes)

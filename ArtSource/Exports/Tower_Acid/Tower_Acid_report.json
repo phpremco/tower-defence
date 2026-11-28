@@ -212,8 +212,8 @@
   "pivot": "pad centre on the ground",
   "yaw_height": 0.235,
   "glow": [
-    0.3,
     1.0,
-    0.38
+    0.9,
+    0.42
   ]
 }

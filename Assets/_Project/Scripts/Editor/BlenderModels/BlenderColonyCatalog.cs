@@ -37,12 +37,15 @@ namespace Game.Editor
             { PathObjectLook.Mine, "Gadget_Mine" },
             { PathObjectLook.Chrono, "Gadget_Chrono" },
             { PathObjectLook.LavaBall, "Gadget_LavaBall" },
-            { PathObjectLook.GroundDrone, "Gadget_GroundDrone" },
+            // S5 3.6: the R.A.T. is the tracked model behind the same look (the old wheeled drone stays built, unworn).
+            { PathObjectLook.GroundDrone, RatAsset },
             { PathObjectLook.Barrel, "Gadget_Barrel" },
         };
 
         /// <summary>Built ahead of their data: no path object or drone wears them yet.</summary>
-        public static readonly string[] Unworn = { "Gadget_RAT", "Gadget_RATCarrier" };
+        public static readonly string[] Unworn = { "Gadget_GroundDrone", "Gadget_RATCarrier" };
+
+        public const string RatAsset = "Gadget_RAT";
 
         /// <summary>What each take is for, by its name in the exports.</summary>
         public static readonly IReadOnlyDictionary<string, ModelClipRole> Roles = new Dictionary<string, ModelClipRole>
@@ -61,6 +64,8 @@ namespace Game.Editor
             { "Drop", ModelClipRole.Deploy },
             { "Land", ModelClipRole.Deploy },
             { "Fire", ModelClipRole.Fire },
+            // The R.A.T. braking at the base ring and scanning (S5 3.6, PathObject.Parked).
+            { "Park", ModelClipRole.Work },
             // The flag's cloth in the wind is its resting cycle.
             { "Wave", ModelClipRole.Idle },
         };

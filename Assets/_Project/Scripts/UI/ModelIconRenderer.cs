@@ -205,8 +205,11 @@ namespace Game.UI
                     FitTo(model, request.Framing.Fit);
                 }
 
-                _camera.enabled = true;
-                yield return new WaitForEndOfFrame();
+                // A frame for the model's rig to take its pose, then one draw of our own. S5 M2: this waited for the end
+                // of the frame with the camera switched on, which never comes where nothing is drawn to a window (the
+                // headless editor's stills showed every chip without its picture).
+                yield return null;
+                _camera.Render();
 
                 int size = request.Framing.Size;
                 var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };

@@ -14,6 +14,12 @@ namespace Game.Balance
         public int Height = 22;
         public int RoadWidth = 2;
 
+        /// <summary>
+        /// The longest main road the checks accept on this map. <see cref="LayoutChecks.MaxRoadLength"/> on every level
+        /// that says nothing; a level with a long walk by design may ask up to <see cref="LayoutChecks.LongestRoadLength"/>.
+        /// </summary>
+        public int MaxRoadLength = LayoutChecks.MaxRoadLength;
+
         /// <summary>Horizontal legs of a serpentine (odd, so the last runs east to the base) or columns of a hook.</summary>
         public int Legs = 3;
 
@@ -43,6 +49,9 @@ namespace Game.Balance
         /// <summary>Most ground fronts the level may ask the player to hold (the continent's tempo; Introduction is 2).</summary>
         public int MaxFronts = 2;
 
-        public bool HasSecondRoad => Template == RoadTemplate.Fork || Template == RoadTemplate.LateJoin;
+        /// <summary>Round 88i, experimental: authored roads with forward gates and a closed approach; null on every ordinary level.</summary>
+        public ForwardDefenceSpec Forward;
+
+        public bool HasSecondRoad => Forward != null ? Forward.SecondRoad.Length > 0 : Template == RoadTemplate.Fork || Template == RoadTemplate.LateJoin;
     }
 }

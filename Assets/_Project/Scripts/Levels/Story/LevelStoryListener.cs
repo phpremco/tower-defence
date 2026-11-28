@@ -43,6 +43,10 @@ namespace Game.Levels
         private readonly HashSet<DialogueDefinition> _tipsQueued = new HashSet<DialogueDefinition>();
         private OriginDirector _origins;
         private DialogueDefinition _highGroundTip;
+        private DialogueDefinition _frontSwingWarning;
+        private WaveDefinition[] _waves;
+        private WaveDefinition _swingRead;
+        private bool _swingNext;
         private bool[] _fired;
         private bool _levelStartRaised;
         private bool _levelEndHandled;
@@ -57,7 +61,8 @@ namespace Game.Levels
         /// <param name="gateTips">Voss's gate tips (once per save each); null plays none.</param>
         /// <param name="gates">The level's gates in the order of its data, which the hero's posts follow.</param>
         /// <param name="highGroundTip">Voss's hint about high ground (once per save); null plays none.</param>
-        public void Initialize(LevelContext context, TimeController time, IInputProvider input, ProgressService progress, bool storyEnabled, IReadOnlyList<ScanHint> scanHints = null, DialogueDefinition rearNestWarning = null, IReadOnlyList<GateTip> gateTips = null, IReadOnlyList<Tower> gates = null, DialogueDefinition highGroundTip = null)
+        /// <param name="frontSwingWarning">Voss's call of the first swing of the waves' lean to another road (once per save); null plays none.</param>
+        public void Initialize(LevelContext context, TimeController time, IInputProvider input, ProgressService progress, bool storyEnabled, IReadOnlyList<ScanHint> scanHints = null, DialogueDefinition rearNestWarning = null, IReadOnlyList<GateTip> gateTips = null, IReadOnlyList<Tower> gates = null, DialogueDefinition highGroundTip = null, DialogueDefinition frontSwingWarning = null)
         {
             _scanHints = scanHints;
             _context = context;
@@ -78,9 +83,61 @@ namespace Game.Levels
             _context.EnemySpawned.Subscribe(OnEnemySpawned);
             _context.EnemyKilled.Subscribe(OnEnemyKilled);
             _context.PathObjectSpawned.Subscribe(OnPathObjectSpawned);
+            // The level's roads that open or close (specs v2: Ember Shelf's crust speaks when it breaks, whatever the
+            // wave). TODO(unity): the schedule must be on the context before this listener is built.
+            if (_context.Routes != null)
+            {
+                _context.Routes.RouteChanged += OnRouteChanged;
+            }
+
             WatchRearNests(rearNestWarning);
             WatchGates(gateTips, gates);
             WatchHighGround(highGroundTip);
+            WatchFrontSwing(frontSwingWarning);
+        }
+
+        // Only while the call is unseen in this save and the level's waves lean at all (a map of fronts) are they read.
+        private void WatchFrontSwing(DialogueDefinition warning)
+        {
+            if (warning == null || warning.Lines.Count == 0 || !_context.StoryEnabled || _isSeen(warning.Id))
+            {
+                return;
+            }
+
+            WaveDefinition[] waves = _context.Level.GetWaves(_context.Difficulty);
+            for (int i = 0; waves != null && i < waves.Length; i++)
+            {
+                if (FrontSplit.IsSwing(waves, i))
+                {
+                    _frontSwingWarning = warning;
+                    _waves = waves;
+                    return;
+                }
+            }
+        }
+
+        // The swing is called when its countdown starts: the wave before it has come out, the preview shows the split
+        // and the heavy entrance pulses, so what Voss says can be seen and acted on.
+        private void CallFrontSwing()
+        {
+            if (_frontSwingWarning == null || _context.NextWaveCountdown <= 0f || !Active || _context.Outcome != LevelOutcome.Running)
+            {
+                return;
+            }
+
+            // S5: a squall that hides the next wave hides its swing too (the context's gate): nothing is called on a
+            // wave nobody can see, and the call waits for a swing that can be.
+            WaveDefinition next = _context.PreviewWave;
+            if (next != _swingRead)
+            {
+                _swingRead = next;
+                _swingNext = next != null && FrontSplit.IsSwing(_waves, System.Array.IndexOf(_waves, next));
+            }
+
+            if (_swingNext && !_isSeen(_frontSwingWarning.Id) && _tipsQueued.Add(_frontSwingWarning))
+            {
+                _pending.Add(_frontSwingWarning);
+            }
         }
 
         // Only while the hint is unseen in this save and the level has a raised cell a tower can stand on: it plays once the
@@ -202,6 +259,11 @@ namespace Game.Levels
             _context.EnemySpawned.Unsubscribe(OnEnemySpawned);
             _context.EnemyKilled.Unsubscribe(OnEnemyKilled);
             _context.PathObjectSpawned.Unsubscribe(OnPathObjectSpawned);
+            if (_context.Routes != null)
+            {
+                _context.Routes.RouteChanged -= OnRouteChanged;
+            }
+
             if (_gates != null)
             {
                 _context.StructureHit.Unsubscribe(OnStructureHit);
@@ -244,6 +306,7 @@ namespace Game.Levels
             }
 
             RaiseLevelStart();
+            CallFrontSwing();
             FlushPending();
             UpdateHold();
             if (CanStart)
@@ -372,6 +435,14 @@ namespace Game.Levels
 
             LevelDefinition level = _context.Level;
             _context.RearNestWarned.Raise(level.Grid.CellToWorld(level.Nests[origin].Cell));
+        }
+
+        private void OnRouteChanged(RouteWindow window, bool open)
+        {
+            if (Active)
+            {
+                Select(StoryEvent.RouteChanged(window.PathIndex), _pending);
+            }
         }
 
         private void OnPathObjectSpawned(PathObject pathObject)

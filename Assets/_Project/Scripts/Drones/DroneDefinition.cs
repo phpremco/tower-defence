@@ -18,8 +18,9 @@ namespace Game.Drones
     }
 
     /// <summary>
-    /// Stats and look of one drone type. Drones are bought in the level with money; a permanent upgrade adds
-    /// speed. Only the fields of the drone's own kind matter.
+    /// Stats and look of one drone type. Drones are bought in the level with drone energy, which the base builds
+    /// up by itself during the level (round 88t; money is for the defence only); a permanent upgrade adds speed.
+    /// Only the fields of the drone's own kind matter.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Drone Definition", fileName = "DroneDefinition")]
     public sealed class DroneDefinition : ScriptableObject
@@ -42,9 +43,14 @@ namespace Game.Drones
         [Tooltip("Seconds a knocked-out drone charges at home before it flies out again.")]
         [SerializeField] [Min(1f)] private float _rechargeSeconds = 12f;
 
-        /// <summary>Money a drone of this type costs to launch, and how many may fly at once.</summary>
+        [Tooltip("What the drone is worth in money: the weight the balance sheets give it (role matrix, the repair drone's price rule). Nobody pays it since round 88t: a drone costs energy.")]
         [SerializeField] [Min(0)] private int _cost = 120;
-        [SerializeField] [Min(1)] private int _maxActive = 3;
+
+        [Tooltip("Round 88t: drone energy a drone of this type costs to launch. Energy builds up during the level (DifficultyProfile, drone energy); it is not money and not the upgrade screen's power.")]
+        [SerializeField] [Min(0)] private int _energyCost;
+
+        /// <summary>How many may fly at once; 0 is no limit (the harvest drone since 2026-11-28: its drone energy is the limit).</summary>
+        [SerializeField] [Min(0)] private int _maxActive = 3;
 
         [Header("Repair")]
         [SerializeField] [Min(0f)] private float _repairPerSecond = 8f;
@@ -87,7 +93,12 @@ namespace Game.Drones
         public float Speed => _speed;
         public float MaxHealth => _maxHealth;
         public float RechargeSeconds => _rechargeSeconds;
+
+        /// <summary>The drone's worth in money on the balance sheets; not a price anybody pays (see <see cref="EnergyCost"/>).</summary>
         public int Cost => _cost;
+
+        /// <summary>Drone energy one launch costs (round 88t): the drone's only price.</summary>
+        public int EnergyCost => _energyCost;
         public int MaxActive => _maxActive;
         public float RepairPerSecond => _repairPerSecond;
         public float HarvestSeconds => _harvestSeconds;
@@ -114,6 +125,11 @@ namespace Game.Drones
             if (string.IsNullOrWhiteSpace(role) || role.Length > MaxRoleLength)
             {
                 Debug.LogWarning($"Drone '{name}' needs a role of 1 to {MaxRoleLength} letters for its card, not '{role}'.", this);
+            }
+
+            if (_energyCost <= 0)
+            {
+                Debug.LogWarning($"Drone '{name}' costs no drone energy: it would be free from the first second of every level.", this);
             }
 
             _profileCache.Clear();

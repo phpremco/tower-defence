@@ -6,10 +6,9 @@ namespace Game.Drones
     /// <summary>Everything a drone needs from the level to do its job, handed over once when it is launched.</summary>
     public readonly struct DroneWorld
     {
-        public DroneWorld(Vector3 home, StructureRegistry structures, RepairDispatcher repairs, TargetRegistry targets, ProjectilePool projectiles, Vector3[] resourceNodes, float[] mineStocks)
+        public DroneWorld(Vector3 home, StructureRegistry structures, RepairDispatcher repairs, TargetRegistry targets, ProjectilePool projectiles, Vector3[] resourceNodes)
         {
             Repairs = repairs;
-            MineStocks = mineStocks;
             Home = home;
             Structures = structures;
             Targets = targets;
@@ -26,9 +25,8 @@ namespace Game.Drones
         public RepairDispatcher Repairs { get; }
         public TargetRegistry Targets { get; }
         public ProjectilePool Projectiles { get; }
-        public Vector3[] ResourceNodes { get; }
 
-        /// <summary>Ore left in each resource node, shared by every drone and drained as they mine.</summary>
-        public float[] MineStocks { get; }
+        /// <summary>The ore nodes. Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit: a node never runs dry.</summary>
+        public Vector3[] ResourceNodes { get; }
     }
 }

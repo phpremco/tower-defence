@@ -161,6 +161,9 @@ namespace Game.Tests
                     WaveComposer.Kind kind = WaveComposer.KindOf(cell.Script, cell.Difficulty, number);
                     float expected = WaveFormula.WalkIn(cell.Rules, cell.Difficulty, cell.Script.TargetScaleFor(cell.Difficulty), WaveFormula.Phase(number, cell.Script.Waves), kind,
                         WaveComposer.BossOn(cell.Script, cell.Difficulty, number) != null, WaveComposer.BossOn(cell.Script, cell.Difficulty, number - 1) != null, cell.Peaks.Contains(number));
+                    // Round 88j: on a split map a walker meets one front (the two-front rule comes off the ground waves; raids keep their size).
+                    bool raid = kind == WaveComposer.Kind.Air && WaveComposer.BossOn(cell.Script, cell.Difficulty, number) == null;
+                    expected *= cell.Script.SplitFronts && !raid ? cell.Rules.SplitFrontWalkersFor(cell.Difficulty) : 1f;
                     float stored = cell.Stored[i].HealthMultiplier;
                     // A raid may stand on its own floor instead (BalanceRules.RaidHealthFloor): never under the formula.
                     if (cell.Stored[i].AirRaid && stored > expected)
@@ -287,7 +290,8 @@ namespace Game.Tests
                     continue;
                 }
 
-                float bar = last.Bar / (last.Stats.Flies ? cell.Rules.FlyingBossShare : 1f);
+                // Round 88l: a split map's boss is read as the boss of a whole defence, as a flying boss is read as a walking one.
+                float bar = last.Bar / (last.Stats.Flies ? cell.Rules.FlyingBossShare : 1f) / cell.FrontBoss;
                 string text = Line($"{cell.Key} {bar:0}{(last.Stats.Flies ? " (flies, as a walking boss)" : string.Empty)}{(last.FloorBinds ? " (on its floor)" : string.Empty)}");
                 if (before.TryGetValue(cell.Difficulty, out (float Bar, string Text) earlier))
                 {
@@ -376,6 +380,9 @@ namespace Game.Tests
             public List<WaveSpec> Stored;
             public List<int> Peaks;
 
+            /// <summary>Round 88l: the share of the formula bar a level boss of this cell's map walks in with (a split map's, else 1).</summary>
+            public float FrontBoss => Script.SplitFronts && Model.Facts[Index].SecondRoad >= 0 ? Rules.SplitFrontBossFor(Difficulty) : 1f;
+
             /// <summary>The level bosses of the cell in wave order, each against the walkers that walked in before it.</summary>
             public IEnumerable<Boss> Bosses()
             {
@@ -399,7 +406,7 @@ namespace Game.Tests
                             Wave = i + 1,
                             Stats = stats,
                             Bar = book * multiple,
-                            Formula = WaveFormula.BossBar(Rules, Model.ContinentIndexOf(Index), Difficulty, WaveFormula.Phase(i + 1, Script.Waves), stats.Flies),
+                            Formula = WaveFormula.BossBar(Rules, Model.ContinentIndexOf(Index), Difficulty, WaveFormula.Phase(i + 1, Script.Waves), stats.Flies) * FrontBoss * (i + 1 < Script.Waves ? Script.EarlyBossShareFor(Difficulty) : Script.LastBossShareFor(Difficulty)),
                             Floor = met.HasMet ? book * met.Multiple(stats, Rules.BossOverRegularFor(Difficulty)) * (stats.Flies ? Rules.FlyingBossShare : 1f) : 0f,
                             Met = met.HasMet,
                             Over = met.Over(stats, multiple),

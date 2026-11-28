@@ -57,6 +57,8 @@ namespace Game.PathObjects
             if (definition.Art != null)
             {
                 BuildArt(definition);
+                pathObject.Parked += OnParked;
+                pathObject.Fired += OnFired;
                 return;
             }
 
@@ -244,7 +246,20 @@ namespace Game.PathObjects
 
         private void LateUpdate() => _art?.LateTick();
 
-        private void OnDestroy() => _art?.Dispose();
+        private void OnDestroy()
+        {
+            if (_object != null && _art != null)
+            {
+                _object.Parked -= OnParked;
+                _object.Fired -= OnFired;
+            }
+
+            _art?.Dispose();
+        }
+
+        private void OnParked() => _art.Park();
+
+        private void OnFired(Vector3 _) => _art.Fire();
 
         // The light of a mine and the surface of a field breathe slowly, so placed objects read as active.
         private void Update()

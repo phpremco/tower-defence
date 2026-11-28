@@ -11,10 +11,20 @@ namespace Game.Hero
     public static class HeroAbilityEffects
     {
         /// <summary>True when the ability could do something here, apart from its cooldown and its price.</summary>
-        public static bool CanApply(HeroAbilityDefinition ability, IGuardable guarded, bool standing)
+        public static bool CanApply(HeroAbilityDefinition ability, IGuardable guarded, bool standing) =>
+            CanApply(ability, guarded, standing, Vector3.zero, null);
+
+        /// <summary>As above, for an ability that reaches the structures around the hero (Field Repair).</summary>
+        /// <param name="position">Where the hero stands.</param>
+        /// <param name="structures">The level's structures, or null for a hero without them: the ability then sees only what he guards.</param>
+        public static bool CanApply(HeroAbilityDefinition ability, IGuardable guarded, bool standing, Vector3 position, StructureRegistry structures)
         {
             switch (ability.Kind)
             {
+                case HeroAbilityKind.FieldRepair:
+                    // Done by hand like the gate repair, so he must stand at his post; and it is paid only when something
+                    // is mended: the gate he guards or a standing gun in his reach.
+                    return standing && FieldRepair.HasWork(structures, position, ability.Radius, guarded);
                 case HeroAbilityKind.GateRepair:
                     // The repair is done by hand at the gate, so the hero must stand at a post that has one, and a wreck or
                     // an unhurt gate would take the money and the cooldown for nothing.
@@ -25,10 +35,18 @@ namespace Game.Hero
         }
 
         /// <summary>Applies the ability at the hero's position. The buffer is the caller's, reused between calls.</summary>
-        public static void Apply(HeroAbilityDefinition ability, Vector3 position, TargetRegistry targets, List<ITargetable> buffer, IGuardable guarded)
+        public static void Apply(HeroAbilityDefinition ability, Vector3 position, TargetRegistry targets, List<ITargetable> buffer, IGuardable guarded) =>
+            Apply(ability, position, targets, buffer, guarded, null, null);
+
+        /// <summary>As above, for an ability that reaches the structures around the hero (Field Repair).</summary>
+        /// <param name="mended">Filled with the guns a Field Repair mended, for the view's weld beams; the caller's, reused. May be null.</param>
+        public static void Apply(HeroAbilityDefinition ability, Vector3 position, TargetRegistry targets, List<ITargetable> buffer, IGuardable guarded, StructureRegistry structures, List<IStructure> mended)
         {
             switch (ability.Kind)
             {
+                case HeroAbilityKind.FieldRepair:
+                    FieldRepair.Apply(structures, position, ability.Radius, ability.Fraction, ability.StructureFraction, guarded, mended);
+                    break;
                 case HeroAbilityKind.Shockwave:
                     targets.FindInRadius(position, ability.Radius, ability.Targets, buffer);
                     for (int i = 0; i < buffer.Count; i++)

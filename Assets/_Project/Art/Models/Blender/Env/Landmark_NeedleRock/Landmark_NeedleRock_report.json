@@ -1,0 +1,42 @@
+{
+  "asset": "Landmark_NeedleRock",
+  "game_tris": 2600,
+  "source_tris": 246016,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 564,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.266,
+    "world_per_uv": 11.250746044203916
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 93.8,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 160.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.234,
+    2.819,
+    5.233
+  ],
+  "level": "C1_13",
+  "role": "landmark: needle rock on the west mesa",
+  "emission": "hot white crystal in the eye of the arch only, strength 3; the rock itself does not glow",
+  "placement": "one piece, scale 1 (0.9 to 1.2 is fine), any yaw; its front is -y in Blender (Unity +z towards the camera reads best); keep decor and build cells 3 units clear of the pivot",
+  "replaces": "the enlarged decor mesh of LandmarkSpec (Count and Scale no longer apply)",
+  "script": "build_s5_landmarks.py"
+}

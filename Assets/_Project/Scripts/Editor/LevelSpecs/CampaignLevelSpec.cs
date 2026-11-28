@@ -52,6 +52,32 @@ namespace Game.Editor
         public StorySpec[] Story = new StorySpec[0];
 
         public int Money = 200;
+
+        /// <summary>
+        /// Drone energy in store when the level starts, per difficulty (Easy to Psycho; S5 1.3): how a level brings its
+        /// first repair drone forward to before its first wear source. Empty leaves the level on the difficulty's own
+        /// start (zero), as levels 1 to 6 are.
+        /// </summary>
+        public int[] StartEnergy = new int[0];
+
+        /// <summary>
+        /// What the level does on its own over its waves (S5 3.9: lightning on marked cells, waves that run as one
+        /// surge), written to the level asset. Cells are written as the map is, unmirrored: a flipped map mirrors them
+        /// with the rest. Empty leaves the level's list alone.
+        /// </summary>
+        public Game.Levels.LevelEvent[] Events = new Game.Levels.LevelEvent[0];
         public int BaseHealth = 600;
+
+        /// <summary>S5 draft: the level's look beside its tint (S5_look_variety.md); null wears the tint alone.</summary>
+        public LookSpec Look;
+
+        /// <summary>S5 draft (levels 17, 19): roads that open or close during the level; empty on every other level.</summary>
+        public RouteScheduleSpec[] Routes = new RouteScheduleSpec[0];
+
+        /// <summary>
+        /// S5 draft (level 20, spec 3.8): the cells a burrowing boss may surface on, marked on the map from wave 1 (rocks
+        /// and cracks), written unmirrored as the map is. TODO(unity): BurrowPower takes the level's spots (round J).
+        /// </summary>
+        public Cell[] BossSpots = new Cell[0];
     }
 }

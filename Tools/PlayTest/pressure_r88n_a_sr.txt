@@ -1,0 +1,168 @@
+Measured with: bot 4:9fecbfa9; data f3ba5ebd; game code 3128932f
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Shard Ridge Medium    24.9% (abs 0.157, n=3)
+  Shard Ridge Hard      6.0% (abs 0.080, n=3)
+  Shard Ridge Psycho    1.2% (abs 0.016, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         strategy4                         strategy5                         
+  Shard Ridge Medium    0.630 (0.589-0.746) 3/3           0.674 (0.617-1.321) 2/3           0.664 (0.606-1.312) 2/3           0.830 (0.710-1.048) 3/3           -                                 -
+  Shard Ridge Hard      1.327 (1.296-1.376) 0/3           1.304 (1.020-1.305) 1/3           1.412 (1.373-1.453) 0/3           1.401 (1.385-1.409) 0/3           1.361 (1.328-1.376) 0/3           1.405 (1.358-1.414) 0/3
+  Shard Ridge Psycho    1.416 (1.404-1.420) 0/3           1.326 (1.271-1.341) 0/3           1.358 (1.344-1.467) 0/3           1.414 (1.353-1.416) 0/3           1.412 (1.354-1.412) 0/3           1.521 (1.465-1.547) 0/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Shard Ridge Medium    x1 0.63 (0.59-0.75) 3/3
+    Shard Ridge Hard      x1 1.33 (1.30-1.38) 0/3
+    Shard Ridge Psycho    x1 1.42 (1.40-1.42) 0/3
+  strategy1
+    Shard Ridge Medium    x1 0.67 (0.62-1.32) 2/3
+    Shard Ridge Hard      x1 1.30 (1.02-1.30) 1/3
+    Shard Ridge Psycho    x1 1.33 (1.27-1.34) 0/3
+  strategy2
+    Shard Ridge Medium    x1 0.66 (0.61-1.31) 2/3
+    Shard Ridge Hard      x1 1.41 (1.37-1.45) 0/3
+    Shard Ridge Psycho    x1 1.36 (1.34-1.47) 0/3
+  strategy3
+    Shard Ridge Medium    x1 0.83 (0.71-1.05) 3/3
+    Shard Ridge Hard      x1 1.40 (1.39-1.41) 0/3
+    Shard Ridge Psycho    x1 1.41 (1.35-1.42) 0/3
+  strategy4
+    Shard Ridge Hard      x1 1.36 (1.33-1.38) 0/3
+    Shard Ridge Psycho    x1 1.41 (1.35-1.41) 0/3
+  strategy5
+    Shard Ridge Hard      x1 1.40 (1.36-1.41) 0/3
+    Shard Ridge Psycho    x1 1.52 (1.47-1.55) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Shard Ridge Medium    A 0.304 (0.301-0.306)  D 0.32 (0.29-0.44)  leaked 0.013 (0.007-0.038)
+  sensible    Shard Ridge Hard      A 0.327 (0.296-0.376)  D 1.00 (1.00-1.00)  leaked 0.015 (0.011-0.018)
+  sensible    Shard Ridge Psycho    A 0.416 (0.404-0.420)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.009)
+  strategy1   Shard Ridge Medium    A 0.319 (0.319-0.321)  D 0.35 (0.30-1.00)  leaked 0.030 (0.023-0.038)
+  strategy1   Shard Ridge Hard      A 0.305 (0.304-0.312)  D 1.00 (0.71-1.00)  leaked 0.030 (0.023-0.054)
+  strategy1   Shard Ridge Psycho    A 0.326 (0.271-0.341)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.009)
+  strategy2   Shard Ridge Medium    A 0.312 (0.310-0.312)  D 0.35 (0.29-1.00)  leaked 0.038 (0.023-0.038)
+  strategy2   Shard Ridge Hard      A 0.412 (0.373-0.453)  D 1.00 (1.00-1.00)  leaked 0.019 (0.018-0.020)
+  strategy2   Shard Ridge Psycho    A 0.358 (0.344-0.467)  D 1.00 (1.00-1.00)  leaked 0.024 (0.000-0.058)
+  strategy3   Shard Ridge Medium    A 0.343 (0.342-0.350)  D 0.49 (0.36-0.70)  leaked 0.053 (0.036-0.054)
+  strategy3   Shard Ridge Hard      A 0.401 (0.385-0.409)  D 1.00 (1.00-1.00)  leaked 0.020 (0.016-0.026)
+  strategy3   Shard Ridge Psycho    A 0.414 (0.353-0.416)  D 1.00 (1.00-1.00)  leaked 0.030 (0.021-0.052)
+  strategy4   Shard Ridge Hard      A 0.361 (0.328-0.376)  D 1.00 (1.00-1.00)  leaked 0.024 (0.017-0.030)
+  strategy4   Shard Ridge Psycho    A 0.412 (0.354-0.412)  D 1.00 (1.00-1.00)  leaked 0.032 (0.008-0.052)
+  strategy5   Shard Ridge Hard      A 0.405 (0.358-0.414)  D 1.00 (1.00-1.00)  leaked 0.018 (0.014-0.028)
+  strategy5   Shard Ridge Psycho    A 0.521 (0.465-0.547)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Shard Ridge Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy1
+    Shard Ridge Medium    median <1     pooled <1     per seed: >1 >1 <1                             spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy2
+    Shard Ridge Medium    median <1     pooled <1     per seed: >1 >1 <1                             spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy3
+    Shard Ridge Medium    median <1     pooled <1     per seed: >1 <1 >1                             spread -
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy4
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy5
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Shard Ridge Medium     22  25  24  24  23  24  24  27  29  23  45  52  34  22  48  40
+                                    base hit: w12 3/3, w13 3/3, w15 3/3, w16 3/3
+  sensible    Shard Ridge Hard       24  23  18  19  24  28  19  20  30  44  37  53  42  52  48  23
+                                    base hit: w12 3/3, w13 3/3, w14 1/3, w15 3/3, w16 2/3
+  sensible    Shard Ridge Psycho     21  19  16  19  21  27  19  18  67  42  44  54   9   .   .   .
+                                    base hit: w11 1/3, w12 3/3, w13 3/3
+  strategy1   Shard Ridge Medium     24  25  23  25  19  22  21  24  29  25  50  55  40  35  58  40
+                                    base hit: w12 3/3, w13 3/3, w15 3/3, w16 3/3
+  strategy1   Shard Ridge Hard       21  21  17  20  22  27  19  19  28  43  51  54  33  47  48  10
+                                    base hit: w12 3/3, w13 3/3, w14 1/3, w15 3/3, w16 3/3
+  strategy1   Shard Ridge Psycho     21  19  18  19  19  21  19  18  28  40  24  57  59  34  42   .
+                                    base hit: w13 3/3, w14 2/3, w15 3/3, w16 1/3
+  strategy2   Shard Ridge Medium     21  22  20  22  19  22  21  24  29  25  51  55  39  33  57  40
+                                    base hit: w12 3/3, w13 3/3, w15 3/3, w16 3/3
+  strategy2   Shard Ridge Hard       24  20  19  40  26  28  36  29  32  82  57  56  41  52  34   .
+                                    base hit: w12 3/3, w13 2/3, w14 2/3, w15 3/3, w16 1/3
+  strategy2   Shard Ridge Psycho     21  17  17  19  19  24  18  18  28  39  45  58  33  32   .   .
+                                    base hit: w11 1/3, w12 2/3, w13 2/3, w14 2/3, w15 1/3, w16 1/3
+  strategy3   Shard Ridge Medium     36  35  34  36  34  28  21  22  28  28  49  50  34  21  54  39
+                                    base hit: w12 3/3, w13 3/3, w15 3/3, w16 3/3
+  strategy3   Shard Ridge Hard       22  18  17  40  23  26  36  33  27  83  51  59  39  46   2   .
+                                    base hit: w12 3/3, w13 3/3, w14 3/3, w15 3/3
+  strategy3   Shard Ridge Psycho     22  17  18  19  18  24  21  27  25  77  57  62  35  48   .   .
+                                    base hit: w11 1/3, w12 3/3, w13 3/3, w14 3/3, w15 1/3
+  strategy4   Shard Ridge Hard       22  21  17  29  20  24  27  21  27  81  45  54  39  48  23   .
+                                    base hit: w13 3/3, w14 2/3, w15 3/3, w16 1/3
+  strategy4   Shard Ridge Psycho     21  16  18  19  18  21  21  20  28  76  57  60  35  51   .   .
+                                    base hit: w12 3/3, w13 3/3, w14 3/3, w15 1/3
+  strategy5   Shard Ridge Hard       34  24  19  40  20  23  39  28  25  83  51  54  37  49  27   .
+                                    base hit: w12 1/3, w13 3/3, w14 2/3, w15 3/3, w16 1/3
+  strategy5   Shard Ridge Psycho     23  17  18  18  20  26  19  18  59  17   .   .   .   .   .   .
+                                    base hit: w8 1/3, w9 1/3, w10 2/3, w11 1/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Shard Ridge Medium    won w16/16; built 14, upgrades 8, left 131, earned 1476, repairs 0
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w6 upgrade@22,17; w7 upgrade@15,3; w8 build PulseRifle@23,17; w9 build Cannon@16,3; w10 build Rocket@36,16; w10 upgrade@23,17; w11 build PulseRifle@14,3; w12 sell@36,16; w12 build Rocket@35,8
+  sensible    Shard Ridge Hard      lost w16/16; built 18, upgrades 12, left 2, earned 2024, repairs 353
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w2 upgrade@22,17; w2 upgrade@15,3; w5 build PulseRifle@23,17; w5 upgrade@23,17; w6 build PulseRifle@14,3; w7 upgrade@14,3; w8 build Cannon@16,3; w9 build PulseRifle@20,17; w10 build Rocket@36,16
+  sensible    Shard Ridge Psycho    lost w13/16; built 15, upgrades 7, left 85, earned 1736, repairs 258
+                                    w1 build PulseRifle@22,17; w1 build PulseRifle@15,3; w1 build Cannon@21,17; w1 build Laser@23,17; w1 build Laser@14,3; w1 build Laser@15,12; w1 build Laser@20,17; w1 upgrade@23,17; w2 upgrade@22,17; w2 upgrade@15,3; w4 build PulseRifle@16,3; w5 build PulseRifle@15,0
+  strategy1   Shard Ridge Medium    won w16/16; built 12, upgrades 11, left 155, earned 1476, repairs 0
+                                    w1 build Cannon@15,0; w1 build PulseRifle@23,17; w1 upgrade@23,17; w1 build PulseRifle@22,17; w3 upgrade@22,17; w5 build PulseRifle@13,3; w6 upgrade@13,3; w7 upgrade@22,17; w10 build Rocket@34,12; w12 upgrade@23,17; w12 build PulseRifle@13,0; w12 sell@23,17
+  strategy1   Shard Ridge Hard      lost w16/16; built 16, upgrades 10, left 29, earned 1883, repairs 494
+                                    w1 build Cannon@22,17; w1 gate gates@20,14; w1 build PulseRifle@13,0; w1 upgrade@13,0; w1 build PulseRifle@21,17; w5 drone HarvestDrone@0,0; w6 build Cannon@15,3; w8 upgrade@22,17; w8 upgrade@15,3; w10 build Rocket@34,9; w10 build Rocket@34,12; w12 sell@34,9
+  strategy1   Shard Ridge Psycho    lost w16/16; built 21, upgrades 9, left 28, earned 2260, repairs 606
+                                    w1 build Cannon@22,17; w1 gate gates@20,14; w1 build PulseRifle@23,17; w1 build Cannon@15,0; w1 drone HarvestDrone@0,0; w1 build Cannon@15,3; w1 build Cannon@21,17; w1 upgrade@23,17; w1 build Cannon@16,0; w1 build PulseRifle@13,0; w1 build PulseRifle@13,3; w2 upgrade@13,3
+  strategy2   Shard Ridge Medium    won w16/16; built 14, upgrades 11, left 121, earned 1476, repairs 59
+                                    w1 build Cannon@15,0; w1 build PulseRifle@22,17; w1 upgrade@22,17; w1 build PulseRifle@13,0; w3 upgrade@13,0; w5 build PulseRifle@23,17; w6 upgrade@23,17; w7 upgrade@22,17; w10 build Rocket@34,12; w12 upgrade@23,17; w12 build PulseRifle@13,3; w12 sell@22,17
+  strategy2   Shard Ridge Hard      lost w15/16; built 7, upgrades 6, left 63, earned 1314, repairs 688
+                                    w1 build Cannon@15,0; w1 build PulseRifle@22,17; w1 upgrade@22,17; w1 upgrade@15,0; w1 build PulseRifle@34,12; w6 drone HarvestDrone@0,0; w6 upgrade@22,17; w9 build Rocket@34,9; w10 build PulseRifle@13,0; w10 upgrade@13,0; w10 build Rocket@35,9; w12 upgrade@13,0
+  strategy2   Shard Ridge Psycho    lost w11/16; built 11, upgrades 10, left 37, earned 1502, repairs 60
+                                    w1 build Cannon@15,0; w1 build PulseRifle@22,17; w1 build Laser@23,17; w1 drone HarvestDrone@0,0; w1 build PulseRifle@13,0; w1 gate gates@20,14; w1 upgrade@22,17; w1 upgrade@23,17; w1 upgrade@23,17; w1 upgrade@13,0; w1 upgrade@22,17; w1 build PulseRifle@13,3
+  strategy3   Shard Ridge Medium    won w16/16; built 13, upgrades 10, left 142, earned 1476, repairs 30
+                                    w1 build Cannon@15,0; w1 build PulseRifle@13,0; w1 build PulseRifle@13,3; w1 upgrade@13,3; w3 upgrade@13,0; w5 build PulseRifle@23,17; w6 upgrade@23,17; w7 build PulseRifle@22,17; w10 build Rocket@34,12; w12 build Cannon@21,17; w12 sell@34,12; w12 build Rocket@35,8
+  strategy3   Shard Ridge Hard      lost w15/16; built 9, upgrades 5, left 0, earned 1168, repairs 389
+                                    w1 build Cannon@15,0; w1 build PulseRifle@22,17; w1 upgrade@22,17; w1 upgrade@15,0; w1 build PulseRifle@13,0; w6 drone HarvestDrone@0,0; w6 upgrade@22,17; w7 upgrade@13,0; w9 build Rocket@34,12; w9 build PulseRifle@13,3; w10 build Rocket@34,9; w10 build Rocket@35,9
+  strategy3   Shard Ridge Psycho    lost w14/16; built 15, upgrades 18, left 12, earned 1943, repairs 347
+                                    w1 build Cannon@15,0; w1 build PulseRifle@22,17; w1 build PulseRifle@23,17; w1 drone HarvestDrone@0,0; w1 build PulseRifle@13,0; w1 gate gates@20,14; w1 upgrade@22,17; w1 upgrade@23,17; w1 upgrade@13,0; w1 upgrade@22,17; w1 upgrade@23,17; w1 upgrade@13,0
+  strategy4   Shard Ridge Hard      lost w15/16; built 10, upgrades 8, left 50, earned 1431, repairs 347
+                                    w1 build Cannon@15,0; w1 build PulseRifle@13,0; w1 build PulseRifle@22,17; w1 drone HarvestDrone@0,0; w2 upgrade@22,17; w2 upgrade@13,0; w4 upgrade@22,17; w5 build PulseRifle@23,17; w5 upgrade@23,17; w6 upgrade@15,0; w7 upgrade@23,17; w8 drone RepairDrone@0,0
+  strategy4   Shard Ridge Psycho    lost w14/16; built 15, upgrades 19, left 10, earned 1991, repairs 356
+                                    w1 build Cannon@15,0; w1 gate gates@20,14; w1 build PulseRifle@13,0; w1 upgrade@13,0; w1 build PulseRifle@22,17; w1 drone HarvestDrone@0,0; w1 upgrade@22,17; w1 upgrade@22,17; w1 build PulseRifle@23,17; w1 upgrade@23,17; w1 upgrade@23,17; w1 build PulseRifle@13,3
+  strategy5   Shard Ridge Hard      lost w15/16; built 14, upgrades 9, left 33, earned 1385, repairs 257
+                                    w1 build Cannon@15,0; w1 build PulseRifle@13,0; w1 build PulseRifle@13,3; w1 drone HarvestDrone@0,0; w2 build PulseRifle@21,17; w3 upgrade@21,17; w4 upgrade@13,3; w5 upgrade@13,0; w6 drone RepairDrone@0,0; w7 upgrade@15,0; w8 upgrade@21,17; w9 build Rocket@34,12
+  strategy5   Shard Ridge Psycho    lost w11/16; built 10, upgrades 13, left 47, earned 1422, repairs 120
+                                    w1 build Cannon@22,17; w1 gate gates@20,14; w1 build PulseRifle@13,0; w1 upgrade@13,0; w1 build PulseRifle@23,17; w1 drone HarvestDrone@0,0; w1 upgrade@23,17; w1 upgrade@23,17; w1 build PulseRifle@13,3; w1 upgrade@13,3; w1 upgrade@13,3; w1 upgrade@13,0
+
+Cost: 48 runs, 15 machine minutes of play (19 s a run), 0 reference runs for the typical scripts; 1 batches, 8 wall-clock minutes in all.
+  batch 1795638486: 48 units on 2 workers, 8.4 min

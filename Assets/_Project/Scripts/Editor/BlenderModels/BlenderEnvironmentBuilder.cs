@@ -107,6 +107,85 @@ namespace Game.Editor
             return Apply(sets, themes);
         }
 
+        public const string SetFolder = DataFolder;
+
+        /// <summary>
+        /// A level's own ground layers on its variant set (S5 M2): syncs the named tiling sets of the continent's
+        /// folder and writes them over the copy's ground and second layer; an empty name keeps the continent's.
+        /// </summary>
+        public static void WriteLayers(SerializedObject set, string continentKey, string ground, string alt, string road = null)
+        {
+            BlenderEnvironmentCatalog.ContinentRow row = System.Array.Find(BlenderEnvironmentCatalog.Continents, r => r.Key == continentKey);
+            var wanted = new List<string>();
+            if (!string.IsNullOrEmpty(ground))
+            {
+                wanted.Add(row.TilingAsset(ground));
+            }
+
+            if (!string.IsNullOrEmpty(alt))
+            {
+                wanted.Add(row.TilingAsset(alt));
+            }
+
+            if (!string.IsNullOrEmpty(road))
+            {
+                wanted.Add(row.TilingAsset(road));
+            }
+
+            BlenderSync.Sync(wanted);
+            if (!string.IsNullOrEmpty(ground))
+            {
+                SetLayer(set.FindProperty("_ground"), row.TilingAsset(ground), GroundGlow);
+            }
+
+            if (!string.IsNullOrEmpty(alt))
+            {
+                SetLayer(set.FindProperty("_groundAlt"), row.TilingAsset(alt), AltGlow);
+            }
+
+            if (!string.IsNullOrEmpty(road))
+            {
+                // The road layer's glow is not read (EnvironmentSurface lays no emission on the road).
+                SetLayer(set.FindProperty("_road"), row.TilingAsset(road), 0f);
+            }
+        }
+
+        /// <summary>
+        /// Syncs the continent's tiling sets no level wears yet and its landmarks and props (S5 M2), builds the
+        /// landmark meshes and writes only that list on the continent's set and on every level variant copied from it.
+        /// Nothing else of the set is rebuilt. Returns how many landmarks the set holds.
+        /// </summary>
+        public static int RebuildLandmarks(string continentKey)
+        {
+            BlenderEnvironmentCatalog.ContinentRow row = System.Array.Find(BlenderEnvironmentCatalog.Continents, r => r.Key == continentKey);
+            var assets = new List<string>(row.Landmarks);
+            foreach (string tiling in row.LevelLayers)
+            {
+                assets.Add(row.TilingAsset(tiling));
+            }
+
+            BlenderSync.Sync(assets);
+            List<EnvironmentMesh> landmarks = BuildMeshes(row.Landmarks);
+            foreach (string guid in AssetDatabase.FindAssets("t:EnvironmentSet"))
+            {
+                var set = AssetDatabase.LoadAssetAtPath<EnvironmentSet>(AssetDatabase.GUIDToAssetPath(guid));
+                bool own = set.name == row.SetName;
+                bool variant = set.name.StartsWith($"Environment_{continentKey}_", System.StringComparison.Ordinal);
+                if (!own && !variant)
+                {
+                    continue;
+                }
+
+                var so = new SerializedObject(set);
+                WriteArray(so.FindProperty("_landmarks"), landmarks);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(set);
+            }
+
+            AssetDatabase.SaveAssets();
+            return landmarks.Count;
+        }
+
         private static EnvironmentSet Build(BlenderEnvironmentCatalog.ContinentRow row)
         {
             EnvironmentSet set = BlenderArtBuilder.LoadOrCreate<EnvironmentSet>($"{DataFolder}/{row.SetName}.asset");

@@ -34,31 +34,31 @@
                 12,
                 12,
                 11,
-                12,
                 13,
+                31,
                 5,
-                31
+                12
             ],
             "Y": [
                 6,
                 2,
                 6,
                 2,
-                7,
                 2,
                 14,
-                14
+                14,
+                7
             ]
         },
         {
             "Tower": "Laser",
             "X": [
                 8,
-                9,
-                10,
                 11,
-                12,
                 9,
+                9,
+                12,
+                10,
                 6,
                 30
             ],
@@ -66,9 +66,9 @@
                 6,
                 6,
                 6,
-                6,
-                6,
                 2,
+                6,
+                6,
                 14,
                 14
             ]
@@ -76,20 +76,36 @@
     ],
     "Weights": [
         {
-            "Threat": "boss",
+            "Threat": "swarm",
             "Tower": "Cannon",
-            "Weight": 0.7360538840293884
+            "Weight": 1.4600919485092163
+        },
+        {
+            "Threat": "pack",
+            "Tower": "PulseRifle",
+            "Weight": 0.9738742113113403
+        },
+        {
+            "Threat": "plated",
+            "Tower": "PulseRifle",
+            "Weight": 2.2867517471313477
+        },
+        {
+            "Threat": "boss",
+            "Tower": "Laser",
+            "Weight": 0.9138692617416382
         }
     ],
-    "UpgradeBias": 0.6800000071525574,
-    "TowersBeforeUpgrades": 4,
-    "MineCoverBelow": 0.0,
-    "MineOnBoss": true,
-    "FieldCoverBelow": 1.2000000476837158,
-    "HarvesterCover": 1.0,
-    "HarvesterShare": 0.6000000238418579,
+    "Types": [],
+    "UpgradeBias": 0.6200000047683716,
+    "TowersBeforeUpgrades": 1,
+    "MineCoverBelow": 1.0,
+    "MineOnBoss": false,
+    "FieldCoverBelow": 0.0,
+    "HarvesterCover": 1.2000000476837158,
+    "HarvesterShare": 0.30000001192092896,
     "RepairDroneWear": 9.0,
     "AttackDroneAfterTowers": 0,
-    "GateUpgradeBias": 0.800000011920929,
+    "GateUpgradeBias": 0.0,
     "AllowSell": true
 }

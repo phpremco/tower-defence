@@ -38,7 +38,7 @@ namespace Game.Editor
             return $"story: {LoadingTipTexts.Length} loading tips written, high-ground hint {HighGroundTipId} ({HighGroundPercent})\n";
         }
 
-        // One scan per creature that Crystal Plains levels 1 to 6 send (bosses meet the hero through their own intros).
+        // One scan per creature that Crystal Plains levels 1 to 8 send (bosses meet the hero through their own intros).
         // Proposed lines (2026-11-10), in Voss's voice: what the scan found, then the tower that answers it. The Cragback
         // keeps the level-1 sighting conversation it already had, now with its Codex link.
         private static void GenerateScanHints()
@@ -71,9 +71,25 @@ namespace Game.Editor
                 Scan("Roller", "Dlg_Scan_Roller",
                     Say(voss, "I barely got a scan. It curls into a ball and rolls three times faster than anything else."),
                     Say(voss, "The Laser Turret's beam is instant, so it keeps up. Better still: slow it down before it rolls past.")),
+                // S5 round A: Prism Causeway's lake bats, new to the continent in level 8.
+                Scan("Tidebat", "Dlg_Scan_Tidebat",
+                    Say(voss, "Those came up out of the lake itself. Thin wings, wet hide: they fly low and they fly fast."),
+                    Say(voss, "Air only, like the stone bats. A Flak Turret on the island nearest the water takes them as they rise.")),
                 Scan("Prowler", "Dlg_Scan_Prowler",
                     Say(voss, "Pack hunters. When one falls, the rest go into a rage and run."),
                     Say(voss, "So don't pick them off one by one. The Cannon's blast hurts several at once, and more with every upgrade.")),
+                // S5 M4 (S5_dialogue_proposals.md): the plate of level 11, and the sting and the sand bats of level 14.
+                ScanOn("Bulwark", "Dlg_L11_Armour"),
+                ScanOn("Stinger", "Dlg_L14_Stinger"),
+                Scan("Dustbat", "Dlg_Scan_Dustbat",
+                    Say(voss, "Bats out of the sand now. One kind for every element, it seems."),
+                    Say(voss, "Air only. A Flak Turret beside the sand nest takes them as they rise.")),
+                // S5 M5: the regrowth of level 15, the fire bats and the files of level 17.
+                ScanOn("Lichenhide", "Dlg_L15_Regrow"),
+                Scan("Emberbat", "Dlg_Scan_Emberbat",
+                    Say(voss, "And there are the fire bats. They nest in the vent itself."),
+                    Say(voss, "Air only. A Flak Turret near the vent catches them as they rise.")),
+                ScanOn("FireLarva", "Dlg_L17_Larva"),
             };
 
             var story = AssetDatabase.LoadAssetAtPath<StoryDefinition>(StoryAssetPath);
@@ -93,6 +109,7 @@ namespace Game.Editor
             }
 
             so.FindProperty("_rearNestWarning").objectReferenceValue = CreateRearNestWarning(voss);
+            so.FindProperty("_frontSwingWarning").objectReferenceValue = CreateFrontSwingWarning(voss);
             WriteGateTips(so.FindProperty("_gateTips"), CreateGateTips(voss));
             so.FindProperty("_highGroundTip").objectReferenceValue = CreateHighGroundTip(voss);
             so.FindProperty("_upgradeScreenTip").objectReferenceValue = CreateUpgradeScreenTip(voss);
@@ -148,10 +165,18 @@ namespace Game.Editor
             ("Dlg_Scan_Shalebat", "Shalebats spit at the turrets they fly past. A Flak Turret beside the stone nests takes them first."),
             ("Dlg_Scan_Mossbat", "Mossbats are shed in flight by the big flyers. Keep a Flak Turret in reach of wherever those go."),
             ("Dlg_Scan_Roller", "Rollers curl up and roll three times faster than anything else. The Laser Turret's beam keeps up with them."),
+            ("Dlg_Scan_Tidebat", "Tidebats rise out of the water and fly low and fast. A Flak Turret on the island nearest the lake takes them as they rise."),
             ("Dlg_Scan_Prowler", "When one Prowler falls, the rest of its pack rages and runs. Hit several at once with the Cannon's blast; every upgrade widens it."),
+            ("Dlg_L11_Armour", "Bulwarks carry heavy plate that bullets bounce off. A Cannon's shells and Land Mines strip it."),
+            ("Dlg_L14_Stinger", "Stingers sting every turret they pass. The Railgun's slug ignores their plate."),
+            ("Dlg_Scan_Dustbat", "Dustbats rise out of sand nests and spit at turrets. A Flak Turret beside the nest takes them as they rise."),
+            ("Dlg_L15_Regrow", "Lichenhides regrow while they walk. Finish them inside one kill zone, or coat them with the Acid Sprayer."),
+            ("Dlg_L17_Larva", "Fire Larvae come in long files, nose to tail. A Laser Turret keeps up; a Lava Ball rolls through the whole file."),
+            ("Dlg_Scan_Emberbat", "Emberbats rise out of lava vents and spit at turrets. A Flak Turret near the vent catches them as they rise."),
             (GateUpgradeTipId, "A gate under attack can be upgraded during the level: it gets tougher and grows a turret of its own."),
             (MoveHeroTipId, "When another gate is being hammered, send Spencer there: {action:HeroPost} for the next post, or select that gate."),
             (RearNestWarningId, "A rift can open behind the gates. Keep a turret in reach of it, or near the base."),
+            (FrontSwingWarningId, "Where two roads have gates of their own, the swarm leans on one for a few waves, then swings. The Next strip shows the split."),
             (HighGroundTipId, $"Towers on high ground reach {HighGroundPercent} further. The bank round it is too steep to build on."),
             (UpgradeScreenTipId, "Research points buy permanent upgrade tiers between levels. A padlocked tier opens on a later continent."),
         };
@@ -183,6 +208,25 @@ namespace Game.Editor
                 Say(voss, "Wait, that reading is behind our gate. A rift is opening past the defences."),
                 Say(voss, "Whatever crawls out never meets the gate. Keep a turret in reach of it, or near the base."),
                 Say(voss, "And watch the whole map. I doubt this is the last one that opens where we don't expect it."));
+
+        // Round 88m (Remco approved the lean; proposed lines in Voss's voice): on a map of fronts the waves lean on one
+        // road for a few waves and then swing to the other. The first swing in a save gets this call when its countdown
+        // starts (LevelStoryListener, FrontSplit.IsSwing), while the preview shows the split and the heavy entrance pulses.
+        public const string FrontSwingWarningId = "Dlg_Warn_FrontSwing";
+
+        private static DialogueDefinition CreateFrontSwingWarning(SpeakerDefinition voss) =>
+            CreateDialogue(FrontSwingWarningId,
+                Say(voss, "Hold on. The next push is shifting: most of them are coming up the other road this time."),
+                Say(voss, "They lean on one front for a few waves, then swing. The Next strip shows how many take each road, and the heavy entrance pulses."),
+                Say(voss, "Check it before every wave. Put Spencer and your next coins where the main push goes."));
+
+        /// <summary>Round 88m without the full generator: the story's hints again (the call of the first swing is new).</summary>
+        public static string ApplyRound88mStory()
+        {
+            GenerateScanHints();
+            AssetDatabase.SaveAssets();
+            return $"story: front swing call {FrontSwingWarningId}, {LoadingTipTexts.Length} loading tips\n";
+        }
 
         // Remco 2026-11-08 (playtest note 12): Voss teaches the in-level gate upgrade and tells Spencer to move to the gate under
         // pressure, each once per save at the moment it can be acted on (GateTipRule). Proposed lines in Voss's voice.

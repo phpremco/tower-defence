@@ -1,0 +1,43 @@
+{
+  "asset": "Causeway_Head",
+  "game_tris": 800,
+  "source_tris": 320952,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 126,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.593,
+    "world_per_uv": 5.163742761810155
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 43.0,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 73.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    2.093,
+    3.567,
+    1.808
+  ],
+  "level": "C1_08",
+  "role": "bridgehead: where a bridge leaves an island",
+  "placement": "pivot on the road centre at the shore line, +x points along the bridge; pylons stand 1.4 from the centre line (outside a 2-cell road and its kerbs); a gate may stand behind it on the island",
+  "tile_along_m": 2.0,
+  "tile_across_m": 2.4,
+  "emission": "violet-white (0.84, 0.76, 1.0) crystal studs and seams, strength 2-3 (level 8 has the continent's highest bloom)",
+  "script": "build_s5_landmarks.py"
+}

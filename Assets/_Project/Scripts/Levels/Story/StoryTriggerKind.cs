@@ -25,5 +25,8 @@ namespace Game.Levels
 
         /// <summary>The player places the first <see cref="StoryTrigger.PathObject"/> of this run (a gadget on the road).</summary>
         FirstUse = 6,
+
+        /// <summary>A road of the level opens or closes (RouteSchedule), on whatever wave that is on the difficulty played.</summary>
+        RouteChanged = 7,
     }
 }

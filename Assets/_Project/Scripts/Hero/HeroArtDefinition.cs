@@ -17,8 +17,12 @@ namespace Game.Hero
         [SerializeField] private ModelArtDefinition _swordHilt;
         [Tooltip("The blade meshes: drawn with an additive glow in the weapon's colour, not with this art's material.")]
         [SerializeField] private ModelArtDefinition _swordBlade;
-        [Tooltip("Meshes of the weapon files kept for perks that do not exist yet (quick magazine, wide blade): hidden.")]
+        [Tooltip("Meshes of the weapon files that are not worn as built (quick magazine, wide blade): hidden.")]
         [SerializeField] private string[] _hiddenParts = new string[0];
+        [Tooltip("Hidden parts a widened blade (Wide Slash) wears: shown with the perk, in place of the plain parts below.")]
+        [SerializeField] private string[] _wideBladeParts = new string[0];
+        [Tooltip("The plain hilt and blade meshes the wide ones replace: hidden with the perk.")]
+        [SerializeField] private string[] _plainBladeParts = new string[0];
 
         [Header("Sockets")]
         [SerializeField] private string _handSocket = "Weapon_R";
@@ -97,6 +101,17 @@ namespace Game.Hero
         public ModelArtDefinition SwordHilt => _swordHilt;
         public ModelArtDefinition SwordBlade => _swordBlade;
         public string[] HiddenParts => _hiddenParts;
+
+        /// <summary>True when a part of a weapon model is not drawn: a hidden part, or with a widened blade its plain twin instead.</summary>
+        public bool Hides(string part, bool wideBlade)
+        {
+            if (wideBlade && System.Array.IndexOf(_wideBladeParts, part) >= 0)
+            {
+                return false;
+            }
+
+            return System.Array.IndexOf(_hiddenParts, part) >= 0 || (wideBlade && System.Array.IndexOf(_plainBladeParts, part) >= 0);
+        }
         public string HandSocket => _handSocket;
         public string HolsterSocket => _holsterSocket;
         public string BackSocket => _backSocket;

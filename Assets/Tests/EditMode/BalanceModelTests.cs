@@ -48,7 +48,6 @@ namespace Game.Tests
         {
             LevelInput level = Level(Rifle());
             level.MineCount = 3;
-            level.MineStock = 140;
             level.HarvesterCost = 150;
 
             Assert.Greater(Ledger.MoneyAt(level, 10, 12, 0f, Rules), 200, "with a harvest drone the nodes pay");
@@ -160,7 +159,8 @@ namespace Game.Tests
 
             CollectionAssert.AreEquivalent(new[] { "Rifle" }, first.OwnedTowers);
             CollectionAssert.AreEquivalent(new[] { "Rifle", "Cannon", "Laser" }, third.OwnedTowers);
-            CollectionAssert.AreEquivalent(new[] { "Rifle", "Cannon" }, endGame.OwnedTowers, "Psycho on the first level has beaten it on the lower difficulties (its own reward, round 22f) but has not been further (round 22e)");
+            // Changed 2026-11-27 (S5 round C5): the level's own reward weapon is never owned, on any difficulty.
+            CollectionAssert.AreEquivalent(new[] { "Rifle" }, endGame.OwnedTowers, "Psycho on the first level brings a first-time player's roster: not the level's own reward, and it has not been further (round 22e)");
         }
 
         [Test]

@@ -79,7 +79,8 @@ namespace Game.Editor
                 // The scatter never blocks a terrain cell, so a blocked cell on raised ground is always one of these: an
                 // earlier run's are dropped first and the step gives the same level however often it runs.
                 Vector2Int[] scattered = copy.BlockedCells.Where(cell => copy.Terrain.KindAt(cell) != TerrainKind.Raised).ToArray();
-                Vector2Int[] blocked = scattered.Union(shadowed).ToArray();
+                // S5 M4: a landmark's ground on a mesa is closed already (cleared cells), so it is not blocked as well.
+                Vector2Int[] blocked = scattered.Union(shadowed).Except(copy.ClearedCells).ToArray();
 
                 so.Update();
                 SerializedProperty patches = so.FindProperty("_terrain");

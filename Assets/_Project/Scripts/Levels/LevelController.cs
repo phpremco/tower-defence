@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using Game.Balance;
 using Game.Core;
 using Game.Enemies;
 using Game.Economy;
@@ -28,8 +27,8 @@ namespace Game.Levels
         private WaveCaller _caller;
         private bool _fastForwardAllowed;
         private ProgressService _progress;
-        private int _firstRaid = FirstRaidRule.None;
-        private int _raidWarningWave = FirstRaidRule.None;
+        private LevelEventSchedule _events;
+        private RouteSchedule _routes;
 
         public void Initialize(LevelContext context, WaveDefinition[] waves, EnemySpawner spawner, IInputProvider input, ProgressService progress, WaveCallDefinition callRules, bool fastForwardAllowed, System.Random random = null)
         {
@@ -39,9 +38,14 @@ namespace Game.Levels
             _spawner = spawner;
             _input = input;
             _fastForwardAllowed = fastForwardAllowed;
-            _clock = new WaveClock(StartDelays(waves));
-            _firstRaid = FirstRaidRule.FirstRaid(waves);
-            _raidWarningWave = FirstRaidRule.WarningWave(_firstRaid, BalanceRules.Default.FirstRaidWarningWaves);
+            _events = new LevelEventSchedule(context.Level.Events);
+            _events.Landed += OnEventLanded;
+            _context.Events = _events;
+            var mainRoads = new List<int>();
+            FrontSplit.Roads(context.Level, mainRoads);
+            _routes = new RouteSchedule(context.Level.Routes, context.Difficulty, context.Level.Paths.Length, mainRoads);
+            _context.Routes = _routes;
+            _clock = new WaveClock(StartDelays(waves, _events));
             _caller = new WaveCaller(callRules);
             _progress = progress;
 
@@ -49,7 +53,7 @@ namespace Game.Levels
             _context.NextWave = waves.Length > 0 ? waves[0] : null;
             _origins = CreateOrigins(context, waves);
             _context.Origins = _origins;
-            PublishRoutes(0);
+            PublishRoutes(_context.PreviewWave);
             _context.BaseHealth.Died += OnBaseDied;
             _input.CallWave += OnCallWave;
             _context.CallWaveRequested.Subscribe(OnCallWave);
@@ -77,6 +81,8 @@ namespace Game.Levels
             _spawner.Step(Time.deltaTime);
             _origins?.Advance(Time.deltaTime);
             _caller.Tick(Time.deltaTime);
+            _events.Tick(Time.deltaTime);
+            _context.Contacts = _spawner.Alive;
             if (_scheduler != null)
             {
                 SpawnDueEnemies(Time.deltaTime);
@@ -99,12 +105,13 @@ namespace Game.Levels
             _context.WaveCallBlock = _caller.Check(WaveCallSituation.Of(_context), _clock);
         }
 
-        private static float[] StartDelays(WaveDefinition[] waves)
+        // A wave inside a surge of the level's own (LevelEventSchedule) follows the wave before it without a countdown.
+        private static float[] StartDelays(WaveDefinition[] waves, LevelEventSchedule events)
         {
             var delays = new float[waves.Length];
             for (int i = 0; i < waves.Length; i++)
             {
-                delays[i] = waves[i].StartDelay;
+                delays[i] = events.StartDelay(i + 1, waves[i].StartDelay);
             }
 
             return delays;
@@ -156,7 +163,18 @@ namespace Game.Levels
                     }
                 }
 
-                _spawner.Spawn(request.Enemy, request.PathIndex, request.Source, nest);
+                // A road that is closed on this wave sends nothing (RouteSchedule): what was written for it takes the
+                // first main road that is open, whatever its source (a boss entrance may fall back to the gate; a nest
+                // or a pool spawn finds its own way, past closed roads, in the spawner). The validator keeps shipped
+                // waves off closed roads, so this only ever moves a spawn made by hand.
+                int path = _routes.PathFor(request.PathIndex);
+                if (path == RouteSchedule.NoRoad)
+                {
+                    Debug.LogError($"No main road is open on wave {_clock.Started}: {request.Enemy.name} written for path {request.PathIndex} is not spawned.");
+                    continue;
+                }
+
+                _spawner.Spawn(request.Enemy, path, request.Source, nest);
                 if (nest >= 0)
                 {
                     _origins?.NotifyEmerged(nest);
@@ -167,8 +185,11 @@ namespace Game.Levels
             {
                 _scheduler = null;
                 _clock.EndSpawning();
+                _events.EndWave(_clock.Started);
+                _context.WaveFinished.Raise(_clock.Started);
                 _context.NextWaveCountdown = _clock.Countdown;
-                PublishRoutes(_clock.Started);
+                // The countdown shows where the next raid will fly, unless a squall hides that wave (the context's gate).
+                PublishRoutes(_context.PreviewWave);
                 _context.Changed.Raise();
             }
         }
@@ -210,33 +231,23 @@ namespace Game.Levels
             _origins?.BeginWave(index, _scheduler);
             _spawner.WaveHealthScale = wave.HealthMultiplier;
             _spawner.WaveBossHealthScale = wave.BossHealthScale;
-            PublishRoutes(index);
+            PublishRoutes(wave);
             _context.WaveNumber = _clock.Started;
+            _routes.BeginWave(_clock.Started);
+            _events.BeginWave(_clock.Started);
             _context.NextWave = _clock.AllStarted ? null : _waves[_clock.Started];
             _context.NextWaveCountdown = 0f;
-            // Waves overlap: a wave without a boss that starts while an earlier wave's boss still lives keeps that boss on the HUD.
+            // Waves overlap: a wave without a boss that starts while an earlier wave's boss still lives keeps that boss known
+            // (LevelContext.LingeringBoss names it on the HUD), but only a wave that brings a boss is a boss wave.
             EnemyDefinition boss = BossOf(wave);
             _context.ComingBoss = boss != null || _context.BossesAlive == 0 ? boss : _context.ComingBoss;
-            _context.BossWave = boss != null || (_context.BossesAlive > 0 && _context.ComingBoss != null);
+            _context.BossWave = boss != null;
             _context.Changed.Raise();
             _context.WaveStarted.Raise();
             if (boss != null)
             {
                 _context.BossWaveStarted.Raise();
             }
-
-            WarnOfTheFirstRaid(index);
-        }
-
-        // The level's first air raid is announced a few waves ahead (FirstRaidRule); the coins for the air defence are in the start money (StartMoneyRule).
-        private void WarnOfTheFirstRaid(int index)
-        {
-            if (index != _raidWarningWave)
-            {
-                return;
-            }
-
-            _context.AirRaidWarned.Raise(new AirRaidWarning(_firstRaid - index));
         }
 
         private static EnemyDefinition BossOf(WaveDefinition wave)
@@ -252,13 +263,14 @@ namespace Game.Levels
             return null;
         }
 
-        // Tells the view which flying routes the given wave uses. Beyond the last wave nothing is shown.
-        private void PublishRoutes(int waveIndex)
+        // Tells the view which flying routes the given wave uses: the wave that starts, or the next one as far as it
+        // may be known (null past the last wave and under a squall: nothing is shown, the routes appear with the wave).
+        private void PublishRoutes(WaveDefinition wave)
         {
             _context.ActiveRoutes.Clear();
-            if (waveIndex < _waves.Length)
+            if (wave != null)
             {
-                foreach (SpawnGroup group in _waves[waveIndex].Groups)
+                foreach (SpawnGroup group in wave.Groups)
                 {
                     if (group.PathIndex >= 0 && group.PathIndex < _context.Level.Paths.Length && _context.Level.Paths[group.PathIndex].Flying)
                     {
@@ -318,6 +330,21 @@ namespace Game.Levels
 
         private void OnBaseDied() => Finish(LevelOutcome.Lost);
 
+        // A strike of the level's lightning lands: the guns round its cell fall silent, a gun that runs on charge feeds on it.
+        // A supply pod lands: its coins and its drone energy are the player's. A quake changes nothing (views shake).
+        private void OnEventLanded(LevelEvent levelEvent, Vector2Int cell)
+        {
+            if (levelEvent.Kind == LevelEventKind.Lightning)
+            {
+                LightningStrike.Apply(_context.Structures, levelEvent, _context.Level.Grid.CellToWorld(cell), _context.Level.CellSize);
+            }
+            else if (levelEvent.Kind == LevelEventKind.SupplyDrop)
+            {
+                SupplyDrop.Apply(_context.Wallet, _context.DroneEnergy, levelEvent, _context.Difficulty);
+                _context.Changed.Raise();
+            }
+        }
+
         private void Finish(LevelOutcome outcome)
         {
             if (_context.Outcome != LevelOutcome.Running)
@@ -326,6 +353,8 @@ namespace Game.Levels
             }
 
             _context.Outcome = outcome;
+            // A supply pod still in the air when the last creature falls lands now: OnEventLanded pays it out.
+            _events.End(outcome == LevelOutcome.Won);
             _context.WaveCallBlock = WaveCallBlock.LevelOver;
             _context.Result = RewardCalculator.Compute(_context.Level, _context.Difficulty, _progress, outcome == LevelOutcome.Won, _context.BaseHealth.Fraction);
             if (!_context.Practice)

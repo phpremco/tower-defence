@@ -5,8 +5,9 @@ namespace Game.Levels
 {
     /// <summary>
     /// The validator of the main roads a level writes per wave (round 82, <see cref="RoadSpec"/>) against the level they
-    /// are written for: the wave exists, the entry names at least one road, and a second road is only named on a level
-    /// that has a second main ground path. The solve stage and the tests run it.
+    /// are written for: the wave exists, the entry names at least one road, and a second or a third road is only named
+    /// on a level that has that many main ground paths. The solve stage and the tests run it. The roads that open or
+    /// close while the level runs are another thing: <see cref="RouteSchedule"/>.
     /// </summary>
     public static class RoadSchedule
     {
@@ -38,6 +39,10 @@ namespace Game.Levels
                 else if ((roads.Roads & MainRoads.Second) != 0 && mainRoads < 2)
                 {
                     errors.Add($"{where}: the level has no second main road.");
+                }
+                else if ((int)roads.Roads >= 1 << mainRoads)
+                {
+                    errors.Add($"{where}: names a road the level has not ({mainRoads} main roads).");
                 }
             }
         }

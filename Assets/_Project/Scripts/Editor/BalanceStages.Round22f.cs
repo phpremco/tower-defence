@@ -134,6 +134,9 @@ namespace Game.Editor
         /// <summary>Round 29: one campaign level's map again from its spec (Tools/PlayTest/relayout_arg.txt names the key).</summary>
         public static string RelayoutLevel(string key) => ProjectGenerator.RelayoutCampaignLevel(key);
 
+        /// <summary>Round 88k: one level's terrain pictures again, nothing else (Tools/PlayTest/Scripts/RebakeTerrain.cs).</summary>
+        public static string RebakeTerrain(string key) => ProjectGenerator.RebakeLevelTerrain(key);
+
         [MenuItem("Tools/Generate/Balance/11 Continent bosses (data and powers)")]
         private static void MenuApplyContinentBosses() => Debug.Log("[Balance] " + ApplyContinentBosses());
 

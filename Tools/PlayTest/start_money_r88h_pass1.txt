@@ -1,0 +1,28 @@
+| Cell | Reads (continuous) | Aim | Off, steps | Deciding wave, coins before it | Elasticity | Start money: shared rule | now | proposed | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing Site Easy | sensible x2.17 | x1.76 | +1.8 | 12, 629 | 1.00 (prior) | 160 | 160 | 160 | pinned (Remco) |
+| Landing Site Medium | sensible x0.98 | x1.25 | -2.0 | 12, 840 | 1.00 (prior) | 200 | 200 | 320 | on its bound: look at the map or the script |
+| Landing Site Hard | sensible x0.75 | x1.01 | -2.5 | 12, 1367 | 1.00 (prior) | 200 | 200 | 320 | on its bound: look at the map or the script |
+| Landing Site Psycho | skilled x1.06 | x1.01 | +0.4 | 12, 2132 | 1.00 (prior) | 600 | 600 | 500 |  |
+| Glass Meadows Easy | skilled x1.73 | x1.72 | +0.0 | 12, 700 | 1.00 (prior) | 176 | 176 | 176 | inside the deadband |
+| Glass Meadows Medium | sensible x1.48 | x1.22 | +1.6 | 12, 875 | 1.00 (prior) | 220 | 220 | 130 | on its bound: look at the map or the script |
+| Glass Meadows Hard | sensible x1.27 | x0.98 | +2.2 | 12, 1346 | 1.00 (prior) | 220 | 220 | 130 | on its bound: look at the map or the script |
+| Glass Meadows Psycho | skilled x0.88 | x0.98 | -0.9 | 12, 2149 | 1.00 (prior) | 660 | 660 | 910 |  |
+| Shard Ridge Easy | skilled x1.93 | x1.68 | +1.2 | 16, 911 | 1.00 (prior) | 192 | 192 | 120 | on its bound: look at the map or the script |
+| Shard Ridge Medium | sensible x1.60 (bound) | x1.19 | +2.5 | 14, 875 | 1.00 (prior) | 240 | 240 | 140 | on its bound: look at the map or the script; the reading is a bound |
+| Shard Ridge Hard | sensible x1.18 | x0.96 | +1.8 | 16, 1734 | 1.00 (prior) | 360 | 400 | 400 | pinned (Remco) |
+| Shard Ridge Psycho | skilled x1.48 | x0.96 | +3.7 | 16, 2588 | 1.00 (prior) | 840 | 920 | 500 | on its bound: look at the map or the script |
+| Fault Line Easy | sensible x1.93 | x1.64 | +1.4 | 12, 537 | 1.00 (prior) | 208 | 208 | 130 |  |
+| Fault Line Medium | sensible x1.06 | x1.17 | -0.8 | 14, 762 | 1.00 (prior) | 260 | 260 | 340 |  |
+| Fault Line Hard | sensible x1.02 | x0.94 | +0.7 | 16, 1733 | 1.00 (prior) | 380 | 380 | 240 |  |
+| Fault Line Psycho | skilled x1.32 | x0.94 | +2.9 | 13, 1901 | 1.00 (prior) | 900 | 900 | 540 | on its bound: look at the map or the script |
+| Quartz Flats Easy | sensible x2.17 | x1.60 | +2.6 | 17, 1144 | 1.00 (prior) | 224 | 224 | 130 | on its bound: look at the map or the script |
+| Quartz Flats Medium | sensible x1.10 | x1.14 | -0.3 | 17, 1403 | 1.00 (prior) | 280 | 280 | 280 | inside the deadband |
+| Quartz Flats Hard | sensible x1.27 | x0.92 | +2.8 | 15, 1904 | 1.00 (prior) | 400 | 400 | 240 | on its bound: look at the map or the script |
+| Quartz Flats Psycho | skilled x1.43 | x0.92 | +3.8 | 15, 2793 | 1.00 (prior) | 960 | 960 | 580 | on its bound: look at the map or the script |
+| Crysium Vein Easy | sensible x1.60 | x1.57 | +0.2 | 18, 1223 | 1.00 (prior) | 240 | 240 | 240 | inside the deadband |
+| Crysium Vein Medium | sensible x1.60 (bound) | x1.11 | +3.1 | 17, 1297 | 1.00 (prior) | 300 | 300 | 180 | on its bound: look at the map or the script; the reading is a bound |
+| Crysium Vein Hard | sensible x1.02 | x0.90 | +1.1 | 16, 2023 | 1.00 (prior) | 420 | 420 | 250 | on its bound: look at the map or the script |
+| Crysium Vein Psycho | skilled x1.66 (bound) | x0.90 | +5.3 | 18, 3341 | 1.00 (prior) | 1020 | 1020 | 610 | on its bound: look at the map or the script; the reading is a bound |
+
+written Tools/PlayTest/r88e_start_money_arg.txt; now Round88eStartMoney.Set, the re-stamp, and measure again

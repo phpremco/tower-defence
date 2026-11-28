@@ -57,6 +57,9 @@ namespace Game.Editor
             /// <summary>Story set pieces (a seal in its states, a wreck), export paths; imported, placed by later code only.</summary>
             public string[] Landmarks = new string[0];
 
+            /// <summary>Tiling sets a level's look may name as its own ground (LookSpec.GroundLayer, AltLayer); synced, worn by no set of the continent itself.</summary>
+            public string[] LevelLayers = new string[0];
+
             /// <summary>The bendable bank segments swept along the pools' smoothed shores (README round 24b), kit names.</summary>
             public string[] BankSweeps = { "BankSweep_A", "BankSweep_B", "BankSweep_C" };
 
@@ -179,6 +182,18 @@ namespace Game.Editor
                 Scatter = new[] { "Env/Scatter_Pebbles", "Env/Scatter_CrystalSplinters", "Env/Scatter_Pebbles" },
                 NestScatter = new[] { "Env/Scatter_ShellFragments" },
                 Silhouettes = new[] { "Env/Silhouette_CrystalTower", "Env/Silhouette_Ridge", "Env/Silhouette_Mesa" },
+                // S5 (ArtSource/S5_model_inventory.md 5, 7, 8, 9, 13): the ground of levels 8, 10, 11 and 13 to 20, and
+                // the pieces a level places by name (EnvironmentSet.Landmark): the causeway of level 8, the supply pod,
+                // the landmarks of 11 to 16, the falls, the crust, the span, the surfacing rocks and the rig's beacons.
+                LevelLayers = new[] { "Glass", "Slate", "Basalt", "Mesa", "Hollow", "Lichen", "Verdigris", "Ember", "Drillpan" },
+                Landmarks = new[]
+                {
+                    "Env/Causeway_Span", "Env/Causeway_Head", "Env/SupplyPod_Closed", "Env/SupplyPod_Open",
+                    "Env/Landmark_Colonnade", "Env/Landmark_NeedleRock", "Env/Landmark_Sinkhole", "Env/Landmark_ElderTree", "Env/Landmark_SaltTree",
+                    "Env/FrozenFall", "Env/LavaFall", "Env/RigBeacon", "Env/SurveyStake",
+                    "Env/LavaCrust_Sealed", "Env/LavaCrust_Broken", "Env/Span_Intact", "Env/Span_Cracking", "Env/Span_Collapsed",
+                    "Env/SurfaceRock_Dormant", "Env/SurfaceRock_Telegraph", "Env/SurfaceRock_Burst",
+                },
                 Origins = new[]
                 {
                     // The burrow is 2.8 across; at 0.75 it fills a rift's mouth without swallowing the cells around it.
@@ -423,6 +438,11 @@ namespace Game.Editor
                 assets.UnionWith(row.NestScatter);
                 assets.UnionWith(row.Silhouettes);
                 assets.UnionWith(row.Landmarks);
+                foreach (string layer in row.LevelLayers)
+                {
+                    assets.Add(row.TilingAsset(layer));
+                }
+
                 foreach (string sweep in row.BankSweeps)
                 {
                     assets.Add(row.PieceAsset(sweep));

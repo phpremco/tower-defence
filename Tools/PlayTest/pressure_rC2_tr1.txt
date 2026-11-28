@@ -1,0 +1,81 @@
+Measured with: bot 5:d346efdb; data 321b384d; game code 52038013
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 4 of 4 curves monotone = 100.0%  ->  PASS
+  sensible       4 of 4   curves (100%); 0 of 4 steps drop by more than the tolerance
+  the same check on other scores (all rungs): P 4 of 4; A 4 of 4; R+D (furthest creature) 4 of 4; D 4 of 4; won/lost 4 of 4
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Level_C1_09 Medium    -
+  Level_C1_09 Hard      -
+  Level_C1_10 Medium    -
+  Level_C1_10 Hard      -
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          
+  Level_C1_09 Medium    0.406 (0.406-0.406) 1/1
+  Level_C1_09 Hard      0.411 (0.411-0.411) 1/1
+  Level_C1_10 Medium    0.829 (0.829-0.829) 1/1
+  Level_C1_10 Hard      0.370 (0.370-0.370) 1/1
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Level_C1_09 Medium    x1 0.41 (0.41-0.41) 1/1 | x1.2 0.41 (0.41-0.41) 1/1
+    Level_C1_09 Hard      x1 0.41 (0.41-0.41) 1/1 | x1.2 0.42 (0.42-0.42) 1/1
+    Level_C1_10 Medium    x1 0.83 (0.83-0.83) 1/1 | x1.2 1.48 (1.48-1.48) 0/1
+    Level_C1_10 Hard      x1 0.37 (0.37-0.37) 1/1 | x1.2 0.38 (0.38-0.38) 1/1
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Level_C1_09 Medium    A 0.406 (0.406-0.406)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  sensible    Level_C1_09 Hard      A 0.411 (0.411-0.411)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  sensible    Level_C1_10 Medium    A 0.380 (0.380-0.380)  D 0.45 (0.45-0.45)  leaked 0.024 (0.024-0.024)
+  sensible    Level_C1_10 Hard      A 0.370 (0.370-0.370)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1.2' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Level_C1_09 Medium    median >1.2   pooled >1.2   per seed: >1.2                                 spread -
+    Level_C1_09 Hard      median >1.2   pooled >1.2   per seed: >1.2                                 spread -
+    Level_C1_10 Medium    median 1.02   pooled 1.02   per seed: 1.02                                 spread -
+    Level_C1_10 Hard      median >1.2   pooled >1.2   per seed: >1.2                                 spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     x1.2   H50
+  sensible    Level_C1_09 Medium    1/1    1/1    >1.2
+  sensible    Level_C1_09 Hard      1/1    1/1    >1.2
+  sensible    Level_C1_10 Medium    1/1    0/1    1.10
+  sensible    Level_C1_10 Hard      1/1    1/1    >1.2
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Level_C1_09 Medium     33  33  33  32  36  36  60  40  36  41  37  51  44  43  55  40
+                                    base hit: never
+  sensible    Level_C1_09 Hard       35  33  31  29  51  34  60  42  40  41  40  49  43  43  49  37
+                                    base hit: never
+  sensible    Level_C1_10 Medium     29  27  26  29  26  30  62  37  32  58  38  37  33  55  44  40  32  47  38  41
+                                    base hit: w19 1/1, w20 1/1
+  sensible    Level_C1_10 Hard       28  28  27  28  55  27  40  64  27  56  33  51  28  26  43  27  31  45  43  31
+                                    base hit: never
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Level_C1_09 Medium    won w16/16; built 16, upgrades 14, left 131, earned 1722, repairs 0
+                                    w1 build Cannon@31,6; w1 build Cannon@32,6; w6 build Rocket@34,14; w6 build PulseRifle@32,7; w7 drone HarvestDrone@0,0; w7 upgrade@32,7; w9 build Rocket@35,14; w10 build PulseRifle@30,7; w10 upgrade@30,7; w11 upgrade@34,14; w11 build PulseRifle@31,7; w12 upgrade@31,7
+  sensible    Level_C1_09 Hard      won w16/16; built 21, upgrades 19, left 175, earned 2382, repairs 215
+                                    w1 build Cannon@31,6; w3 build PulseRifle@32,6; w4 build Rocket@34,14; w4 upgrade@32,6; w7 drone HarvestDrone@0,0; w7 build Rocket@35,14; w8 build PulseRifle@32,7; w8 upgrade@32,7; w9 build PulseRifle@30,7; w9 upgrade@30,7; w9 build PulseRifle@31,7; w10 build Cannon@27,8
+  sensible    Level_C1_10 Medium    won w20/20; built 21, upgrades 15, left 5, earned 2114, repairs 120
+                                    w1 build Cannon@36,18; w1 build PulseRifle@35,19; w3 upgrade@35,19; w5 build PulseRifle@36,19; w6 build Rocket@38,6; w6 drone HarvestDrone@0,0; w7 upgrade@36,19; w9 build Rocket@39,6; w9 build PulseRifle@36,15; w10 upgrade@36,15; w11 build PulseRifle@39,18; w11 upgrade@39,18
+  sensible    Level_C1_10 Hard      won w20/20; built 31, upgrades 29, left 141, earned 3072, repairs 0
+                                    w1 build Cannon@36,18; w1 build Tesla@39,18; w3 build PulseRifle@35,19; w4 build Rocket@38,6; w4 upgrade@35,19; w5 build PulseRifle@36,19; w6 drone HarvestDrone@0,0; w6 upgrade@36,19; w8 build Rocket@39,6; w9 upgrade@38,6; w9 build PulseRifle@36,15; w9 upgrade@36,15
+
+Cost: 8 runs, 4 machine minutes of play (32 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795792099: 4 units on 4 workers, 2.1 min

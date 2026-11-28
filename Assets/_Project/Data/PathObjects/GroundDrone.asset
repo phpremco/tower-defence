@@ -16,19 +16,27 @@ MonoBehaviour:
   _kind: 2
   _placement: 0
   _targets: 1
-  _cost: 80
+  _cost: 110
   _radius: 1.1
   _triggerRadius: 0.5
-  _damage: 30
+  _damage: 10
   _damageType: 6
   _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
   _slowFactor: 1
   _burns: 0
-  _speed: 1.1
+  _speed: 2
   _lifetime: 0
+  _shotDamage: 8
+  _shotInterval: 0.3
+  _shotRange: 3
+  _shotDamageType: 1
+  _dropSeconds: 2.5
+  _paceRange: 2.5
+  _escortSeconds: 20
+  _parkSeconds: 20
   _color: {r: 0.4, g: 0.9, b: 1, a: 1}
   _look: 4
-  _art: {fileID: 11400000, guid: dc7fa0ba313036446ac2fa2ea7c657ba, type: 2}
+  _art: {fileID: 11400000, guid: fac1e647fce55b3438c550711f4317bc, type: 2}
   _effect: 4
   _impactVfx: {fileID: 0}
   _description: data.pathObject.GroundDrone.description

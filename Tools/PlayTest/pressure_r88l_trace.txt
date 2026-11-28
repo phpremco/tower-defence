@@ -1,0 +1,58 @@
+Measured with: bot 4:f1f59019; data 9e5d01df; game code a5c01f3e
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  
+  Shard Ridge Psycho
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  strategy1                         strategy2                         
+  Shard Ridge Psycho    1.338 (1.338-1.338) 0/1           1.382 (1.382-1.382) 0/1
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  strategy1
+    Shard Ridge Psycho    x1 1.34 (1.34-1.34) 0/1
+  strategy2
+    Shard Ridge Psycho    x1 1.38 (1.38-1.38) 0/1
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  strategy1   Shard Ridge Psycho    A 0.338 (0.338-0.338)  D 1.00 (1.00-1.00)  leaked 0.060 (0.060-0.060)
+  strategy2   Shard Ridge Psycho    A 0.382 (0.382-0.382)  D 1.00 (1.00-1.00)  leaked 0.054 (0.054-0.054)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  strategy1
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1                                   spread -
+  strategy2
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1                                   spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  strategy1   Shard Ridge Psycho     20  19  18  24  20  45  21  23  27  62  37  42  36  62  70  15
+                                    base hit: w15 1/1, w16 1/1
+  strategy2   Shard Ridge Psycho     21  16  19  23  19  44  20  24  28  80  56  54  38  68  72  29
+                                    base hit: w16 1/1
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  strategy1   Shard Ridge Psycho    lost w16/16; built 21, upgrades 7, left 19, earned 2352, repairs 977
+                                    w1 build Cannon@22,17; w1 gate gates@20,14; w1 build PulseRifle@23,17; w1 upgrade@23,17; w1 build Cannon@15,0; w1 drone HarvestDrone@0,0; w1 build Cannon@15,3; w1 build Cannon@21,17; w1 build PulseRifle@13,0; w1 build PulseRifle@13,3; w1 upgrade@13,3; w1 build PulseRifle@13,4
+  strategy2   Shard Ridge Psycho    lost w16/16; built 16, upgrades 16, left 41, earned 2418, repairs 659
+                                    w1 build Cannon@15,0; w1 build PulseRifle@22,17; w1 build Laser@23,17; w1 drone HarvestDrone@0,0; w1 build PulseRifle@13,0; w1 gate gates@20,14; w1 upgrade@22,17; w1 upgrade@23,17; w1 upgrade@13,0; w1 upgrade@23,17; w1 build PulseRifle@13,3; w1 upgrade@13,3
+
+Cost: 2 runs, 1 machine minutes of play (24 s a run), 0 reference runs for the typical scripts; 1 batches, 1 wall-clock minutes in all.
+  batch 1795594220: 2 units on 2 workers, 0.9 min

@@ -1,0 +1,29 @@
+== Easy: wave | before: first road n hp, second road n hp (first road's share of the health) -> after | coins
+== Medium: wave | before: first road n hp, second road n hp (first road's share of the health) -> after | coins
+w4  N  13   101  S  14   109 (N 48%) -> N  15   116  S  12    93 (N 56%) | coins  26 ->  26 leans on the first road
+w5  N  16   116  S  17   123 (N 48%) -> N  20   145  S  13    94 (N 61%) | coins  31 ->  31 leans on the first road
+w6  N  24   205  S  24   205 (N 50%) -> N  29   247  S  19   162 (N 60%) | coins  46 ->  46 leans on the first road
+w7  N  20   224  S  30   336 (N 40%) -> N  21   235  S  27   303 (N 44%) | coins  47 ->  46 leans on the second road
+w8  N  16   351  S  14   145 (N 71%) -> N  12   127  S  18   369 (N 26%) | coins  48 ->  48 leans on the second road
+w9  N  12   211  S  14   555 (N 28%) -> N  10   181  S  16   585 (N 24%) | coins  44 ->  44 leans on the second road
+w10 N  51   572  S  51   572 (N 50%) -> N  61   684  S  41   460 (N 60%) | coins  97 ->  97 leans on the first road
+w13 N  21   772  S  34  1338 (N 37%) -> N  31  1288  S  21   772 (N 63%) | coins 105 -> 103 leans on the first road
+w14 N  64   945  S  64   945 (N 50%) -> N  77  1137  S  51   753 (N 60%) | coins 122 -> 122 leans on the first road
+== Hard: wave | before: first road n hp, second road n hp (first road's share of the health) -> after | coins
+w3  N  11    52  S  11    52 (N 50%) -> N  15    72  S   7    33 (N 68%) | coins  24 ->  24 leans on the first road
+w4  N   8   270  S   8    47 (N 85%) -> N  12   293  S   4    23 (N 93%) | coins  48 ->  48 leans on the first road
+w5  N  11    60  S  11    60 (N 50%) -> N   8    44  S  14    77 (N 36%) | coins  24 ->  24 leans on the second road
+w6  N  32   206  S  33   213 (N 49%) -> N  23   148  S  42   271 (N 35%) | coins  72 ->  72 leans on the second road
+w7  N  14   119  S  16   458 (N 21%) -> N  21   500  S   9    76 (N 87%) | coins  64 ->  64 leans on the first road
+w8  N  14   349  S  18   182 (N 66%) -> N  23   440  S  11   104 (N 81%) | coins  75 ->  77 leans on the first road
+w9  N  12   559  S  12   185 (N 75%) -> N   7    78  S  16   655 (N 11%) | coins  62 ->  60 leans on the second road
+w13 N  15   718  S  32  1460 (N 33%) -> N  15   718  S  25  1316 (N 35%) | coins 157 -> 145 leans on the second road
+== Psycho: wave | before: first road n hp, second road n hp (first road's share of the health) -> after | coins
+w3  N  14   123  S  14   123 (N 50%) -> N  22   193  S   5    44 (N 81%) | coins  31 ->  30 leans on the first road
+w4  N  10   108  S   9   509 (N 18%) -> N  16   585  S   4    43 (N 93%) | coins  52 ->  53 leans on the first road
+w5  N  14   141  S  14   141 (N 50%) -> N   9    91  S  19   192 (N 32%) | coins  31 ->  31 leans on the second road
+w6  N  41   487  S  40   476 (N 51%) -> N  24   285  S  57   678 (N 30%) | coins  89 ->  89 leans on the second road
+w7  N  14   813  S  29   453 (N 64%) -> N  30  1063  S   8   125 (N 89%) | coins  78 ->  73 leans on the first road
+w8  N  19   292  S  22   800 (N 27%) -> N  34  1005  S   8    99 (N 91%) | coins  85 ->  86 leans on the first road
+w9  N  11   320  S  29  1474 (N 18%) -> N   8   165  S  21  1309 (N 11%) | coins  84 ->  67 leans on the second road
+w13 N  18  1392  S  39  2854 (N 33%) -> N  14  1300  S  33  2611 (N 33%) | coins 168 -> 153 leans on the second road

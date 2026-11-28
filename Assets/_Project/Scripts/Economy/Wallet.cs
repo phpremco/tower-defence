@@ -21,6 +21,9 @@ namespace Game.Economy
 
         public int Money { get; private set; }
 
+        /// <summary>True in the test mode with endless money: nothing is ever taken from it.</summary>
+        public bool Infinite => _infinite;
+
         public event Action<int> Changed;
 
         public bool CanAfford(int cost) => _infinite || Money >= cost;

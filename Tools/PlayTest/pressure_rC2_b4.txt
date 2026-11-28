@@ -1,0 +1,106 @@
+Measured with: bot 5:293b7c2e; data 37f302b8; game code 61d1f0d1
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Level_C1_09 Psycho    13.5% (abs 0.194, n=3)
+  Level_C1_10 Psycho    5.4% (abs 0.044, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         
+  Level_C1_09 Psycho    1.434 (1.257-1.451) 1/3           0.425 (0.417-0.436) 3/3           0.427 (0.413-0.443) 3/3           0.432 (0.428-0.438) 3/3
+  Level_C1_10 Psycho    0.817 (0.794-0.838) 3/3           0.471 (0.402-0.570) 3/3           0.443 (0.386-0.491) 3/3           0.485 (0.430-0.496) 3/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Level_C1_09 Psycho    x1 1.43 (1.26-1.45) 1/3
+    Level_C1_10 Psycho    x1 0.82 (0.79-0.84) 3/3
+  strategy1
+    Level_C1_09 Psycho    x1 0.42 (0.42-0.44) 3/3
+    Level_C1_10 Psycho    x1 0.47 (0.40-0.57) 3/3
+  strategy2
+    Level_C1_09 Psycho    x1 0.43 (0.41-0.44) 3/3
+    Level_C1_10 Psycho    x1 0.44 (0.39-0.49) 3/3
+  strategy3
+    Level_C1_09 Psycho    x1 0.43 (0.43-0.44) 3/3
+    Level_C1_10 Psycho    x1 0.49 (0.43-0.50) 3/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Level_C1_09 Psycho    A 0.451 (0.434-0.452)  D 1.00 (0.80-1.00)  leaked 0.030 (0.013-0.046)
+  sensible    Level_C1_10 Psycho    A 0.414 (0.413-0.419)  D 0.40 (0.38-0.42)  leaked 0.103 (0.098-0.103)
+  strategy1   Level_C1_09 Psycho    A 0.402 (0.391-0.406)  D 0.02 (0.01-0.04)  leaked 0.006 (0.006-0.010)
+  strategy1   Level_C1_10 Psycho    A 0.391 (0.390-0.393)  D 0.08 (0.01-0.18)  leaked 0.089 (0.078-0.094)
+  strategy2   Level_C1_09 Psycho    A 0.402 (0.394-0.410)  D 0.03 (0.01-0.03)  leaked 0.009 (0.003-0.010)
+  strategy2   Level_C1_10 Psycho    A 0.386 (0.379-0.387)  D 0.06 (0.00-0.11)  leaked 0.078 (0.071-0.096)
+  strategy3   Level_C1_09 Psycho    A 0.405 (0.404-0.410)  D 0.02 (0.02-0.03)  leaked 0.006 (0.005-0.012)
+  strategy3   Level_C1_10 Psycho    A 0.395 (0.395-0.396)  D 0.09 (0.03-0.10)  leaked 0.080 (0.073-0.090)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Level_C1_09 Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Level_C1_10 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+  strategy1
+    Level_C1_09 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_10 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+  strategy2
+    Level_C1_09 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_10 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+  strategy3
+    Level_C1_09 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_10 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Level_C1_09 Psycho     29  29  29  29  53  31  60  42  39  56  57  58  50  53  62  32
+                                    base hit: w14 1/3, w15 1/3, w16 3/3
+  sensible    Level_C1_10 Psycho     27  27  27  29  56  28  56  70  28  64  32  57  31  27  55  27  46  53  52  36
+                                    base hit: w7 1/3, w9 3/3, w10 3/3, w11 3/3, w12 2/3, w16 3/3, w19 3/3, w20 1/3
+  strategy1   Level_C1_09 Psycho     28  28  20  28  50  28  59  37  34  54  39  54  45  43  58  41
+                                    base hit: w14 1/3, w16 2/3
+  strategy1   Level_C1_10 Psycho     26  26  20  27  52  25  55  63  26  59  32  56  30  26  53  26  45  51  51  36
+                                    base hit: w19 3/3
+  strategy2   Level_C1_09 Psycho     28  28  20  28  50  28  59  37  35  54  39  54  45  43  58  42
+                                    base hit: w14 1/3, w16 2/3
+  strategy2   Level_C1_10 Psycho     26  26  18  23  53  24  53  64  26  56  32  57  29  26  52  26  44  51  50  35
+                                    base hit: w19 2/3
+  strategy3   Level_C1_09 Psycho     27  28  28  28  50  28  62  38  35  54  40  53  45  44  58  42
+                                    base hit: w16 3/3
+  strategy3   Level_C1_10 Psycho     26  26  26  28  52  26  55  63  27  59  32  56  30  26  53  24  45  50  51  36
+                                    base hit: w19 3/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Level_C1_09 Psycho    lost w16/16; built 15, upgrades 11, left 35, earned 2140, repairs 325
+                                    w1 build Cannon@31,6; w1 build Tesla@32,6; w1 build Tesla@32,7; w3 build PulseRifle@30,7; w4 build Rocket@34,14; w4 upgrade@30,7; w5 drone HarvestDrone@0,0; w5 build PulseRifle@31,7; w7 build Rocket@35,14; w8 upgrade@34,14; w8 upgrade@31,7; w9 drone RepairDrone@0,0
+  sensible    Level_C1_10 Psycho    won w20/20; built 37, upgrades 28, left 48, earned 4058, repairs 558
+                                    w1 build Cannon@36,18; w1 build Tesla@39,18; w1 build Tesla@36,19; w1 build Tesla@36,14; w1 build Tesla@39,19; w1 build Cannon@36,15; w3 build PulseRifle@35,19; w4 build Rocket@38,6; w4 upgrade@35,19; w4 drone HarvestDrone@0,0; w5 build PulseRifle@40,18; w7 build Rocket@39,6
+  strategy1   Level_C1_09 Psycho    won w16/16; built 12, upgrades 17, left 154, earned 3003, repairs 147
+                                    w1 build Cannon@32,6; w1 build Rocket@34,14; w1 build Tesla@31,6; w1 upgrade@31,6; w2 upgrade@31,6; w5 upgrade@34,14; w5 drone HarvestDrone@0,0; w7 upgrade@32,6; w8 build Cannon@32,7; w9 build Rocket@34,17; w9 upgrade@34,17; w9 upgrade@34,14
+  strategy1   Level_C1_10 Psycho    won w20/20; built 15, upgrades 24, left 224, earned 4058, repairs 362
+                                    w1 build Cannon@36,18; w1 build Rocket@38,6; w1 build Tesla@36,19; w1 upgrade@36,19; w1 upgrade@36,19; w1 build Tesla@39,17; w1 build Rocket@39,6; w1 upgrade@39,17; w4 upgrade@38,6; w4 drone HarvestDrone@0,0; w6 upgrade@39,6; w6 upgrade@38,6
+  strategy2   Level_C1_09 Psycho    won w16/16; built 11, upgrades 17, left 175, earned 3003, repairs 251
+                                    w1 build Cannon@32,6; w1 build Rocket@34,14; w1 build Tesla@31,6; w1 upgrade@31,6; w2 upgrade@31,6; w5 upgrade@34,14; w5 drone HarvestDrone@0,0; w7 upgrade@32,6; w8 build Cannon@32,7; w9 build Rocket@34,17; w9 upgrade@34,17; w9 upgrade@34,14
+  strategy2   Level_C1_10 Psycho    won w20/20; built 15, upgrades 26, left 173, earned 4058, repairs 266
+                                    w1 build Cannon@35,19; w1 build Rocket@38,6; w1 upgrade@35,19; w1 build Tesla@36,19; w1 upgrade@36,19; w1 upgrade@36,19; w1 build Tesla@36,18; w2 build Rocket@39,3; w4 upgrade@38,6; w4 drone HarvestDrone@0,0; w5 upgrade@36,18; w6 upgrade@39,3
+  strategy3   Level_C1_09 Psycho    won w16/16; built 13, upgrades 15, left 160, earned 3003, repairs 306
+                                    w1 build Cannon@32,7; w1 build Rocket@34,14; w1 build Tesla@31,6; w1 upgrade@31,6; w2 upgrade@31,6; w5 upgrade@34,14; w5 drone HarvestDrone@0,0; w7 upgrade@32,7; w8 build Cannon@30,7; w9 build Rocket@34,17; w9 upgrade@34,17; w9 upgrade@34,14
+  strategy3   Level_C1_10 Psycho    won w20/20; built 15, upgrades 24, left 74, earned 4058, repairs 422
+                                    w1 build Cannon@36,18; w1 build Rocket@38,6; w1 build Tesla@36,19; w1 build Tesla@39,18; w1 build Rocket@39,6; w1 upgrade@39,18; w1 upgrade@39,18; w1 upgrade@36,19; w4 upgrade@38,6; w4 drone HarvestDrone@0,0; w6 upgrade@39,6; w6 upgrade@38,6
+
+Cost: 24 runs, 19 machine minutes of play (47 s a run), 0 reference runs for the typical scripts; 1 batches, 5 wall-clock minutes in all.
+  batch 1795795583: 24 units on 5 workers, 5.3 min

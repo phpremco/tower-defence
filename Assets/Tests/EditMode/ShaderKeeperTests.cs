@@ -29,6 +29,7 @@ namespace Game.Tests
             Game.UI.PlanetMaterials.AtmosphereShader,
             Game.UI.SpaceBackdrop.SkyShader,
             "Game/ImpactRipple",
+            Game.Core.GlowDecal.AdditiveShaderName,
             "Game/TiltShift",
         };
 

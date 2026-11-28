@@ -1,0 +1,90 @@
+Measured with: bot 4:7cbd87e5; data 61860e78; game code 6705427f
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 2 of 2 cells within the limit  ->  PASS
+  cell                  skilled                   sensible                  
+  Shard Ridge Hard      0.3% (abs 0.005, n=2)     0.0% (abs 0.000, n=2)
+  Shard Ridge Psycho    1.0% (abs 0.017, n=2)     1.1% (abs 0.018, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  skilled                           sensible                          strategy7                         
+  Shard Ridge Hard      1.832 (1.829-1.834) 0/2           1.876 (1.876-1.877) 0/2           1.527 (1.452-1.603) 0/2
+  Shard Ridge Psycho    1.662 (1.653-1.670) 0/2           1.678 (1.669-1.686) 0/2           1.546 (1.523-1.568) 0/2
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  skilled
+    Shard Ridge Hard      x1 1.83 (1.83-1.83) 0/2
+    Shard Ridge Psycho    x1 1.66 (1.65-1.67) 0/2
+  sensible
+    Shard Ridge Hard      x1 1.88 (1.88-1.88) 0/2
+    Shard Ridge Psycho    x1 1.68 (1.67-1.69) 0/2
+  strategy7
+    Shard Ridge Hard      x1 1.53 (1.45-1.60) 0/2
+    Shard Ridge Psycho    x1 1.55 (1.52-1.57) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  skilled     Shard Ridge Hard      A 0.832 (0.829-0.834)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  skilled     Shard Ridge Psycho    A 0.662 (0.653-0.670)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Shard Ridge Hard      A 0.876 (0.876-0.877)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Shard Ridge Psycho    A 0.678 (0.669-0.686)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy7   Shard Ridge Hard      A 0.527 (0.452-0.603)  D 1.00 (1.00-1.00)  leaked 0.008 (0.000-0.016)
+  strategy7   Shard Ridge Psycho    A 0.546 (0.523-0.568)  D 1.00 (1.00-1.00)  leaked 0.005 (0.000-0.010)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  skilled
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1                                spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1                                spread -
+  sensible
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1                                spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy7
+    Shard Ridge Hard      median <1     pooled <1     per seed: <1 <1                                spread -
+    Shard Ridge Psycho    median <1     pooled <1     per seed: <1 <1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  skilled     Shard Ridge Hard       24  57  90  46  14   .   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w4 2/2, w5 2/2
+  skilled     Shard Ridge Psycho     27  49  40  40  91  34  34  59  24   .   .   .   .   .   .   .
+                                    base hit: w4 2/2, w5 1/2, w6 1/2, w7 1/2, w8 1/2, w9 1/2, w10 1/2
+  sensible    Shard Ridge Hard       27  61  88  26   .   .   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w4 2/2
+  sensible    Shard Ridge Psycho     26  54  46  44  91  38  35  72  42  36   .   .   .   .   .   .
+                                    base hit: w4 2/2, w10 2/2
+  strategy7   Shard Ridge Hard       42  36  30  33  34  56  37  47  36  47   .   .   .   .   .   .
+                                    base hit: w9 1/2, w10 1/2, w13 1/2, w15 1/2, w16 1/2
+  strategy7   Shard Ridge Psycho     42  36  37  55  31  80  65  38  49  52  55  62  17   .   .   .
+                                    base hit: w12 1/2, w13 2/2, w14 1/2
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  skilled     Shard Ridge Hard      lost w5/16; built 3, upgrades 3, left 72, earned 466, repairs 0
+                                    w1 build Cannon@28,17; w1 build PulseRifle@29,17; w1 upgrade@29,17; w1 upgrade@28,17; w1 upgrade@29,17; w1 build PulseRifle@34,12
+  skilled     Shard Ridge Psycho    lost w9/16; built 11, upgrades 12, left 74, earned 1376, repairs 0
+                                    w1 build Cannon@33,17; w1 build PulseRifle@28,17; w1 build PulseRifle@29,17; w1 drone HarvestDrone@0,0; w1 build PulseRifle@34,12; w1 gate gates@26,14; w1 upgrade@34,12; w1 upgrade@34,12; w1 upgrade@28,17; w1 upgrade@28,17; w1 upgrade@29,17; w1 upgrade@29,17
+  sensible    Shard Ridge Hard      lost w4/16; built 3, upgrades 1, left 122, earned 439, repairs 0
+                                    w1 build Cannon@32,17; w1 build Laser@31,17; w1 build PulseRifle@33,17; w3 upgrade@33,17
+  sensible    Shard Ridge Psycho    lost w10/16; built 13, upgrades 5, left 31, earned 1512, repairs 0
+                                    w1 build Cannon@32,17; w1 build Laser@31,17; w1 build Laser@34,12; w1 build Laser@31,16; w1 build Laser@29,17; w1 build Laser@32,16; w1 build PulseRifle@33,17; w3 upgrade@33,17; w4 build PulseRifle@28,17; w6 upgrade@31,17; w6 upgrade@28,17; w7 build Cannon@27,17
+  strategy7   Shard Ridge Hard      lost w10/16; built 3, upgrades 5, left 106, earned 718, repairs 120
+                                    w1 build Cannon@17,3; w1 build PulseRifle@11,13; w1 upgrade@11,13; w1 upgrade@11,13; w1 upgrade@17,3; w1 build PulseRifle@18,3; w6 drone HarvestDrone@0,0; w7 upgrade@18,3; w8 upgrade@18,3
+  strategy7   Shard Ridge Psycho    lost w13/16; built 12, upgrades 12, left 8, earned 1539, repairs 137
+                                    w1 build Cannon@17,3; w1 build PulseRifle@11,13; w1 build PulseRifle@18,3; w1 drone HarvestDrone@0,0; w1 build PulseRifle@12,13; w1 gate gates@26,14; w1 gate gates@26,14; w1 upgrade@11,13; w1 upgrade@11,13; w1 upgrade@18,3; w1 upgrade@18,3; w1 upgrade@12,13
+
+Cost: 12 runs, 2 machine minutes of play (12 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795552063: 12 units on 3 workers, 2.1 min

@@ -33,8 +33,9 @@ namespace Game.Editor
                 for (int i = 0; i < continents[c].Length; i++)
                 {
                     CampaignLevelSpec spec = continents[c][i];
+                    bool created = AssetDatabase.LoadAssetAtPath<LevelDefinition>(LevelAssetPath(spec)) == null;
                     LevelDefinition level = BuildCampaignLevel(spec, c, forSale.ToArray(), context);
-                    context.CampaignLevels.Add(new SpecLevel(spec, level, c, i));
+                    context.CampaignLevels.Add(new SpecLevel(spec, level, c, i, created));
 
                     // A gadget is sold from the level after the one that grants it: the script's N-1 rule.
                     foreach (string id in spec.RewardGadgets)
@@ -49,23 +50,45 @@ namespace Game.Editor
             }
         }
 
+        private static string LevelAssetPath(CampaignLevelSpec spec) => $"{DataRoot}/Levels/Level_{spec.Key}.asset";
+
+        /// <summary>
+        /// Round 88h: a level this run created starts on the estimate read from its map and script
+        /// (<see cref="StartMoneyEstimator"/>), after its waves exist (the raid share is read from them). A level that
+        /// was there keeps its sums: they are measured (Tools/PlayTest/start_money.py) or Remco's.
+        /// </summary>
+        private static void EstimateStartMoneyOfNewLevels(GeneratorContext context)
+        {
+            foreach (SpecLevel level in context.CampaignLevels)
+            {
+                if (level.Created)
+                {
+                    Debug.Log($"[Generator] {StartMoneyEstimator.WriteMissing(level.Level, context.Campaign.Difficulties)}");
+                }
+            }
+        }
+
         private static LevelDefinition BuildCampaignLevel(CampaignLevelSpec spec, int continent, PathObjectDefinition[] forSale, GeneratorContext context)
         {
             var theme = LoadOrCreate<VisualTheme>($"{DataRoot}/Levels/Theme_{spec.Key}.asset");
-            ConfigureThemePalette(theme, ContinentPalette(spec.Tint));
+            Palette palette = ContinentPalette(spec.Tint);
+            // S5: a level's own look rides on top of its tint (LookSpec); null wears the tint alone.
+            ApplyLook(ref palette, spec.Look);
+            ConfigureThemePalette(theme, palette);
+            WriteLookExtras(theme, spec.Look);
             EditorUtility.SetDirty(theme);
 
-            var level = LoadOrCreate<LevelDefinition>($"{DataRoot}/Levels/Level_{spec.Key}.asset");
+            var level = LoadOrCreate<LevelDefinition>(LevelAssetPath(spec));
             WriteLevelBasics(level, spec, continent, theme, context);
             ConfigureLevelExtras(level, forSale, new CombineRecipe[0]);
             ConfigureLevelDrones(level, spec.Key, context);
 
-            WriteBestLayout(level, spec, context.Blockade);
+            WriteBestLayout(level, spec, context.Blockade, context.Difficulties);
             return level;
         }
 
         // The first layout attempt that passes the pure checks and the game's validator is written and stays.
-        private static RoadLayout WriteBestLayout(LevelDefinition level, CampaignLevelSpec spec, TowerDefinition blockade)
+        private static RoadLayout WriteBestLayout(LevelDefinition level, CampaignLevelSpec spec, TowerDefinition blockade, DifficultyProfile[] difficulties)
         {
             var failures = new List<string>();
             for (int attempt = 0; attempt < RoadGenerator.Attempts; attempt++)
@@ -74,7 +97,7 @@ namespace Game.Editor
                 List<string> errors = LayoutChecks.Check(layout, spec.Layout, BalanceSheet.Rules);
                 if (errors.Count == 0)
                 {
-                    WriteLayout(level, spec, layout, blockade);
+                    WriteLayout(level, spec, layout, blockade, difficulties);
                     errors = ValidateLayoutCopy(level);
                     if (errors.Count == 0)
                     {
@@ -87,6 +110,99 @@ namespace Game.Editor
             }
 
             throw new InvalidOperationException($"Level {spec.Key}: none of {RoadGenerator.Attempts} layout attempts passed.\n{string.Join("\n", failures)}");
+        }
+
+        /// <summary>
+        /// Round 88n without a relayout: the flight routes of every level whose spec writes them
+        /// (<see cref="ForwardDefenceSpec.AuthorsAirRoutes"/>), from the same layout attempt the level was written from.
+        /// Only the flying paths of the level asset change; a level whose ground no longer matches its spec is refused,
+        /// because then the whole map has to be laid out again. Safe to run again.
+        /// </summary>
+        public static string ApplyFlightRoutes()
+        {
+            var report = new System.Text.StringBuilder();
+            foreach (CampaignLevelSpec spec in LevelSpecs.All)
+            {
+                if (spec.Layout.Forward == null || !spec.Layout.Forward.AuthorsAirRoutes)
+                {
+                    continue;
+                }
+
+                var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>($"{DataRoot}/Levels/Level_{spec.Key}.asset");
+                report.Append(spec.Key).Append(": ").Append(level == null ? "no level asset" : WriteFlightRoutes(level, spec)).Append('\n');
+            }
+
+            AssetDatabase.SaveAssets();
+            return report.ToString();
+        }
+
+        private static string WriteFlightRoutes(LevelDefinition level, CampaignLevelSpec spec)
+        {
+            var failures = new List<string>();
+            for (int attempt = 0; attempt < RoadGenerator.Attempts; attempt++)
+            {
+                RoadLayout layout = RoadGenerator.Build(spec.Layout, attempt);
+                List<string> errors = LayoutChecks.Check(layout, spec.Layout, BalanceSheet.Rules);
+                if (errors.Count > 0)
+                {
+                    failures.Add($"attempt {attempt}: {string.Join("; ", errors)}");
+                    continue;
+                }
+
+                if (!SameGround(level, layout))
+                {
+                    return $"attempt {attempt} passes but its roads or gates are not the level's: lay the level out again";
+                }
+
+                var so = new SerializedObject(level);
+                SerializedProperty paths = so.FindProperty("_paths");
+                WriteCells(paths.GetArrayElementAtIndex(WaveComposer.NorthAirRoute).FindPropertyRelative("Waypoints"), Vectors(layout.NorthAir));
+                WriteCells(paths.GetArrayElementAtIndex(WaveComposer.SouthAirRoute).FindPropertyRelative("Waypoints"), Vectors(layout.SouthAir));
+                so.ApplyModifiedPropertiesWithoutUndo();
+                List<string> invalid = ValidateLayoutCopy(level);
+                EditorUtility.SetDirty(level);
+                return $"attempt {attempt}, north {string.Join(" ", layout.NorthAir)}, south {string.Join(" ", layout.SouthAir)}, validator errors {invalid.Count}{(invalid.Count > 0 ? ": " + string.Join("; ", invalid) : string.Empty)}";
+            }
+
+            return "no attempt passes the layout checks\n" + string.Join("\n", failures);
+        }
+
+        // The roads and the gates of a level against a layout: what a flight route may not move.
+        private static bool SameGround(LevelDefinition level, RoadLayout layout)
+        {
+            Vector2Int[] main = Vectors(layout.Road);
+            if (!level.Paths[WaveComposer.Road].Waypoints.SequenceEqual(main) || level.Blockades.Length != layout.Gates.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < layout.Gates.Count; i++)
+            {
+                if (level.Blockades[i].Cell != Vector(layout.Gates[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Round 88k: one level's terrain pictures again from its map and theme, nothing else (no layout, no waves): for a
+        /// change to how the ground is painted or to a theme's ground values. Tools/PlayTest/Scripts/RebakeTerrain.cs.
+        /// </summary>
+        internal static string RebakeLevelTerrain(string key)
+        {
+            var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>($"{DataRoot}/Levels/Level_{key}.asset");
+            if (level == null)
+            {
+                return $"Level_{key} is missing";
+            }
+
+            BakeTerrain(level);
+            RememberBake(level);
+            AssetDatabase.SaveAssets();
+            return $"Level_{key}: terrain baked again ({level.ClearedCells.Length} cleared cells)";
         }
 
         /// <summary>
@@ -117,7 +233,7 @@ namespace Game.Editor
                 return $"Level_{key} or the Blockade tower is missing: run the full generator first";
             }
 
-            RoadLayout layout = WriteBestLayout(level, spec, blockade);
+            RoadLayout layout = WriteBestLayout(level, spec, blockade, DifficultyAssets());
             BakeTerrain(level);
             RememberBake(level);
             int arenas = RebuildArenaCopiesOf(level.name);
@@ -126,8 +242,23 @@ namespace Game.Editor
             var gates = new List<string>();
             foreach (Cell gate in layout.Gates)
             {
+                // Round 88i: a forward-defence map has gates on the second road too; those read against its own walk.
                 int index = LayoutGeometry.IndexOf(walk, gate);
-                gates.Add($"{index} ({(float)index / Math.Max(1, walk.Count - 1):P0})");
+                List<Cell> own = walk;
+                string of = string.Empty;
+                if (index < 0 && layout.SecondRoad != null && LayoutGeometry.IndexOf(LayoutGeometry.Walk(layout.SecondRoadToBase), gate) >= 0)
+                {
+                    own = LayoutGeometry.Walk(layout.SecondRoadToBase);
+                    of = " of the second road";
+                }
+                else if (index < 0 && layout.ThirdRoad != null)
+                {
+                    own = LayoutGeometry.Walk(layout.ThirdRoadToBase);
+                    of = " of the third road";
+                }
+
+                index = index >= 0 ? index : LayoutGeometry.IndexOf(own, gate);
+                gates.Add($"{index} ({(float)index / Math.Max(1, own.Count - 1):P0}{of})");
             }
 
             return $"{key}: attempt {layout.Attempt}, road {walk.Count} cells, gates at {string.Join(", ", gates)}, first gate share {spec.Layout.FirstGateShare:0.00}, {arenas} arena copies rebuilt";
@@ -164,9 +295,10 @@ namespace Game.Editor
             camera.FindPropertyRelative("YawDegrees").floatValue = CameraYawDegrees;
             camera.FindPropertyRelative("FitMargin").floatValue = 0.04f;
             so.FindProperty("_startingMoney").intValue = spec.Money;
+            WriteStartEnergy(so.FindProperty("_startEnergy"), spec.StartEnergy, context.Difficulties);
+            WriteRoutes(so.FindProperty("_routes"), spec.Routes, context.Difficulties);
             so.FindProperty("_enemyHealthMultiplier").floatValue = 1f;
             so.FindProperty("_baseHealth").intValue = spec.BaseHealth;
-            so.FindProperty("_mineStock").intValue = MineStock;
             so.FindProperty("_hero").objectReferenceValue = context.Hero;
             so.FindProperty("_baseTurret").objectReferenceValue = context.BaseTurret;
             SerializedProperty stars = so.FindProperty("_starBaseHealthFractions");
@@ -183,18 +315,141 @@ namespace Game.Editor
             reward.FindPropertyRelative("HeroPerk").objectReferenceValue = string.IsNullOrEmpty(spec.RewardHeroPerk) ? null : context.HeroPerks[spec.RewardHeroPerk];
 
             // The bar shows only what is unlocked, so every level sells its continent's whole roster.
-            string[] roster = LevelSpecs.Rosters[continent];
+            // S5 M5: and a gun an earlier level of the continent rewards that is not in the roster (the Acid Sprayer),
+            // from the level that rewards it on (a level sells what it grants: WorldContentTests).
+            var roster = new List<string>(LevelSpecs.Rosters[continent]);
+            foreach (CampaignLevelSpec earlier in LevelSpecs.Continents[continent])
+            {
+                if (!string.IsNullOrEmpty(earlier.RewardTower) && !roster.Contains(earlier.RewardTower))
+                {
+                    roster.Add(earlier.RewardTower);
+                }
+
+                if (earlier.Key == spec.Key)
+                {
+                    break;
+                }
+            }
+
             SetReferences(so.FindProperty("_availableTowers"), roster.Select(id => (Object)TowerById(context, id)).ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void WriteLayout(LevelDefinition level, CampaignLevelSpec spec, RoadLayout layout, TowerDefinition blockade)
+        // S5 round A: the drone energy a level starts with per difficulty, where its spec writes it. A spec without it
+        // leaves the level's list alone (levels 1 to 6 have none; a list set by hand stays).
+        private static void WriteStartEnergy(SerializedProperty list, int[] energy, DifficultyProfile[] difficulties)
+        {
+            if (energy.Length == 0)
+            {
+                return;
+            }
+
+            list.arraySize = Mathf.Min(energy.Length, difficulties.Length);
+            for (int d = 0; d < list.arraySize; d++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(d);
+                entry.FindPropertyRelative("Difficulty").objectReferenceValue = difficulties[d];
+                entry.FindPropertyRelative("Energy").intValue = energy[d];
+            }
+        }
+
+        // S5: the roads that open or close during the level, where its spec writes any (RouteWindow). The road's own
+        // waves are the first difficulty's; every difficulty that differs from them gets an entry of its own. A spec
+        // without any leaves the level's list empty.
+        private static void WriteRoutes(SerializedProperty list, RouteScheduleSpec[] routes, DifficultyProfile[] difficulties)
+        {
+            list.arraySize = routes.Length;
+            for (int i = 0; i < routes.Length; i++)
+            {
+                RouteScheduleSpec route = routes[i];
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("_pathIndex").intValue = RouteScheduleSpec.PathOf(route.Road);
+                entry.FindPropertyRelative("_opensAtWave").intValue = route.OpensFor(0);
+                entry.FindPropertyRelative("_closesAtWave").intValue = route.ClosesFor(0);
+                entry.FindPropertyRelative("_warnWaves").intValue = route.WarnWaves;
+                entry.FindPropertyRelative("_countdownWaves").intValue = route.CountdownWaves;
+                entry.FindPropertyRelative("_color").colorValue = ColourOr(route.Colour, RouteWindow.DefaultColor);
+                entry.FindPropertyRelative("_sealedPiece").stringValue = route.SealedPiece;
+                entry.FindPropertyRelative("_openedPiece").stringValue = route.OpenedPiece;
+
+                var own = new List<int>();
+                for (int d = 1; d < difficulties.Length; d++)
+                {
+                    if (route.OpensFor(d) != route.OpensFor(0) || route.ClosesFor(d) != route.ClosesFor(0))
+                    {
+                        own.Add(d);
+                    }
+                }
+
+                SerializedProperty timings = entry.FindPropertyRelative("_perDifficulty");
+                timings.arraySize = own.Count;
+                for (int t = 0; t < own.Count; t++)
+                {
+                    SerializedProperty timing = timings.GetArrayElementAtIndex(t);
+                    timing.FindPropertyRelative("Difficulty").objectReferenceValue = difficulties[own[t]];
+                    timing.FindPropertyRelative("OpensAtWave").intValue = route.OpensFor(own[t]);
+                    timing.FindPropertyRelative("ClosesAtWave").intValue = route.ClosesFor(own[t]);
+                }
+            }
+        }
+
+        // S5 round B: the level's own events, where its spec writes any. A lightning cell is written as the map is and
+        // mirrored with a flipped map, as every cell of a spec is.
+        private static void WriteEvents(SerializedProperty list, LevelEvent[] events, RoadLayout layout, DifficultyProfile[] difficulties)
+        {
+            if (events.Length == 0)
+            {
+                return;
+            }
+
+            list.arraySize = events.Length;
+            for (int i = 0; i < events.Length; i++)
+            {
+                LevelEvent e = events[i];
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("_kind").enumValueIndex = (int)e.Kind;
+                entry.FindPropertyRelative("_fromWave").intValue = e.FromWave;
+                entry.FindPropertyRelative("_toWave").intValue = e.ToWave;
+                SerializedProperty cells = entry.FindPropertyRelative("_cells");
+                cells.arraySize = e.Cells.Length;
+                for (int c = 0; c < e.Cells.Length; c++)
+                {
+                    var cell = new Cell(e.Cells[c].x, e.Cells[c].y);
+                    cell = layout.BaseEdge == BaseEdge.West ? LayoutFlip.Across(layout, cell) : cell;
+                    cells.GetArrayElementAtIndex(c).vector2IntValue = new Vector2Int(cell.X, cell.Y);
+                }
+
+                entry.FindPropertyRelative("_delay").floatValue = e.Delay;
+                entry.FindPropertyRelative("_seconds").floatValue = e.Seconds;
+                entry.FindPropertyRelative("_radius").floatValue = e.Radius;
+                entry.FindPropertyRelative("_amount").floatValue = e.Amount;
+                entry.FindPropertyRelative("_energy").intValue = e.Energy;
+
+                // Specs v2: a pod's coins per difficulty, where the spec writes them (level 15).
+                SerializedProperty coins = entry.FindPropertyRelative("_coinsPerDifficulty");
+                coins.arraySize = Mathf.Min(e.CoinsPerDifficulty.Length, difficulties.Length);
+                for (int d = 0; d < coins.arraySize; d++)
+                {
+                    SerializedProperty own = coins.GetArrayElementAtIndex(d);
+                    own.FindPropertyRelative("Difficulty").objectReferenceValue = difficulties[d];
+                    own.FindPropertyRelative("Coins").intValue = e.CoinsPerDifficulty[d];
+                }
+                entry.FindPropertyRelative("_feeds").enumValueIndex = (int)e.Feeds;
+                entry.FindPropertyRelative("_feedSeconds").floatValue = e.FeedSeconds;
+                entry.FindPropertyRelative("_feedRate").floatValue = e.FeedRate;
+                entry.FindPropertyRelative("_color").colorValue = e.Color;
+            }
+        }
+
+        private static void WriteLayout(LevelDefinition level, CampaignLevelSpec spec, RoadLayout layout, TowerDefinition blockade, DifficultyProfile[] difficulties)
         {
             var so = new SerializedObject(level);
             var size = new Vector2Int(layout.Width, layout.Height);
             so.FindProperty("_gridSize").vector2IntValue = size;
+            WriteEvents(so.FindProperty("_events"), spec.Events, layout, difficulties);
 
-            // Road 0, flying routes 1 and 2, and an optional second road as path 3, which the waves use by index.
+            // Road 0, flying routes 1 and 2, an optional second road as path 3 and a third as path 4 (S5: a map of
+            // three fronts), which the waves use by index (LayoutChecks.SecondRoadPath, ThirdRoadPath).
             Vector2Int[] main = Vectors(layout.Road);
             var paths = new List<(string Name, bool Flying, Vector2Int[] Waypoints)>
             {
@@ -205,6 +460,16 @@ namespace Game.Editor
             if (layout.SecondRoad != null)
             {
                 paths.Add(("Second road", false, MergeIntoMain(Vectors(layout.SecondRoad), main)));
+            }
+
+            if (layout.ThirdRoad != null && layout.ThirdRoad.Length > 0)
+            {
+                if (paths.Count != LayoutChecks.ThirdRoadPath)
+                {
+                    throw new InvalidOperationException($"Level {spec.Key}: a third road needs a second road before it (it is path {LayoutChecks.ThirdRoadPath}).");
+                }
+
+                paths.Add(("Third road", false, MergeIntoMain(Vectors(layout.ThirdRoad), main)));
             }
 
             WritePaths(so.FindProperty("_paths"), paths.ToArray());
@@ -218,12 +483,35 @@ namespace Game.Editor
             Vector2Int[] gates = Vectors(layout.Gates);
 
             // Gates and nests reserve their cells, so no rock or mining node lands on one.
-            Vector2Int[] reserved = gates.Concat(NestCells(nests)).ToArray();
+            // Round 88j: so do the second line's build cells; a rock there would take a spot out of a small pocket.
+            // S5 round A: and the build ground of an island map, which is all the ground such a map has.
+            Vector2Int[] reserved = gates.Concat(NestCells(nests)).Concat(Vectors(layout.SecondLine)).Concat(Vectors(layout.EmergencySpots)).Concat(Vectors(layout.Islands)).ToArray();
+            // S5 M4: the level's landmark keeps its ground: no rock, no ore and no tower on it.
+            LandmarkSpec landmark = spec.Look?.Landmark;
+            Vector2Int[] landmarkGround = LandmarkGround(landmark, layout, size, road, reserved);
+            reserved = reserved.Concat(landmarkGround).ToArray();
+            WriteLandmark(so.FindProperty("_landmarks"), landmark, layout);
             int seed = spec.Layout.Seed * ScatterSeedFactor + layout.Attempt;
+            // S5 round C: a terrace is written whole (the erosion that roughens a drawn patch leaves it alone); so are
+            // the level's own raised blocks and its own liquid (ForwardDefenceSpec.Plateaus, Liquids): a mesa's edge,
+            // a lava channel's bank and a ravine's lip are where the author drew them.
+            Vector2Int[] authored = Vectors(layout.Terraces).Concat(Vectors(layout.Plateaus)).Concat(Vectors(layout.Liquids)).ToArray();
+            TerrainPatch[] kept = WriteTerrain(so.FindProperty("_terrain"), terrain, road, gates, authored);
             Vector2Int[] blocked = ScatterBlocked(size, road, terrain, reserved, seed, BlockedFraction);
+            Vector2Int[] cleared = ClearedCells(blocked, layout, kept).Concat(Shores(size, road, layout, kept, blocked))
+                .Concat(landmarkGround.Where(cell => !kept.Any(p => p.Cell == cell && TerrainMap.IsLiquid(p.Kind)))).Distinct().ToArray();
+
+            // Round 88i: a closed approach is where the ore lies (no gun stands there anyway, and the harvester's flight
+            // from the base stays short): its nodes take cleared cells of the approach.
+            Vector2Int[] mines = cleared.Length == 0
+                ? PickMineCells(size, road, terrain, blocked, reserved, seed + MineSeedOffset)
+                // Specs v2: not on a level's own bare ground (RoadLayout.Bare): that is closed ground too, but it lies
+                // along a lead-in or between two kill zones, far from the base the harvester flies from.
+                : PickMineCells(size, road, kept, blocked, reserved, seed + MineSeedOffset, cleared.Except(Vectors(layout.Bare)).Except(landmarkGround).ToArray());
             WriteCells(so.FindProperty("_blockedCells"), blocked);
-            WriteCells(so.FindProperty("_mineCells"), PickMineCells(size, road, terrain, blocked, reserved, seed + MineSeedOffset));
-            TerrainPatch[] kept = WriteTerrain(so.FindProperty("_terrain"), terrain, road, gates);
+            WriteCells(so.FindProperty("_clearedCells"), cleared.Except(mines).ToArray());
+            WriteCells(so.FindProperty("_secondLineCells"), Vectors(layout.SecondLine).Concat(Vectors(layout.EmergencySpots)).ToArray());
+            WriteCells(so.FindProperty("_mineCells"), mines);
             WriteNests(so.FindProperty("_nests"), nests, kept);
 
             // The first continent's bosses come through the main gate (Docs/LEVEL_GUIDE.md).
@@ -246,13 +534,106 @@ namespace Game.Editor
             ApplyPlateauSkirt(level);
         }
 
+        // A landmark is written unmirrored, as the map is: a flipped map stands it on the mirrored cell.
+        private static Vector2Int LandmarkCell(LandmarkSpec landmark, RoadLayout layout)
+        {
+            bool flipped = layout.BaseEdge != BaseEdge.East;
+            return new Vector2Int(flipped ? layout.Width - 1 - landmark.Cell.X : landmark.Cell.X, landmark.Cell.Y);
+        }
+
+        // The cells of the field round a landmark's pivot, less the road and what the level reserved before it.
+        private static Vector2Int[] LandmarkGround(LandmarkSpec landmark, RoadLayout layout, Vector2Int size, HashSet<Vector2Int> road, Vector2Int[] reserved)
+        {
+            var ground = new List<Vector2Int>();
+            if (landmark == null)
+            {
+                return ground.ToArray();
+            }
+
+            Vector2Int centre = LandmarkCell(landmark, layout);
+            int reach = Mathf.CeilToInt(landmark.ClearCells);
+            for (int x = Mathf.Max(0, centre.x - reach); x <= Mathf.Min(size.x - 1, centre.x + reach); x++)
+            {
+                for (int y = Mathf.Max(0, centre.y - reach); y <= Mathf.Min(size.y - 1, centre.y + reach); y++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if ((cell - centre).magnitude <= landmark.ClearCells && !road.Contains(cell) && !reserved.Contains(cell))
+                    {
+                        ground.Add(cell);
+                    }
+                }
+            }
+
+            return ground.ToArray();
+        }
+
+        private static void WriteLandmark(SerializedProperty list, LandmarkSpec landmark, RoadLayout layout)
+        {
+            list.arraySize = landmark != null ? 1 : 0;
+            if (landmark == null)
+            {
+                return;
+            }
+
+            SerializedProperty element = list.GetArrayElementAtIndex(0);
+            element.FindPropertyRelative("Mesh").stringValue = landmark.Mesh;
+            element.FindPropertyRelative("Cell").vector2IntValue = LandmarkCell(landmark, layout);
+            element.FindPropertyRelative("Scale").floatValue = landmark.Scale;
+            element.FindPropertyRelative("Yaw").floatValue = landmark.Yaw;
+            element.FindPropertyRelative("ClearCells").floatValue = landmark.ClearCells;
+            element.FindPropertyRelative("Glow").colorValue = ColourOr(landmark.Glow, Color.white);
+            element.FindPropertyRelative("GlowStrength").floatValue = landmark.GlowStrength;
+            element.FindPropertyRelative("GlowRadius").floatValue = landmark.GlowRadius;
+            element.FindPropertyRelative("GlowRing").floatValue = landmark.GlowRing;
+            element.FindPropertyRelative("EmissionGain").floatValue = landmark.EmissionGain;
+        }
+
+        // Round 88i: a closed approach holds no tower. Its cells that the terrain left as ground (the sand flats cover the
+        // rest) and that carry no scattered rock are the level's cleared cells.
+        private static Vector2Int[] ClearedCells(Vector2Int[] scattered, RoadLayout layout, TerrainPatch[] terrain)
+        {
+            var taken = new HashSet<Vector2Int>(terrain.Where(p => TerrainMap.IsLiquid(p.Kind)).Select(p => p.Cell));
+            taken.UnionWith(scattered);
+            return Vectors(layout.Sealed).Where(cell => !taken.Contains(cell)).ToArray();
+        }
+
+        // S5 round A, an island map: the lake's thin ends are eroded away before the terrain is written, and what is
+        // left there is shore, not build ground. Every cell off the road that is no island, no second line, no liquid
+        // and no rock is cleared ground, so towers stand on the islands only.
+        private static IEnumerable<Vector2Int> Shores(Vector2Int size, HashSet<Vector2Int> road, RoadLayout layout, TerrainPatch[] terrain, Vector2Int[] scattered)
+        {
+            if (layout.Islands.Count == 0)
+            {
+                yield break;
+            }
+
+            var taken = new HashSet<Vector2Int>(terrain.Where(p => TerrainMap.IsLiquid(p.Kind)).Select(p => p.Cell));
+            taken.UnionWith(scattered);
+            taken.UnionWith(road);
+            taken.UnionWith(Vectors(layout.Islands));
+            taken.UnionWith(Vectors(layout.SecondLine));
+            taken.UnionWith(Vectors(layout.EmergencySpots));
+            taken.UnionWith(Vectors(layout.Sealed));
+            for (int x = 0; x < size.x; x++)
+            {
+                for (int y = 0; y < size.y; y++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (!taken.Contains(cell))
+                    {
+                        yield return cell;
+                    }
+                }
+            }
+        }
+
         private static Vector2Int Vector(Cell cell) => new Vector2Int(cell.X, cell.Y);
 
         private static Vector2Int[] Vectors(IEnumerable<Cell> cells) => cells.Select(Vector).ToArray();
 
         private static TowerDefinition TowerById(GeneratorContext context, string id)
         {
-            TowerDefinition tower = context.Roster.Standard.Concat(context.Roster.Hybrids).FirstOrDefault(t => t.Id == id);
+            TowerDefinition tower = context.Roster.Standard.Concat(context.Roster.Hybrids).Append(context.Roster.AcidSprayer).FirstOrDefault(t => t != null && t.Id == id);
             return tower != null ? tower : throw new InvalidOperationException($"No tower with id '{id}'.");
         }
 
@@ -292,59 +673,9 @@ namespace Game.Editor
                 Plant = new Color(0.32f, 0.42f, 0.56f),
             };
 
-            switch (tint)
+            if (ContinentTints.TryGetValue(tint, out Tint apply))
             {
-                case "Wood":
-                    palette.Ground = new Color(0.12f, 0.17f, 0.18f);
-                    palette.Accent = new Color(0.4f, 0.95f, 0.85f);
-                    palette.Plant = new Color(0.2f, 0.5f, 0.44f);
-                    palette.Props = new[] { PropKind.Frond, PropKind.GlowTree, PropKind.Crystal, PropKind.Frond, PropKind.Rock, PropKind.Mushroom };
-                    palette.Ambience = AmbienceKind.Forest;
-                    palette.AmbientRate = 18f;
-                    break;
-                case "Sand":
-                    palette.Ground = new Color(0.2f, 0.18f, 0.2f);
-                    palette.Sand = new Color(0.62f, 0.55f, 0.44f);
-                    palette.Accent = new Color(0.9f, 0.78f, 1f);
-                    palette.Rock = new Color(0.44f, 0.4f, 0.42f);
-                    palette.Props = new[] { PropKind.Rock, PropKind.Boulder, PropKind.Crystal, PropKind.Spire, PropKind.Rock, PropKind.Boulder };
-                    break;
-                case "Water":
-                    palette.Ground = new Color(0.13f, 0.16f, 0.23f);
-                    palette.Water = new Color(0.06f, 0.42f, 0.66f);
-                    palette.Accent = new Color(0.4f, 0.8f, 1f);
-                    palette.Plant = new Color(0.24f, 0.44f, 0.5f);
-                    palette.Props = new[] { PropKind.Frond, PropKind.Rock, PropKind.Crystal, PropKind.Reed, PropKind.Boulder, PropKind.Frond };
-                    break;
-                case "Stone":
-                    // Grey-ochre basalt cut by amber rifts: the warmest of the plains without turning into lava.
-                    palette.Ground = new Color(0.17f, 0.16f, 0.17f);
-                    palette.Rock = new Color(0.42f, 0.38f, 0.36f);
-                    palette.Accent = new Color(1f, 0.7f, 0.45f);
-                    palette.Rift = new Color(1f, 0.6f, 0.28f);
-                    palette.Vein = 0.65f;
-                    palette.Props = new[] { PropKind.Boulder, PropKind.Rock, PropKind.Scree, PropKind.Crystal, PropKind.Boulder, PropKind.Spire };
-                    break;
-                case "Vein":
-                    // The Crysium vein: bright crystal light running through the ground, more bloom, cyan and violet.
-                    palette.Ground = new Color(0.12f, 0.12f, 0.2f);
-                    palette.Accent = new Color(0.55f, 0.9f, 1f);
-                    palette.Vein = 0.7f;
-                    palette.Bloom = 1.6f;
-                    palette.Props = new[] { PropKind.Crystal, PropKind.Spire, PropKind.Crystal, PropKind.Rock, PropKind.Crystal, PropKind.Boulder };
-                    palette.AmbientRate = 16f;
-                    break;
-                case "Fire":
-                    palette.Ground = new Color(0.17f, 0.13f, 0.16f);
-                    palette.Accent = new Color(1f, 0.6f, 0.4f);
-                    palette.Rock = new Color(0.36f, 0.3f, 0.34f);
-                    palette.Bloom = 1.6f;
-                    palette.Vein = 0.75f;
-                    palette.Props = new[] { PropKind.Crystal, PropKind.Spike, PropKind.Rock, PropKind.Crystal, PropKind.Boulder, PropKind.Spire };
-                    palette.Ambience = AmbienceKind.Lava;
-                    palette.AmbientRate = 20f;
-                    palette.AmbientRise = 0.4f;
-                    break;
+                apply(ref palette);
             }
 
             return palette;

@@ -3,19 +3,19 @@ Window per difficulty (may hold / must have lost within, in waves): Easy 2 / 4, 
 
 | Cell | Trait | First wave | Row without the counter | Wins | Fell at | Held | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| C1_01 Easy | Armoured | w7 of 12 | Gun Turret | 0/3 | w12 | 5 | in time |
+| C1_01 Easy | Armoured | w7 of 12 | Gun Turret | 3/3 | - | all | LATE: the counter was not needed |
 | C1_01 Medium | Armoured | w7 of 12 | Gun Turret | 0/3 | w12 | 5 | LATE: the counter was not needed |
-| C1_01 Hard | Armoured | w7 of 12 | Gun Turret | 0/3 | w11 | 4 | LATE: the counter was not needed |
-| C1_01 Hard | Armoured | w7 of 12 | Laser Turret | 0/3 | w11 | 4 | LATE: the counter was not needed |
+| C1_01 Hard | Armoured | w7 of 12 | Gun Turret | 0/3 | w12 | 5 | LATE: the counter was not needed |
+| C1_01 Hard | Armoured | w7 of 12 | Laser Turret | 0/3 | w12 | 5 | LATE: the counter was not needed |
 | C1_01 Psycho | Armoured | w7 of 12 | Gun Turret | 0/3 | w11 | 4 | LATE: the counter was not needed |
 | C1_01 Psycho | Armoured | w7 of 12 | Laser Turret | 0/3 | w11 | 4 | LATE: the counter was not needed |
 | C1_02 Easy | Armoured | w6 of 12 | Gun Turret | 0/3 | w12 | 6 | LATE: the counter was not needed |
 | C1_02 Easy | Armoured | w6 of 12 | Laser Turret | 0/3 | w12 | 6 | LATE: the counter was not needed |
-| C1_02 Medium | Armoured | w6 of 12 | Gun Turret | 0/3 | w12 | 6 | LATE: the counter was not needed |
+| C1_02 Medium | Armoured | w6 of 12 | Gun Turret | 0/3 | w11 | 5 | LATE: the counter was not needed |
 | C1_02 Medium | Armoured | w6 of 12 | Laser Turret | 0/3 | w10 | 4 | in time |
 | C1_02 Hard | Armoured | w6 of 12 | Gun Turret | 0/3 | w10 | 4 | LATE: the counter was not needed |
 | C1_02 Hard | Armoured | w6 of 12 | Laser Turret | 0/3 | w9 | 3 | in time |
-| C1_02 Psycho | Armoured | w6 of 12 | Gun Turret | 0/3 | w10 | 4 | LATE: the counter was not needed |
+| C1_02 Psycho | Armoured | w6 of 12 | Gun Turret | 0/3 | w9 | 3 | LATE: the counter was not needed |
 | C1_02 Psycho | Armoured | w6 of 12 | Laser Turret | 0/3 | w9 | 3 | LATE: the counter was not needed |
 | C1_03 Easy | Armoured | w8 of 16 | Gun Turret | 0/3 | w14 | 6 | LATE: the counter was not needed |
 | C1_03 Easy | Armoured | w8 of 16 | Laser Turret | 0/3 | w14 | 6 | LATE: the counter was not needed |
@@ -23,20 +23,20 @@ Window per difficulty (may hold / must have lost within, in waves): Easy 2 / 4, 
 | C1_03 Easy | Airborne | w12 of 16 | Cannon | 0/3 | w14 | 2 | in time |
 | C1_03 Easy | Airborne | w12 of 16 | Laser Turret | 0/3 | w14 | 2 | in time |
 | C1_03 Medium | Armoured | w8 of 16 | Gun Turret | 0/3 | w13 | 5 | LATE: the counter was not needed |
-| C1_03 Medium | Armoured | w8 of 16 | Laser Turret | 0/3 | w11 | 3 | in time |
+| C1_03 Medium | Armoured | w8 of 16 | Laser Turret | 0/3 | w12 | 4 | in time |
 | C1_03 Medium | Airborne | w11 of 16 | Gun Turret | 0/3 | w13 | 2 | in time |
 | C1_03 Medium | Airborne | w11 of 16 | Cannon | 0/3 | w13 | 2 | in time |
-| C1_03 Medium | Airborne | w11 of 16 | Laser Turret | 0/3 | w11 | 0 | early (inside the grace window) |
+| C1_03 Medium | Airborne | w11 of 16 | Laser Turret | 0/3 | w12 | 1 | in time |
 | C1_03 Hard | Armoured | w4 of 16 | Gun Turret | 0/3 | w13 | 9 | LATE: the counter was not needed |
-| C1_03 Hard | Armoured | w4 of 16 | Laser Turret | 0/3 | w11 | 7 | LATE: the counter was not needed |
+| C1_03 Hard | Armoured | w4 of 16 | Laser Turret | 0/3 | w13 | 9 | LATE: the counter was not needed |
 | C1_03 Hard | Airborne | w11 of 16 | Gun Turret | 0/3 | w13 | 2 | in time |
 | C1_03 Hard | Airborne | w11 of 16 | Cannon | 0/3 | w13 | 2 | in time |
-| C1_03 Hard | Airborne | w11 of 16 | Laser Turret | 0/3 | w11 | 0 | early (inside the grace window) |
-| C1_03 Psycho | Armoured | w4 of 16 | Gun Turret | 0/3 | w12 | 8 | LATE: the counter was not needed |
-| C1_03 Psycho | Armoured | w4 of 16 | Laser Turret | 0/3 | w11 | 7 | LATE: the counter was not needed |
-| C1_03 Psycho | Airborne | w11 of 16 | Gun Turret | 0/3 | w12 | 1 | in time |
+| C1_03 Hard | Airborne | w11 of 16 | Laser Turret | 0/3 | w13 | 2 | in time |
+| C1_03 Psycho | Armoured | w4 of 16 | Gun Turret | 0/3 | w13 | 9 | LATE: the counter was not needed |
+| C1_03 Psycho | Armoured | w4 of 16 | Laser Turret | 0/3 | w13 | 9 | LATE: the counter was not needed |
+| C1_03 Psycho | Airborne | w11 of 16 | Gun Turret | 0/3 | w13 | 2 | in time |
 | C1_03 Psycho | Airborne | w11 of 16 | Cannon | 0/3 | w13 | 2 | in time |
-| C1_03 Psycho | Airborne | w11 of 16 | Laser Turret | 0/3 | w11 | 0 | in time |
+| C1_03 Psycho | Airborne | w11 of 16 | Laser Turret | 0/3 | w13 | 2 | in time |
 | C1_04 Easy | Armoured | w7 of 16 | Gun Turret | 0/3 | w14 | 7 | LATE: the counter was not needed |
 | C1_04 Easy | Armoured | w7 of 16 | Laser Turret | 0/3 | w13 | 6 | LATE: the counter was not needed |
 | C1_04 Easy | Airborne | w10 of 16 | Gun Turret | 0/3 | w14 | 4 | in time |
@@ -57,13 +57,13 @@ Window per difficulty (may hold / must have lost within, in waves): Easy 2 / 4, 
 | C1_04 Psycho | Airborne | w3 of 16 | Gun Turret | 0/3 | w5 | 2 | in time |
 | C1_04 Psycho | Airborne | w3 of 16 | Cannon | 0/3 | w5 | 2 | in time |
 | C1_04 Psycho | Airborne | w3 of 16 | Laser Turret | 0/3 | w5 | 2 | in time |
-| C1_05 Easy | Armoured | w4 of 17 | Gun Turret | 0/3 | w11 | 7 | LATE: the counter was not needed |
-| C1_05 Easy | Armoured | w4 of 17 | Laser Turret | 0/3 | w11 | 7 | LATE: the counter was not needed |
-| C1_05 Easy | Airborne | w9 of 17 | Gun Turret | 0/3 | w11 | 2 | in time |
-| C1_05 Easy | Airborne | w9 of 17 | Cannon | 0/3 | w11 | 2 | in time |
-| C1_05 Easy | Airborne | w9 of 17 | Laser Turret | 0/3 | w11 | 2 | in time |
-| C1_05 Medium | Armoured | w4 of 17 | Gun Turret | 0/3 | w11 | 7 | LATE: the counter was not needed |
-| C1_05 Medium | Armoured | w4 of 17 | Laser Turret | 0/3 | w11 | 7 | LATE: the counter was not needed |
+| C1_05 Easy | Armoured | w5 of 17 | Gun Turret | 0/3 | w11 | 6 | LATE: the counter was not needed |
+| C1_05 Easy | Armoured | w5 of 17 | Laser Turret | 0/3 | w11 | 6 | LATE: the counter was not needed |
+| C1_05 Easy | Airborne | w10 of 17 | Gun Turret | 0/3 | w11 | 1 | early (inside the grace window) |
+| C1_05 Easy | Airborne | w10 of 17 | Cannon | 0/3 | w11 | 1 | early (inside the grace window) |
+| C1_05 Easy | Airborne | w10 of 17 | Laser Turret | 0/3 | w11 | 1 | early (inside the grace window) |
+| C1_05 Medium | Armoured | w5 of 17 | Gun Turret | 0/3 | w11 | 6 | LATE: the counter was not needed |
+| C1_05 Medium | Armoured | w5 of 17 | Laser Turret | 0/3 | w11 | 6 | LATE: the counter was not needed |
 | C1_05 Medium | Airborne | w6 of 17 | Gun Turret | 0/3 | w11 | 5 | LATE: the counter was not needed |
 | C1_05 Medium | Airborne | w6 of 17 | Cannon | 0/3 | w11 | 5 | LATE: the counter was not needed |
 | C1_05 Medium | Airborne | w6 of 17 | Laser Turret | 0/3 | w11 | 5 | LATE: the counter was not needed |
@@ -79,9 +79,9 @@ Window per difficulty (may hold / must have lost within, in waves): Easy 2 / 4, 
 | C1_05 Psycho | Airborne | w4 of 17 | Laser Turret | 0/3 | w7 | 3 | LATE: the counter was not needed |
 | C1_06 Easy | Armoured | w7 of 18 | Gun Turret | 0/3 | w12 | 5 | in time |
 | C1_06 Easy | Armoured | w7 of 18 | Laser Turret | 0/3 | w12 | 5 | in time |
-| C1_06 Easy | Airborne | w10 of 18 | Gun Turret | 0/3 | w12 | 2 | in time |
-| C1_06 Easy | Airborne | w10 of 18 | Cannon | 0/3 | w12 | 2 | in time |
-| C1_06 Easy | Airborne | w10 of 18 | Laser Turret | 0/3 | w12 | 2 | in time |
+| C1_06 Easy | Airborne | w9 of 18 | Gun Turret | 0/3 | w12 | 3 | in time |
+| C1_06 Easy | Airborne | w9 of 18 | Cannon | 0/3 | w12 | 3 | in time |
+| C1_06 Easy | Airborne | w9 of 18 | Laser Turret | 0/3 | w12 | 3 | in time |
 | C1_06 Medium | Armoured | w7 of 18 | Gun Turret | 0/3 | w12 | 5 | LATE: the counter was not needed |
 | C1_06 Medium | Armoured | w7 of 18 | Laser Turret | 0/3 | w12 | 5 | LATE: the counter was not needed |
 | C1_06 Medium | Airborne | w8 of 18 | Gun Turret | 0/3 | w12 | 4 | in time |
@@ -92,40 +92,41 @@ Window per difficulty (may hold / must have lost within, in waves): Easy 2 / 4, 
 | C1_06 Hard | Airborne | w8 of 18 | Gun Turret | 0/3 | w10 | 2 | in time |
 | C1_06 Hard | Airborne | w8 of 18 | Cannon | 0/3 | w10 | 2 | in time |
 | C1_06 Hard | Airborne | w8 of 18 | Laser Turret | 0/3 | w10 | 2 | in time |
-| C1_06 Psycho | Armoured | w9 of 18 | Gun Turret | 0/3 | w7 | - | not judged |
-| C1_06 Psycho | Armoured | w9 of 18 | Laser Turret | 0/3 | w7 | - | not judged |
+| C1_06 Psycho | Armoured | w8 of 18 | Gun Turret | 0/3 | w7 | - | not judged |
+| C1_06 Psycho | Armoured | w8 of 18 | Laser Turret | 0/3 | w7 | - | not judged |
 | C1_06 Psycho | Airborne | w5 of 18 | Gun Turret | 0/3 | w7 | 2 | in time |
 | C1_06 Psycho | Airborne | w5 of 18 | Cannon | 0/3 | w7 | 2 | in time |
 | C1_06 Psycho | Airborne | w5 of 18 | Laser Turret | 0/3 | w7 | 2 | in time |
 
-Gate (CombatRulesTests): 35 breaks. No row without the counter may win; a late row needs an allowance with a reason (GraceWindows.Allowances).
+Gate (CombatRulesTests): 36 breaks. No row without the counter may win; a late row needs an allowance with a reason (GraceWindows.Allowances).
+- BREAK: Level_C1_01 Easy, Armoured, Gun Turret row: wins 3/3 without the counter tower
 - BREAK: Level_C1_01 Medium, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0)
-- BREAK: Level_C1_01 Hard, Armoured, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0)
-- BREAK: Level_C1_01 Hard, Armoured, Laser Turret row: fell at wave 11, 1 after the window (allowed: 0)
+- BREAK: Level_C1_01 Hard, Armoured, Gun Turret row: fell at wave 12, 2 after the window (allowed: 0)
+- BREAK: Level_C1_01 Hard, Armoured, Laser Turret row: fell at wave 12, 2 after the window (allowed: 0)
 - BREAK: Level_C1_01 Psycho, Armoured, Gun Turret row: fell at wave 11, 2 after the window (allowed: 0)
 - BREAK: Level_C1_01 Psycho, Armoured, Laser Turret row: fell at wave 11, 2 after the window (allowed: 0)
 - BREAK: Level_C1_02 Easy, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0)
 - BREAK: Level_C1_02 Easy, Armoured, Laser Turret row: fell at wave 12, 1 after the window (allowed: 0)
-- BREAK: Level_C1_02 Medium, Armoured, Gun Turret row: fell at wave 12, 2 after the window (allowed: 0)
+- BREAK: Level_C1_02 Medium, Armoured, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0)
 - BREAK: Level_C1_02 Hard, Armoured, Gun Turret row: fell at wave 10, 1 after the window (allowed: 0)
-- BREAK: Level_C1_02 Psycho, Armoured, Gun Turret row: fell at wave 10, 2 after the window (allowed: 0)
+- BREAK: Level_C1_02 Psycho, Armoured, Gun Turret row: fell at wave 9, 1 after the window (allowed: 0)
 - BREAK: Level_C1_02 Psycho, Armoured, Laser Turret row: fell at wave 9, 1 after the window (allowed: 0)
 - BREAK: Level_C1_03 Easy, Armoured, Gun Turret row: fell at wave 14, 1 after the window (allowed: 0)
 - BREAK: Level_C1_03 Easy, Armoured, Laser Turret row: fell at wave 14, 1 after the window (allowed: 0)
 - BREAK: Level_C1_03 Medium, Armoured, Gun Turret row: fell at wave 13, 1 after the window (allowed: 0)
 - BREAK: Level_C1_03 Hard, Armoured, Gun Turret row: fell at wave 13, 6 after the window (allowed: 0)
-- BREAK: Level_C1_03 Hard, Armoured, Laser Turret row: fell at wave 11, 4 after the window (allowed: 0)
-- BREAK: Level_C1_03 Psycho, Armoured, Gun Turret row: fell at wave 12, 6 after the window (allowed: 0)
-- BREAK: Level_C1_03 Psycho, Armoured, Laser Turret row: fell at wave 11, 5 after the window (allowed: 0)
+- BREAK: Level_C1_03 Hard, Armoured, Laser Turret row: fell at wave 13, 6 after the window (allowed: 0)
+- BREAK: Level_C1_03 Psycho, Armoured, Gun Turret row: fell at wave 13, 7 after the window (allowed: 0)
+- BREAK: Level_C1_03 Psycho, Armoured, Laser Turret row: fell at wave 13, 7 after the window (allowed: 0)
 - BREAK: Level_C1_04 Easy, Armoured, Gun Turret row: fell at wave 14, 2 after the window (allowed: 0)
 - BREAK: Level_C1_04 Easy, Armoured, Laser Turret row: fell at wave 13, 1 after the window (allowed: 0)
 - BREAK: Level_C1_04 Medium, Airborne, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0)
 - BREAK: Level_C1_04 Medium, Airborne, Cannon row: fell at wave 11, 1 after the window (allowed: 0)
 - BREAK: Level_C1_04 Medium, Airborne, Laser Turret row: fell at wave 11, 1 after the window (allowed: 0)
-- BREAK: Level_C1_05 Easy, Armoured, Gun Turret row: fell at wave 11, 2 after the window (allowed: 0)
-- BREAK: Level_C1_05 Easy, Armoured, Laser Turret row: fell at wave 11, 2 after the window (allowed: 0)
-- BREAK: Level_C1_05 Medium, Armoured, Gun Turret row: fell at wave 11, 3 after the window (allowed: 0)
-- BREAK: Level_C1_05 Medium, Armoured, Laser Turret row: fell at wave 11, 3 after the window (allowed: 0)
+- BREAK: Level_C1_05 Easy, Armoured, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0)
+- BREAK: Level_C1_05 Easy, Armoured, Laser Turret row: fell at wave 11, 1 after the window (allowed: 0)
+- BREAK: Level_C1_05 Medium, Armoured, Gun Turret row: fell at wave 11, 2 after the window (allowed: 0)
+- BREAK: Level_C1_05 Medium, Armoured, Laser Turret row: fell at wave 11, 2 after the window (allowed: 0)
 - BREAK: Level_C1_05 Medium, Airborne, Gun Turret row: fell at wave 11, 1 after the window (allowed: 0)
 - BREAK: Level_C1_05 Medium, Airborne, Cannon row: fell at wave 11, 1 after the window (allowed: 0)
 - BREAK: Level_C1_05 Medium, Airborne, Laser Turret row: fell at wave 11, 1 after the window (allowed: 0)
@@ -135,4 +136,4 @@ Gate (CombatRulesTests): 35 breaks. No row without the counter may win; a late r
 - BREAK: Level_C1_06 Medium, Armoured, Gun Turret row: fell at wave 12, 1 after the window (allowed: 0)
 - BREAK: Level_C1_06 Medium, Armoured, Laser Turret row: fell at wave 12, 1 after the window (allowed: 0)
 
-94 rows: 51 in time, 2 early, 35 late, 6 not judged.
+94 rows: 49 in time, 3 early, 36 late, 6 not judged.

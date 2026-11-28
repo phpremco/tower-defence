@@ -34,6 +34,13 @@ namespace Game.Balance
         public float PassedStream;
         public float PassedSingle;
 
+        /// <summary>
+        /// Round 88j, on a split map only (else null): the health of the walkers and of the bosses that reached each
+        /// front's gate alive. The siege fights each front's share at its own gate.
+        /// </summary>
+        public float[] FrontStream;
+        public float[] FrontSingle;
+
         /// <summary>Health taken off the wave's creatures per tower type, walk and behind together.</summary>
         public readonly Dictionary<string, float> Dealt = new Dictionary<string, float>(StringComparer.Ordinal);
 
@@ -69,6 +76,9 @@ namespace Game.Balance
             public float AirHit;
             public float SplashCap;
             public float Reach;
+
+            // The plan reads the family table (LevelInput.ReadsFamilies).
+            public bool Families;
         }
 
         private sealed class Walker
@@ -113,6 +123,12 @@ namespace Game.Balance
             for (int pass = 0; pass < Passes; pass++)
             {
                 result = new RouteResult();
+                if (geometry.SplitFronts)
+                {
+                    result.FrontStream = new float[geometry.Fronts.Count];
+                    result.FrontSingle = new float[geometry.Fronts.Count];
+                }
+
                 foreach (Walker walker in walkers)
                 {
                     WaveGroup group = walker.Group;
@@ -155,6 +171,14 @@ namespace Game.Balance
                         {
                             result.PassedStream += passed;
                         }
+                    }
+
+                    if (result.FrontStream != null && killIndex < 0 && !walker.PassesGate && !group.Flies)
+                    {
+                        float alive = walker.Count * (group.Total - dealt) * walker.Scale;
+                        int front = geometry.FrontOfPath(walker.Route.PathIndex);
+                        result.FrontStream[front] += group.IsBoss ? 0f : alive;
+                        result.FrontSingle[front] += group.IsBoss ? alive : 0f;
                     }
 
                     // Alive past the defence gate: the guns whose reach lies behind it meet what the gate let through.
@@ -212,9 +236,9 @@ namespace Game.Balance
                 return 0f;
             }
 
-            float factor = group.Flies ? gun.Spec.Tower.AirFactor : gun.Spec.Tower.GroundFactor;
+            float factor = (group.Flies ? gun.Spec.Tower.AirFactor : gun.Spec.Tower.GroundFactor) * (gun.Families ? gun.Spec.Tower.FamilyFactor(group.Family) : 1f);
             float hit = group.Flies ? gun.AirHit : gun.GroundHit;
-            float rate = gun.Dps * gun.Spec.Efficiency * rules.Utilisation * rules.RouteFire * gun.Spec.Slow * factor * group.Share(gun.Spec.Tower.ArmourFactor) * Ledger.Overkill(hit, group.Total);
+            float rate = gun.Dps * gun.Spec.Efficiency * rules.Utilisation * rules.RouteFire * gun.Spec.Slow * factor * group.Share(gun.Spec.Tower.ArmourFactor) * Ledger.Overkill(hit, ArmourMix.HitCeiling(group.Health, group.Armour, gun.Spec.Tower.ArmourFactor));
             float exposure = cells / speed;
             float seconds;
             if (group.IsBoss)
@@ -363,6 +387,7 @@ namespace Game.Balance
                     AirHit = damage * tower.AirFactor,
                     SplashCap = tower.Splash > 0f ? Ledger.SplashCap(tower, spec.Level, rules) : 1f,
                     Reach = stats.Range * boost.Range,
+                    Families = level.ReadsFamilies,
                 });
             }
 

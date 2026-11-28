@@ -69,6 +69,9 @@ namespace Game.Editor
                 Say(mercer, "We woke something up down there."));
 
             CreateCrystalDialogues(ora, voss, mercer, context);
+            CreateCrystalDialogues07To10(ora, voss, mercer);
+            CreateCrystalDialogues11To14(ora, voss, mercer);
+            CreateCrystalDialogues15To17(ora, voss, mercer);
 
             foreach (SpecLevel level in context.CampaignLevels)
             {
@@ -114,6 +117,7 @@ namespace Game.Editor
                 triggers[i] = Trigger(kind, dialogue, story.Wave);
                 triggers[i].Enemy = enemy;
                 triggers[i].PathObject = pathObject;
+                triggers[i].PathIndex = story.Road >= 0 ? RouteScheduleSpec.PathOf(story.Road) : 0;
                 triggers[i].Repeat = (StoryRepeat)System.Enum.Parse(typeof(StoryRepeat), story.Repeat);
             }
 

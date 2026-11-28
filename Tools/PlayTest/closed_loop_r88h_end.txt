@@ -1,0 +1,65 @@
+| Cell | Reference rung: seeds won per multiple, break-even (target) | Off, ladder steps | Verdict | Better rungs | Laser against cannon |
+| --- | --- | --- | --- | --- | --- |
+| Landing Site Easy | sensible `3 3 3 3 3 1` x2.09 (x1.66) | +1.9 | more than a step off |  | laser `3 3 3 3 3 1` x2.09, cannon `3 3 3 3 3 3` over x2.34: 1.0 steps |
+| Landing Site Medium | sensible `3 1 0 0 0 0` x0.95 (x1.18) | -1.9 | more than a step off | best cannon `3 3 3 3 3 1` x1.48 | laser `3 1 0 0 0 0` x0.95, cannon `3 3 3 3 3 1` x1.48: 3.8 steps APART |
+| Landing Site Hard | sensible `2 0 1 0 0 0 0` x0.75 (x0.95) | -2.0 | more than a step off | best cannon `3 3 3 3 2 2 0` x1.32 | laser `0 1 0 0 0 0 0` under x0.67, cannon `3 3 3 3 2 2 0` x1.32: 5.8 steps APART |
+| Landing Site Psycho | skilled `3 3 3 2 1 0 0` x1.06 (x0.95) | +0.9 | accepted |  | laser `0 0 0 0 0 0 0` under x0.67, cannon `3 3 3 3 3 2 0` x1.32: 5.8 steps APART |
+| Glass Meadows Easy | skilled `3 3 3 1 0 0` x1.66 (x1.66) | +0.0 | accepted |  | laser `3 3 3 3 3 0` x2.09, cannon `3 3 3 3 3 3` over x2.34: 1.0 steps |
+| Glass Meadows Medium | sensible `3 3 3 1 0 0` x1.18 (x1.18) | +0.0 | accepted | best cannon `3 3 3 3 3 3` over x1.66 | laser `3 3 3 1 0 0` x1.18, cannon `3 3 3 3 3 3` over x1.66: 2.9 steps APART |
+| Glass Meadows Hard | sensible `3 3 3 2 1 0 0` x1.06 (x0.95) | +0.9 | accepted | best cannon `3 3 3 3 3 3 1` x1.32 | laser `3 3 3 3 1 0 0` x1.06, cannon `3 3 3 3 3 3 1` x1.32: 1.9 steps APART |
+| Glass Meadows Psycho | skilled `3 3 1 0 0 0 0` x0.85 (x0.95) | -1.0 | accepted |  | laser `3 1 2 0 0 0 0` x0.75, cannon `3 3 3 3 3 3 3` over x1.48: 5.7 steps APART |
+| Shard Ridge Easy | skilled `3 3 3 3 0 1` x1.86 (x1.66) | +1.0 | accepted |  | laser `3 2 2 2 2 2` over x2.34, cannon `3 3 3 3 2 2` over x2.34: 0.0 steps |
+| Shard Ridge Medium | sensible `3 3 3 2 2 0` x1.48 (x1.18) | +1.9 | more than a step off | best skilled `3 3 2 1 0 0` x1.18 | laser `3 1 0 0 0 0` x0.95, cannon `3 1 1 1 0 0` x0.95: 0.0 steps |
+| Shard Ridge Hard | sensible `3 3 3 3 3 0 0` x1.18 (x0.95) | +1.9 | more than a step off | best skilled `3 3 3 3 3 3 2` over x1.48 | laser `3 3 3 3 3 0 0` x1.18, cannon `3 3 3 3 3 1 0` x1.18: 0.0 steps |
+| Shard Ridge Psycho | skilled `3 3 3 1 0 0 0` x0.95 (x0.95) | -0.0 | accepted |  | laser `0 0 0 0 0 0 0` under x0.67, cannon `2 0 0 0 0 0 0` x0.75: 1.0 steps |
+| Fault Line Easy | sensible `3 3 3 3 1 0` x1.86 (x1.66) | +1.0 | accepted |  | laser `0 3 0 0 0 0` under x1.18, cannon `0 2 1 0 0 0` under x1.18: 0.0 steps |
+| Fault Line Medium | sensible `3 2 1 0 0 0` x1.06 (x1.18) | -0.9 | accepted | best cannon `2 2 2 0 1 0` x1.18 | laser `3 1 0 1 0 0` x0.95, cannon `2 2 2 0 1 0` x1.18: 1.9 steps APART |
+| Fault Line Hard | sensible `3 2 2 2 0 0 0` x1.06 (x0.95) | +0.9 | accepted | best cannon `3 3 3 3 3 1 0` x1.18 | laser `2 1 1 1 0 0 0` x0.75, cannon `3 3 3 3 3 1 0` x1.18: 3.8 steps APART |
+| Fault Line Psycho | skilled `3 3 3 1 0 0 0` x0.95 (x0.95) | -0.0 | accepted |  | laser `3 2 1 1 0 0 0` x0.85, cannon `2 3 1 0 1 1 0` x0.85: 0.0 steps |
+| Quartz Flats Easy | sensible `3 3 3 3 3 1` x2.09 (x1.66) | +1.9 | more than a step off |  | laser `3 3 3 3 3 1` x2.09, cannon `3 3 3 3 3 3` over x2.34: 1.0 steps |
+| Quartz Flats Medium | sensible `3 3 1 0 0 0` x1.06 (x1.18) | -0.9 | accepted | best cannon `3 3 3 3 3 1` x1.48 | laser `3 3 3 3 0 0` x1.32, cannon `3 3 3 3 3 1` x1.48: 1.0 steps |
+| Quartz Flats Hard | sensible `3 3 3 2 2 0 0` x1.18 (x0.95) | +1.9 | more than a step off | best cannon `3 3 3 3 3 3 3` over x1.48 | laser `3 3 3 2 1 0 0` x1.06, cannon `3 3 3 3 3 3 3` over x1.48: 2.9 steps APART |
+| Quartz Flats Psycho | skilled `3 2 3 2 0 0 0` x1.06 (x0.95) | +0.9 | accepted |  | laser `3 3 2 1 0 0 0` x0.95, cannon `3 3 3 3 3 3 1` x1.32: 2.8 steps APART |
+| Crysium Vein Easy | sensible `3 3 2 0 0 0` x1.66 (x1.66) | +0.0 | accepted |  | laser `3 3 3 3 2 0` x2.09, cannon `3 3 3 3 3 2` over x2.34: 1.0 steps |
+| Crysium Vein Medium | sensible `3 3 3 1 0 0` x1.18 (x1.18) | +0.0 | accepted | best skilled `3 3 3 1 1 0` x1.18 | laser `2 2 1 0 0 0` x1.06, cannon `3 3 3 1 0 0` x1.18: 0.9 steps |
+| Crysium Vein Hard | sensible `3 3 1 1 0 0 0` x0.85 (x0.95) | -1.0 | accepted | best cannon `3 3 3 3 3 3 3` over x1.48 | laser `3 2 3 1 0 0 0` x0.95, cannon `3 3 3 3 3 3 3` over x1.48: 3.8 steps APART |
+| Crysium Vein Psycho | skilled `3 3 3 3 2 1 0` x1.18 (x0.95) | +1.9 | more than a step off |  | laser `2 2 1 0 0 0 0` x0.85, cannon `3 3 3 3 1 2 0` x1.06: 1.9 steps APART |
+
+| Level | Scalar | Cells measured/target (Easy Medium Hard Psycho) | Factor | New scalar |
+| --- | --- | --- | --- | --- |
+| Landing Site | 0.76 | 1.26 0.80 0.79 1.11 | x0.972 | 0.739 |
+| Glass Meadows | 0.88 | 1.00 1.00 1.11 0.89 | x1.000 | 0.88 |
+| Shard Ridge | 0.76 | 1.12 1.26 1.25 1.00 | x1.151 | 0.874 |
+| Fault Line | 1.04 | 1.12 0.90 1.11 1.00 | x1.029 | 1.07 |
+| Quartz Flats | 0.9 | 1.26 0.90 1.25 1.11 | x1.118 | 1.006 |
+| Crysium Vein | 0.79 | 1.00 1.00 0.89 1.25 | x1.028 | 0.812 |
+
+Gates (frozen 2026-11-20, Tools/PlayTest/closed_loop_thresholds.txt): 22 findings
+  Landing Site Easy: the sensible rung `3 3 3 3 3 1` x2.09, target x1.66: more than a step off
+  Landing Site Medium: the sensible rung `3 1 0 0 0 0` x0.95, target x1.18: more than a step off
+  Landing Site Medium: the archetypes are 3.8 ladder steps apart (laser `3 1 0 0 0 0` x0.95, cannon `3 3 3 3 3 1` x1.48: 3.8 steps)
+  Landing Site Hard: the sensible rung `2 0 1 0 0 0 0` x0.75, target x0.95: more than a step off
+  Landing Site Hard: the archetypes are 5.8 ladder steps apart (laser `0 1 0 0 0 0 0` under x0.67, cannon `3 3 3 3 2 2 0` x1.32: 5.8 steps)
+  Landing Site Psycho: the archetypes are 5.8 ladder steps apart (laser `0 0 0 0 0 0 0` under x0.67, cannon `3 3 3 3 3 2 0` x1.32: 5.8 steps)
+  Glass Meadows Medium: the archetypes are 2.9 ladder steps apart (laser `3 3 3 1 0 0` x1.18, cannon `3 3 3 3 3 3` over x1.66: 2.9 steps)
+  Glass Meadows Hard: the archetypes are 1.9 ladder steps apart (laser `3 3 3 3 1 0 0` x1.06, cannon `3 3 3 3 3 3 1` x1.32: 1.9 steps)
+  Glass Meadows Psycho: the archetypes are 5.7 ladder steps apart (laser `3 1 2 0 0 0 0` x0.75, cannon `3 3 3 3 3 3 3` over x1.48: 5.7 steps)
+  Shard Ridge Medium: the sensible rung `3 3 3 2 2 0` x1.48, target x1.18: more than a step off
+  Shard Ridge Hard: the sensible rung `3 3 3 3 3 0 0` x1.18, target x0.95: more than a step off
+  Fault Line Medium: the archetypes are 1.9 ladder steps apart (laser `3 1 0 1 0 0` x0.95, cannon `2 2 2 0 1 0` x1.18: 1.9 steps)
+  Fault Line Hard: the archetypes are 3.8 ladder steps apart (laser `2 1 1 1 0 0 0` x0.75, cannon `3 3 3 3 3 1 0` x1.18: 3.8 steps)
+  Quartz Flats Easy: the sensible rung `3 3 3 3 3 1` x2.09, target x1.66: more than a step off
+  Quartz Flats Hard: the sensible rung `3 3 3 2 2 0 0` x1.18, target x0.95: more than a step off
+  Quartz Flats Hard: the archetypes are 2.9 ladder steps apart (laser `3 3 3 2 1 0 0` x1.06, cannon `3 3 3 3 3 3 3` over x1.48: 2.9 steps)
+  Quartz Flats Psycho: the archetypes are 2.8 ladder steps apart (laser `3 3 2 1 0 0 0` x0.95, cannon `3 3 3 3 3 3 1` x1.32: 2.8 steps)
+  Crysium Vein Hard: the archetypes are 3.8 ladder steps apart (laser `3 2 3 1 0 0 0` x0.95, cannon `3 3 3 3 3 3 3` over x1.48: 3.8 steps)
+  Crysium Vein Psycho: the skilled rung `3 3 3 3 2 1 0` x1.18, target x0.95: more than a step off
+  Crysium Vein Psycho: the archetypes are 1.9 ladder steps apart (laser `2 2 1 0 0 0 0` x0.85, cannon `3 3 3 3 1 2 0` x1.06: 1.9 steps)
+  Landing Site: 141 of 167 lost runs fell in a boss wave (84%, at most 40%, aim 35%)
+  Glass Meadows: 92 of 132 lost runs fell in a boss wave (70%, at most 40%, aim 35%)
+
+Per difficulty: the mean residual of its cells once the level's factor is taken off, and BalanceRules.DifficultyScale with it:
+  Easy: x1.071 (+0.6 steps) over 6 levels; DifficultyScale 1.23 -> 1.317
+  Medium: x0.923 (-0.7 steps) over 6 levels; DifficultyScale 1.634 -> 1.508
+  Hard: x1.005 (+0.0 steps) over 6 levels; DifficultyScale 1.074 -> 1.080
+  Psycho: x1.007 (+0.1 steps) over 6 levels; DifficultyScale 1.38 -> 1.389

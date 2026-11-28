@@ -1,2 +1,3 @@
-3840 2160 clean
-Logs/r88c/menu_no_ring_4k.png
+1920 1080 
+Logs/rM5c/c117_play_close.png
+-3.0 0.5 7

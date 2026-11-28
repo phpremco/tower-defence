@@ -133,6 +133,13 @@ namespace Game.Enemies
         private const float AttackMinSeconds = 0.35f;
         private const float AttackMaxSeconds = 0.9f;
         private const float RearShare = 0.4f;
+        // Round 88p: the strike colour's hold on a creature that winds up a blow on a gun, at full glow (EnemyBraceView.Glow).
+        // Only the cores of its own glowing parts (cracks, veins, eyes) burn brighter (CreatureModel.SetHeat); the body
+        // gets no tint at all: a tint, or the whole emission map scaled up, made a glowing toy of a rock beast (round 88q).
+        private const float StrikeHeat = 2.2f;
+        // How far over white the glowing chips of an ordinary blow are lit, so the bloom catches them.
+        private const float ImpactGlow = 2f;
+        private const float BossStruckNudge = 1.7f;
         private const float AttackLunge = 0.35f;
         private const float SlamLunge = 0.6f;
         private const float AttackRearBack = 0.12f;
@@ -153,6 +160,7 @@ namespace Game.Enemies
         private const int ImpactBurst = 10;
         private const int SlamDustBurst = 18;
         private const float ImpactHeight = 0.35f;
+        private const float GateBiteInset = 0.85f;
         private const float ClawDegrees = 50f;
         // A sword rests low in a guard, swings with the stride, rears high in the wind-up and comes down hard.
         private const float BladeRestDegrees = 15f;
@@ -181,6 +189,8 @@ namespace Game.Enemies
         private const float DeathGroundY = 0.03f;
         private const float DeathCurlDegrees = 80f;
         private const float CurlSeconds = 0.45f;
+        private const float RevStartShare = 0.5f;
+        private const float RevEndShare = 2.2f;
         private const float RollLegFoldDegrees = 115f;
         private const float RollKneeFoldDegrees = 50f;
         private const float RollBounce = 0.03f;
@@ -219,6 +229,19 @@ namespace Game.Enemies
         private const float ModelStrikePoseShare = 0f;
         private const float ModelFlashAmount = 0.75f;
         private const float ModelFrostAmount = 0.5f;
+        // A film of reagent (S5 3.4, the Acid Sprayer): pale yellow-white, the player's colour code, over the creature's
+        // own colours while the film is on it. A placeholder until the sprayer's own look (drips, steam) is built.
+        // S5 M2: 0.55 at 0.9 whited the creature out (it read as a flash that never ends); a third of that leaves its
+        // own colours and still marks it.
+        private const float ModelFilmAmount = 0.22f;
+        private const float FilmEmission = 0.6f;
+
+        // A regrowing creature without armour wears its wounds on its shed parts (the Lichenhide's six rosettes): one
+        // more share of the body gone than it has parts costs the first, so a scratch costs nothing and the last one
+        // goes near death. A part that comes back swells from a stub over this long (the model's Regrow take).
+        private const float RegrowStub = 0.12f;
+        private const float RegrowPartSeconds = 0.9f;
+        private static readonly Color FilmColor = new Color(1f, 0.97f, 0.7f);
         private const float BossFrostAmount = 0.18f;
         // A chilled boss cools only a shade: the overlay's own light on its dark body read as a grey wash (the Cinder
         // Matriarch smashing the Cryo that chills her, round 4b).
@@ -323,8 +346,14 @@ namespace Game.Enemies
         private ParticleSystem _drips;
         private ParticleSystem _rush;
         private ParticleSystem _impact;
+        private GateBiteView _bite;
         private ParticleSystem _ricochet;
         private EnemyBoltView[] _bolts;
+        private EnemyBraceView _brace;
+        private Color _impactColour = Color.white;
+        private StrikePose _strikePose;
+        private bool _revs;
+        private float _strikeLength = 1f;
         private readonly EnemyAttachments _attachments = new EnemyAttachments();
         private float _barWidth = BarWidth;
         private int _nextBolt;
@@ -345,6 +374,7 @@ namespace Game.Enemies
         private readonly List<SurfaceWave> _waves = new List<SurfaceWave>();
         private CreatureModel _model;
         private ModelShedParts _shed;
+        private bool _shedByBody;
         private CreatureClips _clips;
         private BossAbilities _abilities;
         private BossAbilityKind[] _powerKinds;
@@ -565,6 +595,9 @@ namespace Game.Enemies
             _enemy = GetComponent<Enemy>();
             _enemy.Initialized += OnInitialized;
             _enemy.Attacked += OnAttacked;
+            _enemy.Braced += OnBraced;
+            _enemy.SiegeBraced += OnSiegeBraced;
+            _enemy.GunStruck += OnGunStruck;
             _enemy.Killed += OnKilled;
             _enemy.Deactivated += OnDeactivated;
         }
@@ -573,9 +606,22 @@ namespace Game.Enemies
         {
             _enemy.Initialized -= OnInitialized;
             _enemy.Attacked -= OnAttacked;
+            _enemy.Braced -= OnBraced;
+            _enemy.SiegeBraced -= OnSiegeBraced;
+            _enemy.GunStruck -= OnGunStruck;
             _enemy.Killed -= OnKilled;
             _enemy.Deactivated -= OnDeactivated;
             _model?.Dispose();
+        }
+
+        // The clip graph writes the pose between Update and LateUpdate, and a Lichenhide's takes key its rosette bones
+        // (S5 M3: shed rosettes stayed on the body because the size written in Update was overwritten every frame).
+        private void LateUpdate()
+        {
+            if (_built)
+            {
+                _shed?.Apply();
+            }
         }
 
         private void Update()
@@ -635,6 +681,7 @@ namespace Game.Enemies
             _hitTime = float.PositiveInfinity;
             _attackTime = float.PositiveInfinity;
             _flashTime = float.PositiveInfinity;
+            _brace?.Clear();
             _reaction = HitReaction.For(enemy.Definition, ClipOf(ModelClipRole.Hit)?.Length ?? 0f);
             _attackSeconds = Mathf.Clamp(enemy.Definition.AttackInterval * AttackIntervalShare, AttackMinSeconds, AttackMaxSeconds);
             _boltPending = false;
@@ -882,6 +929,7 @@ namespace Game.Enemies
             _model = CreatureModel.Create(body, art, _creatureScale, ModelQuality.IsLow);
             _shellMaterials = _model.Materials;
             _shed = art.ShedBones.Length > 0 ? new ModelShedParts(_model) : null;
+            _shedByBody = _shed != null && _enemy.Definition.RegrowPerSecond > 0f && _enemy.Definition.Armor <= 0f;
             _abilities = GetComponent<BossAbilities>();
             BossAbilityDefinition[] abilities = definition.Abilities;
             _powerKinds = new BossAbilityKind[abilities.Length];
@@ -938,11 +986,23 @@ namespace Game.Enemies
             _rush = _attachments.Track(ParticleKit.UseCell(ParticleKit.Create(transform.parent, "Rush", Vector3.zero, rush, 0.25f, 0.45f, 0.02f, 0.05f, 0.1f, 0.4f, 0f, 40, 0.15f), MarkerArt.ParticleCell.Mote));
             _frost = _attachments.Track(ParticleKit.UseCell(ParticleKit.Create(transform.parent, "Frost", Vector3.zero, FrostColor, 0.5f, 1f, 0.03f, 0.07f, 0.15f, 0.5f, -0.1f, 40, 0.2f), MarkerArt.ParticleCell.FrostMote));
             // Sparks in the creature's colour where its blow lands, or a ring of dust when it slams the ground.
-            _impact = _attachments.Track(ParticleKit.UseCoveringCell(ParticleKit.Create(transform.parent, "Impact", Vector3.zero, rush, 0.25f, 0.5f, 0.03f, 0.07f, 0.6f, 1.8f, 0.6f, SlamDustBurst * 2, 0.1f), MarkerArt.ParticleCell.Mote));
+            _impact = _attachments.Track(BuildImpact(definition, rush));
             if (definition.HasArmor)
             {
                 // Armour from data, never a species: hot sparks glance off while a hit works on the armour, a burst when it breaks.
                 _ricochet = _attachments.Track(ParticleKit.Create(transform.parent, "Ricochet", Vector3.zero, RicochetColor, 0.12f, 0.28f, 0.02f, 0.05f, 2.5f, 5.5f, 1.4f, RicochetBurst * 8, 0.12f));
+            }
+
+            // A boss braces for its blows on a gate and the base as well (round 88r), so one that never strikes a gun
+            // (it fights through its powers) still has the mark under its target.
+            bool strikesGuns = definition.GunStrikes > 0 && definition.GunDamage > 0f;
+            if (strikesGuns || (definition.IsBoss && definition.BlockadeDamage > 0f))
+            {
+                _brace = EnemyBraceView.Create(transform.parent, definition);
+                _attachments.Track(_brace.gameObject);
+                _strikePose = StrikePose.For(definition.StrikeStyle);
+                _strikeLength = Mathf.Max(_creatureScale, 2f * definition.BodyHalfWidth);
+                _revs = definition.Rolls && definition.AttackStyle == AttackStyle.Shockwave;
             }
 
             if (definition.AttackStyle == AttackStyle.Bolt || definition.AttackStyle == AttackStyle.Sting)
@@ -950,9 +1010,27 @@ namespace Game.Enemies
                 _bolts = new EnemyBoltView[BoltCount];
                 for (int i = 0; i < BoltCount; i++)
                 {
-                    _bolts[i] = _attachments.Track(EnemyBoltView.Create(transform.parent, definition.AccentColor));
+                    // Round 88p: in its strike colour (warm), not its accent, which may be the colony's teal.
+                    _bolts[i] = _attachments.Track(EnemyBoltView.Create(transform.parent, definition.StrikeColor, definition.StrikeTheme));
                 }
             }
+        }
+
+        // What flies off a gate or the base where an ordinary blow lands (a bite, a sting; a braced blow has its own,
+        // richer burst in EnemyBraceView): the chips, drops or grains of the creature's strike theme in its strike
+        // colour (round 88r). A body slam throws ground dust instead, so it keeps the plain mote.
+        private ParticleSystem BuildImpact(EnemyDefinition definition, Color rush)
+        {
+            if (Slams(definition.AttackStyle))
+            {
+                return ParticleKit.UseCoveringCell(ParticleKit.Create(transform.parent, "Impact", Vector3.zero, rush, 0.25f, 0.5f, 0.03f, 0.07f, 0.6f, 1.8f, 0.6f, SlamDustBurst * 2, 0.1f), MarkerArt.ParticleCell.Mote);
+            }
+
+            StrikeLook look = StrikeLook.For(definition.StrikeTheme);
+            _impactColour = look.ChipCovering ? look.Chip(definition.StrikeColor) : look.Hot(definition.StrikeColor) * ImpactGlow;
+            _impactColour.a = 1f;
+            ParticleSystem impact = ParticleKit.Create(transform.parent, "Impact", Vector3.zero, _impactColour, look.ChipSeconds * 0.4f, look.ChipSeconds * 0.7f, look.ChipSize * 0.3f, look.ChipSize * 0.6f, look.ChipSpeed * 0.3f, look.ChipSpeed * 0.7f, look.ChipGravity, SlamDustBurst * 2, 0.1f);
+            return look.ChipCovering ? ParticleKit.UseCoveringCell(impact, look.ChipCell) : ParticleKit.UseCell(impact, look.ChipCell);
         }
 
         // A level boss wears a mark on the ground that no palette and no hit effect hides (BossAuraView, round 88a). A
@@ -1082,10 +1160,10 @@ namespace Game.Enemies
             _gait += moved * _gaitRate / _creatureScale;
 
             // Rolling: the curl eases in and out, and the ball spins with the distance covered.
-            _curl = Mathf.MoveTowards(_curl, _enemy.IsRolling ? 1f : 0f, dt / CurlSeconds);
+            _curl = Mathf.MoveTowards(_curl, _enemy.IsRolling || Revving ? 1f : 0f, dt / CurlSeconds);
             if (_curl > 0f && _ballRadius > 0f)
             {
-                _rollSpin += moved / (_ballRadius * _creatureScale);
+                _rollSpin += (moved + RevSpeed * dt) / (_ballRadius * _creatureScale);
             }
             else
             {
@@ -1102,7 +1180,8 @@ namespace Game.Enemies
             // A boss shows itself off between attacks: it rears up, raises its weapons and opens its jaws, the
             // way the wind-up of an attack does, without striking.
             float display = _boss ? DisplayCurve(strike, rear) : 0f;
-            float raise = Mathf.Max(rear, display);
+            // A braced creature holds its weapons raised and its jaws open for the whole wind-up: it aims.
+            float raise = Mathf.Max(rear, display, _brace != null ? _brace.Level : 0f);
             AnimateLegs(walking, strike);
             AnimateMandibles(raise, strike);
             AnimateSmallParts(walking, breathe);
@@ -1186,10 +1265,11 @@ namespace Game.Enemies
             Quaternion pitch = Quaternion.Euler(attackPitch + knock * HitFlinchDegrees + lean + heave * BossBreathPitch - flap * flapPitch + gallop, yaw + attackYaw, roll);
             PlayFootfalls(walking && !flyer && _hover <= 0f && _curl <= 0f && (_boss || _creatureScale >= HeavyWalkerScale));
             _body.rotation = Quaternion.LookRotation(forward) * pitch;
-            float squash = style == AttackStyle.Slam ? strike * HitSquash : 0f;
+            float squash = Slams(style) ? strike * HitSquash : 0f;
             // A floating core throbs, so it never hangs in the air like a fixed lamp.
             float pulse = _hover > 0f ? Mathf.Sin(_clock * HoverPulseSpeed + _swayPhase) * HoverPulse : 0f;
             _body.localScale = BodyScale(_creatureScale * (1f + knock * HitSquash + squash + pulse) * grow);
+            PoseBrace(dt, flyer);
 
             UpdateTrails(position, forward, walking, hasted, bob * hoverScale);
 
@@ -1219,7 +1299,8 @@ namespace Game.Enemies
             _vents?.SetStrength(_hidden ? 0f : 1f);
 
             _rush.transform.position = position - forward * (0.2f * _creatureScale) + Vector3.up * (0.1f * _creatureScale + lift);
-            ParticleKit.SetRate(_rush, hasted && walking ? HasteTrailRate : 0f);
+            // A roller revving up for its slam throws grit from under the ball as a hurried one does behind it.
+            ParticleKit.SetRate(_rush, (hasted && walking) || Revving ? HasteTrailRate : 0f);
             _frost.transform.position = position + Vector3.up * (0.15f * _creatureScale + lift);
             ParticleKit.SetRate(_frost, _enemy.IsSlowed ? FrostRate : 0f);
         }
@@ -1246,8 +1327,13 @@ namespace Game.Enemies
             }
 
             _clips.Scripted = _scripted;
-            _clips.Tick(dt, dt > 0f ? moved / dt : 0f, walking, _enemy.IsRolling, _creatureScale);
-            _shed?.Apply();
+            bool revving = Revving;
+            _clips.Tick(dt, revving ? RevSpeed : dt > 0f ? moved / dt : 0f, walking || revving, _enemy.IsRolling || revving, _creatureScale);
+            if (_shedByBody)
+            {
+                _shed.Grow(dt, RegrowPartSeconds);
+            }
+
             PlayClipMoment();
             LiftBar(dt);
 
@@ -1270,13 +1356,23 @@ namespace Game.Enemies
 
             _body.rotation = _tilt * Quaternion.LookRotation(forward) * Quaternion.Euler(attackPitch * pose + lean, attackYaw * pose, roll);
             _body.localScale = BodyScale(grow);
+            PoseBrace(dt, _dangle);
             UpdateTrails(position, forward, walking, _enemy.IsHasted, 0f);
+            if (_brace != null)
+            {
+                _model.SetHeat(_brace.Glow * StrikeHeat);
+            }
 
             // A boss is hit many times a second; flashing it white every time is a strobe, so it keeps its own glow.
             bool flash = _flashTime < FlashSeconds && !_boss;
             if (flash)
             {
                 _model.SetOverlay(Color.white, ModelFlashAmount);
+            }
+            else if (_enemy.IsConditioned)
+            {
+                // Read from the creature every frame, so a pooled creature never comes back wearing an old film.
+                _model.SetOverlay(FilmColor * FilmEmission, ModelFilmAmount);
             }
             else if (_enemy.IsSlowed)
             {
@@ -1502,6 +1598,7 @@ namespace Game.Enemies
                     lunge = AttackLunge * 1.2f;
                     break;
                 case AttackStyle.Slam:
+                case AttackStyle.Shockwave:
                     // Spring up during the wind-up and crash down at the strike.
                     pitch = rear * SlamRiseDegrees + strike * SlamLandDegrees;
                     lift = rear * SlamJump;
@@ -1558,14 +1655,39 @@ namespace Game.Enemies
             {
                 _impactPending = false;
                 ParticleSystem.MainModule main = _impact.main;
-                bool slam = style == AttackStyle.Slam;
-                main.startColor = slam ? GroundDust : _rush.main.startColor;
-                main.gravityModifier = slam ? 0.3f : 0.6f;
+                bool slam = Slams(style);
+                if (slam)
+                {
+                    main.startColor = GroundDust;
+                    main.gravityModifier = 0.3f;
+                }
+                else
+                {
+                    main.startColor = _impactColour;
+                }
+
                 _impact.transform.position = slam
                     ? new Vector3(_body.position.x, DeathGroundY, _body.position.z)
                     : _attackTarget + Vector3.up * (ImpactHeight * Mathf.Max(0.6f, _creatureScale));
                 _impact.Emit(Mathf.RoundToInt((slam ? SlamDustBurst : ImpactBurst) * Mathf.Clamp(_creatureScale, 0.6f, 2f)));
+                PlayGateBite();
             }
+        }
+
+        // Round 88s: a blow that was not braced for is a bite on a gate or the base (a gun is only ever struck from a
+        // brace); it shows on the face of the gate, on the creature's side of it.
+        private void PlayGateBite()
+        {
+            if (_bite == null)
+            {
+                _bite = GateBiteView.Create(transform.parent, _enemy.Definition.StrikeTheme, _enemy.Definition.StrikeColor);
+                _attachments.Track(_bite.gameObject);
+            }
+
+            Vector3 back = _body.position - _attackTarget;
+            back.y = 0f;
+            Vector3 face = _attackTarget + back.normalized * GateBiteInset + Vector3.up * (ImpactHeight * Mathf.Max(1f, _creatureScale));
+            _bite.Play(face, DeathGroundY, _creatureScale);
         }
 
         private void FireBolt()
@@ -1579,6 +1701,7 @@ namespace Game.Enemies
             EnemyBoltView bolt = _bolts[_nextBolt];
             _nextBolt = (_nextBolt + 1) % _bolts.Length;
             bolt.Fire(from, _attackTarget + Vector3.up * 0.4f, BoltSize * Mathf.Max(0.6f, _creatureScale));
+            bolt.Follow(_body);
         }
 
         // Jaws hang a little open and work slowly; a strike opens them wide and snaps them shut. Arms (index one)
@@ -1726,6 +1849,34 @@ namespace Game.Enemies
             // The soft belly shrinks into the middle of the ball so it never pokes out between the bands.
             _shell.localPosition = new Vector3(0f, (_ballRadius - RollBellyRest) * t, 0f);
             _shell.localScale = Vector3.one * (1f - RollBellyShrink * t);
+        }
+
+        // A slam and a rolling slam bring the whole body down: ground dust, a squash on the landing.
+        private static bool Slams(AttackStyle style) => style == AttackStyle.Slam || style == AttackStyle.Shockwave;
+
+        // S5 round B, the rolling slam (AttackStyle.Shockwave on a roller): over the wind-up it curls into its ball and
+        // spins on the spot, faster and faster, and the blow is the ball coming down. View only.
+        private bool Revving => _revs && _brace != null && _brace.IsWinding;
+
+        // The ground a revving ball would cover per second if it had grip: from a slow turn to past its rolling speed.
+        private float RevSpeed => Revving ? _enemy.GroundSpeed * _enemy.Definition.RollSpeedMultiplier * Mathf.Lerp(RevStartShare, RevEndShare, _brace.WindShare) : 0f;
+
+        // Rounds 88o and 88p: the three beats of a creature that stands still to strike a gun, laid over the pose it
+        // has (StrikePose by its style), and the strike colour's glow on a model. The mark on the target, the thrown
+        // glob and the burst are the brace view's own.
+        private void PoseBrace(float deltaTime, bool flyer)
+        {
+            if (_brace == null)
+            {
+                return;
+            }
+
+            _brace.TieTo(_body);
+            _brace.Tick(deltaTime, _enemy.IsStriking || (_boss && _enemy.IsBesieging), _body.position, _strikeLength);
+            if (_brace.IsPosed)
+            {
+                _strikePose.Apply(_body, _brace, _strikeLength, flyer, _whipSide);
+            }
         }
 
         // Zero at rest; rises during the wind-up (rear), peaks at the bite (strike) and falls back.
@@ -1964,6 +2115,24 @@ namespace Game.Enemies
 
             _lastFraction = fraction;
             SetBar(fraction);
+            if (_shedByBody)
+            {
+                ShedByBody(fraction);
+            }
+        }
+
+        // The parts of a creature that regrows its body (no armour): gone with its health, back as it knits.
+        private void ShedByBody(float fraction)
+        {
+            int shed = Mathf.Min(_shed.Count, Mathf.FloorToInt((1f - Mathf.Clamp01(fraction)) * (_shed.Count + 1) + 0.001f));
+            if (shed > _shed.Shed)
+            {
+                ShedModelParts(1f - (float)shed / _shed.Count);
+            }
+            else if (shed < _shed.Shed)
+            {
+                _shed.SetShed(shed, RegrowStub);
+            }
         }
 
         // Plates come off in order as the armour is chipped away, and grow back when a boss regrows it.
@@ -1975,7 +2144,7 @@ namespace Game.Enemies
                 Ricochet(RicochetBurst);
             }
 
-            if (_shed != null)
+            if (_shed != null && !_shedByBody)
             {
                 ShedModelParts(fraction);
             }
@@ -2012,6 +2181,13 @@ namespace Game.Enemies
                 main.gravityModifier = ShedShardGravity;
                 _impact.transform.position = _shed.Position(i);
                 _impact.Emit(Mathf.RoundToInt(ShedShardBurst * Mathf.Clamp(_creatureScale, 0.6f, 2f)));
+            }
+
+            if (_shedByBody)
+            {
+                // Parts still growing keep their size.
+                _shed.SetShed(shed, RegrowStub);
+                return;
             }
 
             _shed.SetShed(shed);
@@ -2097,12 +2273,68 @@ namespace Game.Enemies
             _drips.Emit(DripBurst);
         }
 
+        // Round 88o: the creature has stopped and braces for a blow on a gun; the stance and the charge build until it lands.
+        private void OnBraced(Vector3 target, float seconds)
+        {
+            _attackTarget = target;
+            if (_brace == null)
+            {
+                return;
+            }
+
+            _brace.Begin(target, seconds);
+            _whipSide = -_whipSide;
+            // The model's own strike is timed so that its hit frame falls on the blow.
+            _clips?.Attack(seconds);
+        }
+
+        /// <summary>Round 88r: the thing a boss's beam is about to lock onto, while its body has turned to it (for the mark under it).</summary>
+        public bool IsAimingAt(out Vector3 point)
+        {
+            point = _aimPoint;
+            return _aiming;
+        }
+
+        // Round 88r: a boss that stands at a gate or the base braces for every blow there as it does for a gun, so the
+        // mark lies under its target before the blow. An ordinary creature bites without one: a gate under a swarm
+        // would be buried in marks.
+        private void OnSiegeBraced(Vector3 target, float seconds)
+        {
+            if (_brace == null || !_boss)
+            {
+                return;
+            }
+
+            _attackTarget = target;
+            _brace.Begin(target, seconds);
+            _clips?.Attack(seconds);
+        }
+
+        // Round 88p: the gun it struck is knocked away from it for a blink (view only; the gun's own transform stays).
+        private void OnGunStruck(IStructure gun)
+        {
+            if (_brace != null)
+            {
+                StruckNudge.Play(gun as Component, _brace.Towards, _boss ? BossStruckNudge : 1f);
+            }
+        }
+
         // An attack starts its wind-up; the bolt and the sparks wait for the strike itself (see PlayStrikeMoments).
+        // A blow that was braced for has had its wind-up already, so most of the rear is skipped.
         private void OnAttacked(Vector3 target)
         {
+            _attackTarget = target;
+            if (_brace != null && _brace.Strike())
+            {
+                // The brace view has played the wind-up, thrown what the style throws and bursts on the gun itself.
+                _attackTime = float.PositiveInfinity;
+                _boltPending = false;
+                _impactPending = false;
+                return;
+            }
+
             _attackTime = 0f;
             _lastStrike = 0f;
-            _attackTarget = target;
             _whipSide = -_whipSide;
             if (!_built)
             {

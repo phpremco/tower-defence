@@ -1,0 +1,127 @@
+Measured with: bot 4:1623110a; data 28b2089a; game code ec6e6c9a
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 15 of 24 curves monotone = 62.5%  ->  FAIL
+  skilled        6 of 6   curves (100%); 0 of 36 steps drop by more than the tolerance
+  sensible       4 of 6   curves (67%); 3 of 36 steps drop by more than the tolerance
+  cannon         3 of 6   curves (50%); 3 of 36 steps drop by more than the tolerance
+  laser          2 of 6   curves (33%); 4 of 36 steps drop by more than the tolerance
+  the same check on other scores (all rungs): P 15 of 24; A 19 of 24; R+D (furthest creature) 14 of 24; D 17 of 24; won/lost 19 of 24
+  curves that are not monotone (P per multiple, the drops marked):
+    Glass Meadows Psycho  laser        seed 1: 0.71:0.06 0.8:1.14L 0.9:0.10! 1:1.43L 1.12:1.42L 1.25:1.42L 1.4:1.43L  (worst drop -1.036)
+    Glass Meadows Psycho  laser        seed 2: 0.71:0.05 0.8:1.11L 0.9:0.47! 1:1.35L 1.12:1.35L 1.25:1.35L 1.4:1.35L  (worst drop -0.641)
+    Fault Line Psycho     cannon       seed 1: 0.71:1.66 0.8:1.82L 0.9:1.72! 1:1.83L 1.12:1.84L 1.25:1.85L 1.4:1.85L  (worst drop -0.104)
+    Fault Line Psycho     cannon       seed 2: 0.71:1.81L 0.8:1.50! 0.9:1.77 1:1.83L 1.12:1.84L 1.25:1.84L 1.4:1.85L  (worst drop -0.316)
+    Fault Line Psycho     cannon       seed 3: 0.71:1.07 0.8:1.38 0.9:1.29! 1:1.84L 1.12:1.84L 1.25:1.85L 1.4:1.85L  (worst drop -0.083)
+    Fault Line Psycho     laser        seed 2: 0.71:1.64 0.8:1.51! 0.9:1.81L 1:1.81L 1.12:1.83L 1.25:1.83L 1.4:1.84L  (worst drop -0.138)
+    Fault Line Psycho     laser        seed 3: 0.71:1.12 0.8:1.31 0.9:1.81L 1:1.77L! 1.12:1.83L 1.25:1.83L 1.4:1.83L  (worst drop -0.041)
+    Fault Line Psycho     sensible     seed 2: 0.71:1.05 0.8:1.80L 0.9:1.81L 1:1.81L 1.12:1.82L 1.25:1.84L 1.4:1.81L!  (worst drop -0.024)
+    Fault Line Psycho     sensible     seed 3: 0.71:1.14 0.8:0.83! 0.9:1.54 1:1.51! 1.12:1.83L 1.25:1.84L 1.4:1.84L  (worst drop -0.311)
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 2 of 2 cells within the limit  ->  PASS
+  cell                  skilled                   sensible                  
+  Glass Meadows Psycho  2.3% (abs 0.026, n=3)     10.8% (abs 0.135, n=3)
+  Fault Line Psycho     0.8% (abs 0.006, n=3)     17.4% (abs 0.316, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  skilled                           sensible                          cannon                            laser                             
+  Glass Meadows Psycho  1.101 (1.098-1.123) 0/3           1.255 (1.207-1.343) 0/3           0.045 (0.044-0.045) 3/3           1.362 (1.350-1.426) 0/3
+  Fault Line Psycho     0.804 (0.800-0.806) 3/3           1.814 (1.507-1.823) 1/3           1.832 (1.832-1.835) 0/3           1.809 (1.772-1.820) 0/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  skilled
+    Glass Meadows Psycho  x0.71 0.05 (0.05-0.06) 3/3 | x0.8 0.06 (0.06-0.06) 3/3 | x0.9 1.08 (0.80-1.09) 1/3 | x1 1.10 (1.10-1.12) 0/3 | x1.12 1.14 (1.14-1.15) 0/3 | x1.25 1.19 (1.17-1.26) 0/3 | x1.4 1.29 (1.26-1.36) 0/3
+    Fault Line Psycho     x0.71 0.78 (0.78-0.79) 3/3 | x0.8 0.79 (0.79-0.79) 3/3 | x0.9 0.79 (0.79-0.80) 3/3 | x1 0.80 (0.80-0.81) 3/3 | x1.12 0.81 (0.81-0.81) 3/3 | x1.25 0.82 (0.82-1.80) 2/3 | x1.4 1.82 (1.77-1.84) 0/3
+  sensible
+    Glass Meadows Psycho  x0.71 0.05 (0.05-0.05) 3/3 | x0.8 1.09 (0.07-1.11) 1/3 | x0.9 1.18 (1.15-1.18) 0/3 | x1 1.25 (1.21-1.34) 0/3 | x1.12 1.42 (1.35-1.43) 0/3 | x1.25 1.42 (1.35-1.43) 0/3 | x1.4 1.42 (1.35-1.43) 0/3
+    Fault Line Psycho     x0.71 1.05 (0.85-1.14) 3/3 | x0.8 1.76 (0.83-1.80) 1/3 | x0.9 1.81 (1.54-1.82) 1/3 | x1 1.81 (1.51-1.82) 1/3 | x1.12 1.82 (1.82-1.83) 0/3 | x1.25 1.84 (1.83-1.84) 0/3 | x1.4 1.82 (1.81-1.84) 0/3
+  cannon
+    Glass Meadows Psycho  x0.71 0.04 (0.04-0.04) 3/3 | x0.8 0.04 (0.04-0.04) 3/3 | x0.9 0.04 (0.04-0.04) 3/3 | x1 0.05 (0.04-0.05) 3/3 | x1.12 0.05 (0.05-0.05) 3/3 | x1.25 0.05 (0.05-0.05) 3/3 | x1.4 0.06 (0.06-0.06) 3/3
+    Fault Line Psycho     x0.71 1.66 (1.07-1.81) 2/3 | x0.8 1.50 (1.38-1.82) 2/3 | x0.9 1.72 (1.29-1.77) 3/3 | x1 1.83 (1.83-1.84) 0/3 | x1.12 1.84 (1.84-1.84) 0/3 | x1.25 1.85 (1.84-1.85) 0/3 | x1.4 1.85 (1.85-1.85) 0/3
+  laser
+    Glass Meadows Psycho  x0.71 0.06 (0.05-0.07) 3/3 | x0.8 1.11 (0.08-1.14) 1/3 | x0.9 0.47 (0.10-1.32) 2/3 | x1 1.36 (1.35-1.43) 0/3 | x1.12 1.35 (1.34-1.42) 0/3 | x1.25 1.42 (1.35-1.42) 0/3 | x1.4 1.43 (1.35-1.43) 0/3
+    Fault Line Psycho     x0.71 1.64 (1.12-1.79) 2/3 | x0.8 1.51 (1.31-1.80) 2/3 | x0.9 1.81 (1.79-1.81) 1/3 | x1 1.81 (1.77-1.82) 0/3 | x1.12 1.83 (1.83-1.83) 0/3 | x1.25 1.83 (1.82-1.83) 0/3 | x1.4 1.83 (1.83-1.84) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  skilled     Glass Meadows Psycho  A 0.101 (0.098-0.123)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  skilled     Fault Line Psycho     A 0.804 (0.800-0.806)  D 0.00 (0.00-0.00)  leaked 0.077 (0.073-0.083)
+  sensible    Glass Meadows Psycho  A 0.255 (0.207-0.343)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Fault Line Psycho     A 0.819 (0.814-0.823)  D 1.00 (0.69-1.00)  leaked 0.026 (0.009-0.088)
+  cannon      Glass Meadows Psycho  A 0.045 (0.044-0.045)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  cannon      Fault Line Psycho     A 0.832 (0.832-0.835)  D 1.00 (1.00-1.00)  leaked 0.097 (0.096-0.103)
+  laser       Glass Meadows Psycho  A 0.362 (0.350-0.426)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  laser       Fault Line Psycho     A 0.809 (0.772-0.820)  D 1.00 (1.00-1.00)  leaked 0.088 (0.020-0.119)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<0.71' / '>1.4' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  skilled
+    Glass Meadows Psycho  median 0.85   pooled 0.85   per seed: 0.87 0.85 0.85                       spread 2% (n=3)
+    Fault Line Psycho     median 1.32   pooled 1.32   per seed: 1.18 1.32 1.32                       spread 12% (n=3)
+  sensible
+    Glass Meadows Psycho  median 0.75   pooled 0.75   per seed: 0.85 0.75 0.75                       spread 13% (n=3)
+    Fault Line Psycho     median 0.75   pooled 0.74   per seed: 0.75 0.74 0.87                       spread 17% (n=3)
+  cannon
+    Glass Meadows Psycho  median >1.4   pooled >1.4   per seed: >1.4 >1.4 >1.4                       spread -
+    Fault Line Psycho     median <0.71  pooled <0.71  per seed: <0.71 <0.71 0.78                     spread -
+  laser
+    Glass Meadows Psycho  median 0.75   pooled 0.75   per seed: 0.75 0.75 0.85                       spread 13% (n=3)
+    Fault Line Psycho     median <0.71  pooled <0.71  per seed: <0.71 <0.71 0.79                     spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x0.71  x0.8   x0.9   x1     x1.12  x1.25  x1.4   H50
+  skilled     Glass Meadows Psycho  3/3    3/3    1/3    0/3    0/3    0/3    0/3    0.87
+  skilled     Fault Line Psycho     3/3    3/3    3/3    3/3    3/3    2/3    0/3    1.29
+  sensible    Glass Meadows Psycho  3/3    1/3    0/3    0/3    0/3    0/3    0/3    0.78
+  sensible    Fault Line Psycho     3/3    1/3    1/3    1/3    0/3    0/3    0/3    0.78
+  cannon      Glass Meadows Psycho  3/3    3/3    3/3    3/3    3/3    3/3    3/3    >1.4
+  cannon      Fault Line Psycho     2/3    2/3    3/3    0/3    0/3    0/3    0/3    0.95
+  laser       Glass Meadows Psycho  3/3    1/3    2/3    0/3    0/3    0/3    0/3    0.78
+  laser       Fault Line Psycho     2/3    2/3    1/3    0/3    0/3    0/3    0/3    0.85
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  skilled     Glass Meadows Psycho    0   0   0   2   6   6   7   2   8  61  17  14
+                                    base hit: w12 3/3
+  skilled     Fault Line Psycho      90  78  78  80  89  71  79  79  79  85  84  78  76  80  76  82
+                                    base hit: never
+  sensible    Glass Meadows Psycho    1   1   0   3   9  25  68  11  15  40  29   .
+                                    base hit: w9 1/3, w10 1/3, w11 1/3, w12 1/3
+  sensible    Fault Line Psycho      89  75  80  80  87  75  79  81  82  63  72  75  75   .   .   .
+                                    base hit: w5 3/3, w13 2/3, w16 1/3
+  cannon      Glass Meadows Psycho    2   3   2   3   7   5   5   3   6   9   3   5
+                                    base hit: never
+  cannon      Fault Line Psycho      90  80  86  81  90  77  81  80  80  86  84  81  76  87  83  86
+                                    base hit: w13 1/3, w15 2/3, w16 3/3
+  laser       Glass Meadows Psycho    1   1   1   3  59  43  70  15  19   9   .   .
+                                    base hit: w9 1/3, w10 2/3
+  laser       Fault Line Psycho      90  75  80  78  86  73  78  81  79  88  80  82  77  81  81  86
+                                    base hit: w13 1/3, w14 1/3, w15 2/3, w16 3/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  skilled     Glass Meadows Psycho  lost w12/12; built 12, upgrades 19, left 174, earned 2515, repairs 551
+                                    w1 build Cannon@1,15; w1 build PulseRifle@4,15; w1 upgrade@4,15; w1 upgrade@4,15; w1 build PulseRifle@4,13; w1 upgrade@4,13; w1 upgrade@4,13; w1 build Laser@0,15; w1 upgrade@0,15; w1 build PulseRifle@1,14; w1 upgrade@1,14; w4 upgrade@1,14
+  skilled     Fault Line Psycho     won w16/16; built 12, upgrades 22, left 247, earned 2535, repairs 69
+                                    w1 build Cannon@32,6; w1 build Rocket@33,9; w1 upgrade@32,6; w1 build PulseRifle@29,5; w1 drone HarvestDrone@0,0; w1 upgrade@29,5; w1 upgrade@29,5; w1 upgrade@32,6; w3 upgrade@33,9; w5 upgrade@33,9; w5 build PulseRifle@29,6; w7 drone RepairDrone@0,0
+  sensible    Glass Meadows Psycho  lost w10/12; built 9, upgrades 1, left 6, earned 1068, repairs 273
+                                    w1 build Cannon@4,13; w1 build Laser@1,14; w1 build Laser@4,14; w1 build Laser@4,15; w1 build Laser@13,16; w1 build PulseRifle@1,15; w2 upgrade@1,15; w4 build PulseRifle@13,17; w8 build Cannon@4,12; w9 build PulseRifle@35,19
+  sensible    Fault Line Psycho     lost w13/16; built 13, upgrades 6, left 6, earned 1591, repairs 62
+                                    w1 build Cannon@32,5; w1 build Laser@29,6; w1 build Laser@29,5; w1 build Laser@32,6; w1 build Laser@28,6; w2 build Rocket@34,9; w3 upgrade@29,6; w5 build Rocket@33,9; w8 build Cannon@33,6; w10 upgrade@32,5; w10 build Rocket@34,9; w10 build Rocket@33,9
+  cannon      Glass Meadows Psycho  won w12/12; built 13, upgrades 11, left 176, earned 2515, repairs 179
+                                    w1 build Cannon@4,13; w1 build Cannon@4,15; w1 upgrade@4,13; w1 build Cannon@4,14; w1 upgrade@4,15; w1 build Cannon@13,17; w1 upgrade@4,14; w5 build Cannon@1,15; w6 upgrade@13,17; w6 build Cannon@4,12; w7 upgrade@1,15; w8 build Cannon@5,13
+  cannon      Fault Line Psycho     lost w16/16; built 13, upgrades 10, left 5, earned 2394, repairs 313
+                                    w1 build Cannon@32,5; w1 build Cannon@32,6; w1 upgrade@32,5; w1 build Cannon@33,6; w1 upgrade@32,6; w1 build Cannon@30,9; w2 build Rocket@34,9; w4 build Rocket@33,9; w6 upgrade@33,6; w8 upgrade@34,9; w9 build Cannon@31,9; w10 upgrade@30,9
+  laser       Glass Meadows Psycho  lost w9/12; built 8, upgrades 3, left 4, earned 1104, repairs 108
+                                    w1 build Cannon@4,13; w1 build Laser@1,14; w1 build Laser@4,14; w1 upgrade@1,14; w1 build Laser@4,15; w1 upgrade@4,14; w3 build Laser@13,16; w6 build Cannon@13,17; w8 upgrade@4,13; w9 build Cannon@4,15; w9 build PulseRifle@35,19
+  laser       Fault Line Psycho     lost w16/16; built 13, upgrades 6, left 28, earned 2394, repairs 735
+                                    w1 build Cannon@32,5; w1 build Laser@29,6; w1 build Laser@29,5; w1 upgrade@29,6; w1 build Laser@32,6; w1 upgrade@29,5; w2 build Rocket@34,9; w4 build Rocket@33,9; w6 build Cannon@33,6; w8 upgrade@32,5; w10 upgrade@34,9; w11 build Laser@28,6
+
+Cost: 168 runs, 70 machine minutes of play (25 s a run), 0 reference runs for the typical scripts; 1 batches, 16 wall-clock minutes in all.
+  batch 1795506786: 24 units on 6 workers, 15.8 min

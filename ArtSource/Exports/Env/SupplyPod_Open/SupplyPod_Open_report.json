@@ -1,0 +1,43 @@
+{
+  "asset": "SupplyPod_Open",
+  "game_tris": 1500,
+  "source_tris": 515744,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 165,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.635,
+    "world_per_uv": 3.9726284375865997
+  },
+  "detail": {
+    "ceramic": {
+      "map": "Detail_Ceramic_Normal.png",
+      "tiling": 66.2,
+      "mask": "B"
+    },
+    "weave": {
+      "map": "Detail_Weave_Normal.png",
+      "tiling": 158.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.967,
+    1.962,
+    1.506
+  ],
+  "level": "C1_15",
+  "role": "SupplyDrop pod at Spencer's post, state open (after landing; doors down, cargo showing)",
+  "states": "same pivot and yaw for both; swap the mesh when the pod opens",
+  "footprint_m": "1.45 between opposite pads closed; 2.1 across the open doors",
+  "emission": "hazard-yellow beacon lamp (blink at 2 Hz while it falls and for 3 s after), cyan strips on doors and roof, cyan energy cell when open; all in one map",
+  "unity": "drop it under a chute or a thruster flare from above the frame, squash 0.9 on touchdown, dust ring; the pickup marker goes on the open pod's deck",
+  "script": "build_s5_landmarks.py"
+}

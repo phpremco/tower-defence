@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Game.Core;
+using Game.Enemies;
 
 namespace Game.Levels
 {
@@ -43,20 +45,28 @@ namespace Game.Levels
                     }
                 }
 
-                int authored = Authored(group, candidates);
+                int authored = group.Source == SpawnSource.Nest ? Authored(group, nests) : None;
                 for (int k = 0; k < total; k++)
                 {
-                    result[g][k] = candidates.Count == 0 ? None : authored != None ? authored : candidates[random.Next(candidates.Count)];
+                    result[g][k] = authored != None ? authored : candidates.Count == 0 ? None : candidates[random.Next(candidates.Count)];
                 }
             }
 
             return new NestAssignment(result);
         }
 
-        // The group's authored nest when it is one of the candidates (a nest of the creature's element); the validator
-        // reports an authored nest that is not, and the game falls back on the draw.
-        private static int Authored(SpawnGroup group, List<int> candidates) =>
-            group.Nest > 0 && candidates.Contains(group.Nest - 1) ? group.Nest - 1 : None;
+        // The group's authored nest when it may send the creature; the validator reports an authored nest that may not,
+        // and the game falls back on the draw.
+        private static int Authored(SpawnGroup group, IReadOnlyList<ElementNest> nests) =>
+            group.Nest > 0 && group.Nest <= nests.Count && group.Enemy != null && MaySend(nests[group.Nest - 1].Element, group.Enemy) ? group.Nest - 1 : None;
+
+        /// <summary>
+        /// Whether a nest of an element may send a creature when the level names that nest for it: a creature of the
+        /// nest's element, or a walker that has no element of its own (S5 round A: a rift that opens for a pack that
+        /// sheltered in it). A creature without an element never draws a nest; it only comes out of one written for it.
+        /// </summary>
+        public static bool MaySend(Element nest, EnemyDefinition enemy) =>
+            enemy.Element == nest || (enemy.Element == Element.None && !enemy.Flies);
 
         /// <summary>The nest of spawn <paramref name="index"/> of a group, or <see cref="None"/>.</summary>
         public int NestOf(int group, int index) =>

@@ -101,6 +101,14 @@ namespace Game.Balance
             {
                 Cell rightIn = RightOf(Step(waypoints[i - 1], waypoints[i]));
                 Cell rightOut = RightOf(Step(waypoints[i], waypoints[i + 1]));
+
+                // A waypoint on a straight stretch (a junction) is no turn: the legs' own rows cover it, as in the
+                // game's RoadCorridor.ShiftCells. Mitred like a corner it claimed a cell a row beyond the road.
+                if (Same(rightIn, rightOut))
+                {
+                    continue;
+                }
+
                 for (int r = 0; r < width; r++)
                 {
                     for (int s = 0; s < width; s++)

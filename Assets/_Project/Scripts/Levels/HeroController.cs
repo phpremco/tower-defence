@@ -74,6 +74,8 @@ namespace Game.Levels
             go.transform.SetParent(parent, false);
             _hero = go.AddComponent<Commander>();
             _hero.Initialize(definition, context.Targets, posts, 0, context.GlobalModifiers, context.HeroPerks);
+            // Field Repair mends the guns in reach; Gate Repair and Shockwave do not read the registry.
+            _hero.SetStructures(context.Structures);
             go.AddComponent<HeroView>().Initialize(_hero);
             // The same budget the pooled blasts get (LevelBootstrapper): particles, half-size sheets, refraction.
             VfxQuality quality = Services.TryGet(out IPlatformSettings platform)

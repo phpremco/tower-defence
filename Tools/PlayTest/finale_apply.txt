@@ -1,12 +1,12 @@
-Finale apply 2026-11-21 07:06 from Tools/PlayTest/finale_probe.txt (24 cells); hold share 0.85.
-  Gravemaw         health 37150 -> 31400 (probe: holds x1.18 on Medium)
+Finale apply 2026-11-24 10:10 from Tools/PlayTest/finale_probe.txt (24 cells); hold share 0.85.
+  Gravemaw         health 31400 -> 26550 (probe: holds x1.29 on Medium)
   CinderMatriarch  health 10900 -> 10900 (probe: holds x1.40 on Medium, beaten on every difficulty: stays)
-  FrostWarden      health 4400 -> 4400 (probe: holds x1.40 on Medium, beaten on every difficulty: stays)
-  Rotbloom         health 9900 -> 9900 (probe: holds x1.18 on Medium, beaten on every difficulty: stays)
+  FrostWarden      health 4400 -> 6450 (probe: holds x1.73 on Medium)
+  Rotbloom         health 9900 -> 9900 (probe: holds x1.09 on Medium, beaten on every difficulty: stays)
   Shattered        health 9050 -> 9050 (probe: holds x1.18 on Medium, beaten on every difficulty: stays)
   SealedOne        health 18650 -> 18650 (probe: holds x1.52 on Medium, beaten on every difficulty: stays)
-  Easy    boss health share 0.80 -> 1.15 (derived 1.171), reported only (Medium is the reference, Easy stays forgiving)
+  Easy    boss health share 0.80 -> 1.10 (derived 1.124), reported only (Medium is the reference, Easy stays forgiving)
   Medium  boss health share 1.00 -> 1.00 (derived 1.000), reported only (Medium is the reference, Easy stays forgiving)
-  Hard    boss health share 1.25 -> 1.25 (derived 1.484), the designer's share 1.25 stands (the probe would write 1.15)
-  Psycho  boss health share 1.25 -> 1.25 (derived 1.604), the designer's share 1.25 stands (the probe would write 1.15)
+  Hard    boss health share 1.25 -> 1.25 (derived 1.531), the designer's share 1.25 stands (the probe would write 0.95)
+  Psycho  boss health share 1.25 -> 1.25 (derived 1.317), the designer's share 1.25 stands (the probe would write 0.95)
   the calibration's inputs changed: run measure, fit and apply before the next solve.

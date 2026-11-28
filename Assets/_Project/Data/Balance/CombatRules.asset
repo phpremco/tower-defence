@@ -15,41 +15,58 @@ MonoBehaviour:
   _damage:
   - Type: 0
     Armour: 1
+    BypassesArmour: 0
     Air: 1
     Reason: 'A blast strips armour point for point and bursts among flyers. (A shell still cannot be aimed up: that is the Cannon''s targets, not its damage.)'
   - Type: 1
     Armour: 0.2
+    BypassesArmour: 0
     Air: 0.2
     Reason: 'Light fire only chips armour, and a gun not made for the sky lands a fifth up there: enough to finish a straggler, never an air defence.'
   - Type: 2
     Armour: 0.1
+    BypassesArmour: 0
     Air: 0.2
     Reason: A beam glances off plates, and a pulse this small barely marks them; it spreads out over the distance to a flyer.
   - Type: 3
     Armour: 0.5
+    BypassesArmour: 0
     Air: 0
     Reason: A blade cuts armour at half. It never reaches the sky.
   - Type: 4
     Armour: 0.2
+    BypassesArmour: 0
     Air: 0.4
     Reason: Lightning runs over plates instead of through them, like the other light fire, and thins out on its way up.
   - Type: 5
     Armour: 0.5
+    BypassesArmour: 0
     Air: 0
     Reason: Fire heats armour at half. It burns on the ground.
   - Type: 6
     Armour: 0.5
+    BypassesArmour: 0
     Air: 0
     Reason: A ram dents armour at half. It drives on the ground.
+  - Type: 8
+    Armour: 0.5
+    BypassesArmour: 0
+    Air: 0
+    Reason: Reagent eats plates at half and clings to what walks. It never reaches the sky.
   - Type: 7
-    Armour: 1.5
+    Armour: 1
+    BypassesArmour: 1
     Air: 0.5
-    Reason: 'A slug is made for armour: it works on plates better than on the body. One slow shot is a poor way to hunt flyers.'
+    Reason: 'A slug goes through the plates: it lands on the body and leaves the armour for the Cannon to strip. One slow shot is a poor way to hunt flyers.'
   _families:
   - Type: 2
     Family: 1
     Factor: 1.5
     Reason: A beam feeds straight into an energy body and overloads it.
+  - Type: 4
+    Family: 1
+    Factor: 0.5
+    Reason: 'An energy body soaks up half of an arc: charge into charge.'
   _exceptions:
   - Weapon: Rocket
     Trait: 1
@@ -65,10 +82,15 @@ MonoBehaviour:
   - Style: Bolt
     Cells: 4.5
     Reason: 'A spat bolt flies as far as a gun''s shot: a tower between two roads is in reach of both.'
+  - Style: Shockwave
+    Cells: 4.5
+    Reason: A rolling slam sends its shock along the ground as far as a bolt flies; only the heaviest roller has the weight for it.
   _bossReach: 4
   _swarmHealth: 40
   _toughHealth: 250
   _fastSpeed: 1.3
+  _conditionedHealFactor: 0
+  _conditionPulseSeconds: 0.5
   _scenarios:
   - Trait: 4
     Enemy: Skitter
@@ -112,6 +134,61 @@ MonoBehaviour:
     Moving: 1
     Margin: 1.15
     Reason: 'One Roller at speed: an unguided shell lands where it was.'
+  - Trait: 40
+    Enemy: Prowler
+    Count: 6
+    Spacing: 0.5
+    Moving: 1
+    Margin: 1.15
+    Reason: 'Six Prowlers bunched and running: a shell lands behind the pack, a chain runs through it.'
+  - Trait: 64
+    Enemy: Lichenhide
+    Count: 3
+    Spacing: 2
+    Moving: 1
+    Margin: 1.15
+    Reason: 'Three Lichenhides two cells apart: the film eats a share of each big body at once and nothing knits back under it.'
+  _duels:
+  - Winner: Railgun
+    Loser: Cannon
+    Enemy: Bulwark
+    Count: 3
+    Spacing: 2.5
+    Moving: 1
+    Margin: 1.3
+    Reason: 'Bulwarks a blast apart: a shell strips one plate at a time, a slug needs none of it.'
+  - Winner: Cannon
+    Loser: Railgun
+    Enemy: Bulwark
+    Count: 4
+    Spacing: 0.5
+    Moving: 0
+    Margin: 1
+    Reason: 'Four Bulwarks bunched at a gate: one blast strips several plates, a slug still kills one body at a time.'
+  - Winner: Cannon
+    Loser: Railgun
+    Enemy: Cragback
+    Count: 2
+    Spacing: 0.6
+    Moving: 0
+    Margin: 1
+    Reason: 'Two Cragbacks at a gate, the plate of levels 1 to 12: a slug that kills a light plated body outright must not make the Railgun the gun of every replay.'
+  - Winner: Laser
+    Loser: AcidSprayer
+    Enemy: Skitter
+    Count: 12
+    Spacing: 1.5
+    Moving: 1
+    Margin: 1.6666666
+    Reason: 'A dozen Skitters: a film of a share of eleven points is nothing; the sprayer is no swarm gun.'
+  - Winner: Tesla
+    Loser: AcidSprayer
+    Enemy: Oozer
+    Count: 5
+    Spacing: 0.5
+    Moving: 0
+    Margin: 1.6666666
+    Reason: 'Five Oozers at a gate: the chain takes the queue at once, the sprayer marks them one by one.'
   _healthLadder:
   - 0.75
   - 1

@@ -1,0 +1,258 @@
+Measured with: bot 5:c8dcb359; data dadc9335; game code d455f87c
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Level_C1_07 Easy      0.6% (abs 0.002, n=3)
+  Level_C1_07 Medium    0.4% (abs 0.002, n=3)
+  Level_C1_07 Hard      8.3% (abs 0.129, n=3)
+  Level_C1_07 Psycho    5.5% (abs 0.088, n=3)
+  Level_C1_08 Easy      3.8% (abs 0.013, n=3)
+  Level_C1_08 Medium    5.1% (abs 0.022, n=3)
+  Level_C1_08 Hard      6.2% (abs 0.095, n=3)
+  Level_C1_08 Psycho    227.8% (abs 1.061, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         
+  Level_C1_07 Easy      0.370 (0.368-0.370) 3/3           0.344 (0.343-0.346) 3/3           0.349 (0.346-0.350) 3/3           0.349 (0.348-0.350) 3/3
+  Level_C1_07 Medium    0.411 (0.410-0.412) 3/3           0.419 (0.416-0.420) 3/3           0.434 (0.430-0.460) 3/3           0.431 (0.430-0.457) 3/3
+  Level_C1_07 Hard      1.558 (1.444-1.573) 0/3           1.587 (0.401-1.589) 1/3           1.586 (1.580-1.587) 0/3           1.570 (0.415-1.579) 1/3
+  Level_C1_07 Psycho    1.601 (1.516-1.604) 0/3           1.549 (1.546-1.551) 0/3           1.536 (0.424-1.548) 1/3           0.421 (0.418-1.558) 2/3
+  Level_C1_08 Easy      0.354 (0.352-0.365) 3/3           0.372 (0.371-0.372) 3/3           -                                 -
+  Level_C1_08 Medium    0.421 (0.418-0.440) 3/3           0.413 (0.409-0.428) 3/3           0.445 (0.434-0.447) 3/3           0.523 (0.472-0.536) 3/3
+  Level_C1_08 Hard      1.527 (1.503-1.598) 0/3           1.542 (1.511-1.555) 0/3           1.583 (1.560-1.624) 0/3           1.612 (1.548-1.620) 0/3
+  Level_C1_08 Psycho    0.466 (0.407-1.468) 2/3           0.366 (0.359-0.401) 3/3           -                                 -
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Level_C1_07 Easy      x1 0.37 (0.37-0.37) 3/3
+    Level_C1_07 Medium    x1 0.41 (0.41-0.41) 3/3
+    Level_C1_07 Hard      x1 1.56 (1.44-1.57) 0/3
+    Level_C1_07 Psycho    x1 1.60 (1.52-1.60) 0/3
+    Level_C1_08 Easy      x1 0.35 (0.35-0.37) 3/3
+    Level_C1_08 Medium    x1 0.42 (0.42-0.44) 3/3
+    Level_C1_08 Hard      x1 1.53 (1.50-1.60) 0/3
+    Level_C1_08 Psycho    x1 0.47 (0.41-1.47) 2/3
+  strategy1
+    Level_C1_07 Easy      x1 0.34 (0.34-0.35) 3/3
+    Level_C1_07 Medium    x1 0.42 (0.42-0.42) 3/3
+    Level_C1_07 Hard      x1 1.59 (0.40-1.59) 1/3
+    Level_C1_07 Psycho    x1 1.55 (1.55-1.55) 0/3
+    Level_C1_08 Easy      x1 0.37 (0.37-0.37) 3/3
+    Level_C1_08 Medium    x1 0.41 (0.41-0.43) 3/3
+    Level_C1_08 Hard      x1 1.54 (1.51-1.55) 0/3
+    Level_C1_08 Psycho    x1 0.37 (0.36-0.40) 3/3
+  strategy2
+    Level_C1_07 Easy      x1 0.35 (0.35-0.35) 3/3
+    Level_C1_07 Medium    x1 0.43 (0.43-0.46) 3/3
+    Level_C1_07 Hard      x1 1.59 (1.58-1.59) 0/3
+    Level_C1_07 Psycho    x1 1.54 (0.42-1.55) 1/3
+    Level_C1_08 Medium    x1 0.45 (0.43-0.45) 3/3
+    Level_C1_08 Hard      x1 1.58 (1.56-1.62) 0/3
+  strategy3
+    Level_C1_07 Easy      x1 0.35 (0.35-0.35) 3/3
+    Level_C1_07 Medium    x1 0.43 (0.43-0.46) 3/3
+    Level_C1_07 Hard      x1 1.57 (0.41-1.58) 1/3
+    Level_C1_07 Psycho    x1 0.42 (0.42-1.56) 2/3
+    Level_C1_08 Medium    x1 0.52 (0.47-0.54) 3/3
+    Level_C1_08 Hard      x1 1.61 (1.55-1.62) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Level_C1_07 Easy      A 0.370 (0.368-0.370)  D 0.00 (0.00-0.00)  leaked 0.010 (0.007-0.010)
+  sensible    Level_C1_07 Medium    A 0.411 (0.410-0.412)  D 0.00 (0.00-0.00)  leaked 0.008 (0.008-0.015)
+  sensible    Level_C1_07 Hard      A 0.558 (0.444-0.573)  D 1.00 (1.00-1.00)  leaked 0.008 (0.000-0.012)
+  sensible    Level_C1_07 Psycho    A 0.601 (0.516-0.604)  D 1.00 (1.00-1.00)  leaked 0.006 (0.006-0.010)
+  sensible    Level_C1_08 Easy      A 0.354 (0.352-0.355)  D 0.00 (0.00-0.01)  leaked 0.000 (0.000-0.005)
+  sensible    Level_C1_08 Medium    A 0.399 (0.399-0.400)  D 0.02 (0.02-0.04)  leaked 0.006 (0.003-0.013)
+  sensible    Level_C1_08 Hard      A 0.527 (0.503-0.598)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.007)
+  sensible    Level_C1_08 Psycho    A 0.357 (0.354-0.468)  D 0.11 (0.05-1.00)  leaked 0.007 (0.000-0.010)
+  strategy1   Level_C1_07 Easy      A 0.344 (0.343-0.346)  D 0.00 (0.00-0.00)  leaked 0.018 (0.015-0.018)
+  strategy1   Level_C1_07 Medium    A 0.419 (0.416-0.420)  D 0.00 (0.00-0.00)  leaked 0.029 (0.025-0.030)
+  strategy1   Level_C1_07 Hard      A 0.587 (0.401-0.589)  D 1.00 (0.00-1.00)  leaked 0.024 (0.014-0.043)
+  strategy1   Level_C1_07 Psycho    A 0.549 (0.546-0.551)  D 1.00 (1.00-1.00)  leaked 0.010 (0.005-0.015)
+  strategy1   Level_C1_08 Easy      A 0.367 (0.363-0.369)  D 0.01 (0.00-0.01)  leaked 0.012 (0.009-0.016)
+  strategy1   Level_C1_08 Medium    A 0.389 (0.389-0.389)  D 0.02 (0.02-0.04)  leaked 0.013 (0.013-0.022)
+  strategy1   Level_C1_08 Hard      A 0.542 (0.511-0.555)  D 1.00 (1.00-1.00)  leaked 0.025 (0.017-0.038)
+  strategy1   Level_C1_08 Psycho    A 0.347 (0.347-0.382)  D 0.02 (0.01-0.02)  leaked 0.014 (0.010-0.023)
+  strategy2   Level_C1_07 Easy      A 0.349 (0.346-0.350)  D 0.00 (0.00-0.00)  leaked 0.015 (0.013-0.018)
+  strategy2   Level_C1_07 Medium    A 0.414 (0.413-0.415)  D 0.02 (0.02-0.05)  leaked 0.039 (0.037-0.047)
+  strategy2   Level_C1_07 Hard      A 0.586 (0.580-0.587)  D 1.00 (1.00-1.00)  leaked 0.035 (0.033-0.041)
+  strategy2   Level_C1_07 Psycho    A 0.536 (0.424-0.548)  D 1.00 (0.00-1.00)  leaked 0.012 (0.005-0.019)
+  strategy2   Level_C1_08 Medium    A 0.402 (0.400-0.407)  D 0.04 (0.03-0.04)  leaked 0.018 (0.013-0.021)
+  strategy2   Level_C1_08 Hard      A 0.583 (0.560-0.624)  D 1.00 (1.00-1.00)  leaked 0.006 (0.005-0.014)
+  strategy3   Level_C1_07 Easy      A 0.349 (0.348-0.350)  D 0.00 (0.00-0.00)  leaked 0.010 (0.010-0.011)
+  strategy3   Level_C1_07 Medium    A 0.411 (0.410-0.414)  D 0.02 (0.02-0.05)  leaked 0.047 (0.037-0.047)
+  strategy3   Level_C1_07 Hard      A 0.570 (0.415-0.579)  D 1.00 (0.00-1.00)  leaked 0.037 (0.012-0.040)
+  strategy3   Level_C1_07 Psycho    A 0.421 (0.418-0.558)  D 0.00 (0.00-1.00)  leaked 0.018 (0.005-0.021)
+  strategy3   Level_C1_08 Medium    A 0.419 (0.409-0.424)  D 0.10 (0.06-0.12)  leaked 0.018 (0.018-0.021)
+  strategy3   Level_C1_08 Hard      A 0.612 (0.548-0.620)  D 1.00 (1.00-1.00)  leaked 0.009 (0.003-0.015)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Level_C1_07 Easy      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Level_C1_07 Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Level_C1_08 Easy      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_08 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_08 Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Level_C1_08 Psycho    median <1     pooled <1     per seed: >1 >1 <1                             spread -
+  strategy1
+    Level_C1_07 Easy      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Hard      median <1     pooled <1     per seed: <1 >1 <1                             spread -
+    Level_C1_07 Psycho    median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Level_C1_08 Easy      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_08 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_08 Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Level_C1_08 Psycho    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+  strategy2
+    Level_C1_07 Easy      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+    Level_C1_07 Psycho    median <1     pooled <1     per seed: <1 <1 >1                             spread -
+    Level_C1_08 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_08 Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+  strategy3
+    Level_C1_07 Easy      median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_07 Hard      median <1     pooled <1     per seed: >1 <1 <1                             spread -
+    Level_C1_07 Psycho    median <1     pooled <1     per seed: <1 >1 >1                             spread -
+    Level_C1_08 Medium    median >1     pooled <1     per seed: >1 >1 >1                             spread -
+    Level_C1_08 Hard      median <1     pooled <1     per seed: <1 <1 <1                             spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Level_C1_07 Easy       36  36  37  36  33  31  31  32  50  35  34  33  54  41  36
+                                    base hit: never
+  sensible    Level_C1_07 Medium     36  35  36  37  33  35  58  34  41  37  52  49  57  36  40
+                                    base hit: never
+  sensible    Level_C1_07 Hard       35  33  35  35  56  40  58  81  44  44  51  46   .   .   .
+                                    base hit: w11 1/3, w12 2/3, w13 1/3, w14 1/3
+  sensible    Level_C1_07 Psycho     29  30  29  31  52  56  54  74  55  42  48   .   .   .   .
+                                    base hit: w11 3/3, w12 1/3
+  sensible    Level_C1_08 Easy       31  28  32  34  37  30  33  39  35  37  46  37  40  32  37  35  38
+                                    base hit: w14 1/3
+  sensible    Level_C1_08 Medium     31  33  36  38  38  34  42  49  34  41  48  42  48  42  39  45  40
+                                    base hit: w10 3/3, w14 2/3, w17 2/3
+  sensible    Level_C1_08 Hard       31  35  29  36  35  35  40  53  34  53  47  47  35   .   .   .   .
+                                    base hit: w10 3/3, w11 2/3, w12 1/3, w13 1/3, w14 1/3
+  sensible    Level_C1_08 Psycho     31  27  18  32  31  30  39  37  32  42  47  43  39  38  40  36  37
+                                    base hit: w10 3/3, w14 3/3, w16 1/3
+  strategy1   Level_C1_07 Easy       31  30  33  34  31  31  32  32  50  32  29  29  52  36  35
+                                    base hit: never
+  strategy1   Level_C1_07 Medium     36  35  37  37  35  36  56  36  42  37  52  49  60  38  41
+                                    base hit: never
+  strategy1   Level_C1_07 Hard       35  32  35  35  61  39  60  84  41  44  57  51   .   .   .
+                                    base hit: w12 2/3
+  strategy1   Level_C1_07 Psycho     31  32  32  35  51  57  54  76  48  42  57   9   .   .   .
+                                    base hit: w11 2/3, w12 3/3
+  strategy1   Level_C1_08 Easy       36  38  35  38  38  30  34  44  33  37  43  36  33  34  39  37  40
+                                    base hit: w12 3/3
+  strategy1   Level_C1_08 Medium     36  35  36  39  38  31  40  47  36  40  45  41  48  40  37  36  40
+                                    base hit: w9 3/3, w10 1/3, w14 3/3
+  strategy1   Level_C1_08 Hard       34  33  29  36  34  30  34  38  36  74  52  55  46   .   .   .   .
+                                    base hit: w8 1/3, w9 2/3, w13 3/3, w14 1/3
+  strategy1   Level_C1_08 Psycho     32  33  35  35  35  29  41  31  34  42  46  35  31  37  30  34  37
+                                    base hit: w8 3/3
+  strategy2   Level_C1_07 Easy       31  30  33  34  31  31  32  32  51  33  30  29  52  38  35
+                                    base hit: never
+  strategy2   Level_C1_07 Medium     36  35  37  37  35  36  57  34  41  36  51  48  59  37  41
+                                    base hit: w14 3/3
+  strategy2   Level_C1_07 Hard       35  32  35  35  61  38  57  83  39  44  59  57   .   .   .
+                                    base hit: w12 3/3
+  strategy2   Level_C1_07 Psycho     30  31  32  34  51  57  54  75  44  42  52  14   .   .   .
+                                    base hit: w11 1/3, w12 2/3
+  strategy2   Level_C1_08 Medium     36  37  37  40  38  32  40  47  34  41  49  42  48  40  38  45  40
+                                    base hit: w10 3/3, w14 3/3, w17 3/3
+  strategy2   Level_C1_08 Hard       37  37  33  37  35  34  40  45  37  30  38   .   .   .   .   .   .
+                                    base hit: w8 1/3, w9 2/3, w10 3/3, w11 1/3, w13 1/3
+  strategy3   Level_C1_07 Easy       35  33  32  33  29  30  30  32  49  33  32  30  53  38  35
+                                    base hit: never
+  strategy3   Level_C1_07 Medium     36  35  37  37  34  35  57  33  41  36  51  47  59  37  41
+                                    base hit: w14 3/3
+  strategy3   Level_C1_07 Hard       33  33  32  32  56  38  60  83  40  45  61  55   .   .   .
+                                    base hit: w12 2/3
+  strategy3   Level_C1_07 Psycho     30  31  32  34  55  57  55  36  38  31  47  47  51  49  40
+                                    base hit: w12 1/3
+  strategy3   Level_C1_08 Medium     36  35  36  39  38  32  41  47  36  50  48  49  52  43  43  47  40
+                                    base hit: w10 3/3, w14 3/3, w15 1/3, w16 2/3, w17 3/3
+  strategy3   Level_C1_08 Hard       32  35  29  36  35  35  49  44  37  15   .   .   .   .   .   .   .
+                                    base hit: w8 1/3, w9 2/3, w10 2/3, w13 1/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Level_C1_07 Easy      won w15/15; built 11, upgrades 9, left 53, earned 1554, repairs 0
+                                    w1 build Cannon@7,16; w5 build PulseRifle@6,16; w6 upgrade@6,16; w6 drone AttackDrone@0,0; w7 build PulseRifle@6,15; w7 build Cannon@11,14; w9 build Rocket@5,7; w10 upgrade@6,15; w11 build PulseRifle@8,15; w11 upgrade@8,15; w11 build PulseRifle@7,15; w11 drone HarvestDrone@0,0
+  sensible    Level_C1_07 Medium    won w15/15; built 12, upgrades 13, left 5, earned 1557, repairs 0
+                                    w1 build Cannon@7,16; w3 build PulseRifle@6,16; w5 upgrade@6,16; w6 build Rocket@5,7; w6 build PulseRifle@6,15; w6 drone HarvestDrone@0,0; w7 upgrade@6,15; w8 build PulseRifle@8,15; w8 upgrade@8,15; w9 build Cannon@11,14; w11 build Rocket@4,7; w12 upgrade@7,16
+  sensible    Level_C1_07 Hard      lost w14/15; built 15, upgrades 12, left 42, earned 1553, repairs 151
+                                    w1 build Cannon@7,16; w1 build Cannon@6,16; w3 build PulseRifle@6,15; w4 build Rocket@5,7; w4 upgrade@6,15; w6 drone HarvestDrone@0,0; w7 build Rocket@4,7; w7 build PulseRifle@8,15; w8 upgrade@8,15; w8 build PulseRifle@7,15; w8 build PulseRifle@6,14; w8 upgrade@7,15
+  sensible    Level_C1_07 Psycho    lost w11/15; built 10, upgrades 6, left 95, earned 1314, repairs 60
+                                    w1 build Cannon@7,16; w1 build Laser@7,17; w1 build Laser@6,16; w1 build Laser@9,15; w1 build Cannon@6,15; w2 upgrade@7,17; w4 build Rocket@5,7; w4 build PulseRifle@8,15; w5 drone HarvestDrone@0,0; w6 build Rocket@4,7; w7 upgrade@8,15; w8 build PulseRifle@7,15
+  sensible    Level_C1_08 Easy      won w17/17; built 14, upgrades 13, left 110, earned 1784, repairs 0
+                                    w1 build PulseRifle@17,19; w1 build PulseRifle@15,5; w3 upgrade@17,19; w4 upgrade@15,5; w6 drone AttackDrone@0,0; w6 build PulseRifle@18,19; w7 build Rocket@21,18; w7 upgrade@18,19; w10 build Rocket@22,18; w11 upgrade@21,18; w11 build PulseRifle@14,5; w12 upgrade@14,5
+  sensible    Level_C1_08 Medium    won w17/17; built 19, upgrades 14, left 144, earned 1889, repairs 0
+                                    w1 build PulseRifle@17,19; w1 build PulseRifle@15,5; w1 upgrade@17,19; w3 upgrade@15,5; w5 build PulseRifle@18,19; w6 build Rocket@21,18; w6 upgrade@18,19; w6 drone HarvestDrone@0,0; w7 build PulseRifle@14,5; w7 upgrade@14,5; w8 build PulseRifle@16,19; w10 sell@21,18
+  sensible    Level_C1_08 Hard      lost w13/17; built 13, upgrades 9, left 87, earned 1201, repairs 120
+                                    w1 build PulseRifle@17,19; w1 build PulseRifle@15,5; w1 build Cannon@18,19; w2 upgrade@17,19; w3 upgrade@15,5; w4 build Rocket@21,18; w5 build PulseRifle@14,5; w5 upgrade@14,5; w6 drone HarvestDrone@0,0; w7 build Rocket@22,18; w7 build PulseRifle@16,19; w7 build PulseRifle@10,5
+  sensible    Level_C1_08 Psycho    won w17/17; built 36, upgrades 31, left 34, earned 3947, repairs 303
+                                    w1 build PulseRifle@17,19; w1 build PulseRifle@15,5; w1 build Tesla@18,19; w1 build Tesla@18,5; w1 build Tesla@21,19; w1 build Laser@16,19; w2 upgrade@17,19; w3 upgrade@15,5; w4 build Rocket@21,18; w4 build PulseRifle@14,5; w4 drone HarvestDrone@0,0; w5 upgrade@14,5
+  strategy1   Level_C1_07 Easy      won w15/15; built 7, upgrades 7, left 257, earned 1554, repairs 0
+                                    w1 build Cannon@7,16; w1 build PulseRifle@6,16; w1 build PulseRifle@6,17; w6 build Rocket@5,4; w6 drone HarvestDrone@0,0; w7 upgrade@6,16; w8 upgrade@6,17; w8 upgrade@6,16; w10 upgrade@7,16; w11 build Rocket@5,7; w11 drone AttackDrone@0,0; w12 upgrade@6,17
+  strategy1   Level_C1_07 Medium    won w15/15; built 12, upgrades 11, left 31, earned 1557, repairs 0
+                                    w1 build Cannon@7,16; w1 build Rocket@5,7; w3 build PulseRifle@8,15; w5 build PulseRifle@7,15; w6 upgrade@8,15; w6 drone AttackDrone@0,0; w8 build Rocket@5,4; w9 upgrade@7,15; w10 build PulseRifle@6,17; w10 upgrade@6,17; w12 build PulseRifle@6,16; w12 upgrade@6,16
+  strategy1   Level_C1_07 Hard      lost w12/15; built 12, upgrades 9, left 42, earned 1137, repairs 120
+                                    w1 build Cannon@6,16; w1 build Rocket@5,4; w1 build Cannon@7,16; w3 build PulseRifle@6,17; w5 upgrade@6,17; w6 drone HarvestDrone@0,0; w6 field SlowField@36,13; w7 build PulseRifle@7,15; w7 upgrade@7,15; w8 build PulseRifle@6,15; w8 upgrade@6,15; w8 build PulseRifle@8,15
+  strategy1   Level_C1_07 Psycho    lost w12/15; built 12, upgrades 13, left 37, earned 1419, repairs 0
+                                    w1 build Cannon@7,16; w1 build Rocket@5,4; w1 upgrade@7,16; w1 build PulseRifle@8,15; w1 upgrade@8,15; w1 upgrade@8,15; w1 build Cannon@7,15; w1 build Rocket@5,7; w2 build PulseRifle@6,17; w3 upgrade@6,17; w5 drone HarvestDrone@0,0; w5 upgrade@5,4
+  strategy1   Level_C1_08 Easy      won w17/17; built 12, upgrades 12, left 71, earned 1784, repairs 0
+                                    w1 build Cannon@15,5; w1 build Rocket@17,18; w4 build PulseRifle@17,19; w5 upgrade@17,19; w6 drone AttackDrone@0,0; w7 upgrade@17,19; w8 build PulseRifle@18,19; w10 build Rocket@14,3; w10 upgrade@18,19; w11 drone RepairDrone@0,0; w12 upgrade@18,19; w12 sell@17,19
+  strategy1   Level_C1_08 Medium    won w17/17; built 17, upgrades 13, left 131, earned 1889, repairs 0
+                                    w1 build Cannon@15,5; w1 build Rocket@17,18; w2 build PulseRifle@17,19; w4 upgrade@17,19; w6 build PulseRifle@14,5; w6 drone RepairDrone@0,0; w6 upgrade@14,5; w7 build PulseRifle@18,19; w9 sell@17,18; w9 build Rocket@37,13; w10 upgrade@17,19; w10 build Rocket@17,18
+  strategy1   Level_C1_08 Hard      lost w14/17; built 8, upgrades 11, left 7, earned 1338, repairs 300
+                                    w1 build Cannon@14,5; w1 build Rocket@16,19; w1 build PulseRifle@15,5; w1 upgrade@15,5; w2 build PulseRifle@17,19; w3 upgrade@17,19; w5 upgrade@15,5; w6 drone HarvestDrone@0,0; w7 upgrade@16,19; w7 upgrade@17,19; w8 field SlowField@20,14; w8 build Rocket@37,13
+  strategy1   Level_C1_08 Psycho    won w17/17; built 13, upgrades 24, left 52, earned 3947, repairs 105
+                                    w1 build Cannon@18,19; w1 build Rocket@14,3; w1 build Tesla@15,5; w1 build Tesla@21,18; w1 upgrade@18,19; w1 upgrade@18,19; w4 build Rocket@16,19; w4 drone HarvestDrone@0,0; w6 field SlowField@20,14; w6 build Rocket@15,3; w7 upgrade@15,5; w7 upgrade@15,5
+  strategy2   Level_C1_07 Easy      won w15/15; built 8, upgrades 7, left 181, earned 1554, repairs 0
+                                    w1 build Cannon@7,16; w1 build PulseRifle@6,17; w1 build PulseRifle@6,16; w6 build Rocket@5,4; w6 drone HarvestDrone@0,0; w7 upgrade@6,16; w8 upgrade@6,17; w8 build PulseRifle@6,15; w10 upgrade@7,16; w11 build Rocket@5,7; w11 upgrade@6,16; w11 drone AttackDrone@0,0
+  strategy2   Level_C1_07 Medium    won w15/15; built 12, upgrades 11, left 121, earned 1557, repairs 0
+                                    w1 build Cannon@7,16; w1 build Rocket@5,4; w3 build PulseRifle@8,15; w5 upgrade@8,15; w6 build PulseRifle@7,15; w6 drone AttackDrone@0,0; w7 build PulseRifle@6,16; w9 upgrade@8,15; w9 upgrade@6,16; w10 upgrade@7,15; w10 build PulseRifle@6,17; w11 upgrade@6,17
+  strategy2   Level_C1_07 Hard      lost w12/15; built 12, upgrades 10, left 40, earned 1131, repairs 60
+                                    w1 build Cannon@7,16; w1 build Rocket@5,4; w1 build Cannon@6,16; w3 build PulseRifle@6,17; w5 build PulseRifle@7,15; w6 drone HarvestDrone@0,0; w6 mine Mine@41,19; w7 build PulseRifle@6,15; w7 upgrade@6,15; w7 upgrade@7,15; w8 upgrade@6,17; w8 build PulseRifle@8,15
+  strategy2   Level_C1_07 Psycho    lost w12/15; built 12, upgrades 13, left 15, earned 1436, repairs 41
+                                    w1 build Cannon@8,15; w1 build Rocket@5,7; w1 build Cannon@6,16; w1 build PulseRifle@7,16; w1 build Rocket@4,4; w1 upgrade@7,16; w1 upgrade@7,16; w1 upgrade@6,16; w2 build PulseRifle@7,15; w3 upgrade@7,15; w5 drone HarvestDrone@0,0; w5 upgrade@5,7
+  strategy2   Level_C1_08 Medium    won w17/17; built 18, upgrades 14, left 143, earned 1889, repairs 0
+                                    w1 build Cannon@15,5; w1 build Rocket@16,19; w2 build PulseRifle@18,19; w4 build PulseRifle@17,19; w5 upgrade@17,19; w6 drone AttackDrone@0,0; w6 upgrade@18,19; w7 build PulseRifle@14,5; w10 upgrade@15,5; w10 sell@16,19; w10 build Rocket@37,13; w11 upgrade@17,19
+  strategy2   Level_C1_08 Hard      lost w11/17; built 10, upgrades 9, left 3, earned 976, repairs 60
+                                    w1 build Cannon@15,5; w1 build Rocket@17,18; w1 gate gates@20,18; w2 build PulseRifle@17,19; w3 upgrade@17,19; w5 upgrade@17,19; w6 build PulseRifle@18,19; w6 drone HarvestDrone@0,0; w6 upgrade@18,19; w7 upgrade@17,18; w8 sell@17,18; w8 build Rocket@37,13
+  strategy3   Level_C1_07 Easy      won w15/15; built 6, upgrades 7, left 218, earned 1554, repairs 0
+                                    w1 build Cannon@7,16; w2 build Laser@6,16; w6 drone AttackDrone@0,0; w7 build Rocket@5,7; w8 upgrade@6,16; w9 build PulseRifle@7,15; w9 upgrade@7,15; w11 build Rocket@5,4; w11 drone HarvestDrone@0,0; w12 upgrade@7,16; w13 build PulseRifle@6,17; w13 upgrade@6,17
+  strategy3   Level_C1_07 Medium    won w15/15; built 12, upgrades 11, left 31, earned 1557, repairs 0
+                                    w1 build Cannon@7,16; w1 build Rocket@5,4; w3 build PulseRifle@7,15; w5 upgrade@7,15; w6 build PulseRifle@6,16; w6 drone AttackDrone@0,0; w7 upgrade@6,16; w9 upgrade@6,16; w9 build PulseRifle@6,17; w9 upgrade@6,17; w10 build PulseRifle@8,15; w11 upgrade@8,15
+  strategy3   Level_C1_07 Hard      won w15/15; built 16, upgrades 22, left 8, earned 2347, repairs 161
+                                    w1 build Cannon@7,16; w1 build Rocket@5,4; w1 build PulseRifle@6,16; w1 upgrade@6,16; w5 upgrade@7,16; w6 drone HarvestDrone@0,0; w6 build Cannon@6,15; w7 upgrade@6,16; w8 build PulseRifle@6,17; w8 mine Mine@41,19; w8 mine Mine@41,19; w9 build Rocket@5,7
+  strategy3   Level_C1_07 Psycho    lost w12/15; built 12, upgrades 14, left 27, earned 1469, repairs 0
+                                    w1 build Cannon@7,16; w1 build Rocket@4,4; w1 upgrade@7,16; w1 build PulseRifle@6,16; w1 upgrade@6,16; w1 upgrade@6,16; w1 build Cannon@6,15; w1 build Rocket@5,7; w2 build PulseRifle@6,17; w3 upgrade@6,17; w5 drone HarvestDrone@0,0; w5 upgrade@4,4
+  strategy3   Level_C1_08 Medium    won w17/17; built 16, upgrades 15, left 160, earned 1889, repairs 0
+                                    w1 build Cannon@15,5; w1 build Rocket@16,19; w2 build PulseRifle@17,19; w4 upgrade@17,19; w6 drone AttackDrone@0,0; w6 gate gates@20,18; w7 upgrade@17,19; w8 build PulseRifle@35,10; w10 upgrade@35,10; w10 sell@17,19; w10 build Rocket@37,13; w10 build PulseRifle@17,19
+  strategy3   Level_C1_08 Hard      lost w13/17; built 10, upgrades 11, left 10, earned 1274, repairs 240
+                                    w1 build Cannon@15,5; w1 build Rocket@16,19; w1 build PulseRifle@17,19; w1 upgrade@17,19; w2 build PulseRifle@18,19; w3 upgrade@18,19; w5 upgrade@17,19; w6 drone HarvestDrone@0,0; w7 upgrade@16,19; w7 upgrade@18,19; w8 mine Mine@13,14; w8 sell@16,19
+
+Cost: 84 runs, 42 machine minutes of play (30 s a run), 0 reference runs for the typical scripts; 1 batches, 10 wall-clock minutes in all.
+  batch 1795780845: 84 units on 5 workers, 9.8 min

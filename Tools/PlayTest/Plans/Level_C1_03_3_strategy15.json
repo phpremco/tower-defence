@@ -1,0 +1,122 @@
+{
+    "Level": "Level_C1_03",
+    "Difficulty": 3,
+    "Name": "Level_C1_03_3_strategy15",
+    "Family": "searched",
+    "Spots": [
+        {
+            "Tower": "PulseRifle",
+            "X": [
+                22,
+                13,
+                23,
+                13,
+                21,
+                13,
+                8,
+                34
+            ],
+            "Y": [
+                17,
+                0,
+                17,
+                3,
+                17,
+                4,
+                12,
+                12
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                22,
+                15,
+                15,
+                21,
+                23,
+                16,
+                34,
+                8
+            ],
+            "Y": [
+                17,
+                3,
+                0,
+                17,
+                17,
+                0,
+                12,
+                12
+            ]
+        },
+        {
+            "Tower": "Laser",
+            "X": [
+                23,
+                12,
+                25,
+                13,
+                22,
+                14,
+                34
+            ],
+            "Y": [
+                17,
+                3,
+                17,
+                3,
+                17,
+                3,
+                12
+            ]
+        },
+        {
+            "Tower": "Rocket",
+            "X": [
+                36,
+                36,
+                35,
+                36,
+                37,
+                36
+            ],
+            "Y": [
+                17,
+                16,
+                8,
+                18,
+                17,
+                19
+            ]
+        }
+    ],
+    "Weights": [
+        {
+            "Threat": "pack",
+            "Tower": "Cannon",
+            "Weight": 1.1847141981124878
+        },
+        {
+            "Threat": "plated",
+            "Tower": "PulseRifle",
+            "Weight": 1.6160399913787842
+        },
+        {
+            "Threat": "air",
+            "Tower": "Cannon",
+            "Weight": 0.9116812944412231
+        }
+    ],
+    "UpgradeBias": 1.0099999904632568,
+    "TowersBeforeUpgrades": 1,
+    "MineCoverBelow": 1.0,
+    "MineOnBoss": true,
+    "FieldCoverBelow": 0.0,
+    "HarvesterCover": 1.0,
+    "HarvesterShare": 0.30000001192092896,
+    "RepairDroneWear": 9.0,
+    "AttackDroneAfterTowers": 6,
+    "GateUpgradeBias": 1.2000000476837158,
+    "AllowSell": true
+}

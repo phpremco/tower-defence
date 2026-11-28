@@ -43,6 +43,8 @@ namespace Game.Editor
             HeroAbilityDefinition repair = CreateAbility("Ability_GateRepair", "Repair", HeroAbilityKind.GateRepair, 25f, 30, 0f, 0f, 0.4f, new Color(0.35f, 0.9f, 0.5f),
                 "Spencer welds the gate he guards, giving back 40% of its health.");
 
+            CreateFieldRepair(repair);
+
             HeroDefinition hero = LoadOrCreate<HeroDefinition>($"{DataRoot}/Hero/Commander.asset");
             var heroProps = new SerializedObject(hero);
             heroProps.FindProperty("_displayName").stringValue = "Spencer";

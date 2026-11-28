@@ -1,0 +1,5 @@
+Round 88m item A (2026-11-25): the air-raid alert is gone. Copied back together with step 2 (the front lean), because both change HudView.cs.
+Removed: AirRaidAlertView (the note under the top strip), LevelContext.AirRaidWarned, AirRaidWarning, LevelController's warning, FirstRaidRule.WarningWave, BalanceRules.FirstRaidWarningWaves (and its place in the input hash), the four hud.air_raid_* texts.
+Kept: the next-wave preview, FirstRaidRule.FirstRaid / SkyGunPrice and StartMoneyRule (the sky gun's coins in the start money on Hard and Psycho), Voss's Skyray scan. No bot, PlayMode test or dialogue read the alert.
+OBSOLETE, delete with their .meta (the copy back cannot delete; both files hold a comment only): Assets/_Project/Scripts/UI/AirRaidAlertView.cs, Assets/_Project/Scripts/Levels/AirRaidWarning.cs.
+Checks: compile clean, Round88cTests 10/10 (the warning test now reads the first raid only), Round88dTests 6/6, Round88hTests 8/8.

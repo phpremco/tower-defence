@@ -1,0 +1,94 @@
+Measured with: bot 4:fa66bf8b; data e0f4eabb; game code 417448cf
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Quartz Flats Psycho   0.4% (abs 0.006, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         strategy4                         strategy5                         
+  Quartz Flats Psycho   1.499 (1.496-1.503) 0/2           1.100 (0.729-1.471) 1/2           0.716 (0.644-0.788) 2/2           1.434 (1.386-1.482) 0/2           1.095 (0.795-1.394) 1/2           1.464 (1.453-1.475) 0/2
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Quartz Flats Psycho   x1 1.50 (1.50-1.50) 0/2
+  strategy1
+    Quartz Flats Psycho   x1 1.10 (0.73-1.47) 1/2
+  strategy2
+    Quartz Flats Psycho   x1 0.72 (0.64-0.79) 2/2
+  strategy3
+    Quartz Flats Psycho   x1 1.43 (1.39-1.48) 0/2
+  strategy4
+    Quartz Flats Psycho   x1 1.09 (0.80-1.39) 1/2
+  strategy5
+    Quartz Flats Psycho   x1 1.46 (1.45-1.48) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Quartz Flats Psycho   A 0.499 (0.496-0.503)  D 1.00 (1.00-1.00)  leaked 0.100 (0.099-0.100)
+  strategy1   Quartz Flats Psycho   A 0.421 (0.372-0.471)  D 0.68 (0.36-1.00)  leaked 0.071 (0.049-0.092)
+  strategy2   Quartz Flats Psycho   A 0.386 (0.380-0.392)  D 0.33 (0.25-0.41)  leaked 0.048 (0.048-0.048)
+  strategy3   Quartz Flats Psycho   A 0.434 (0.386-0.482)  D 1.00 (1.00-1.00)  leaked 0.061 (0.055-0.067)
+  strategy4   Quartz Flats Psycho   A 0.381 (0.369-0.394)  D 0.71 (0.43-1.00)  leaked 0.051 (0.049-0.052)
+  strategy5   Quartz Flats Psycho   A 0.464 (0.453-0.475)  D 1.00 (1.00-1.00)  leaked 0.085 (0.077-0.092)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Quartz Flats Psycho   median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy1
+    Quartz Flats Psycho   median <1     pooled <1     per seed: <1 >1                                spread -
+  strategy2
+    Quartz Flats Psycho   median >1     pooled <1     per seed: >1 >1                                spread -
+  strategy3
+    Quartz Flats Psycho   median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy4
+    Quartz Flats Psycho   median <1     pooled <1     per seed: <1 >1                                spread -
+  strategy5
+    Quartz Flats Psycho   median <1     pooled <1     per seed: <1 <1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Quartz Flats Psycho    17  15  22  48  38  50  32  45  37  50  66  46  61  24   .   .   .
+                                    base hit: w14 2/2
+  strategy1   Quartz Flats Psycho    15  13  19  43  35  39  29  33  31  44  65  46  58  35   .   .   .
+                                    base hit: w14 2/2
+  strategy2   Quartz Flats Psycho    16  19  22  39  36  39  32  35  33  47  65  46  57  45  36  50  38
+                                    base hit: w14 2/2
+  strategy3   Quartz Flats Psycho    16  13  21  44  36  40  28  30  50  56  66  53  57  52  37   .   .
+                                    base hit: w14 2/2, w15 1/2, w17 1/2
+  strategy4   Quartz Flats Psycho    15  14  21  36  35  36  29  38  33  49  66  47  59  52  36  50  33
+                                    base hit: w14 2/2, w17 1/2
+  strategy5   Quartz Flats Psycho    15  14  21  36  35  36  28  31  34  48  66  51  60  42   .   .   .
+                                    base hit: w14 2/2, w15 1/2
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Quartz Flats Psycho   lost w14/17; built 16, upgrades 11, left 57, earned 2032, repairs 261
+                                    w1 build Cannon@14,16; w1 build Laser@13,15; w1 build Laser@13,16; w1 build Laser@8,7; w1 build Laser@13,14; w2 build PulseRifle@15,16; w3 build Rocket@34,4; w3 upgrade@15,16; w5 build PulseRifle@15,15; w5 upgrade@15,15; w7 build Rocket@34,3; w8 build PulseRifle@18,16
+  strategy1   Quartz Flats Psycho   lost w14/17; built 12, upgrades 14, left 55, earned 2056, repairs 536
+                                    w1 build Cannon@14,16; w1 build Rocket@33,4; w1 build PulseRifle@7,7; w1 drone HarvestDrone@0,0; w1 upgrade@7,7; w1 upgrade@7,7; w1 build PulseRifle@8,6; w1 upgrade@8,6; w1 upgrade@8,6; w1 build PulseRifle@13,15; w2 sell@13,15; w2 build Rocket@33,3
+  strategy2   Quartz Flats Psycho   won w17/17; built 19, upgrades 22, left 141, earned 3315, repairs 1182
+                                    w1 build Cannon@14,16; w1 build Rocket@35,3; w1 build PulseRifle@7,7; w1 drone HarvestDrone@0,0; w1 build PulseRifle@20,6; w1 build PulseRifle@15,16; w1 upgrade@15,16; w1 upgrade@15,16; w1 upgrade@7,7; w1 upgrade@7,7; w2 sell@20,6; w2 build Rocket@34,3
+  strategy3   Quartz Flats Psycho   lost w17/17; built 21, upgrades 20, left 34, earned 3107, repairs 755
+                                    w1 build Cannon@14,16; w1 build Rocket@34,3; w1 gate gates@16,13; w1 build PulseRifle@7,7; w1 drone HarvestDrone@0,0; w1 build PulseRifle@8,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 upgrade@8,7; w1 upgrade@7,7; w2 sell@8,6; w2 build Rocket@33,3
+  strategy4   Quartz Flats Psycho   lost w17/17; built 14, upgrades 20, left 56, earned 3002, repairs 1001
+                                    w1 build Cannon@14,16; w1 build Rocket@34,3; w1 build PulseRifle@7,7; w1 build PulseRifle@8,7; w1 build PulseRifle@15,16; w1 build PulseRifle@13,15; w1 build PulseRifle@8,6; w1 upgrade@8,7; w1 upgrade@8,7; w1 upgrade@15,16; w1 upgrade@15,16; w1 upgrade@7,7
+  strategy5   Quartz Flats Psycho   lost w14/17; built 16, upgrades 13, left 38, earned 2030, repairs 509
+                                    w1 build Cannon@14,16; w1 build Rocket@33,3; w1 build PulseRifle@7,7; w1 build PulseRifle@13,15; w1 build PulseRifle@8,6; w1 build PulseRifle@8,7; w1 build PulseRifle@15,16; w1 upgrade@8,7; w1 upgrade@8,7; w1 upgrade@15,16; w1 upgrade@15,16; w1 upgrade@7,7
+
+Cost: 12 runs, 6 machine minutes of play (30 s a run), 0 reference runs for the typical scripts; 1 batches, 4 wall-clock minutes in all.
+  batch 1795602666: 12 units on 2 workers, 3.6 min

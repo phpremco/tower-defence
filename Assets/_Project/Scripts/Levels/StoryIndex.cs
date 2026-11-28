@@ -127,7 +127,7 @@ namespace Game.Levels
         // for the first rift behind a gate and his gate tips play wherever that happens first, so they are listed there too.
         private void AddScans(StoryDefinition story)
         {
-            if (story == null || (story.ScanHints.Count == 0 && story.RearNestWarning == null && story.GateTips.Count == 0 && story.HighGroundTip == null && story.UpgradeScreenTip == null))
+            if (story == null || (story.ScanHints.Count == 0 && story.RearNestWarning == null && story.FrontSwingWarning == null && story.GateTips.Count == 0 && story.HighGroundTip == null && story.UpgradeScreenTip == null))
             {
                 return;
             }
@@ -145,6 +145,11 @@ namespace Game.Levels
             if (story.RearNestWarning != null)
             {
                 page.Entries.Add(new Entry(Loc.Format("story.entry_rear_nest", story.RearNestWarning.Id), EntryKind.Dialogue, null, story.RearNestWarning, null));
+            }
+
+            if (story.FrontSwingWarning != null)
+            {
+                page.Entries.Add(new Entry(Loc.Format("story.entry_front_swing", story.FrontSwingWarning.Id), EntryKind.Dialogue, null, story.FrontSwingWarning, null));
             }
 
             foreach (GateTip tip in story.GateTips)

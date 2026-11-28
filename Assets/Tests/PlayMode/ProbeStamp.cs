@@ -23,9 +23,18 @@ namespace Game.Tests
         /// both rungs put or move a sky gun beside the base when flyers bite it out of reach of every sky gun; the skilled
         /// rung's strategy is the pick of Tools/PlayTest/skilled_picks.txt, measured on the data of its day. Version 4 (round 87):
         /// the archetype rungs "laser" and "cannon" are added (the sensible player with a favourite ground gun,
-        /// BalanceProbeTests.MainGunAct); the sensible and skilled rungs play exactly as in version 3.
+        /// BalanceProbeTests.MainGunAct); the sensible and skilled rungs play exactly as in version 3. Version 5 (round 88t):
+        /// drones cost drone energy, never money. The sensible and the skilled rung launch the drone they want (harvester,
+        /// repair drone once something is worn, attack drone) the moment the store holds its price and put no money aside
+        /// for it; until version 4 only the skilled rung bought drones, from its purse. A scripted plan's drone step waits
+        /// for its energy without holding the plan's other steps back. S5 Pre-A, still version 5: a searched strategy may
+        /// list the kinds of gun it builds (Game.Balance.TowerTypeCap) and is then played as a player who owns only those;
+        /// no strategy has such a list while the player owns four guns or fewer, so every rung plays as before. S5 round C,
+        /// still version 5: a strategy a search writes from now on prices its guns with the combat rules' family table
+        /// (StrategySpec.ReadsFamilies: a Laser against a Core Wisp); a strategy written before, the sensible bot and the
+        /// archetypes play as before.
         /// </summary>
-        public const int BotVersion = 4;
+        public const int BotVersion = 5;
 
         private const int HashLength = 8;
         private const byte CarriageReturn = 13;

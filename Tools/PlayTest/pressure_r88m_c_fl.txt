@@ -1,0 +1,94 @@
+Measured with: bot 4:9fecbfa9; data 8601df4a; game code fdf26269
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Fault Line Hard       0.1% (abs 0.002, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         strategy4                         strategy5                         
+  Fault Line Hard       1.591 (1.590-1.592) 0/2           0.388 (0.386-0.389) 2/2           1.832 (1.828-1.837) 0/2           1.024 (0.418-1.631) 1/2           1.723 (1.701-1.745) 0/2           1.881 (1.881-1.882) 0/2
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Fault Line Hard       x1 1.59 (1.59-1.59) 0/2
+  strategy1
+    Fault Line Hard       x1 0.39 (0.39-0.39) 2/2
+  strategy2
+    Fault Line Hard       x1 1.83 (1.83-1.84) 0/2
+  strategy3
+    Fault Line Hard       x1 1.02 (0.42-1.63) 1/2
+  strategy4
+    Fault Line Hard       x1 1.72 (1.70-1.75) 0/2
+  strategy5
+    Fault Line Hard       x1 1.88 (1.88-1.88) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Fault Line Hard       A 0.591 (0.590-0.592)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy1   Fault Line Hard       A 0.388 (0.386-0.389)  D 0.00 (0.00-0.00)  leaked 0.109 (0.106-0.112)
+  strategy2   Fault Line Hard       A 0.832 (0.828-0.837)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy3   Fault Line Hard       A 0.524 (0.418-0.631)  D 0.50 (0.00-1.00)  leaked 0.059 (0.000-0.117)
+  strategy4   Fault Line Hard       A 0.723 (0.701-0.745)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy5   Fault Line Hard       A 0.881 (0.881-0.882)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy1
+    Fault Line Hard       median >1     pooled <1     per seed: >1 >1                                spread -
+  strategy2
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy3
+    Fault Line Hard       median <1     pooled <1     per seed: >1 <1                                spread -
+  strategy4
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy5
+    Fault Line Hard       median <1     pooled <1     per seed: <1 <1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Fault Line Hard        24  25  51  36  24  64  63  73  59  15  14   .   .   .   .   .
+                                    base hit: w10 2/2, w11 2/2
+  strategy1   Fault Line Hard        22  21  51  35  22  49  33  54  49  41  34  49  24  34  35  65
+                                    base hit: never
+  strategy2   Fault Line Hard        54  58  72  37  12   .   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w4 2/2, w5 2/2
+  strategy3   Fault Line Hard        23  24  49  37  26  61  43  64  55  26   .   .   .   .   .   .
+                                    base hit: w9 1/2, w10 1/2
+  strategy4   Fault Line Hard        39  24  59  44  37  66  26   .   .   .   .   .   .   .   .   .
+                                    base hit: w7 2/2, w8 1/2
+  strategy5   Fault Line Hard        55  58  71  27   .   .   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w4 2/2
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Fault Line Hard       lost w11/16; built 7, upgrades 4, left 41, earned 944, repairs 60
+                                    w1 build PulseRifle@23,16; w1 build PulseRifle@14,3; w1 build Cannon@22,17; w1 build Laser@23,17; w1 upgrade@23,17; w2 build Rocket@34,11; w2 upgrade@23,16; w3 upgrade@14,3; w6 build Rocket@35,11; w7 upgrade@34,11; w10 build Cannon@15,3
+  strategy1   Fault Line Hard       won w16/16; built 11, upgrades 15, left 177, earned 2065, repairs 287
+                                    w1 build Cannon@22,17; w1 build Rocket@35,11; w1 build PulseRifle@23,16; w1 drone HarvestDrone@0,0; w1 build PulseRifle@12,3; w1 build PulseRifle@12,0; w2 upgrade@23,16; w2 upgrade@12,3; w3 upgrade@12,0; w5 build Rocket@34,11; w5 build PulseRifle@23,17; w6 upgrade@23,17
+  strategy2   Fault Line Hard       lost w5/16; built 4, upgrades 1, left 108, earned 629, repairs 120
+                                    w1 build Cannon@22,17; w1 build Rocket@35,11; w1 build PulseRifle@23,17; w1 drone HarvestDrone@0,0; w1 upgrade@23,17; w1 build PulseRifle@34,11
+  strategy3   Fault Line Hard       won w16/16; built 11, upgrades 12, left 162, earned 2063, repairs 379
+                                    w1 build Cannon@22,17; w1 build Rocket@35,11; w1 build PulseRifle@12,0; w1 drone HarvestDrone@0,0; w1 build PulseRifle@23,16; w1 upgrade@23,16; w3 drone RepairDrone@0,0; w4 build Rocket@34,11; w5 build PulseRifle@23,17; w6 upgrade@23,17; w7 build Cannon@14,0; w9 upgrade@12,0
+  strategy4   Fault Line Hard       lost w7/16; built 5, upgrades 0, left 28, earned 732, repairs 120
+                                    w1 build Cannon@22,17; w1 build Rocket@35,11; w1 build Laser@23,16; w1 drone HarvestDrone@0,0; w2 build PulseRifle@12,0; w4 build Rocket@35,8; w7 drone RepairDrone@0,0
+  strategy5   Fault Line Hard       lost w4/16; built 3, upgrades 2, left 46, earned 579, repairs 0
+                                    w1 build Cannon@22,17; w1 build Rocket@35,11; w1 gate gates@20,14; w1 build PulseRifle@23,17; w1 drone HarvestDrone@0,0; w2 upgrade@23,17; w4 upgrade@23,17
+
+Cost: 12 runs, 2 machine minutes of play (11 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795637046: 12 units on 2 workers, 1.9 min

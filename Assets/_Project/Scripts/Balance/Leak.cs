@@ -50,6 +50,15 @@ namespace Game.Balance
         public float DoorAir;
 
         /// <summary>
+        /// Round 88j, on a split map only (else null): each front's queue guns, and the health that reached each front's
+        /// gate alive (<see cref="RouteResult.FrontStream"/>).
+        /// </summary>
+        public float[] FrontQueueStream;
+        public float[] FrontQueueSingle;
+        public float[] FrontStream;
+        public float[] FrontSingle;
+
+        /// <summary>
         /// The standing guns for the route-sampled walk (round 27, <see cref="RouteKill"/>): filled by <see cref="Leak.AddTower"/> when
         /// the level has routes, walked by <see cref="Leak.Resolve"/>, which then adds their kills to the walk and behind fields.
         /// Null when the walk was credited the old way (a level without a map, a load built by hand).
@@ -97,7 +106,72 @@ namespace Game.Balance
         public int GateLevel;
         public float GateBonus;
 
-        public float GatesLeft => DefenceGate + RestGates;
+        /// <summary>
+        /// Round 88j, on a split map only (else null), indexed by front; entry 0 is not used (the first front's gates are
+        /// <see cref="DefenceGate"/> and <see cref="RestGates"/>): the health of each further front's first gate, of its
+        /// other gates together, and how many gates the front has.
+        /// </summary>
+        public float[] FrontGate;
+        public float[] FrontRest;
+        public int[] FrontGates;
+
+        public float GatesLeft => DefenceGate + RestGates + Sum(FrontGate) + Sum(FrontRest);
+
+        /// <summary>Every gate the model tracks: the first front's and, on a split map, the other fronts'.</summary>
+        public int AllGates
+        {
+            get
+            {
+                int gates = TrunkGates;
+                for (int f = 1; FrontGates != null && f < FrontGates.Length; f++)
+                {
+                    gates += FrontGates[f];
+                }
+
+                return Math.Max(1, gates);
+            }
+        }
+
+        /// <summary>The health of the weakest first gate of any front: the gate whose fall opens a road.</summary>
+        public float WeakestFirstGate
+        {
+            get
+            {
+                float weakest = DefenceGate;
+                for (int f = 1; FrontGate != null && f < FrontGate.Length; f++)
+                {
+                    weakest = Math.Min(weakest, FrontGate[f]);
+                }
+
+                return weakest;
+            }
+        }
+
+        /// <summary>Wrecked gates on the fronts past the first.</summary>
+        public int FrontsWrecked
+        {
+            get
+            {
+                int wrecked = 0;
+                for (int f = 1; FrontGate != null && f < FrontGate.Length; f++)
+                {
+                    wrecked += (FrontGate[f] <= 0f ? 1 : 0) + (FrontGates[f] > 1 && FrontRest[f] <= 0f ? FrontGates[f] - 1 : 0);
+                }
+
+                return wrecked;
+            }
+        }
+
+        private static float Sum(float[] values)
+        {
+            float sum = 0f;
+            for (int i = 0; values != null && i < values.Length; i++)
+            {
+                sum += values[i];
+            }
+
+            return sum;
+        }
 
         /// <summary>The defence gate's full health with its upgrades.</summary>
         public float DefenceGateFull(LevelInput level) => level.GateHealth + GateBonus;
@@ -118,20 +192,64 @@ namespace Game.Balance
 
         public bool HeroUp => HeroDownLeft <= 0f;
 
-        public static SiegeState Start(LevelInput level, int trunkGates) => new SiegeState
+        public static SiegeState Start(LevelInput level, int trunkGates)
         {
-            TrunkGates = trunkGates,
-            DefenceGate = trunkGates > 0 ? level.GateHealth : 0f,
-            RestGates = trunkGates > 1 ? level.GateHealth * (trunkGates - 1) : 0f,
-            BaseLeft = level.BaseHealth,
-            HeroHealth = level.Hero != null ? level.Hero.MaxHealth : 0f,
-        };
+            var state = new SiegeState
+            {
+                TrunkGates = trunkGates,
+                DefenceGate = trunkGates > 0 ? level.GateHealth : 0f,
+                RestGates = trunkGates > 1 ? level.GateHealth * (trunkGates - 1) : 0f,
+                BaseLeft = level.BaseHealth,
+                HeroHealth = level.Hero != null ? level.Hero.MaxHealth : 0f,
+            };
+            if (trunkGates > 0 && level.Geometry != null && level.Geometry.SplitFronts)
+            {
+                int fronts = level.Geometry.Fronts.Count;
+                state.FrontGate = new float[fronts];
+                state.FrontRest = new float[fronts];
+                state.FrontGates = new int[fronts];
+                for (int f = 1; f < fronts; f++)
+                {
+                    state.FrontGates[f] = level.Geometry.Fronts[f].Gates;
+                }
+
+                state.RepairFronts(level);
+            }
+
+            return state;
+        }
 
         /// <summary>Every trunk gate back to full (a repair step).</summary>
         public void RepairGates(LevelInput level)
         {
             DefenceGate = TrunkGates > 0 ? DefenceGateFull(level) : 0f;
             RestGates = TrunkGates > 1 ? level.GateHealth * (TrunkGates - 1) : 0f;
+            RepairFronts(level);
+        }
+
+        private void RepairFronts(LevelInput level)
+        {
+            for (int f = 1; FrontGate != null && f < FrontGate.Length; f++)
+            {
+                FrontGate[f] = level.GateHealth;
+                FrontRest[f] = level.GateHealth * (FrontGates[f] - 1);
+            }
+        }
+
+        /// <summary>
+        /// Restores up to <paramref name="budget"/> health on the defence gate alone, the hero's post, while it stands
+        /// (Field Repair: a burst where he is; a wreck is not raised). Returns what it restored.
+        /// </summary>
+        public float RestoreDefenceGate(LevelInput level, float budget)
+        {
+            if (TrunkGates <= 0 || DefenceGate <= 0f || budget <= 0f)
+            {
+                return 0f;
+            }
+
+            float restored = Math.Min(budget, DefenceGateFull(level) - DefenceGate);
+            DefenceGate += restored;
+            return restored;
         }
 
         /// <summary>Restores <paramref name="budget"/> health: the defence gate first, then the other gates, then the base (the repair drone).</summary>
@@ -143,6 +261,19 @@ namespace Game.Balance
             float rest = TrunkGates > 1 ? Math.Min(budget, level.GateHealth * (TrunkGates - 1) - RestGates) : 0f;
             RestGates += rest;
             budget -= rest;
+            float fronts = 0f;
+            for (int f = 1; FrontGate != null && f < FrontGate.Length; f++)
+            {
+                float first = Math.Min(budget, level.GateHealth - FrontGate[f]);
+                FrontGate[f] += first;
+                budget -= first;
+                float others = Math.Min(budget, level.GateHealth * (FrontGates[f] - 1) - FrontRest[f]);
+                FrontRest[f] += others;
+                budget -= others;
+                fronts += first + others;
+            }
+
+            gate += fronts;
             float toBase = BaseLeft > 0f ? Math.Min(budget, level.BaseHealth - BaseLeft) : 0f;
             BaseLeft += toBase;
             return gate + rest + toBase;
@@ -222,6 +353,7 @@ namespace Game.Balance
                 guards.QueueStream += stream * slow;
                 guards.QueueSingle += single * slow;
                 SiegeGuards.Add(ref guards.QueueByType, tower.Id, (stream + single) * slow);
+                AddFrontQueues(ref guards, level, tower, towerLevel, cover, stream * slow, single * slow);
             }
 
             if (cover.Base)
@@ -230,6 +362,29 @@ namespace Game.Balance
                 guards.DoorSingle += single * slow;
                 guards.DoorAir += air;
                 SiegeGuards.Add(ref guards.DoorByType, tower.Id, (stream + single) * slow + air);
+            }
+        }
+
+        // Round 88j: on a split map a queue gun guards the fronts whose queue it reaches (a gate's own gun: its own front).
+        private static void AddFrontQueues(ref SiegeGuards guards, LevelInput level, TowerStats tower, int towerLevel, SpotCover cover, float stream, float single)
+        {
+            LevelGeometry geometry = level.Geometry;
+            if (geometry == null || !geometry.SplitFronts || !cover.Spot.HasValue)
+            {
+                return;
+            }
+
+            guards.FrontQueueStream = guards.FrontQueueStream ?? new float[geometry.Fronts.Count];
+            guards.FrontQueueSingle = guards.FrontQueueSingle ?? new float[geometry.Fronts.Count];
+            float reach = tower.Levels[towerLevel].Range * level.BoostOf(tower.Id).Range;
+            bool gateGun = ReferenceEquals(tower, level.Gate);
+            for (int f = 0; f < geometry.Fronts.Count; f++)
+            {
+                if (gateGun ? f == 0 : geometry.GuardsQueue(cover.Spot.Value, reach, f))
+                {
+                    guards.FrontQueueStream[f] += stream;
+                    guards.FrontQueueSingle[f] += single;
+                }
             }
         }
 
@@ -254,6 +409,8 @@ namespace Game.Balance
             guards.BehindSingle += walked.BehindSingle;
             guards.PassedStream += walked.PassedStream;
             guards.PassedSingle += walked.PassedSingle;
+            guards.FrontStream = walked.FrontStream;
+            guards.FrontSingle = walked.FrontSingle;
             foreach (KeyValuePair<string, float> pair in walked.Dealt)
             {
                 SiegeGuards.Add(ref guards.Dealt, pair.Key, pair.Value);
@@ -290,9 +447,24 @@ namespace Game.Balance
             float airHit = damage * tower.AirFactor;
             float splash = tower.Splash > 0f ? Ledger.SplashCap(tower, towerLevel, rules) : 1f;
             // A gun that only aims up still reaches the creatures of both layers in a queue (WaveLoad.StreamShareFor).
-            stream = load.StreamShareFor(tower.Targets) * field * tower.GroundFactor * load.StreamArmour.Share(tower.ArmourFactor) * Ledger.Overkill(groundHit, load.MeanHealth) * splash;
+            stream = load.StreamShareFor(tower.Targets) * field * tower.GroundFactor * load.StreamArmour.Share(tower.ArmourFactor) * Ledger.Overkill(groundHit, load.StreamArmour.MeanHitCeiling(load.MeanHealth, tower.ArmourFactor)) * splash;
             single = load.BossShareFor(tower.Targets) * field * tower.GroundFactor * load.BossArmour.Share(tower.ArmourFactor);
-            air = sky ? field * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor) * Ledger.Overkill(airHit, load.MeanAirHealth) * splash : 0f;
+            if (level.ReadsFamilies)
+            {
+                stream *= load.StreamFamilyLift(tower);
+                single *= load.BossFamilyLift(tower);
+            }
+
+            air = sky ? field * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor) * Ledger.Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * splash : 0f;
+            if (stats.ConditionShare > 0f && Layer.Has(tower.Targets, Layer.Ground))
+            {
+                // S5 3.4: a queue stands in the film gun's reach, so it keeps as many bodies marked as it fires shots in one film's length.
+                float bodies = Math.Min(load.GroundCount, stats.ConditionSeconds * boost.Rate / Math.Max(0.01f, stats.Interval));
+                float body = load.GroundCount > 0 ? load.StreamArmour.Health / load.GroundCount : 0f;
+                float bossBody = load.BossCount > 0 ? load.BossArmour.Health / load.BossCount : 0f;
+                stream += load.StreamShareFor(tower.Targets) * efficiency * tower.GroundFactor * bodies * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, body) * load.StreamArmour.Share(tower.ArmourFactor);
+                single += load.BossShareFor(tower.Targets) * efficiency * tower.GroundFactor * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, bossBody) * load.BossArmour.Share(tower.ArmourFactor);
+            }
         }
 
         /// <summary>
@@ -323,11 +495,20 @@ namespace Game.Balance
             float heroBoss = state.HeroUp ? Ledger.HeroDps(level, load.BossArmour, bossAttackers) : 0f;
             float heroAir = state.HeroUp && level.Hero != null ? Ledger.HeroGunDps(level) * level.Hero.GunAirFactor * load.AirArmour.Share(level.Hero.GunArmourFactor) : 0f;
 
+            if (state.FrontGate != null && guards.FrontStream != null)
+            {
+                // Round 88j: a split map fights each front's share at that front's own gates.
+                ResolveFronts(level, load, rules, guards, state, ref stream, ref bosses, ref fell, ref line);
+                float left = Attackers(stream, load.MeanHealth, rules);
+                float bigLeft = bosses > 0f ? Math.Min(Math.Max(1, load.BossCount), rules.AttackersPerGate) : 0f;
+                return Doorstep(level, load, rules, guards, state, waveSeconds, stream, bosses, left, bigLeft, heroGround, heroBoss, heroAir, fell, line);
+            }
+
             // The defence gate: the queue guns and the hero at his post against the stream, then the bosses.
             if (state.TrunkGates > 0 && state.DefenceGate > 0f)
             {
                 stream = Fight(stream, attackers, load.GroundStrike, guards.QueueStream, heroGround, level.Hero, rules, ref state.DefenceGate, ref state.HeroHealth, ref fell, out float gate1, out float queueKills1);
-                bosses = Fight(bosses, bossAttackers, load.BossStrike, guards.QueueSingle, fell ? 0f : heroBoss, level.Hero, rules, ref state.DefenceGate, ref state.HeroHealth, ref fell, out float gate2, out float queueKills2);
+                bosses = Fight(bosses, bossAttackers, load.BossStrike * rules.BossGateShare, guards.QueueSingle, fell ? 0f : heroBoss, level.Hero, rules, ref state.DefenceGate, ref state.HeroHealth, ref fell, out float gate2, out float queueKills2);
                 line.QueueGuardKills += queueKills1 + queueKills2;
                 line.GateDamage += gate1 + gate2;
             }
@@ -344,10 +525,85 @@ namespace Game.Balance
             {
                 bool hero = state.DefenceGate <= 0f && !fell;
                 stream = Fight(stream, attackers, load.GroundStrike, 0f, hero ? heroGround : 0f, level.Hero, rules, ref state.RestGates, ref state.HeroHealth, ref fell, out float rest1, out float _);
-                bosses = Fight(bosses, bossAttackers, load.BossStrike, 0f, hero && !fell ? heroBoss : 0f, level.Hero, rules, ref state.RestGates, ref state.HeroHealth, ref fell, out float rest2, out float _);
+                bosses = Fight(bosses, bossAttackers, load.BossStrike * rules.BossGateShare, 0f, hero && !fell ? heroBoss : 0f, level.Hero, rules, ref state.RestGates, ref state.HeroHealth, ref fell, out float rest2, out float _);
                 line.GateDamage += rest1 + rest2;
             }
 
+            return Doorstep(level, load, rules, guards, state, waveSeconds, stream, bosses, attackers, bossAttackers, heroGround, heroBoss, heroAir, fell, line);
+        }
+
+        // The gates of a split map (round 88j). The health that reached the gates is divided over the fronts as the route
+        // model says; each front's walkers and bosses fight its first gate against the queue guns that reach that queue (and
+        // the hero on the first front), then the guns behind the gates, then the front's other gates. What every front lets
+        // through goes on to the base together.
+        private static void ResolveFronts(LevelInput level, WaveLoad load, BalanceRules rules, SiegeGuards guards, SiegeState state, ref float stream, ref float bosses, ref bool fell, ref SiegeLine line)
+        {
+            int fronts = state.FrontGate.Length;
+            float streamSum = 0f;
+            float bossSum = 0f;
+            for (int f = 0; f < fronts; f++)
+            {
+                streamSum += guards.FrontStream[f];
+                bossSum += guards.FrontSingle[f];
+            }
+
+            float streamOut = 0f;
+            float bossOut = 0f;
+            for (int f = 0; f < fronts; f++)
+            {
+                float streamShare = streamSum > 0f ? guards.FrontStream[f] / streamSum : 1f / fronts;
+                float bossShare = bossSum > 0f ? guards.FrontSingle[f] / bossSum : f == 0 ? 1f : 0f;
+                float here = stream * streamShare;
+                float big = bosses * bossShare;
+                float attackers = Attackers(here, load.MeanHealth, rules);
+                float bossAttackers = big > 0f ? Math.Min(Math.Max(1, load.BossCount), rules.AttackersPerGate) : 0f;
+                bool heroFront = f == 0 && state.HeroUp;
+                float heroGround = heroFront ? Ledger.HeroDps(level, load.StreamArmour, attackers) : 0f;
+                float heroBoss = heroFront ? Ledger.HeroDps(level, load.BossArmour, bossAttackers) : 0f;
+                float queueStream = guards.FrontQueueStream != null ? guards.FrontQueueStream[f] : 0f;
+                float queueSingle = guards.FrontQueueSingle != null ? guards.FrontQueueSingle[f] : 0f;
+                ref float first = ref state.DefenceGate;
+                ref float rest = ref state.RestGates;
+                if (f > 0)
+                {
+                    first = ref state.FrontGate[f];
+                    rest = ref state.FrontRest[f];
+                }
+
+                bool stood = first > 0f;
+                if (stood)
+                {
+                    here = Fight(here, attackers, load.GroundStrike, queueStream, fell ? 0f : heroGround, level.Hero, rules, ref first, ref state.HeroHealth, ref fell, out float gate1, out float kills1);
+                    big = Fight(big, bossAttackers, load.BossStrike * rules.BossGateShare, queueSingle, fell ? 0f : heroBoss, level.Hero, rules, ref first, ref state.HeroHealth, ref fell, out float gate2, out float kills2);
+                    line.QueueGuardKills += kills1 + kills2;
+                    line.GateDamage += gate1 + gate2;
+                }
+
+                here = Math.Max(0f, here - guards.BehindStream * streamShare);
+                big = Math.Max(0f, big - guards.BehindSingle * bossShare);
+                if (rest > 0f)
+                {
+                    attackers = Attackers(here, load.MeanHealth, rules);
+                    bossAttackers = big > 0f ? Math.Min(Math.Max(1, load.BossCount), rules.AttackersPerGate) : 0f;
+                    bool hero = f == 0 && first <= 0f && !fell;
+                    here = Fight(here, attackers, load.GroundStrike, 0f, hero ? heroGround : 0f, level.Hero, rules, ref rest, ref state.HeroHealth, ref fell, out float rest1, out float _);
+                    big = Fight(big, bossAttackers, load.BossStrike * rules.BossGateShare, 0f, hero && !fell ? heroBoss : 0f, level.Hero, rules, ref rest, ref state.HeroHealth, ref fell, out float rest2, out float _);
+                    line.GateDamage += rest1 + rest2;
+                }
+
+                streamOut += here;
+                bossOut += big;
+            }
+
+            stream = streamOut + guards.PassedStream;
+            bosses = bossOut + guards.PassedSingle;
+            line.RestLeak = stream + bosses;
+        }
+
+        // The doorstep, the flyers at the base and the hero's clock: the end of every siege, whatever the gates were.
+        private static SiegeLine Doorstep(LevelInput level, WaveLoad load, BalanceRules rules, SiegeGuards guards, SiegeState state, float waveSeconds, float stream, float bosses,
+            float attackers, float bossAttackers, float heroGround, float heroBoss, float heroAir, bool fell, SiegeLine line)
+        {
             // The doorstep: the guns in reach of the last road cells, the base's turrets, the hero when no gate stands.
             bool heroAtBase = state.GatesLeft <= 0f && !fell;
             Fight(stream, attackers, load.GroundStrike, guards.DoorStream, heroAtBase ? heroGround : 0f, level.Hero, rules, ref state.BaseLeft, ref state.HeroHealth, ref fell, out float base1, out float doorKills1);

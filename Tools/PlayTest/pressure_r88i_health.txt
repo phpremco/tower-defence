@@ -1,0 +1,52 @@
+Measured with: bot 4:7cbd87e5; data 61860e78; game code 6705427f
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 3 of 4 curves monotone = 75.0%  ->  FAIL
+  strategy7      3 of 4   curves (75%); 1 of 8 steps drop by more than the tolerance
+  the same check on other scores (all rungs): P 3 of 4; A 3 of 4; R+D (furthest creature) 3 of 4; D 4 of 4; won/lost 4 of 4
+  curves that are not monotone (P per multiple, the drops marked):
+    Shard Ridge Hard      strategy7    seed 2: 0.5:1.54L 0.64:1.60L 0.8:1.48L!  (worst drop -0.122)
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  
+  Shard Ridge Hard
+  Shard Ridge Psycho
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  strategy7                         
+  Shard Ridge Hard      -
+  Shard Ridge Psycho    -
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  strategy7
+    Shard Ridge Hard      x0.5 1.57 (1.54-1.60) 0/2 | x0.64 1.60 (1.60-1.60) 0/2 | x0.8 1.54 (1.48-1.60) 0/2
+    Shard Ridge Psycho    x0.5 0.47 (0.46-0.47) 2/2 | x0.64 1.50 (1.50-1.50) 0/2 | x0.8 1.52 (1.50-1.54) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<0.5' / '>0.8' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  strategy7
+    Shard Ridge Hard      median <0.5   pooled <0.5   per seed: <0.5 <0.5                            spread -
+    Shard Ridge Psycho    median 0.57   pooled 0.57   per seed: 0.57 0.57                            spread 0% (n=2)
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x0.5   x0.64  x0.8   H50
+  strategy7   Shard Ridge Hard      0/2    0/2    0/2    <0.5
+  strategy7   Shard Ridge Psycho    2/2    0/2    0/2    0.57
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+
+Cost: 12 runs, 4 machine minutes of play (18 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795552396: 4 units on 3 workers, 1.9 min

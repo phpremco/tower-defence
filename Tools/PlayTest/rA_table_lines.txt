@@ -1,0 +1,18 @@
+# S5 round A: the English texts of levels 7 and 8, added to Resources/Localization/en.data.txt by hand (the Localisation
+# step is not run). ApplyRoundA.cs prints the lines the table lacks; the two map sites take their level's name.
+data.campaignCatalog.CampaignCatalog.nodes.6.displayName = Whistling Narrows
+data.campaignCatalog.CampaignCatalog.nodes.7.displayName = Prism Causeway
+data.level.Level_C1_07.displayName = Whistling Narrows
+data.level.Level_C1_07.regionName = Whistling narrows
+data.level.Level_C1_07.briefing = A canyon the wind sings through. Everything on the scans is fast, and the walls funnel it straight at us. Slow them at the bends.
+data.level.Level_C1_08.displayName = Prism Causeway
+data.level.Level_C1_08.regionName = Prism lake
+data.level.Level_C1_08.briefing = Black water and islands of glass. Two causeways cross the lake and there is little ground to build on: every island counts, and each one holds only its own bridge.
+data.level.Level_C1_08.reward.story = Dr. Voss found what the crystals can power: a coil that throws lightning from one creature to the next.
+data.level.Level_C1_08.reward.credit = Built in Dr. Voss's crystal lab
+data.dialogue.Dlg_L07_Start.lines.0.segments.0.text = Fast contacts on every scan. The canyon funnels them.
+data.dialogue.Dlg_L07_Start.lines.1.segments.0.text = Then we slow the funnel.
+data.dialogue.Dlg_L08_Start.lines.0.segments.0.text = I'm close to something, Spencer. The crystals can power more than lights. Hold this one for me.
+data.dialogue.Dlg_Scan_Tidebat.lines.0.segments.0.text = Those came up out of the lake itself. Thin wings, wet hide: they fly low and they fly fast.
+data.dialogue.Dlg_Scan_Tidebat.lines.1.segments.0.text = Air only, like the stone bats. A Flak Turret on the island nearest the water takes them as they rise.
+data.dialogue.Dlg_Scan_Tidebat.loadingTip = Tidebats rise out of the water and fly low and fast. A Flak Turret on the island nearest the lake takes them as they rise.

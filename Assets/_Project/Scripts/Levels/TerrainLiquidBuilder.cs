@@ -58,7 +58,7 @@ namespace Game.Levels
         /// </summary>
         public static void Build(LevelDefinition level, VisualTheme theme, Transform parent, TerrainField field, float particleScale = 1f)
         {
-            TerrainMap map = level.Terrain;
+            TerrainMap map = level.ViewTerrain;
             float cell = level.CellSize;
             GridMap grid = level.Grid;
             LiquidSet set = theme.Liquids;
@@ -430,12 +430,9 @@ namespace Game.Levels
         // The drifting layer adds light only: black where there is nothing, so it never darkens the sheet below.
         private static Material OverlayMaterialFor(TerrainKind kind, VisualTheme theme)
         {
-            var material = PipelineMaterials.Lit();
-            material.SetFloat("_Metallic", 0f);
-            material.SetFloat("_Smoothness", 0f);
-            material.SetFloat("_SpecularHighlights", 0f);
-            material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            material.EnableKeyword("_EMISSION");
+            // The additive card's own material: the stock lit shader set to additive added the fog colour over the
+            // whole sheet (GlowDecal.AdditiveBase).
+            Material material = GlowDecal.AdditiveBase();
 
             Texture2D texture;
             Color glow;
@@ -480,7 +477,6 @@ namespace Game.Levels
             }
 
             material.SetColor("_EmissionColor", glow);
-            MakeTransparent(material, BlendMode.One, BlendMode.One);
             return material;
         }
 

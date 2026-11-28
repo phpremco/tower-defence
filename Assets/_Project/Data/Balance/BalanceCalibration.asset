@@ -27,9 +27,9 @@ MonoBehaviour:
   _repairDroneBusyShare: 0.473
   _queueGuardShare: 0.3
   _routeFire: 4
-  _inputHash: 5334c068
-  _shapeHash: 44cc858a
-  _measuredOn: 2026-11-24 00:16
+  _inputHash: 92f06edb
+  _shapeHash: 2ff52efe
+  _measuredOn: 2026-11-28 14:09
   _factorsFrom: 2026-11-15 21:53
   _seeds: 1,2,3
   _step: 0.2

@@ -106,5 +106,9 @@
   "RollerKing": {
     "folder": "ArtSource/Exports/RollerKing/Skins/Corrupted",
     "vein_coverage": 0.031
+  },
+  "Lichenhide": {
+    "folder": "ArtSource/Exports/Lichenhide/Skins/Corrupted",
+    "vein_coverage": 0.026
   }
 }

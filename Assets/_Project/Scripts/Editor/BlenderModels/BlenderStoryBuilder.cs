@@ -114,6 +114,18 @@ namespace Game.Editor
             return rebuilt;
         }
 
+        /// <summary>
+        /// Syncs and rebuilds only the hero (S5 M2: Spencer's Slash_Wide take) in place; his art assets keep their
+        /// owners. The gear seated on the model (ProjectGenerator.ApplyHeroGearArt) is the caller's next step.
+        /// </summary>
+        public static bool RebuildHero()
+        {
+            BlenderSync.Sync(new[] { BlenderStoryCatalog.HeroAsset }, BlenderStoryCatalog.ExtraModels());
+            HeroArtDefinition hero = BuildHero();
+            AssetDatabase.SaveAssets();
+            return hero != null;
+        }
+
         /// <summary>Points the heroes, the speakers and the cutscene casts at their art; returns how many wear one.</summary>
         public static int Apply(Built built)
         {
@@ -177,6 +189,8 @@ namespace Game.Editor
             so.FindProperty("_swordHilt").objectReferenceValue = Weapon(weaponFolder, BlenderStoryCatalog.SwordHilt, weaponHigh, weaponLow);
             so.FindProperty("_swordBlade").objectReferenceValue = Weapon(weaponFolder, BlenderStoryCatalog.SwordBlade, weaponHigh, weaponLow);
             WriteStrings(so.FindProperty("_hiddenParts"), BlenderStoryCatalog.HiddenWeaponParts);
+            WriteStrings(so.FindProperty("_wideBladeParts"), BlenderStoryCatalog.WideBladeParts);
+            WriteStrings(so.FindProperty("_plainBladeParts"), BlenderStoryCatalog.PlainBladeParts);
             WriteActing(so.FindProperty("_acting"), report);
             BlenderReport weapons = BlenderReport.Load($"{weaponFolder}/{BlenderStoryCatalog.WeaponMaps}_report.json");
             List<float> muzzle = weapons.Numbers("muzzle");

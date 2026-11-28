@@ -23,7 +23,7 @@ namespace Game.Tests
         private const string DifficultyFolder = "Assets/_Project/Data/Difficulty";
         private static readonly string[] SwarmKinds = { "Skitter", "Prowler", "Roller" };
         private static readonly AttackStyle[] MeleeStyles = { AttackStyle.Bite, AttackStyle.Whip, AttackStyle.Slash };
-        private static readonly AttackStyle[] RangedStyles = { AttackStyle.Sting, AttackStyle.Bolt };
+        private static readonly AttackStyle[] RangedStyles = { AttackStyle.Sting, AttackStyle.Bolt, AttackStyle.Shockwave };
 
         private sealed class Target : IStructure
         {
@@ -352,7 +352,9 @@ namespace Game.Tests
             structures.Add(without);
             Play(Creature(AttackStyle.Bolt, 5f, 2.5f, 1f, null), structures, 3f);
 
-            Assert.Greater(without.Damage, 0f);
+            // Round 88o: a walker commits to one target and never fires in passing, so a gate takes its bites only once
+            // it holds the creature up; from two cells away it takes nothing, with the reach rule or without.
+            Assert.AreEqual(0f, without.Damage);
             Assert.AreEqual(without.Damage, withRule.Damage, 0.0001f);
         }
 
@@ -461,8 +463,8 @@ namespace Game.Tests
                 var bitten = new Target(new Vector3(4f, 0f, 0f), false);
                 var structures = new StructureRegistry();
                 structures.Add(bitten);
-                // One bite: the first lands at once, the next only after the interval.
-                Play(Creature(AttackStyle.Bolt, 5f, 2.5f, 100f, Rules()), structures, 0.2f, pair.Value);
+                // One blow: it lands after the wind-up (half the interval, round 88o), the next only after a rest.
+                Play(Creature(AttackStyle.Bolt, 5f, 2.5f, 0.2f, Rules()), structures, 0.2f, pair.Value);
                 Assert.AreEqual(5f * pair.Value, bitten.Damage, 0.0001f, $"bite on {pair.Key}");
 
                 var shot = new Target(new Vector3(4f, 0f, 0f), false);

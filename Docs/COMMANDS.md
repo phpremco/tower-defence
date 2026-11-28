@@ -2295,3 +2295,24 @@ damage, and the build order taken. Test and tool code only; `headroom.sh` is unt
   - The tower menu is placed through the canvas's own camera now (as the rebuild chip since round 88d), so
     `r88b_shot.cs` shows it on its tower.
   - 30 stepped frames are one second of game time: use `wait_s` to let a drone reach its job before a still.
+
+## Round 88i: one level's map again, the forward-defence numbers, stills of a map (added 2026-11-24)
+
+- **The design** is in Docs/LEVEL_GUIDE.md ("Forward defence", experimental, Shard Ridge only) and Docs/STATUS.md
+  ("Round 88i"). In code: `ForwardDefenceSpec` on `LayoutSpec.Forward`, `RoadGenerator.BuildForward` / `CloseApproach`,
+  `LayoutChecks.CheckForward`, `LevelDefinition.ClearedCells`, `LevelValidator.HasOwnGate`.
+- **One level's map from its spec, never the full generator** (stage): `bash Tools/PlayTest/r88i_relayout.sh C1_03`
+  compiles, runs `RelayoutLevel.cs` (round 29) and prints the level's text map (`dump_map.cs`; `o` is a cleared cell).
+  The level's start money, waves, story and drones stay; its terrain pictures are baked again.
+- **The numbers of the rules:** `echo Level_C1_03 > Tools/PlayTest/r88i_probe_arg.txt`, then
+  `stage.sh cmd eval_file --file Tools/PlayTest/r88i_probe.cs` (road lengths, every gate as a share of its own road, the
+  junction, the build cells within 4 of the approach, the build cells within 4 of each gate) and `r88i_roads.cs` (how
+  many creatures each wave sends down the main road / the second road / the air / a nest, per difficulty).
+- **Stills of a map from the game camera** (stage, started with `TD_STAGE_GRAPHICS=1`):
+  `OUT=Logs/r88i bash Tools/PlayTest/r88i_stills.sh <node> <difficulty>` writes the whole map and four close-ups;
+  `r88i_view.cs` (`r88i_view_arg.txt`: cell x, cell y, zoom) puts the play camera on any cell.
+- **The level and map tests, one class a call on the stage's editor:** `bash Tools/PlayTest/r88i_tests.sh [Class ...]`;
+  a failed test's message is in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Tower defense stage\TestResults.xml`.
+- **A hand-written two-front strategy for the bot:** `Tools/PlayTest/Plans/Level_C1_03_<d>_strategy7.json` (spots woven
+  between the two fronts), played with `PR_POLICIES="strategy7"` in `pressure.sh` (round 88f's recipe). The plan search
+  itself knows one defence gate and puts every gun there.

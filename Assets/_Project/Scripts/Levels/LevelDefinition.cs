@@ -29,6 +29,10 @@ namespace Game.Levels
         /// <summary>Open road areas where roads may meet: road cells that belong to no single path.</summary>
         [SerializeField] private Vector2Int[] _plazaCells = new Vector2Int[0];
         [SerializeField] private Vector2Int[] _blockedCells = new Vector2Int[0];
+        /// <summary>Round 88i: open ground no tower stands on and no rock marks (the closed approach of a forward-defence map).</summary>
+        [SerializeField] private Vector2Int[] _clearedCells = new Vector2Int[0];
+        /// <summary>Round 88l: the build cells of the second line (the fallback ground before the base); the ground painter marks them.</summary>
+        [SerializeField] private Vector2Int[] _secondLineCells = new Vector2Int[0];
         [SerializeField] private BlockadeSpot[] _blockades = new BlockadeSpot[0];
         [SerializeField] private TerrainPatch[] _terrain = new TerrainPatch[0];
         /// <summary>The ring of ground round raised ground that its slope runs out on; no tower stands on it (<see cref="PlateauSkirt"/>).</summary>
@@ -36,8 +40,20 @@ namespace Game.Levels
         /// <summary>What the landscape does to a tower (reach on high ground); one asset shared by every level.</summary>
         [SerializeField] private TerrainRules _terrainRules;
         [SerializeField] private Vector2Int[] _mineCells = new Vector2Int[0];
-        /// <summary>Money each mining node holds before it is spent; harvest drones empty it trip by trip.</summary>
-        [SerializeField] [Min(0)] private int _mineStock = 140;
+        /// <summary>
+        /// The rocks and cracks a burrowing boss may surface on (S5 decision D6): cells beside the roads, standing on the
+        /// map and marked in the recon view from wave 1, so "build where it comes up" is a plan. Empty on every level
+        /// without such a boss: it then burrows to the tower that hurt it most, as it always did.
+        /// </summary>
+        [SerializeField] private Vector2Int[] _burrowSpots = new Vector2Int[0];
+        /// <summary>S5 M4: what the level is known by (a colonnade, a frozen fall); view only, see <see cref="LevelLandmark"/>.</summary>
+        [SerializeField] private LevelLandmark[] _landmarks = new LevelLandmark[0];
+        /// <summary>
+        /// S5 M4, view only: dry shoulder cells of a road's crossing that are drawn under water, so a causeway has
+        /// water against it (Prism Causeway). The game's terrain (<see cref="Terrain"/>), build cells and paths do
+        /// not know them; only the builders of the field's look read <see cref="ViewTerrain"/>.
+        /// </summary>
+        [SerializeField] private Vector2Int[] _floodedCells = new Vector2Int[0];
         /// <summary>Where bosses come up: the gate, a pool or the ground. Pool and ground entrances name a cell.</summary>
         [SerializeField] private BossEntrance _bossEntrance;
         /// <summary>Where element creatures come up. Each nest names a cell off the road and the element it belongs to.</summary>
@@ -86,6 +102,17 @@ namespace Game.Levels
         /// (<see cref="StartMoneyRule"/>); a difficulty without one starts on the rule. The generator leaves this list alone.
         /// </summary>
         [SerializeField] private LevelStartMoney[] _startMoney = new LevelStartMoney[0];
+
+        /// <summary>
+        /// The level's own drone energy at the start per difficulty (S5 Pre-A). An entry wins over the difficulty's figure
+        /// (<see cref="StartEnergyRule"/>); a difficulty without one starts on that figure. The generator leaves this list alone.
+        /// </summary>
+        [SerializeField] private LevelStartEnergy[] _startEnergy = new LevelStartEnergy[0];
+
+        [Tooltip("What the level does on its own over its waves (S5): a lightning strike on marked cells, waves that run as one surge, a squall, a supply pod, a quake. Empty for a level without any.")]
+        [SerializeField] private LevelEvent[] _events = new LevelEvent[0];
+        [Tooltip("Roads that open or close during the level (S5): a road sealed under a crust, a span that falls. Empty for a level whose roads are open throughout.")]
+        [SerializeField] private RouteWindow[] _routes = new RouteWindow[0];
         [SerializeField] [Min(1)] private int _baseHealth = 20;
         [SerializeField] private LevelWaves _waves;
         [SerializeField] private LevelReward _reward;
@@ -129,12 +156,31 @@ namespace Game.Levels
         }
         /// <summary>Cells where nothing can be built. Every other cell off the road is buildable.</summary>
         public Vector2Int[] BlockedCells => _blockedCells;
+
+        /// <summary>
+        /// Open ground kept free of towers: plain to look at (no rock formation, no build pad), so the road beside it stays
+        /// in view. A blocked cell carries a rock instead.
+        /// </summary>
+        public Vector2Int[] ClearedCells => _clearedCells;
+
+        /// <summary>
+        /// The second line: the build cells behind the gates where a broken front can still be answered. Ordinary build
+        /// ground for the rules; the ground painter draws them as foundation plates so they stand out of the closed ground.
+        /// </summary>
+        public Vector2Int[] SecondLineCells => _secondLineCells;
         /// <summary>Fixed blockades on the road. Ground enemies stop at them until they are destroyed.</summary>
         public BlockadeSpot[] Blockades => _blockades;
 
         /// <summary>Resource nodes that collector drones mine for money. They cannot be built on.</summary>
         public Vector2Int[] MineCells => _mineCells;
-        public int MineStock => _mineStock;
+
+        /// <summary>The cells a burrowing boss may surface on; empty when the level names none.</summary>
+        public Vector2Int[] BurrowSpots => _burrowSpots ?? new Vector2Int[0];
+        public LevelLandmark[] Landmarks => _landmarks ?? new LevelLandmark[0];
+        public Vector2Int[] FloodedCells => _floodedCells ?? new Vector2Int[0];
+
+        /// <summary>The terrain as the field is drawn: the game's terrain with the flooded cells as water. The game's own map where a level floods nothing.</summary>
+        public TerrainMap ViewTerrain => FloodedCells.Length == 0 ? Terrain : _viewTerrainMap ??= new TerrainMap(WithFlooded());
 
         /// <summary>How and where the bosses of this level arrive.</summary>
         public BossEntrance BossEntrance => _bossEntrance;
@@ -167,6 +213,22 @@ namespace Game.Levels
 
         /// <summary>Lookup built from <see cref="TerrainPatches"/>, cached because several systems ask for it.</summary>
         public TerrainMap Terrain => _terrainMap ??= new TerrainMap(_terrain);
+
+        private System.Collections.Generic.IEnumerable<TerrainPatch> WithFlooded()
+        {
+            foreach (TerrainPatch patch in _terrain)
+            {
+                yield return patch;
+            }
+
+            foreach (Vector2Int cell in FloodedCells)
+            {
+                if (Terrain.KindAt(cell) == TerrainKind.Ground)
+                {
+                    yield return new TerrainPatch { Cell = cell, Kind = TerrainKind.Water };
+                }
+            }
+        }
 
         /// <summary>The commander for this level, or null for a level without one.</summary>
         public float EnemyHealthMultiplier => _enemyHealthMultiplier;
@@ -230,6 +292,51 @@ namespace Game.Levels
             money = 0;
             return false;
         }
+
+        /// <summary>True, with the amount, when this level sets its own drone energy at the start for the difficulty.</summary>
+        public bool TryGetStartEnergy(DifficultyProfile difficulty, out int energy)
+        {
+            for (int i = 0; _startEnergy != null && i < _startEnergy.Length; i++)
+            {
+                if (difficulty != null && _startEnergy[i].Difficulty == difficulty)
+                {
+                    energy = _startEnergy[i].Energy;
+                    return true;
+                }
+            }
+
+            energy = 0;
+            return false;
+        }
+
+        // A start energy entry is read by its difficulty and capped by that difficulty's store: one that names none, names
+        // one twice or holds more than the store can is a typing mistake.
+        private string StartEnergyProblem()
+        {
+            for (int i = 0; _startEnergy != null && i < _startEnergy.Length; i++)
+            {
+                DifficultyProfile difficulty = _startEnergy[i].Difficulty;
+                if (difficulty == null)
+                {
+                    return $"start energy entry {i + 1} names no difficulty";
+                }
+
+                if (_startEnergy[i].Energy < 0 || _startEnergy[i].Energy > difficulty.DroneEnergyCap)
+                {
+                    return $"start energy {_startEnergy[i].Energy} on {difficulty.name} is outside 0 to the store's cap of {difficulty.DroneEnergyCap}";
+                }
+
+                for (int j = 0; j < i; j++)
+                {
+                    if (_startEnergy[j].Difficulty == difficulty)
+                    {
+                        return $"start energy is set twice for {difficulty.name}";
+                    }
+                }
+            }
+
+            return null;
+        }
         public int BaseHealth => _baseHealth;
         /// <summary>The asset that holds every wave of this level, or null for a level without waves.</summary>
         public LevelWaves Waves => _waves;
@@ -239,6 +346,64 @@ namespace Game.Levels
         public StoryTrigger[] StoryTriggers => _story ?? NoStory;
 
         public GridMap Grid => new GridMap(_gridSize, _cellSize);
+
+        /// <summary>The level's own events over its waves (<see cref="LevelEventSchedule"/>); empty for most levels.</summary>
+        public LevelEvent[] Events => _events ?? NoEvents;
+
+        private static readonly LevelEvent[] NoEvents = new LevelEvent[0];
+
+        /// <summary>The roads that open or close during the level (<see cref="RouteSchedule"/>); empty for most levels.</summary>
+        public RouteWindow[] Routes => _routes ?? NoRoutes;
+
+        private static readonly RouteWindow[] NoRoutes = new RouteWindow[0];
+
+        // A window's own numbers and its path; RouteChecks holds the windows to the roads' gates and to the waves.
+        private string RouteProblem()
+        {
+            for (int i = 0; _routes != null && i < _routes.Length; i++)
+            {
+                if (_routes[i] == null)
+                {
+                    return "an empty road window";
+                }
+
+                string problem = _routes[i].Problem();
+                if (problem != null)
+                {
+                    return problem;
+                }
+
+                int path = _routes[i].PathIndex;
+                if (path >= _paths.Length || _paths[path].Flying)
+                {
+                    return $"a road window names path {path}, which is no ground path of the level";
+                }
+            }
+
+            return null;
+        }
+
+        // An event is read against the longest wave set the level stores: one that spans waves the level has not, or
+        // marks a cell off the map, is a typing mistake.
+        private string EventProblem()
+        {
+            int waves = 0;
+            foreach (DifficultyWaves set in DifficultyWaves)
+            {
+                waves = Mathf.Max(waves, set.Waves != null ? set.Waves.Length : 0);
+            }
+
+            for (int i = 0; _events != null && i < _events.Length; i++)
+            {
+                string problem = _events[i] != null ? _events[i].Problem(waves, Grid) : "an empty event";
+                if (problem != null)
+                {
+                    return problem;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>Size of the playing field in world units.</summary>
         public Vector2 WorldSize => new Vector2(_gridSize.x * _cellSize, _gridSize.y * _cellSize);
@@ -308,6 +473,7 @@ namespace Game.Levels
         }
 
         [System.NonSerialized] private TerrainMap _terrainMap;
+        [System.NonSerialized] private TerrainMap _viewTerrainMap;
         [System.NonSerialized] private RoadCorridor _road;
         private static readonly DifficultyWaves[] NoWaves = new DifficultyWaves[0];
         private static readonly StoryTrigger[] NoStory = new StoryTrigger[0];
@@ -323,10 +489,29 @@ namespace Game.Levels
         private void OnValidate()
         {
             _terrainMap = null;
+            _viewTerrainMap = null;
             _road = null;
             if (IsDataAsset && !IsValid(out string error))
             {
                 Debug.LogWarning($"LevelDefinition '{name}' is invalid: {error}", this);
+            }
+
+            string eventProblem = _events != null && _events.Length > 0 ? EventProblem() : null;
+            if (eventProblem != null)
+            {
+                Debug.LogWarning($"LevelDefinition '{name}': {eventProblem}", this);
+            }
+
+            string routeProblem = _routes != null && _routes.Length > 0 ? RouteProblem() : null;
+            if (routeProblem != null)
+            {
+                Debug.LogWarning($"LevelDefinition '{name}': {routeProblem}", this);
+            }
+
+            string energyProblem = StartEnergyProblem();
+            if (energyProblem != null)
+            {
+                Debug.LogWarning($"LevelDefinition '{name}': {energyProblem}", this);
             }
 
             for (int i = 0; _story != null && i < _story.Length; i++)

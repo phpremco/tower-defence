@@ -17,5 +17,6 @@ namespace Game.Towers
         PulseRifle = 11,
         GateGun = 12,
         Flak = 13,
+        AcidSprayer = 14,
     }
 }

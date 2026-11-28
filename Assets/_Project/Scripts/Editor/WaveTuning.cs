@@ -16,6 +16,7 @@ namespace Game.Editor
     public static class WaveTuning
     {
         public const string Path = "Tools/PlayTest/wave_tuning.txt";
+        private const int DifficultyCount = 4;
 
         /// <summary>Applies the file's scalars to the scripts (a script not listed keeps one).</summary>
         public static void Apply(IEnumerable<WaveScriptSpec> scripts)
@@ -23,10 +24,24 @@ namespace Game.Editor
             Dictionary<string, float> scalars = Read();
             foreach (WaveScriptSpec script in scripts)
             {
-                script.TargetScale = new[] { scalars.TryGetValue(script.Key, out float scalar) ? scalar : 1f };
+                float level = scalars.TryGetValue(script.Key, out float scalar) ? scalar : 1f;
+                script.TargetScale = script.HasWalkerShare ? PerDifficulty(script, level) : new[] { level };
                 script.GraceWaves = GrowthWindow.GraceWaves;
                 script.FallWithinWaves = GrowthWindow.FallWithinWaves;
             }
+        }
+
+        // S5 round C2: a level that writes a walker share of its own (WaveScriptSpec.WalkerShare) stores its scalar per
+        // difficulty; every other level keeps the one entry it had.
+        private static float[] PerDifficulty(WaveScriptSpec script, float level)
+        {
+            var scale = new float[DifficultyCount];
+            for (int d = 0; d < scale.Length; d++)
+            {
+                scale[d] = level * script.WalkerShareFor(d);
+            }
+
+            return scale;
         }
 
         public static Dictionary<string, float> Read()

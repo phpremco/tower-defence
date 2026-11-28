@@ -33,8 +33,12 @@ namespace Game.Editor
         /// <summary>Built ahead of its scene: the wreck is level decor for a later level (environment stage).</summary>
         public const string Wreck = "Pioneer1_Wreck";
 
-        // Meshes in the weapon files for perks the game does not have yet (Quick Reload, Wide Slash).
+        // Meshes in the weapon files that are not worn as built: the quick magazine (no perk yet) and the wide blade (Wide Slash swaps it in).
         public static readonly string[] HiddenWeaponParts = { "Pistol_Mag_Quick", "Sword_Hilt_Wide", "Sword_Blade_Wide" };
+
+        // Wide Slash (S5 3.7): the forked emitter and its wider blade, and the plain pair they take the place of.
+        public static readonly string[] WideBladeParts = { "Sword_Hilt_Wide", "Sword_Blade_Wide" };
+        public static readonly string[] PlainBladeParts = { "Sword_Hilt", "Sword_Blade" };
 
         /// <summary>One dialogue bust: which export, which portrait it stands in for, and how the picture frames it.</summary>
         public readonly struct Bust
@@ -93,6 +97,7 @@ namespace Game.Editor
             { "Shoot", ModelClipRole.Shoot },
             { "Reload", ModelClipRole.Reload },
             { "Slash", ModelClipRole.Slash },
+            { "Slash_Wide", ModelClipRole.SlashWide },
             { "Shockwave", ModelClipRole.Ability },
             { "Repair", ModelClipRole.Repair },
             { "Hit", ModelClipRole.Hit },
@@ -137,6 +142,7 @@ namespace Game.Editor
             { "Shoot", 1f },
             { "Reload", 1f },
             { "Slash", 1f },
+            { "Slash_Wide", 1f },
             // A hit only flinches: most of the stance keeps going underneath it.
             { "Hit", 0.7f },
             // README round 35: the bark's point and shout, from Spine1 up, over Idle or Walk.
@@ -154,6 +160,7 @@ namespace Game.Editor
             { "Shoot", "muzzle_flash" },
             { "Reload", "mag_in" },
             { "Slash", "hit" },
+            { "Slash_Wide", "hit" },
             { "Shockwave", "impact" },
             { "Down", "ground" },
             { "Startled", "flinch" },

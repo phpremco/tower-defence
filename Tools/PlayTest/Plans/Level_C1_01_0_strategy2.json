@@ -7,20 +7,20 @@
         {
             "Tower": "PulseRifle",
             "X": [
+                9,
+                11,
                 5,
                 9,
-                9,
-                11,
-                11,
-                12,
                 10,
+                12,
+                11,
                 31
             ],
             "Y": [
-                14,
                 3,
-                6,
                 2,
+                14,
+                6,
                 6,
                 7,
                 6,
@@ -34,54 +34,44 @@
                 11,
                 12,
                 12,
-                13,
                 31,
                 12,
-                5
+                5,
+                13
             ],
             "Y": [
                 2,
                 6,
                 7,
-                6,
                 2,
                 14,
-                2,
-                14
+                6,
+                14,
+                2
             ]
         }
     ],
     "Weights": [
         {
-            "Threat": "swarm",
+            "Threat": "air",
             "Tower": "Cannon",
-            "Weight": 1.57594895362854
-        },
-        {
-            "Threat": "pack",
-            "Tower": "PulseRifle",
-            "Weight": 0.7801674604415894
-        },
-        {
-            "Threat": "plated",
-            "Tower": "PulseRifle",
-            "Weight": 1.3734140396118164
+            "Weight": 1.0057008266448975
         },
         {
             "Threat": "boss",
             "Tower": "Cannon",
-            "Weight": 2.2487919330596924
+            "Weight": 1.3594191074371338
         }
     ],
-    "UpgradeBias": 1.1699999570846558,
-    "TowersBeforeUpgrades": 2,
+    "UpgradeBias": 1.0800000429153442,
+    "TowersBeforeUpgrades": 1,
     "MineCoverBelow": 1.2999999523162842,
-    "MineOnBoss": true,
+    "MineOnBoss": false,
     "FieldCoverBelow": 1.0,
     "HarvesterCover": 1.0,
-    "HarvesterShare": 0.4000000059604645,
-    "RepairDroneWear": 0.10000000149011612,
-    "AttackDroneAfterTowers": 6,
-    "GateUpgradeBias": 0.800000011920929,
+    "HarvesterShare": 0.30000001192092896,
+    "RepairDroneWear": 0.25,
+    "AttackDroneAfterTowers": 0,
+    "GateUpgradeBias": 0.0,
     "AllowSell": false
 }

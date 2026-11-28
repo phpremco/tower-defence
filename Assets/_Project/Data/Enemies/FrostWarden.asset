@@ -15,8 +15,8 @@ MonoBehaviour:
   _displayName: data.enemy.FrostWarden.displayName
   _layer: 1
   _flies: 0
-  _maxHealth: 4400
-  _armor: 2200
+  _maxHealth: 6450
+  _armor: 3225
   _speed: 0.5
   _reward: 1778
   _baseDamage: 25
@@ -28,6 +28,12 @@ MonoBehaviour:
   _attackRange: 2.5
   _attackInterval: 1.4
   _gateStrikes: 0
+  _gunStrikes: 0
+  _gunDamage: 0
+  _gunStrikeInterval: 0
+  _strikeWindUp: 0
+  _baseSiegeInterval: 0
+  _strikeRest: 0
   _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
   _turnRate: 60
   _bankDegrees: 28
@@ -49,6 +55,9 @@ MonoBehaviour:
   _color: {r: 0.55, g: 0.75, b: 0.9, a: 1}
   _eyeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
   _accentColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  _strikeColor: {r: 0.92, g: 0.58, b: 1, a: 1}
+  _strikeStyle: 1
+  _strikeTheme: 6
   _bloodColor: {r: 0.6, g: 0.9, b: 1, a: 1}
   _scale: 0.8
   _bodyHalfWidth: 0

@@ -73,6 +73,7 @@
     "Shockwave": 30,
     "Shoot": 14,
     "Slash": 22,
+    "Slash_Wide": 28,
     "Startle_Backstep": 75,
     "Startled": 24,
     "Startled_Hold": 48,
@@ -151,6 +152,9 @@
     },
     "Turn_Look_R": {
       "plant_lead": 12
+    },
+    "Slash_Wide": {
+      "hit": 11
     }
   },
   "upper_body_mask": "Spine1 and all its children",
@@ -1893,5 +1897,19 @@
         ]
       }
     }
+  },
+  "s5_wide_slash": {
+    "clip": "Slash_Wide",
+    "frames": 28,
+    "loop": false,
+    "events": {
+      "arc_start": 9,
+      "hit": 11,
+      "arc_end": 14
+    },
+    "weapon": "Sword_Hilt_Wide + Sword_Blade_Wide in Weapon_R (Mercer/Weapons, the forked emitter)",
+    "chain": "starts and ends on Slash frame 0 (the guard), as Slash does: Draw_Blade and Stow_Blade are unchanged",
+    "arc": "flat, chest height, from his right rear to his left rear (about 200 degrees); the blade points straight ahead on the hit frame",
+    "staged": "ArtSource/Exports/_staging/Mercer_S5/: copy Mercer.fbx and Mercer_report.json over ArtSource/Exports/Mercer/ in the Unity round that adds the clip"
   }
 }

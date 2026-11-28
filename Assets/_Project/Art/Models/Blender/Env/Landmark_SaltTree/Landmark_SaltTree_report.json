@@ -1,0 +1,42 @@
+{
+  "asset": "Landmark_SaltTree",
+  "game_tris": 2600,
+  "source_tris": 358396,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 173,
+    "folded_fallback_faces": 24,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.612,
+    "world_per_uv": 9.243744476391687
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 77.0,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 132.1,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.479,
+    3.47,
+    4.778
+  ],
+  "level": "C1_16",
+  "role": "landmark: the salt trees on the crater rim",
+  "emission": "cyan (0.21, 0.88, 0.82) salt crystals and crust edges, strength 2",
+  "placement": "one piece, scale 1 (0.9 to 1.2 is fine), any yaw; its front is -y in Blender (Unity +z towards the camera reads best); keep decor and build cells 3 units clear of the pivot",
+  "replaces": "the enlarged decor mesh of LandmarkSpec (Count and Scale no longer apply)",
+  "script": "build_s5_landmarks.py"
+}

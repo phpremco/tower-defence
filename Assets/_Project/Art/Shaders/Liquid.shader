@@ -72,6 +72,7 @@ Shader "Game/Liquid"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SquallFog.hlsl"
 #if defined(_LIQUID_REFRACT)
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 #endif
@@ -413,6 +414,8 @@ Shader "Game/Liquid"
                 alpha = 1.0h;
 #endif
                 colour = MixFog(colour, input.fog);
+                // A squall covers the pools like the ground round them (2026-11-28: the ice lakes showed through it).
+                colour = SquallFog(colour, input.positionWS);
                 return half4(colour, alpha);
             }
             ENDHLSL

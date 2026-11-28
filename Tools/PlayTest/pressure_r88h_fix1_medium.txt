@@ -1,0 +1,92 @@
+Measured with: bot 4:1623110a; data 28b2089a; game code ec6e6c9a
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 4 of 12 curves monotone = 33.3%  ->  FAIL
+  skilled        0 of 3   curves (0%); 4 of 15 steps drop by more than the tolerance
+  sensible       2 of 3   curves (67%); 1 of 15 steps drop by more than the tolerance
+  cannon         1 of 3   curves (33%); 2 of 15 steps drop by more than the tolerance
+  laser          1 of 3   curves (33%); 2 of 15 steps drop by more than the tolerance
+  the same check on other scores (all rungs): P 4 of 12; A 0 of 12; R+D (furthest creature) 3 of 12; D 9 of 12; won/lost 10 of 12
+  curves that are not monotone (P per multiple, the drops marked):
+    Fault Line Medium     cannon       seed 2: 0.9:1.79L 1:1.82L 1.12:1.82L 1.25:1.83L 1.4:1.34! 1.57:1.82L  (worst drop -0.484)
+    Fault Line Medium     cannon       seed 3: 0.9:0.95 1:0.89! 1.12:0.97 1.25:1.82L 1.4:1.82L 1.57:1.82L  (worst drop -0.058)
+    Fault Line Medium     laser        seed 2: 0.9:1.03 1:1.83L 1.12:1.82L 1.25:1.84L 1.4:1.82L! 1.57:1.82L  (worst drop -0.022)
+    Fault Line Medium     laser        seed 3: 0.9:1.16 1:1.82L 1.12:1.82L 1.25:1.64! 1.4:1.82L 1.57:1.84L  (worst drop -0.184)
+    Fault Line Medium     sensible     seed 2: 0.9:0.98 1:1.81L 1.12:1.82L 1.25:1.88L 1.4:1.84L! 1.57:1.82L  (worst drop -0.035)
+    Fault Line Medium     skilled      seed 1: 0.9:1.67 1:1.80L 1.12:1.80L 1.25:1.81L 1.4:1.87L 1.57:1.81L!  (worst drop -0.057)
+    Fault Line Medium     skilled      seed 2: 0.9:1.83L 1:1.80L! 1.12:1.76L! 1.25:1.84L 1.4:1.87L 1.57:1.87L  (worst drop -0.042)
+    Fault Line Medium     skilled      seed 3: 0.9:1.81 1:1.85L 1.12:1.80L! 1.25:1.80L 1.4:1.86L 1.57:1.86L  (worst drop -0.051)
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 1 of 1 cells within the limit  ->  PASS
+  cell                  skilled                   sensible                  
+  Fault Line Medium     2.5% (abs 0.044, n=3)     65.1% (abs 0.780, n=3)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  skilled                           sensible                          cannon                            laser                             
+  Fault Line Medium     1.803 (1.803-1.847) 0/3           1.198 (1.033-1.813) 2/3           1.104 (0.893-1.823) 2/3           1.825 (1.432-1.830) 1/3
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  skilled
+    Fault Line Medium     x0.9 1.81 (1.67-1.83) 2/3 | x1 1.80 (1.80-1.85) 0/3 | x1.12 1.80 (1.76-1.80) 0/3 | x1.25 1.81 (1.80-1.84) 0/3 | x1.4 1.87 (1.86-1.87) 0/3 | x1.57 1.86 (1.81-1.87) 0/3
+  sensible
+    Fault Line Medium     x0.9 0.96 (0.96-0.98) 3/3 | x1 1.20 (1.03-1.81) 2/3 | x1.12 1.81 (1.30-1.82) 1/3 | x1.25 1.87 (1.82-1.88) 0/3 | x1.4 1.84 (1.82-1.88) 0/3 | x1.57 1.82 (1.81-1.88) 0/3
+  cannon
+    Fault Line Medium     x0.9 1.03 (0.95-1.79) 2/3 | x1 1.10 (0.89-1.82) 2/3 | x1.12 1.13 (0.97-1.82) 2/3 | x1.25 1.82 (1.82-1.83) 0/3 | x1.4 1.82 (1.34-1.83) 1/3 | x1.57 1.82 (1.82-1.88) 0/3
+  laser
+    Fault Line Medium     x0.9 1.03 (0.98-1.16) 3/3 | x1 1.82 (1.43-1.83) 1/3 | x1.12 1.82 (1.80-1.82) 0/3 | x1.25 1.84 (1.64-1.85) 1/3 | x1.4 1.82 (1.82-1.85) 0/3 | x1.57 1.83 (1.82-1.84) 0/3
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  skilled     Fault Line Medium     A 0.803 (0.803-0.847)  D 1.00 (1.00-1.00)  leaked 0.030 (0.018-0.182)
+  sensible    Fault Line Medium     A 0.853 (0.813-0.858)  D 0.34 (0.18-1.00)  leaked 0.137 (0.030-0.175)
+  cannon      Fault Line Medium     A 0.855 (0.823-0.857)  D 0.25 (0.04-1.00)  leaked 0.126 (0.018-0.137)
+  laser       Fault Line Medium     A 0.830 (0.825-0.857)  D 1.00 (0.58-1.00)  leaked 0.062 (0.036-0.144)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<0.9' / '>1.57' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  skilled
+    Fault Line Medium     median <0.9   pooled <0.9   per seed: <0.9 <0.9 <0.9                       spread -
+  sensible
+    Fault Line Medium     median 1.05   pooled 1.03   per seed: 1.05 0.94 1.13                       spread 20% (n=3)
+  cannon
+    Fault Line Medium     median 1.16   pooled 1.16   per seed: 1.16 <0.9 1.17                       spread 1% (n=2)
+  laser
+    Fault Line Medium     median 0.94   pooled 0.94   per seed: 0.98 0.94 0.93                       spread 6% (n=3)
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x0.9   x1     x1.12  x1.25  x1.4   x1.57  H50
+  skilled     Fault Line Medium     2/3    0/3    0/3    0/3    0/3    0/3    0.92
+  sensible    Fault Line Medium     3/3    2/3    1/3    0/3    0/3    0/3    1.06
+  cannon      Fault Line Medium     2/3    2/3    2/3    0/3    1/3    0/3    1.15
+  laser       Fault Line Medium     3/3    1/3    0/3    1/3    0/3    0/3    0.97
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  skilled     Fault Line Medium      89  74  77  89  80  80  88  89  81  77  84  88  85   5   .   .
+                                    base hit: w13 3/3, w14 2/3, w16 1/3
+  sensible    Fault Line Medium      91  74  80  91  82  78  87  92  81  80  93  87  82  88  91  92
+                                    base hit: w13 3/3, w14 1/3, w16 2/3
+  cannon      Fault Line Medium      91  75  81  91  84  79  88  92  84  81  91  83  81  88  89  92
+                                    base hit: w10 1/3, w13 1/3, w14 1/3, w16 2/3
+  laser       Fault Line Medium      91  75  81  91  82  79  88  90  83  78  86  91  85  27   .   .
+                                    base hit: w13 3/3, w14 3/3, w15 1/3, w16 1/3
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  skilled     Fault Line Medium     lost w14/16; built 7, upgrades 4, left 23, earned 674, repairs 0
+                                    w1 build Cannon@28,6; w1 build Rocket@34,9; w3 build PulseRifle@29,5; w7 upgrade@29,5; w7 build PulseRifle@29,6; w9 upgrade@29,6; w11 build PulseRifle@32,6; w12 upgrade@32,6; w13 build PulseRifle@32,5; w13 upgrade@32,5; w13 build PulseRifle@30,9
+  sensible    Fault Line Medium     won w16/16; built 8, upgrades 4, left 33, earned 1175, repairs 61
+                                    w1 build Cannon@32,5; w3 build PulseRifle@32,6; w5 build Rocket@34,9; w7 upgrade@32,6; w7 build PulseRifle@29,5; w11 build Cannon@33,6; w13 build Rocket@33,9; w13 upgrade@34,9; w14 upgrade@32,5; w16 build Rocket@35,9; w16 upgrade@33,9; w16 build PulseRifle@30,9
+  cannon      Fault Line Medium     won w16/16; built 7, upgrades 3, left 183, earned 1175, repairs 0
+                                    w1 build Cannon@32,5; w5 build Rocket@34,9; w7 build Cannon@32,6; w11 build Rocket@33,9; w13 upgrade@32,5; w13 upgrade@34,9; w14 build Cannon@33,6; w16 upgrade@32,6; w16 build Cannon@30,9; w16 sell@33,9; w16 build Rocket@37,6
+  laser       Fault Line Medium     won w16/16; built 7, upgrades 3, left 83, earned 1175, repairs 60
+                                    w1 build Cannon@32,5; w5 build Rocket@34,9; w7 build Laser@29,6; w11 build Cannon@32,6; w13 build Rocket@33,9; w13 upgrade@34,9; w15 build PulseRifle@37,9; w16 upgrade@32,5; w16 build Rocket@35,9; w16 upgrade@33,9
+
+Cost: 72 runs, 29 machine minutes of play (24 s a run), 0 reference runs for the typical scripts; 1 batches, 6 wall-clock minutes in all.
+  batch 1795506419: 12 units on 6 workers, 6.1 min

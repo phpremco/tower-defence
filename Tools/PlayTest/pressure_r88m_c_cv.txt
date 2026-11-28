@@ -1,0 +1,76 @@
+Measured with: bot 4:9fecbfa9; data 8601df4a; game code fdf26269
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Crysium Vein Hard     7.1% (abs 0.100, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         
+  Crysium Vein Hard     1.407 (1.358-1.457) 0/2           1.455 (1.433-1.476) 0/2           1.463 (1.454-1.471) 0/2           1.446 (1.424-1.468) 0/2
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Crysium Vein Hard     x1 1.41 (1.36-1.46) 0/2
+  strategy1
+    Crysium Vein Hard     x1 1.45 (1.43-1.48) 0/2
+  strategy2
+    Crysium Vein Hard     x1 1.46 (1.45-1.47) 0/2
+  strategy3
+    Crysium Vein Hard     x1 1.45 (1.42-1.47) 0/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Crysium Vein Hard     A 0.407 (0.358-0.457)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.001)
+  strategy1   Crysium Vein Hard     A 0.455 (0.433-0.476)  D 1.00 (1.00-1.00)  leaked 0.017 (0.017-0.017)
+  strategy2   Crysium Vein Hard     A 0.463 (0.454-0.471)  D 1.00 (1.00-1.00)  leaked 0.019 (0.017-0.022)
+  strategy3   Crysium Vein Hard     A 0.446 (0.424-0.468)  D 1.00 (1.00-1.00)  leaked 0.001 (0.000-0.002)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy1
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy2
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy3
+    Crysium Vein Hard     median <1     pooled <1     per seed: <1 <1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Crysium Vein Hard      28  37  35  36  30  26  33  39  47  30  35  64  38  43  44  30   .   .
+                                    base hit: w16 1/2, w18 1/2
+  strategy1   Crysium Vein Hard      29  34  35  36  30  27  37  48  50  30  38  86  43  50  46  50   .   .
+                                    base hit: w16 2/2
+  strategy2   Crysium Vein Hard      18  22  22  25  18  22  29  58  46  32  43  84  41  67  59  45   .   .
+                                    base hit: w15 1/2, w16 2/2
+  strategy3   Crysium Vein Hard      29  35  35  36  28  24  39  36  50  29  35  86  39  47  43  45   .   .
+                                    base hit: w16 2/2, w17 1/2
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Crysium Vein Hard     lost w16/18; built 20, upgrades 16, left 4, earned 2052, repairs 267
+                                    w1 build PulseRifle@25,17; w1 build PulseRifle@15,3; w1 build Cannon@24,17; w1 build Cannon@16,3; w2 upgrade@25,17; w3 upgrade@15,3; w4 build PulseRifle@14,3; w5 upgrade@14,3; w6 build PulseRifle@24,18; w6 upgrade@24,18; w7 build Rocket@36,12; w7 build PulseRifle@25,18
+  strategy1   Crysium Vein Hard     lost w16/18; built 11, upgrades 15, left 137, earned 1912, repairs 255
+                                    w1 build Cannon@15,0; w1 build PulseRifle@13,0; w1 build PulseRifle@26,17; w1 drone HarvestDrone@0,0; w1 upgrade@26,17; w1 upgrade@13,0; w2 build PulseRifle@25,17; w3 upgrade@25,17; w3 upgrade@25,17; w5 build Rocket@36,9; w6 build Cannon@24,17; w7 upgrade@36,9
+  strategy2   Crysium Vein Hard     lost w16/18; built 13, upgrades 9, left 8, earned 1852, repairs 377
+                                    w1 build Cannon@15,0; w1 build Laser@23,19; w1 build Laser@12,3; w1 upgrade@23,19; w2 upgrade@12,3; w3 build PulseRifle@36,12; w6 build Rocket@36,9; w7 field SlowField@41,11; w8 build Cannon@25,17; w10 build Rocket@37,9; w11 build PulseRifle@13,0; w11 upgrade@13,0
+  strategy3   Crysium Vein Hard     lost w17/18; built 10, upgrades 15, left 21, earned 2221, repairs 354
+                                    w1 build Cannon@15,0; w1 build PulseRifle@25,17; w1 upgrade@25,17; w1 upgrade@25,17; w1 build PulseRifle@13,3; w2 drone HarvestDrone@0,0; w3 upgrade@13,3; w5 build Rocket@36,12; w5 build PulseRifle@13,0; w6 upgrade@13,3; w6 upgrade@13,0; w7 field SlowField@41,11
+
+Cost: 8 runs, 3 machine minutes of play (26 s a run), 0 reference runs for the typical scripts; 1 batches, 2 wall-clock minutes in all.
+  batch 1795637158: 8 units on 2 workers, 2.4 min

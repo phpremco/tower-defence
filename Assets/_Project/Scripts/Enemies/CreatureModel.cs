@@ -15,6 +15,7 @@ namespace Game.Enemies
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int OverlayColorId = Shader.PropertyToID("_OverlayColor");
         private static readonly int EmissionMapId = Shader.PropertyToID("_EmissionMap");
+        private static readonly int EmissionHeatId = Shader.PropertyToID("_EmissionHeat");
 
         // The far LOD stays drawn however small the creature gets: a crowd far off must not wink out.
         private const float FarLodScreenHeight = 0.0005f;
@@ -22,6 +23,7 @@ namespace Game.Enemies
         private readonly Color[] _restEmissions;
         private Color _overlay = Color.clear;
         private float _glow = 1f;
+        private float _heat;
         private float _strength = 1f;
         private Texture[] _restMaps;
 
@@ -171,6 +173,24 @@ namespace Game.Enemies
             for (int i = 0; i < Materials.Length; i++)
             {
                 Materials[i].SetColor(EmissionColorId, _restEmissions[i] * factor * _strength);
+            }
+        }
+
+        /// <summary>
+        /// Heats the brightest of its glow (the cores of cracks and veins) by this much on top of rest, 0 at rest. The
+        /// dim spill of the emission map and the body's own colours stay as they are (Game/UnitLit).
+        /// </summary>
+        public void SetHeat(float heat)
+        {
+            if (Mathf.Approximately(heat, _heat))
+            {
+                return;
+            }
+
+            _heat = heat;
+            foreach (Material material in Materials)
+            {
+                material.SetFloat(EmissionHeatId, heat);
             }
         }
 

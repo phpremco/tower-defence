@@ -13,6 +13,13 @@ namespace Game.Editor
 
         /// <summary>FirstUse: the path object id (asset name) whose first placement starts the dialogue.</summary>
         public string PathObject;
+        /// <summary>
+        /// Specs v2, RouteChanged: the road (as <see cref="RouteScheduleSpec.Road"/> numbers it) whose opening or
+        /// closing starts the dialogue, on whatever wave that is on the difficulty played. A row on a fixed wave
+        /// speaks at the wrong moment where the change is per difficulty (Ember Shelf: wave 17, and 13 on Hard).
+        /// TODO(unity): StoryTriggerKind.RouteChanged does not exist yet; the story listener hears RouteSchedule.
+        /// </summary>
+        public int Road = -1;
         public string Dialogue = string.Empty;
         public string Repeat = "OncePerSave";
     }

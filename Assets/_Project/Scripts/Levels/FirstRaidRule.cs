@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Game.Core;
 using Game.Towers;
@@ -6,11 +5,11 @@ using Game.Towers;
 namespace Game.Levels
 {
     /// <summary>
-    /// The first air raid of a level is announced (round 88c; Docs/WAVE_GRAMMAR.md, "The first raid"). A level's first
-    /// raid may come late, after a whole level of ground waves and a purse spent on ground guns: the player is warned a
-    /// few waves ahead (<see cref="Balance.BalanceRules.FirstRaidWarningWaves"/>). The coins for the air defence are
-    /// part of the level's start money since round 88d (<see cref="StartMoneyRule"/>), which reads the sky gun's
-    /// price here. Pure arithmetic on the level's data: the level controller warns, the HUD shows it, tests and labs read it.
+    /// The first air raid of a level and the sky gun it asks for. A level's first raid may come late, after a whole
+    /// level of ground waves and a purse spent on ground guns: the coins for the air defence are part of the level's
+    /// start money (round 88d, <see cref="StartMoneyRule"/>), which reads the raid and the sky gun's price here, and
+    /// the next-wave preview shows the flyers a wave ahead. Round 88c also announced the raid two waves ahead with a
+    /// note on the screen; Remco had it taken out in round 88m. Pure arithmetic on the level's data.
     /// </summary>
     public static class FirstRaidRule
     {
@@ -29,9 +28,6 @@ namespace Game.Levels
 
             return None;
         }
-
-        /// <summary>The index of the wave at whose start the warning comes: so many waves before the raid, the first wave at the earliest.</summary>
-        public static int WarningWave(int firstRaid, int wavesAhead) => firstRaid < 0 ? None : Math.Max(0, firstRaid - Math.Max(0, wavesAhead));
 
         /// <summary>
         /// The price of the sky gun the level sells: the cheapest gun made for the sky (one that aims up only, as the

@@ -216,15 +216,17 @@ namespace Game.Tests
 
         /// <summary>
         /// The next wave as the HUD's preview lists it (bot version 3): the same <see cref="WavePreview"/> of the same
-        /// <see cref="LevelContext.NextWave"/> the HUD draws, read again only when the next wave changes. Empty after the last wave.
+        /// <see cref="LevelContext.PreviewWave"/> the HUD draws, read again only when the next wave changes. Empty after
+        /// the last wave and under a squall that hides the next wave (S5, a whiteout): the bot is as blind as the player.
         /// </summary>
         public IReadOnlyList<WavePreviewEntry> Preview(LevelContext context)
         {
+            // Whether a wave is hidden changes only when the next wave does, so the next wave is still the key.
             if (!_previewRead || context.NextWave != _previewOf)
             {
                 _previewRead = true;
                 _previewOf = context.NextWave;
-                WavePreview.Collect(context.NextWave, context.Difficulty, _preview);
+                WavePreview.Collect(context.PreviewWave, context.Difficulty, _preview);
             }
 
             return _preview;
@@ -290,6 +292,9 @@ namespace Game.Tests
         public int PlanStep;
         public int PlanSkipped;
         public readonly List<string> DronesBought = new List<string>();
+
+        /// <summary>Round 88t: the drones of a scripted plan whose step was due before the energy for it was there, in order.</summary>
+        public readonly List<string> DronesWaiting = new List<string>();
 
         /// <summary>Bot version 3: each sky gun put beside a base that flyers were biting, as "w12 bought" (or moved, or paid by a sale).</summary>
         public readonly List<string> BaseSkyGuns = new List<string>();

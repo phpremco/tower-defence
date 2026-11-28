@@ -1,0 +1,42 @@
+{
+  "asset": "Landmark_Colonnade",
+  "game_tris": 2600,
+  "source_tris": 552716,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 82,
+    "folded_fallback_faces": 128,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.572,
+    "world_per_uv": 12.1649788539884
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 101.4,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 173.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.335,
+    3.973,
+    4.523
+  ],
+  "level": "C1_11",
+  "role": "landmark: colonnade of giant basalt columns at the third gate",
+  "emission": "amber (1, 0.69, 0.29) in the column joints, strength 2-3",
+  "placement": "one piece, scale 1 (0.9 to 1.2 is fine), any yaw; its front is -y in Blender (Unity +z towards the camera reads best); keep decor and build cells 3 units clear of the pivot",
+  "replaces": "the enlarged decor mesh of LandmarkSpec (Count and Scale no longer apply)",
+  "script": "build_s5_landmarks.py"
+}

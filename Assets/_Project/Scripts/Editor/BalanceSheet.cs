@@ -195,8 +195,8 @@ namespace Game.Editor
         };
 
         /// <summary>
-        /// The continents' budgets, by region index. Crystal Plains: its six towers' research upgrades (6 x 96) plus base,
-        /// gates and commander (172) make 748 research points, and every drone upgrade makes 186 power. The later
+        /// The continents' budgets, by region index. Crystal Plains: its seven towers' research upgrades (7 x 96, the
+        /// Acid Sprayer's included ahead of the tower) plus base, gates and commander (172) make 844 research points, and every drone upgrade makes 186 power. The later
         /// continents get their budgets with their content (the upgrades tagged to them).
         /// </summary>
         public static readonly Continent[] Continents =

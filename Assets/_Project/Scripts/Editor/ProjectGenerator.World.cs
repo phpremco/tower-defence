@@ -17,6 +17,9 @@ namespace Game.Editor
         {
             public Color Background;
             public Color Ground;
+
+            // How much brighter than the continent's ground this level's ground reads (VisualTheme.GroundLift); 0 is 1.
+            public float GroundLift;
             public Color Path;
             public Color Slot;
             public Color Base;
@@ -61,6 +64,8 @@ namespace Game.Editor
             public TowerDefinition Tesla;
             public TowerDefinition Railgun;
             public TowerDefinition Support;
+            // S5 3.4: a reward of level 15, not one of the eight standard guns (its upgrades are CrystalPlanned's).
+            public TowerDefinition AcidSprayer;
             public TowerDefinition Artillery;
             public TowerDefinition StormRifle;
             public TowerDefinition CryoBeam;
@@ -104,6 +109,15 @@ namespace Game.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>
+        /// The Railgun's slug: 40, then 66, then 66 a third faster (S5 M1, the curator's ruling with the armour bypass:
+        /// at the old 80 / 132 / 132 a slug that skips plate beat the Cannon on bunched plate and on the light plate of
+        /// levels 1 to 12 too; at half it wins loose heavy plate and nothing else, RoleDuel). One place for the full
+        /// generator and the targeted step (<see cref="ApplyRoundM1"/>).
+        /// </summary>
+        private static TowerLevel[] RailgunLevels() =>
+            Levels(Lvl(220, 40f, 6f, 2.2f), Harder("Heavier slug", 60f / 2f), Faster("Faster capacitors", 90f / 1.8f));
+
         private static Roster CreateRoster(TowerDefinition pulse, TowerDefinition cannon, TowerDefinition rocket)
         {
             var roster = new Roster { Pulse = pulse, Cannon = cannon, Rocket = rocket };
@@ -127,13 +141,15 @@ namespace Game.Editor
                 roleLine: "Chain lightning: jumps through a bunched group at short range. A fifth on armour; cannot aim up.", roles: new[] { TowerRole.Splash });
 
             roster.Railgun = CreateTower("Railgun", "Railgun", TargetLayers.Ground | TargetLayers.Air, 40f, 0f, new Color(1f, 1f, 1f),
-                Levels(Lvl(220, 80f, 6f, 2.2f), Harder("Heavier slug", 120f / 2f), Faster("Faster capacitors", 180f / 1.8f)), 180f,
+                RailgunLevels(), 180f,
                 roleLine: "Slug: made for armour and bosses, from far away. Slow: wasted on swarms, and half in the air.", roles: new[] { TowerRole.AntiArmour });
 
             // Signal yellow like the model's halos (was green).
             roster.Support = CreateTower("Support", "Support", TargetLayers.Ground, 1f, 0f, new Color(1f, 0.74f, 0.2f),
                 Levels(Lvl(120, 0f, 3f, 1f), Further("Extended relay", 4f, 140), Stronger("Stronger signal", 2f, 200)), 140f, support: true, rangeBonus: 0.15f, rateBonus: 0.2f,
                 roleLine: "Booster: the guns around it reach further and fire faster. It fires nothing itself.", roles: new[] { TowerRole.Booster });
+
+            roster.AcidSprayer = CreateAcidSprayer();
 
             // Hybrids come from recipes, so their first level costs nothing to build: the recipe has the price. Every
             // level beats the two parents at that level put together (by 15 to 50 percent), in one cell, and the
@@ -214,6 +230,7 @@ namespace Game.Editor
             so.FindProperty("_speed").floatValue = speed;
             so.FindProperty("_maxHealth").floatValue = health;
             so.FindProperty("_cost").intValue = cost;
+            so.FindProperty("_energyCost").intValue = DroneEnergyPriceOf(kind);
             so.FindProperty("_maxActive").intValue = maxActive;
             so.FindProperty("_repairPerSecond").floatValue = repair;
             so.FindProperty("_harvestSeconds").floatValue = harvestSeconds;
@@ -323,7 +340,7 @@ namespace Game.Editor
             context.LavaBall = CreatePathObject("LavaBall", "Lava ball", PathObjectKind.Roller, PathObjectPlacement.Road, TargetLayers.Ground, 70, 0.9f, 0.5f, 55f, 1f, 2.2f, 0f, new Color(1f, 0.45f, 0.1f), PathObjectEffect.Roll, "Dropped on the road, it rolls on towards the base and burns every walker it touches along the way.");
             MarkBurning(context.LavaBall);
             context.Barrel = CreatePathObject("ExplosiveBarrel", "Barrel", PathObjectKind.Mine, PathObjectPlacement.Beside, TargetLayers.Ground, 50, 2f, 1.1f, 200f, 1f, 0f, 0f, new Color(0.9f, 0.5f, 0.1f), PathObjectEffect.Blast, "Stands beside the road. When the enemy passes close it bursts, and the blast reaches far across the road.");
-            context.GroundDrone = CreatePathObject("GroundDrone", "Ground drone", PathObjectKind.Roller, PathObjectPlacement.Road, TargetLayers.Ground, 80, 1.1f, 0.5f, 30f, 1f, 1.1f, 0f, new Color(0.4f, 0.9f, 1f), PathObjectEffect.Patrol, "Drives down the road at a steady pace and rams every walker it meets, dealing damage as long as it runs.");
+            context.GroundDrone = CreateRat();
         }
 
         // Round 60 (Remco: "not clear which drone does what"): what each drone's card says while it is focused or pointed at.
@@ -331,13 +348,14 @@ namespace Game.Editor
         public const string HarvestDroneSummary = "Mines the crystal nodes on the field and flies the money home.";
         public const string AttackDroneSummary = "Hunts the creature furthest down the road and shoots it from the air.";
 
-        // Three drones, one per job, bought with money in the level, so a drone competes with a tower for the same
-        // purse: a harvester earns its price back in a few minutes of trips.
+        // Three drones, one per job, bought in the level with drone energy (round 88t, BalanceRules.*DroneEnergy), never
+        // with money: a drone no longer competes with a tower for the same purse. The money figure passed below is the
+        // drone's worth on the balance sheets only.
         private static void GenerateDrones(GeneratorContext context)
         {
             // The repair drone's price follows the investment rule (BalanceSheet.RepairDronePrice, round 22d) when the level data exists.
             context.RepairDrone = CreateDrone("RepairDrone", "Repair drone", "Repair", RepairDroneSummary, DroneKind.Repair, 3.5f, 40f, BalanceSheet.RepairDronePriceFromData(8f, 120), 3, new Color(0.4f, 0.9f, 1f), repair: 8f, skin: CreatureSkin.Kind.Plate, accent: new Color(1f, 0.22f, 0.28f));
-            context.HarvestDrone = CreateDrone("HarvestDrone", "Harvest drone", "Harvest", HarvestDroneSummary, DroneKind.Harvest, 4f, 30f, 150, 2, new Color(1f, 0.85f, 0.3f), harvestSeconds: 4f, harvestValue: 10, skin: CreatureSkin.Kind.Alloy, accent: new Color(1f, 0.75f, 0.1f));
+            context.HarvestDrone = CreateDrone("HarvestDrone", "Harvest drone", "Harvest", HarvestDroneSummary, DroneKind.Harvest, 4f, 30f, 150, 2, new Color(1f, 0.85f, 0.3f), harvestSeconds: 4f, harvestValue: Game.Balance.BalanceRules.Default.HarvestLoad, skin: CreatureSkin.Kind.Alloy, accent: new Color(1f, 0.75f, 0.1f));
             // Azure like the model's tail glow (curator decision 2026-11-04: our colours follow the models).
             context.AttackDrone = CreateDrone("AttackDrone", "Attack drone", "Attack", AttackDroneSummary, DroneKind.Attack, 4.5f, 35f, 180, 3, new Color(0.3f, 0.7f, 1f), damage: 6f, fireInterval: 0.5f, range: 3f, skin: CreatureSkin.Kind.Plate, accent: new Color(0.92f, 0.95f, 1f));
         }
@@ -354,8 +372,10 @@ namespace Game.Editor
         }
 
         // Rectangles look like building plots. Cells on the outline are dropped now and then (the same ones every
-        // run), which turns them into rough natural shapes; interior cells are never touched.
-        private static TerrainPatch[] Erode(TerrainPatch[] patches)
+        // run), which turns them into rough natural shapes; interior cells are never touched. An authored cell (a
+        // terrace's, S5 round C) is never dropped: a terrace is a cut step, two cells deep, and all of it is outline.
+        // The dice are thrown for it all the same, so the other patches of a map erode as they would without it.
+        private static TerrainPatch[] Erode(TerrainPatch[] patches, HashSet<Vector2Int> authored)
         {
             var byCell = patches.GroupBy(p => p.Cell).ToDictionary(g => g.Key, g => g.Last().Kind);
             var kept = new List<TerrainPatch>();
@@ -365,7 +385,7 @@ namespace Game.Editor
             foreach (var pair in byCell)
             {
                 bool outline = steps.Any(s => !byCell.TryGetValue(pair.Key + s, out TerrainKind other) || other != pair.Value);
-                if (outline && random.NextDouble() < ErodeChance)
+                if (outline && random.NextDouble() < ErodeChance && !authored.Contains(pair.Key))
                 {
                     continue;
                 }
@@ -379,9 +399,9 @@ namespace Game.Editor
         private const double ErodeChance = 0.4;
 
         // Terrain never covers the road, and liquid keeps clear of the blockades where the hero stands.
-        private static TerrainPatch[] WriteTerrain(SerializedProperty array, TerrainPatch[] patches, HashSet<Vector2Int> road, Vector2Int[] blockades)
+        private static TerrainPatch[] WriteTerrain(SerializedProperty array, TerrainPatch[] patches, HashSet<Vector2Int> road, Vector2Int[] blockades, Vector2Int[] authored = null)
         {
-            patches = Erode(patches);
+            patches = Erode(patches, new HashSet<Vector2Int>(authored ?? new Vector2Int[0]));
             TerrainPatch[] kept = patches
                 .Where(p => !road.Contains(p.Cell))
                 .Where(p => !TerrainMap.IsLiquid(p.Kind) || !blockades.Any(b => Mathf.Abs(b.x - p.Cell.x) <= 1 && Mathf.Abs(b.y - p.Cell.y) <= 1))

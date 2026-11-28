@@ -70,10 +70,19 @@ namespace Game.Balance
         private const int BaseClearance = 4;
         private const int AirJitter = 3;
 
+        // Round 88i: the sand flats of a closed approach keep this far from the base. One flat is one surface, and no
+        // decoration's bounds may reach into the base's footprint (DecorClearanceTests), so a flat ends well short of it.
+        private const int ApproachSandBaseClearance = 9;
+
         public static RoadLayout Build(LayoutSpec spec, int attempt)
         {
             var random = new LayoutRandom(spec.Key, spec.Seed, attempt);
             var layout = new RoadLayout { Key = spec.Key, Attempt = attempt, Width = spec.Width, Height = spec.Height, RoadWidth = Math.Max(1, spec.RoadWidth) };
+            if (spec.Forward != null)
+            {
+                return BuildForward(layout, spec, random);
+            }
+
             string problem;
             List<Cell> road = spec.Template == RoadTemplate.Hook ? Hook(spec, random, out problem) : Serpentine(spec, random, spec.HasSecondRoad, out problem);
             if (road == null)
@@ -234,14 +243,18 @@ namespace Game.Balance
             layout.Road = road.ToArray();
             layout.SecondRoad = new[] { new Cell(0, SideRoadRow), new Cell(joinX, SideRoadRow), junction };
 
-            if (spec.Plazas <= 0)
+            if (spec.Plazas > 0)
             {
-                return;
+                AddPlaza(layout, junction);
             }
+        }
 
-            // The square sits in the elbow under the last leg, around the place the second road comes up.
+        // The square sits in the elbow under the last leg, around the place the second road comes up.
+        private static void AddPlaza(RoadLayout layout, Cell junction)
+        {
+            int joinX = junction.X;
             int width = layout.RoadWidth;
-            int top = end.Y - width;
+            int top = junction.Y - width;
             for (int px = joinX - PlazaOverhang; px <= joinX + width - 1 + PlazaOverhang; px++)
             {
                 for (int py = top - PlazaDepth + 1; py <= top; py++)
@@ -251,11 +264,578 @@ namespace Game.Balance
             }
         }
 
+        // ---- forward defence (round 88i, experimental) -----------------------------------------------------------------
+
+        // Authored roads, gates at their shares of each road's walk, and the approach closed before any nest or terrain
+        // is drawn, so neither lands in it. The seed still jitters the flight routes, the nests and the terrain.
+        private static RoadLayout BuildForward(RoadLayout layout, LayoutSpec spec, LayoutRandom random)
+        {
+            ForwardDefenceSpec forward = spec.Forward;
+            if (forward.Road.Length < 2)
+            {
+                layout.Problem = "a forward-defence map needs an authored main road";
+                return layout;
+            }
+
+            layout.Road = forward.Road;
+            if (forward.CentreBase)
+            {
+                if (forward.Flip || forward.ThirdRoad.Length > 0 || forward.SecondRoad.Length < 2)
+                {
+                    layout.Problem = "a map with its base in the middle has a second road, is not flipped and has no third road";
+                    return layout;
+                }
+
+                layout.BaseEdge = BaseEdge.Centre;
+            }
+
+            if (forward.SecondRoad.Length > 1 && !JoinAuthored(layout, spec))
+            {
+                layout.Problem = $"the second road ends at {forward.SecondRoad[forward.SecondRoad.Length - 1]}, which is not on the main road's last leg";
+                return layout;
+            }
+
+            if (forward.ThirdRoad.Length > 1 && !JoinThird(layout, forward))
+            {
+                layout.Problem = $"the third road ends at {forward.ThirdRoad[forward.ThirdRoad.Length - 1]}, which is not on the main road's last leg (or the map is flipped or has its base in the middle)";
+                return layout;
+            }
+
+            AddAirRoutes(layout, random);
+            AuthorAirRoutes(layout, forward);
+            AddShareGates(layout, layout.Road, forward.MainGateShares);
+            if (layout.SecondRoad != null)
+            {
+                AddShareGates(layout, layout.SecondRoadToBase, forward.SecondGateShares);
+            }
+
+            if (layout.ThirdRoad != null)
+            {
+                AddShareGates(layout, layout.ThirdRoadToBase, forward.ThirdGateShares);
+            }
+
+            var field = new Field(layout);
+            PlaceAuthoredNests(layout, spec, random, field);
+            CloseApproach(layout, forward, field);
+            FloodBetweenIslands(layout, forward, field);
+            RaiseTerraces(layout, forward, field);
+            RaisePlateaus(layout, forward, field);
+            PourLiquids(layout, forward, field);
+            CloseBareGround(layout, forward, field);
+            PlaceNests(layout, spec, random, field);
+            PlaceTerrain(layout, spec, random, field);
+            if (forward.Flip)
+            {
+                LayoutFlip.Mirror(layout);
+            }
+
+            return layout;
+        }
+
+        // S5 round A, an island map: the islands' cells stay ground (no terrain, no rock), the base keeps an island of
+        // cleared ground of its own, and every other cell off the road is the island liquid. The second line and the
+        // spots before the base are islets in it. A gate keeps a step of ground round it, as everywhere.
+        private static void FloodBetweenIslands(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            if (forward.Islands.Length < 2)
+            {
+                return;
+            }
+
+            var land = new HashSet<long>();
+            for (int i = 0; i + 1 < forward.Islands.Length; i += 2)
+            {
+                Cell a = forward.Islands[i];
+                Cell b = forward.Islands[i + 1];
+                for (int x = Math.Min(a.X, b.X); x <= Math.Max(a.X, b.X); x++)
+                {
+                    for (int y = Math.Min(a.Y, b.Y); y <= Math.Max(a.Y, b.Y); y++)
+                    {
+                        var cell = new Cell(x, y);
+                        if (field.Inside(cell) && field.RoadDistance(cell) > 0 && !LayoutTerrain.IsLiquid(field.Kind(cell)) && land.Add(LayoutGeometry.Key(cell)))
+                        {
+                            layout.Islands.Add(cell);
+                            field.Reserve(cell);
+                        }
+                    }
+                }
+            }
+
+            // An island that reaches into the closed approach is still build ground: the author drew it there.
+            layout.Sealed.RemoveAll(cell => land.Contains(LayoutGeometry.Key(cell)));
+            var closed = new HashSet<long>();
+            foreach (Cell cell in layout.Sealed)
+            {
+                closed.Add(LayoutGeometry.Key(cell));
+            }
+
+            int liquid = LayoutTerrain.KindOf(forward.IslandLiquid);
+            List<Cell> gateSpan = GateSpan(layout);
+            for (int x = 0; x < layout.Width; x++)
+            {
+                for (int y = 0; y < layout.Height; y++)
+                {
+                    var cell = new Cell(x, y);
+                    long key = LayoutGeometry.Key(cell);
+                    bool kept = land.Contains(key) || !FarFrom(cell, layout.EmergencySpots, 1) || !FarFrom(cell, layout.SecondLine, 1);
+                    if (field.RoadDistance(cell) == 0 || kept || LayoutTerrain.IsLiquid(field.Kind(cell)))
+                    {
+                        continue;
+                    }
+
+                    if (LayoutGeometry.Chebyshev(cell, layout.Base) <= forward.BaseIsland || !FarFrom(cell, gateSpan, LiquidGateClearance - 1))
+                    {
+                        if (closed.Add(key))
+                        {
+                            layout.Sealed.Add(cell);
+                        }
+
+                        field.Reserve(cell);
+                        continue;
+                    }
+
+                    field.Set(cell, liquid);
+                }
+            }
+        }
+
+        // S5 round C, a terrace map: the authored strips become raised ground where the map can carry it: plain ground a
+        // step off every road (the plateau's slope needs the cell between), outside the closed approach and clear of the
+        // second line. The ground round a gate is reserved from the seed's patches, not from a terrace: a terrace is
+        // where that gate's guns are meant to stand.
+        private static void RaiseTerraces(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            var closed = new HashSet<long>();
+            foreach (Cell cell in layout.Sealed)
+            {
+                closed.Add(LayoutGeometry.Key(cell));
+            }
+
+            for (int i = 0; i + 1 < forward.Terraces.Length; i += 2)
+            {
+                Cell a = forward.Terraces[i];
+                Cell b = forward.Terraces[i + 1];
+                for (int x = Math.Min(a.X, b.X); x <= Math.Max(a.X, b.X); x++)
+                {
+                    for (int y = Math.Min(a.Y, b.Y); y <= Math.Max(a.Y, b.Y); y++)
+                    {
+                        var cell = new Cell(x, y);
+                        bool free = field.Inside(cell) && field.RoadDistance(cell) > RaisedRoadClearance && field.Kind(cell) == LayoutTerrain.Ground
+                            && !closed.Contains(LayoutGeometry.Key(cell)) && FarFrom(cell, layout.EmergencySpots, 1) && FarFrom(cell, layout.SecondLine, 1);
+                        if (free)
+                        {
+                            field.Set(cell, LayoutTerrain.Raised);
+                            field.Reserve(cell);
+                            layout.Terraces.Add(cell);
+                        }
+                    }
+                }
+            }
+        }
+
+        // S5 draft (level 14): the third road joins the main road's last leg as the second does; its junction becomes a
+        // waypoint of the main road, in the order of the walk (the second road's junction may lie before or after it).
+        private static bool JoinThird(RoadLayout layout, ForwardDefenceSpec forward)
+        {
+            if (forward.Flip || forward.CentreBase)
+            {
+                return false;
+            }
+
+            Cell[] side = forward.ThirdRoad;
+            Cell junction = side[side.Length - 1];
+            Cell[] authored = forward.Road;
+            Cell lastTurn = authored[authored.Length - 2];
+            Cell end = authored[authored.Length - 1];
+            bool onLastLeg = junction.Y == end.Y && lastTurn.Y == end.Y && junction.X > lastTurn.X && junction.X < end.X;
+            if (!onLastLeg || LayoutGeometry.IndexOf(layout.Road, junction) >= 0)
+            {
+                return false;
+            }
+
+            var road = new List<Cell>(layout.Road);
+            int at = road.Count - 1;
+            while (at > 0 && road[at - 1].Y == end.Y && road[at - 1].X > junction.X)
+            {
+                at--;
+            }
+
+            road.Insert(at, junction);
+            layout.Road = road.ToArray();
+            layout.ThirdRoad = side;
+            return true;
+        }
+
+        // S5 draft (level 11): the authored blocks of raised ground, raised where a terrace would be (plain ground a step
+        // off every road, outside the closed approach, clear of the second line) and asked nothing by the checks.
+        private static void RaisePlateaus(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            var closed = new HashSet<long>();
+            foreach (Cell cell in layout.Sealed)
+            {
+                closed.Add(LayoutGeometry.Key(cell));
+            }
+
+            for (int i = 0; i + 1 < forward.Plateaus.Length; i += 2)
+            {
+                Cell a = forward.Plateaus[i];
+                Cell b = forward.Plateaus[i + 1];
+                for (int x = Math.Min(a.X, b.X); x <= Math.Max(a.X, b.X); x++)
+                {
+                    for (int y = Math.Min(a.Y, b.Y); y <= Math.Max(a.Y, b.Y); y++)
+                    {
+                        var cell = new Cell(x, y);
+                        bool free = field.Inside(cell) && field.RoadDistance(cell) > RaisedRoadClearance && field.Kind(cell) == LayoutTerrain.Ground
+                            && !closed.Contains(LayoutGeometry.Key(cell)) && FarFrom(cell, layout.EmergencySpots, 1) && FarFrom(cell, layout.SecondLine, 1);
+                        if (free)
+                        {
+                            field.Set(cell, LayoutTerrain.Raised);
+                            field.Reserve(cell);
+                            layout.Plateaus.Add(cell);
+                        }
+                    }
+                }
+            }
+        }
+
+        // S5 draft (levels 12 to 20): the level's own liquid (an ice sheet, a lava channel, a ravine). It keeps the
+        // road's shoulder, a gate's step of ground, the second line and the closed approach dry, as the seed's patches do.
+        private static void PourLiquids(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            if (forward.Liquids.Length == 0)
+            {
+                return;
+            }
+
+            var closed = new HashSet<long>();
+            foreach (Cell cell in layout.Sealed)
+            {
+                closed.Add(LayoutGeometry.Key(cell));
+            }
+
+            List<Cell> gateSpan = GateSpan(layout);
+            foreach (LiquidRect rect in forward.Liquids)
+            {
+                int kind = LayoutTerrain.KindOf(rect.Element);
+                if (!LayoutTerrain.IsLiquid(kind))
+                {
+                    continue;
+                }
+
+                for (int x = Math.Min(rect.From.X, rect.To.X); x <= Math.Max(rect.From.X, rect.To.X); x++)
+                {
+                    for (int y = Math.Min(rect.From.Y, rect.To.Y); y <= Math.Max(rect.From.Y, rect.To.Y); y++)
+                    {
+                        var cell = new Cell(x, y);
+                        bool free = field.Inside(cell) && field.RoadDistance(cell) >= LiquidRoadClearance && field.Kind(cell) == LayoutTerrain.Ground
+                            && !closed.Contains(LayoutGeometry.Key(cell)) && FarFrom(cell, gateSpan, LiquidGateClearance - 1)
+                            && FarFrom(cell, layout.EmergencySpots, 1) && FarFrom(cell, layout.SecondLine, 1) && !NearDryNest(layout, cell)
+                            && LayoutGeometry.Chebyshev(cell, layout.Base) > BaseClearance;
+                        if (free)
+                        {
+                            field.Set(cell, kind);
+                            field.Reserve(cell);
+                            layout.Liquids.Add(cell);
+                        }
+                    }
+                }
+            }
+        }
+
+        // S5 specs v2 (levels 11, 15, 18): the level's own bare ground. Every plain cell of each rectangle joins the
+        // closed ground, up to the road's edge; the seed draws no nest and no patch on it. What already is something
+        // (road, liquid, raised ground, a nest's cell, the second line, a spot before the base) stays what it is.
+        private static void CloseBareGround(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            if (forward.BareGround.Length < 2)
+            {
+                return;
+            }
+
+            var closed = new HashSet<long>();
+            foreach (Cell cell in layout.Sealed)
+            {
+                closed.Add(LayoutGeometry.Key(cell));
+            }
+
+            for (int i = 0; i + 1 < forward.BareGround.Length; i += 2)
+            {
+                Cell a = forward.BareGround[i];
+                Cell b = forward.BareGround[i + 1];
+                for (int x = Math.Min(a.X, b.X); x <= Math.Max(a.X, b.X); x++)
+                {
+                    for (int y = Math.Min(a.Y, b.Y); y <= Math.Max(a.Y, b.Y); y++)
+                    {
+                        var cell = new Cell(x, y);
+                        bool plain = field.Inside(cell) && field.RoadDistance(cell) > 0 && field.Kind(cell) == LayoutTerrain.Ground
+                            && FarFrom(cell, layout.EmergencySpots, 1) && FarFrom(cell, layout.SecondLine, 1) && !IsNestCell(layout, cell);
+                        if (plain && closed.Add(LayoutGeometry.Key(cell)))
+                        {
+                            layout.Sealed.Add(cell);
+                            layout.Bare.Add(cell);
+                            field.Reserve(cell);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static bool IsNestCell(RoadLayout layout, Cell cell)
+        {
+            foreach (LayoutNest nest in layout.Nests)
+            {
+                if (LayoutGeometry.Same(nest.Cell, cell))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Before the approach is closed, so a nest's pond may lie in the ground that closes round it.
+        private static void PlaceAuthoredNests(RoadLayout layout, LayoutSpec spec, LayoutRandom random, Field field)
+        {
+            int index = 0;
+            foreach (NestCount nests in spec.Nests)
+            {
+                int kind = LayoutTerrain.KindOf(nests.Element);
+                for (int n = 0; n < nests.Count && index < spec.Forward.Nests.Length; n++, index++)
+                {
+                    Cell nest = spec.Forward.Nests[index];
+                    layout.Nests.Add(new LayoutNest(nest, nests.Element));
+                    if (LayoutTerrain.IsLiquid(kind))
+                    {
+                        Blob(layout, field, nest, random.Range(NestPondMin, NestPondMax), kind, random);
+                        field.Set(nest, kind);
+                    }
+                }
+            }
+        }
+
+        // The junction becomes a waypoint of the main road, as on a drawn second road.
+        private static bool JoinAuthored(RoadLayout layout, LayoutSpec spec)
+        {
+            Cell[] side = spec.Forward.SecondRoad;
+            Cell junction = side[side.Length - 1];
+            Cell[] main = layout.Road;
+            Cell lastTurn = main[main.Length - 2];
+            Cell end = main[main.Length - 1];
+            bool onLastLeg = junction.Y == end.Y && lastTurn.Y == end.Y && junction.X > lastTurn.X && junction.X < end.X;
+            if (!onLastLeg)
+            {
+                return false;
+            }
+
+            var road = new List<Cell>(main);
+            road.Insert(road.Count - 1, junction);
+            layout.Road = road.ToArray();
+            layout.SecondRoad = side;
+            if (spec.Plazas > 0)
+            {
+                AddPlaza(layout, junction);
+            }
+
+            return true;
+        }
+
+        private static void AddShareGates(RoadLayout layout, Cell[] road, double[] shares)
+        {
+            List<Cell> walk = LayoutGeometry.Walk(road);
+            foreach (double share in shares)
+            {
+                layout.Gates.Add(walk[(int)Math.Round(share * (walk.Count - 1))]);
+            }
+        }
+
+        /// <summary>Walk cells before the base that are the approach of a forward-defence map, the same count on every road.</summary>
+        public static int ApproachCells(RoadLayout layout, ForwardDefenceSpec forward) =>
+            (int)Math.Round(forward.ApproachShare * (LayoutGeometry.Walk(layout.Road).Count - 1));
+
+        // No tower within a gun's reach of the approach: the cells there are sand flats south of the base's road where a
+        // liquid may lie (off the road's shoulder, clear of the base), and open cleared ground everywhere else. No rock
+        // marks them: a row of formations beside the road would stand between the camera and the creatures on it.
+        private static void CloseApproach(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            int count = ApproachCells(layout, forward);
+            var approach = new List<Cell>();
+            AddTail(approach, LayoutGeometry.Walk(layout.Road), count);
+            foreach (Cell[] side in layout.SideRoads)
+            {
+                AddTail(approach, LayoutGeometry.Walk(layout.ToBase(side)), count);
+            }
+
+            var roadCells = new List<Cell>();
+            for (int x = 0; x < layout.Width; x++)
+            {
+                for (int y = 0; y < layout.Height; y++)
+                {
+                    var cell = new Cell(x, y);
+                    if (field.RoadDistance(cell) == 0 && !FarFrom(cell, approach, layout.RoadWidth))
+                    {
+                        roadCells.Add(cell);
+                    }
+                }
+            }
+
+            PickEmergencySpots(layout, forward, field);
+            PickSecondLine(layout, forward, field);
+            double reach = forward.ApproachReach * forward.ApproachReach;
+            int flats = LayoutTerrain.KindOf(forward.ApproachFlats);
+            for (int x = 0; x < layout.Width; x++)
+            {
+                for (int y = 0; y < layout.Height; y++)
+                {
+                    var cell = new Cell(x, y);
+                    if (field.RoadDistance(cell) == 0)
+                    {
+                        continue;
+                    }
+
+                    // The ground round a gate is where its guns go: the terrain pass leaves it alone.
+                    if (!FarFrom(cell, layout.Gates, forward.GateGround + 1))
+                    {
+                        field.Reserve(cell);
+                    }
+
+                    if (!FarFrom(cell, layout.EmergencySpots, 1) || !FarFrom(cell, layout.SecondLine, 1))
+                    {
+                        field.Reserve(cell);
+                        continue;
+                    }
+
+                    LayoutGeometry.Nearest(roadCells, cell, out int distanceSquared);
+                    if (distanceSquared > reach)
+                    {
+                        continue;
+                    }
+
+                    layout.Sealed.Add(cell);
+                    bool flat = flats != LayoutTerrain.Ground && field.Kind(cell) == LayoutTerrain.Ground && cell.Y < layout.Base.Y
+                        && field.RoadDistance(cell) >= LiquidRoadClearance && LayoutGeometry.Chebyshev(cell, layout.Base) >= ApproachSandBaseClearance;
+                    if (flat)
+                    {
+                        field.Set(cell, flats);
+                    }
+                    else
+                    {
+                        field.Reserve(cell);
+                    }
+                }
+            }
+        }
+
+        // Every cell a gate covers: its own (the walked row) and the road's other rows beside it. The liquid of an
+        // island map keeps a step of ground from all of them, so the rule also holds on the mirrored map, where the
+        // gate's own cell is the other row.
+        private static List<Cell> GateSpan(RoadLayout layout)
+        {
+            var span = new List<Cell>();
+            foreach (Cell gate in layout.Gates)
+            {
+                span.Add(gate);
+                foreach (Cell[] road in new[] { layout.Road, layout.SecondRoad, layout.ThirdRoad })
+                {
+                    List<Cell> walk = road != null ? LayoutGeometry.Walk(road) : null;
+                    int index = walk != null ? LayoutGeometry.IndexOf(walk, gate) : -1;
+                    if (index > 0)
+                    {
+                        Cell right = LayoutGeometry.RightOf(LayoutGeometry.Step(walk[index - 1], walk[index]));
+                        for (int row = 1; row < layout.RoadWidth; row++)
+                        {
+                            span.Add(new Cell(gate.X + right.X * row, gate.Y + right.Y * row));
+                        }
+
+                        break;
+                    }
+                }
+            }
+
+            return span;
+        }
+
+        private static void AddTail(List<Cell> into, List<Cell> walk, int count)
+        {
+            for (int i = Math.Max(0, walk.Count - 1 - count); i < walk.Count; i++)
+            {
+                into.Add(walk[i]);
+            }
+        }
+
+        // The second line's pockets as authored: every cell of each rectangle that is no road.
+        private static void PickSecondLine(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            for (int i = 0; i + 1 < forward.SecondLine.Length; i += 2)
+            {
+                Cell a = forward.SecondLine[i];
+                Cell b = forward.SecondLine[i + 1];
+                for (int x = Math.Min(a.X, b.X); x <= Math.Max(a.X, b.X); x++)
+                {
+                    for (int y = Math.Min(a.Y, b.Y); y <= Math.Max(a.Y, b.Y); y++)
+                    {
+                        var cell = new Cell(x, y);
+                        // A rectangle may run over an emergency spot or another rectangle: a cell counts once.
+                        bool taken = !FarFrom(cell, layout.EmergencySpots, 1) || !FarFrom(cell, layout.SecondLine, 1);
+                        if (field.Inside(cell) && field.RoadDistance(cell) > 0 && !taken)
+                        {
+                            layout.SecondLine.Add(cell);
+                        }
+                    }
+                }
+            }
+        }
+
+        // The cells right beside the road, in pairs across it, walking back from the base.
+        private static void PickEmergencySpots(RoadLayout layout, ForwardDefenceSpec forward, Field field)
+        {
+            List<Cell> walk = LayoutGeometry.Walk(layout.Road);
+            Cell right = LayoutGeometry.RightOf(LayoutGeometry.Step(walk[walk.Count - 2], walk[walk.Count - 1]));
+            for (int back = forward.EmergencyBack; layout.EmergencySpots.Count < forward.EmergencySpots && back < walk.Count; back++)
+            {
+                Cell on = walk[walk.Count - 1 - back];
+                var left = new Cell(on.X - right.X, on.Y - right.Y);
+                var beyond = new Cell(on.X + right.X * layout.RoadWidth, on.Y + right.Y * layout.RoadWidth);
+                foreach (Cell spot in new[] { left, beyond })
+                {
+                    if (field.Inside(spot) && field.RoadDistance(spot) == 1 && layout.EmergencySpots.Count < forward.EmergencySpots)
+                    {
+                        layout.EmergencySpots.Add(spot);
+                    }
+                }
+            }
+        }
+
         private static void AddAirRoutes(RoadLayout layout, LayoutRandom random)
         {
             int middle = layout.Width / 2;
             layout.NorthAir = new[] { new Cell(0, layout.Height - 1), new Cell(middle + random.Range(-AirJitter, AirJitter), layout.Height - 2), layout.Base };
             layout.SouthAir = new[] { new Cell(SouthAirStart(layout), 0), new Cell(middle + random.Range(-AirJitter, AirJitter), 1), layout.Base };
+            if (layout.BaseEdge == BaseEdge.Centre)
+            {
+                // A base in the middle is raided from two opposite corners: the south route starts in the south-east.
+                layout.SouthAir[0] = new Cell(layout.Width - 1, 0);
+            }
+        }
+
+        // Round 88n: the level's own flight routes replace the drawn ones between each route's corner and the base. The
+        // draw above still happens, so the seed's other dice (nests, terrain) fall as they did and the ground stays.
+        private static void AuthorAirRoutes(RoadLayout layout, ForwardDefenceSpec forward)
+        {
+            if (!forward.AuthorsAirRoutes)
+            {
+                return;
+            }
+
+            layout.NorthAir = Through(layout.NorthAir[0], forward.NorthAirVia, layout.Base);
+            layout.SouthAir = Through(layout.SouthAir[0], forward.SouthAirVia, layout.Base);
+        }
+
+        private static Cell[] Through(Cell start, Cell[] via, Cell end)
+        {
+            var route = new List<Cell> { start };
+            route.AddRange(via);
+            route.Add(end);
+            return route.ToArray();
         }
 
         // Round 60 (Remco: "looks like a spawn inside a spawn"): the south air pod hovers over its corner, and the play camera,
@@ -414,11 +994,19 @@ namespace Game.Balance
 
         private static void PlaceNests(RoadLayout layout, LayoutSpec spec, LayoutRandom random, Field field)
         {
+            // A forward-defence map may have authored its first nests (PlaceAuthoredNests): the seed draws the rest.
+            int authored = layout.Nests.Count;
+            int index = 0;
             foreach (NestCount nests in spec.Nests)
             {
                 int kind = LayoutTerrain.KindOf(nests.Element);
                 for (int n = 0; n < nests.Count; n++)
                 {
+                    if (index++ < authored)
+                    {
+                        continue;
+                    }
+
                     var candidates = new List<Cell>();
                     for (int x = EdgeMargin; x < layout.Width - EdgeMargin; x++)
                     {
@@ -452,7 +1040,7 @@ namespace Game.Balance
         private static bool IsNestCandidate(RoadLayout layout, Field field, Cell cell)
         {
             int road = field.RoadDistance(cell);
-            if (road < NestRoadMin || road > NestRoadMax || field.Kind(cell) != LayoutTerrain.Ground)
+            if (road < NestRoadMin || road > NestRoadMax || field.Kind(cell) != LayoutTerrain.Ground || field.IsReserved(cell))
             {
                 return false;
             }
@@ -490,7 +1078,7 @@ namespace Game.Balance
                 for (int tries = 0; tries < TerrainTries && field.Count(kind) < target; tries++)
                 {
                     var centre = new Cell(random.Range(0, layout.Width - 1), random.Range(0, layout.Height - 1));
-                    if (field.RoadDistance(centre) < (liquid ? LiquidRoadClearance + 1 : RaisedRoadClearance + 1) || field.Kind(centre) != LayoutTerrain.Ground || field.InOpening(centre, spec))
+                    if (field.RoadDistance(centre) < (liquid ? LiquidRoadClearance + 1 : RaisedRoadClearance + 1) || field.Kind(centre) != LayoutTerrain.Ground || field.IsReserved(centre) || field.InOpening(centre, spec))
                     {
                         continue;
                     }
@@ -530,7 +1118,7 @@ namespace Game.Balance
                 {
                     var cell = new Cell(centre.X + dx, centre.Y + dy);
                     double distance = Math.Sqrt(dx * dx + dy * dy);
-                    if (distance > radius * Lobe(lobes, Math.Atan2(dy, dx)) || !field.Inside(cell) || field.Kind(cell) != LayoutTerrain.Ground)
+                    if (distance > radius * Lobe(lobes, Math.Atan2(dy, dx)) || !field.Inside(cell) || field.Kind(cell) != LayoutTerrain.Ground || field.IsReserved(cell))
                     {
                         continue;
                     }
@@ -583,6 +1171,7 @@ namespace Game.Balance
             private readonly List<Cell> _mainWalk;
             private readonly List<Cell> _sideWalk;
             private readonly int[] _counts = new int[LayoutTerrain.Last + 1];
+            private readonly HashSet<long> _reserved = new HashSet<long>();
 
             public Field(RoadLayout layout)
             {
@@ -593,18 +1182,7 @@ namespace Game.Balance
                 _mainWalk = LayoutGeometry.Walk(layout.Road);
                 _sideWalk = layout.SecondRoad != null ? LayoutGeometry.Walk(layout.SecondRoad) : new List<Cell>();
 
-                var road = LayoutGeometry.Corridor(layout.Road, layout.RoadWidth);
-                if (layout.SecondRoad != null)
-                {
-                    road.UnionWith(LayoutGeometry.Corridor(layout.SecondRoad, layout.RoadWidth));
-                }
-
-                foreach (Cell cell in layout.PlazaCells)
-                {
-                    road.Add(LayoutGeometry.Key(cell));
-                }
-
-                MeasureRoadDistance(road);
+                MeasureRoadDistance(layout.RoadCells());
             }
 
             public bool Inside(Cell cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < _width && cell.Y < _height;
@@ -612,6 +1190,11 @@ namespace Game.Balance
             public int Kind(Cell cell) => Inside(cell) ? _kind[cell.X * _height + cell.Y] : LayoutTerrain.Ground;
 
             public int Count(int kind) => _counts[kind];
+
+            /// <summary>Round 88i: ground that stays ground and takes no terrain or nest (a closed approach's rock and its emergency spots).</summary>
+            public void Reserve(Cell cell) => _reserved.Add(LayoutGeometry.Key(cell));
+
+            public bool IsReserved(Cell cell) => _reserved.Contains(LayoutGeometry.Key(cell));
 
             public void Set(Cell cell, int kind)
             {

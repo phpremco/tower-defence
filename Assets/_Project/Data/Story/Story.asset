@@ -35,9 +35,24 @@ MonoBehaviour:
     Dialogue: {fileID: 11400000, guid: bc1e53892c27452488101c846cbce52e, type: 2}
   - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
     Dialogue: {fileID: 11400000, guid: 2b3ec5d60ee11a64e9296fad7841fe02, type: 2}
+  - Enemy: {fileID: 11400000, guid: 82561541f80c79c45876c662358d966f, type: 2}
+    Dialogue: {fileID: 11400000, guid: bc00d472d2359b24aa29decd09b45f5e, type: 2}
   - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
     Dialogue: {fileID: 11400000, guid: 79b1e7ec1ff3ad24988e800d6fb64449, type: 2}
+  - Enemy: {fileID: 11400000, guid: b0bc085e45973a7478f000bca933941a, type: 2}
+    Dialogue: {fileID: 11400000, guid: fe4f7ad063b2e4c418f0d40f6df7ac63, type: 2}
+  - Enemy: {fileID: 11400000, guid: 8f3c0afb49037a14ea2496d54baaffde, type: 2}
+    Dialogue: {fileID: 11400000, guid: 06bf88bc1a20b7043a7350ac13352dd7, type: 2}
+  - Enemy: {fileID: 11400000, guid: ed78d440f1881144aa1c35803fed47d1, type: 2}
+    Dialogue: {fileID: 11400000, guid: b1827f438be5405418195bb409ca76ea, type: 2}
+  - Enemy: {fileID: 11400000, guid: bc290d4272c3c524fb6464ce5b1ddade, type: 2}
+    Dialogue: {fileID: 11400000, guid: eb417496b2a62c44b884255dab9d73af, type: 2}
+  - Enemy: {fileID: 11400000, guid: c0893d5c3825799408d8a7010224f285, type: 2}
+    Dialogue: {fileID: 11400000, guid: 3530a19db6d7d6d45802c83b60b05d95, type: 2}
+  - Enemy: {fileID: 11400000, guid: d59bdbd9a038cd84087dd46581c5c12c, type: 2}
+    Dialogue: {fileID: 11400000, guid: 36010e6e0ad86fc40a8e6a5357207914, type: 2}
   _rearNestWarning: {fileID: 11400000, guid: db54373223eb6cc40930a277db0ab90a, type: 2}
+  _frontSwingWarning: {fileID: 11400000, guid: 96a096f7c0eb93c45bbc1c83bf59873f, type: 2}
   _gateTips:
   - Kind: 0
     Dialogue: {fileID: 11400000, guid: b513e815add81844bacb3641f467534b, type: 2}

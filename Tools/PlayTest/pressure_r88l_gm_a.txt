@@ -1,0 +1,184 @@
+Measured with: bot 4:901922ca; data e06f2288; game code 19af5f45
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Glass Meadows Easy    1.7% (abs 0.005, n=2)
+  Glass Meadows Medium  123.1% (abs 1.013, n=2)
+  Glass Meadows Hard    0.6% (abs 0.008, n=2)
+  Glass Meadows Psycho  0.1% (abs 0.002, n=2)
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          strategy1                         strategy2                         strategy3                         strategy4                         strategy5                         
+  Glass Meadows Easy    0.276 (0.273-0.278) 2/2           0.871 (0.754-0.989) 2/2           0.220 (0.218-0.221) 2/2           0.188 (0.187-0.189) 2/2           0.196 (0.194-0.199) 2/2           0.196 (0.194-0.197) 2/2
+  Glass Meadows Medium  0.823 (0.317-1.330) 1/2           1.347 (1.346-1.347) 0/2           1.327 (1.318-1.335) 0/2           1.327 (1.318-1.337) 0/2           -                                 -
+  Glass Meadows Hard    1.325 (1.321-1.329) 0/2           1.330 (1.323-1.337) 0/2           1.331 (1.321-1.341) 0/2           1.332 (1.324-1.340) 0/2           -                                 -
+  Glass Meadows Psycho  1.429 (1.428-1.430) 0/2           1.302 (1.300-1.304) 0/2           1.400 (1.337-1.463) 0/2           1.267 (1.262-1.272) 0/2           -                                 -
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Glass Meadows Easy    x1 0.28 (0.27-0.28) 2/2
+    Glass Meadows Medium  x1 0.82 (0.32-1.33) 1/2
+    Glass Meadows Hard    x1 1.33 (1.32-1.33) 0/2
+    Glass Meadows Psycho  x1 1.43 (1.43-1.43) 0/2
+  strategy1
+    Glass Meadows Easy    x1 0.87 (0.75-0.99) 2/2
+    Glass Meadows Medium  x1 1.35 (1.35-1.35) 0/2
+    Glass Meadows Hard    x1 1.33 (1.32-1.34) 0/2
+    Glass Meadows Psycho  x1 1.30 (1.30-1.30) 0/2
+  strategy2
+    Glass Meadows Easy    x1 0.22 (0.22-0.22) 2/2
+    Glass Meadows Medium  x1 1.33 (1.32-1.34) 0/2
+    Glass Meadows Hard    x1 1.33 (1.32-1.34) 0/2
+    Glass Meadows Psycho  x1 1.40 (1.34-1.46) 0/2
+  strategy3
+    Glass Meadows Easy    x1 0.19 (0.19-0.19) 2/2
+    Glass Meadows Medium  x1 1.33 (1.32-1.34) 0/2
+    Glass Meadows Hard    x1 1.33 (1.32-1.34) 0/2
+    Glass Meadows Psycho  x1 1.27 (1.26-1.27) 0/2
+  strategy4
+    Glass Meadows Easy    x1 0.20 (0.19-0.20) 2/2
+  strategy5
+    Glass Meadows Easy    x1 0.20 (0.19-0.20) 2/2
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Glass Meadows Easy    A 0.276 (0.273-0.278)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  sensible    Glass Meadows Medium  A 0.323 (0.317-0.330)  D 0.50 (0.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Glass Meadows Hard    A 0.325 (0.321-0.329)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  sensible    Glass Meadows Psycho  A 0.429 (0.428-0.430)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy1   Glass Meadows Easy    A 0.280 (0.278-0.283)  D 0.59 (0.48-0.71)  leaked 0.000 (0.000-0.000)
+  strategy1   Glass Meadows Medium  A 0.347 (0.346-0.347)  D 1.00 (1.00-1.00)  leaked 0.026 (0.026-0.026)
+  strategy1   Glass Meadows Hard    A 0.330 (0.323-0.337)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy1   Glass Meadows Psycho  A 0.302 (0.300-0.304)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Glass Meadows Easy    A 0.220 (0.218-0.221)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Glass Meadows Medium  A 0.327 (0.318-0.335)  D 1.00 (1.00-1.00)  leaked 0.026 (0.000-0.053)
+  strategy2   Glass Meadows Hard    A 0.331 (0.321-0.341)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy2   Glass Meadows Psycho  A 0.400 (0.337-0.463)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy3   Glass Meadows Easy    A 0.188 (0.187-0.189)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  strategy3   Glass Meadows Medium  A 0.327 (0.318-0.337)  D 1.00 (1.00-1.00)  leaked 0.026 (0.000-0.053)
+  strategy3   Glass Meadows Hard    A 0.332 (0.324-0.340)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy3   Glass Meadows Psycho  A 0.267 (0.262-0.272)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+  strategy4   Glass Meadows Easy    A 0.196 (0.194-0.199)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+  strategy5   Glass Meadows Easy    A 0.196 (0.194-0.197)  D 0.00 (0.00-0.00)  leaked 0.000 (0.000-0.000)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Glass Meadows Easy    median >1     pooled <1     per seed: >1 >1                                spread -
+    Glass Meadows Medium  median <1     pooled <1     per seed: >1 <1                                spread -
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1                                spread -
+    Glass Meadows Psycho  median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy1
+    Glass Meadows Easy    median <1     pooled <1     per seed: <1 >1                                spread -
+    Glass Meadows Medium  median <1     pooled <1     per seed: <1 <1                                spread -
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1                                spread -
+    Glass Meadows Psycho  median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy2
+    Glass Meadows Easy    median >1     pooled <1     per seed: >1 >1                                spread -
+    Glass Meadows Medium  median <1     pooled <1     per seed: <1 <1                                spread -
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1                                spread -
+    Glass Meadows Psycho  median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy3
+    Glass Meadows Easy    median >1     pooled <1     per seed: >1 >1                                spread -
+    Glass Meadows Medium  median <1     pooled <1     per seed: <1 <1                                spread -
+    Glass Meadows Hard    median <1     pooled <1     per seed: <1 <1                                spread -
+    Glass Meadows Psycho  median <1     pooled <1     per seed: <1 <1                                spread -
+  strategy4
+    Glass Meadows Easy    median >1     pooled <1     per seed: >1 >1                                spread -
+  strategy5
+    Glass Meadows Easy    median >1     pooled <1     per seed: >1 >1                                spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Glass Meadows Easy     23  24  22  25  28  26  30  28  31  32  30  32
+                                    base hit: never
+  sensible    Glass Meadows Medium   32  31  25  31  31  31  34  32  32  42  36  32
+                                    base hit: w12 1/2
+  sensible    Glass Meadows Hard     31  29  22  30  30  31  34  32  38  45  42  27
+                                    base hit: w12 2/2
+  sensible    Glass Meadows Psycho   18  20  18  26  57  44  62  50  18   2   .   .
+                                    base hit: w9 2/2, w10 2/2
+  strategy1   Glass Meadows Easy     18  20  19  24  21  22  29  26  26  74  29  27
+                                    base hit: w12 2/2
+  strategy1   Glass Meadows Medium   33  32  22  30  29  27  33  27  30  83  45  25
+                                    base hit: w12 2/2
+  strategy1   Glass Meadows Hard     26  21  20  23  27  22  51  23  59  53  58  14
+                                    base hit: w12 2/2
+  strategy1   Glass Meadows Psycho   11  13  11  18  27  23  71  21  54  47  53  14
+                                    base hit: w12 2/2
+  strategy2   Glass Meadows Easy     30  30  13  20  19  18  23  21  20  28  21  21
+                                    base hit: never
+  strategy2   Glass Meadows Medium   22  26  21  26  26  22  36  30  40  78  48  18
+                                    base hit: w12 2/2
+  strategy2   Glass Meadows Hard     26  21  20  23  27  22  53  23  59  53  60  11
+                                    base hit: w12 2/2
+  strategy2   Glass Meadows Psycho   12  15  12  20  42  31  60  32  39   .   .   .
+                                    base hit: w9 1/2, w12 1/2
+  strategy3   Glass Meadows Easy     11  17  12  18  18  17  21  17  21  29  22  22
+                                    base hit: never
+  strategy3   Glass Meadows Medium   22  26  21  26  26  22  37  29  39  79  47  20
+                                    base hit: w12 2/2
+  strategy3   Glass Meadows Hard     26  21  20  23  27  22  56  23  60  52  56  13
+                                    base hit: w12 2/2
+  strategy3   Glass Meadows Psycho   11  12  11  17  27  22  37  23  54  48  46  12
+                                    base hit: w12 2/2
+  strategy4   Glass Meadows Easy     18  20  12  19  18  17  21  17  22  32  17  23
+                                    base hit: never
+  strategy5   Glass Meadows Easy     18  20  12  19  19  18  21  19  21  27  18  22
+                                    base hit: never
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Glass Meadows Easy    won w12/12; built 8, upgrades 6, left 103, earned 1141, repairs 0
+                                    w1 build Cannon@9,11; w1 build PulseRifle@8,7; w2 upgrade@8,7; w5 build PulseRifle@9,10; w6 upgrade@9,10; w8 build Cannon@9,12; w10 upgrade@9,11; w11 build Cannon@8,11; w11 build PulseRifle@16,16; w11 upgrade@16,16; w12 build PulseRifle@12,11; w12 upgrade@12,11
+  sensible    Glass Meadows Medium  won w12/12; built 7, upgrades 6, left 129, earned 1129, repairs 0
+                                    w1 build Cannon@9,11; w3 build PulseRifle@8,7; w4 upgrade@8,7; w8 build Cannon@9,12; w8 upgrade@9,11; w10 build Cannon@8,11; w11 build Cannon@20,14; w11 upgrade@8,7; w11 upgrade@9,12; w12 build PulseRifle@9,10; w12 upgrade@9,10; w12 upgrade@9,10
+  sensible    Glass Meadows Hard    lost w12/12; built 10, upgrades 7, left 13, earned 1204, repairs 235
+                                    w1 build Cannon@9,11; w2 build PulseRifle@8,7; w3 upgrade@8,7; w5 build PulseRifle@9,10; w8 build Cannon@9,12; w8 upgrade@9,11; w8 upgrade@9,10; w8 build PulseRifle@16,16; w10 build Cannon@8,11; w11 build Cannon@20,14; w11 upgrade@9,12; w11 build PulseRifle@8,7
+  sensible    Glass Meadows Psycho  lost w10/12; built 7, upgrades 2, left 42, earned 1050, repairs 181
+                                    w1 build Cannon@9,11; w1 build Laser@7,6; w1 build Laser@9,10; w1 build Laser@8,7; w1 build Laser@16,17; w1 build PulseRifle@16,16; w3 upgrade@16,16; w5 build Cannon@9,12; w8 upgrade@9,11
+  strategy1   Glass Meadows Easy    won w12/12; built 6, upgrades 8, left 43, earned 1141, repairs 60
+                                    w1 build Cannon@32,16; w1 build PulseRifle@7,6; w2 upgrade@7,6; w5 build PulseRifle@8,7; w6 upgrade@8,7; w8 upgrade@8,7; w9 build PulseRifle@5,6; w9 upgrade@5,6; w10 build PulseRifle@5,7; w11 drone RepairDrone@0,0; w12 upgrade@5,7; w12 upgrade@7,6
+  strategy1   Glass Meadows Medium  lost w12/12; built 7, upgrades 4, left 96, earned 800, repairs 60
+                                    w1 build Cannon@8,11; w3 build PulseRifle@7,6; w4 upgrade@7,6; w6 build PulseRifle@8,7; w7 upgrade@8,7; w8 build PulseRifle@5,6; w8 upgrade@5,6; w8 build PulseRifle@5,7; w10 build Cannon@20,14; w11 upgrade@5,7; w11 build PulseRifle@8,6
+  strategy1   Glass Meadows Hard    lost w12/12; built 5, upgrades 4, left 24, earned 807, repairs 215
+                                    w1 build Cannon@7,6; w2 build PulseRifle@8,7; w3 upgrade@8,7; w5 upgrade@8,7; w6 build PulseRifle@5,6; w8 upgrade@5,6; w8 build PulseRifle@8,6; w8 drone RepairDrone@0,0; w10 build Cannon@20,14; w11 upgrade@8,6
+  strategy1   Glass Meadows Psycho  lost w12/12; built 11, upgrades 12, left 13, earned 1590, repairs 447
+                                    w1 build Cannon@32,16; w1 build PulseRifle@7,6; w1 build PulseRifle@8,7; w1 build PulseRifle@5,6; w1 upgrade@8,7; w1 upgrade@8,7; w1 upgrade@7,6; w1 upgrade@7,6; w1 upgrade@5,6; w1 upgrade@5,6; w1 build PulseRifle@5,7; w1 upgrade@5,7
+  strategy2   Glass Meadows Easy    won w12/12; built 6, upgrades 6, left 73, earned 1141, repairs 60
+                                    w1 build Cannon@8,7; w1 build PulseRifle@32,16; w3 build PulseRifle@5,6; w4 upgrade@5,6; w8 build Cannon@7,6; w9 upgrade@5,6; w9 build PulseRifle@5,7; w10 upgrade@5,7; w11 drone RepairDrone@0,0; w11 upgrade@5,7; w12 build PulseRifle@8,6; w12 upgrade@8,6
+  strategy2   Glass Meadows Medium  lost w12/12; built 6, upgrades 5, left 42, earned 680, repairs 60
+                                    w1 build Cannon@7,6; w2 build PulseRifle@8,7; w4 upgrade@8,7; w6 build PulseRifle@5,6; w7 upgrade@5,6; w8 build PulseRifle@8,6; w8 upgrade@8,6; w11 build PulseRifle@5,7; w11 upgrade@5,7; w11 build PulseRifle@32,16; w12 upgrade@32,16
+  strategy2   Glass Meadows Hard    lost w12/12; built 5, upgrades 4, left 23, earned 868, repairs 283
+                                    w1 build Cannon@7,6; w2 build PulseRifle@8,7; w3 upgrade@8,7; w5 upgrade@8,7; w6 build PulseRifle@5,6; w8 upgrade@5,6; w8 build PulseRifle@5,7; w8 drone RepairDrone@0,0; w10 build Cannon@20,14; w11 upgrade@5,7
+  strategy2   Glass Meadows Psycho  lost w9/12; built 8, upgrades 9, left 40, earned 1070, repairs 176
+                                    w1 build Cannon@21,6; w1 build PulseRifle@7,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 upgrade@8,7; w1 upgrade@7,6; w1 upgrade@7,6; w1 build PulseRifle@5,6; w1 build PulseRifle@5,7; w1 build PulseRifle@8,6; w1 upgrade@8,6; w1 upgrade@5,7
+  strategy3   Glass Meadows Easy    won w12/12; built 6, upgrades 8, left 79, earned 1111, repairs 0
+                                    w1 build Cannon@8,7; w1 build PulseRifle@5,7; w3 build PulseRifle@7,6; w5 build PulseRifle@5,6; w6 upgrade@7,6; w8 upgrade@5,7; w9 upgrade@7,6; w9 upgrade@5,6; w10 build PulseRifle@8,6; w11 drone RepairDrone@0,0; w11 upgrade@8,6; w12 upgrade@8,6
+  strategy3   Glass Meadows Medium  lost w12/12; built 6, upgrades 5, left 7, earned 706, repairs 120
+                                    w1 build Cannon@7,6; w2 build PulseRifle@8,7; w4 upgrade@8,7; w6 build PulseRifle@5,6; w7 upgrade@5,6; w8 build PulseRifle@8,6; w8 build PulseRifle@5,7; w11 upgrade@8,6; w11 upgrade@5,7; w11 build PulseRifle@32,16; w12 upgrade@32,16
+  strategy3   Glass Meadows Hard    lost w12/12; built 5, upgrades 4, left 40, earned 867, repairs 392
+                                    w1 build Cannon@7,6; w2 build PulseRifle@8,7; w3 upgrade@8,7; w5 upgrade@8,7; w6 build PulseRifle@8,6; w8 upgrade@8,6; w8 build PulseRifle@5,7; w8 upgrade@5,7; w10 build Cannon@20,14
+  strategy3   Glass Meadows Psycho  lost w12/12; built 10, upgrades 12, left 8, earned 1730, repairs 510
+                                    w1 build Cannon@7,6; w1 build PulseRifle@5,6; w1 build PulseRifle@8,7; w1 upgrade@8,7; w1 upgrade@8,7; w1 build PulseRifle@5,7; w1 upgrade@5,7; w1 upgrade@5,7; w1 upgrade@5,6; w1 upgrade@5,6; w1 build PulseRifle@32,16; w1 build PulseRifle@8,6
+  strategy4   Glass Meadows Easy    won w12/12; built 7, upgrades 7, left 34, earned 1111, repairs 60
+                                    w1 build Cannon@8,7; w1 build PulseRifle@7,6; w3 build PulseRifle@5,6; w5 build PulseRifle@5,7; w6 upgrade@7,6; w8 upgrade@5,7; w8 build PulseRifle@8,6; w9 upgrade@8,6; w9 upgrade@5,6; w10 build PulseRifle@1,15; w11 upgrade@7,6; w11 build PulseRifle@13,17
+  strategy5   Glass Meadows Easy    won w12/12; built 7, upgrades 8, left 103, earned 1141, repairs 0
+                                    w1 build Cannon@8,7; w1 build PulseRifle@7,6; w3 build PulseRifle@5,6; w4 upgrade@7,6; w6 build PulseRifle@5,7; w8 build Cannon@8,6; w9 upgrade@5,7; w9 upgrade@5,6; w10 build PulseRifle@1,15; w11 build PulseRifle@13,17; w11 upgrade@13,17; w11 upgrade@7,6
+
+Cost: 36 runs, 11 machine minutes of play (18 s a run), 0 reference runs for the typical scripts; 1 batches, 6 wall-clock minutes in all.
+  batch 1795600192: 36 units on 2 workers, 6.0 min

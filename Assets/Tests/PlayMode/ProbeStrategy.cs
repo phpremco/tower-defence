@@ -99,7 +99,19 @@ namespace Game.Tests
         public static ProbeStrategy CreativeBot() => new ProbeStrategy("creative", roleSpots: true, creative: true);
 
         /// <summary>The creative bot executing a searched strategy (the tester's stage B for strategies): its spots, mix, triggers and timing.</summary>
-        public static ProbeStrategy Adaptive(StrategySpec spec) => new ProbeStrategy("strategy " + spec.Name, roleSpots: true, creative: true, spec: spec);
+        public static ProbeStrategy Adaptive(StrategySpec spec) => new ProbeStrategy("strategy " + spec.Name, TypesOf(spec), roleSpots: true, creative: true, spec: spec);
+
+        // A strategy under the tower type cap (Game.Balance.TowerTypeCap) plays as a player who owns only its kinds of gun;
+        // one without a list (every strategy searched before the cap) builds whatever is owned.
+        private static System.Predicate<TowerDefinition> TypesOf(StrategySpec spec)
+        {
+            if (spec.Types == null || spec.Types.Length == 0)
+            {
+                return null;
+            }
+
+            return tower => tower.IsSupport || tower.BlocksGroundEnemies || spec.Allows(tower.Id);
+        }
 
         /// <summary>The careless player: the owned types in turn on the first free spots nearest the gate, random upgrades, no gadgets or drones.</summary>
         public static ProbeStrategy NaiveBot() => new ProbeStrategy("naive", naive: true, style: PlayStyle.NearGate);
@@ -136,7 +148,7 @@ namespace Game.Tests
         /// <see cref="Adaptive"/>, and a rift behind the defence gate gets its gun a wave ahead; since bot version 3 flyers biting
         /// the base out of reach of every sky gun get one beside it (BalanceProbeTests.CoverBaseSky). Same name, so the same seeded draws.
         /// </summary>
-        public static ProbeStrategy AdaptiveGuardingRifts(StrategySpec spec) => new ProbeStrategy("strategy " + spec.Name, roleSpots: true, creative: true, spec: spec) { GuardsRearRift = true };
+        public static ProbeStrategy AdaptiveGuardingRifts(StrategySpec spec) => new ProbeStrategy("strategy " + spec.Name, TypesOf(spec), roleSpots: true, creative: true, spec: spec) { GuardsRearRift = true };
 
         /// <summary>Whether a scripted or adaptive player reacts to a rift behind the defence gate before going on with its plan.</summary>
         public bool GuardsRearRift { get; private set; }

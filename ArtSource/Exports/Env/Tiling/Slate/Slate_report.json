@@ -1,0 +1,19 @@
+{
+  "set": "Slate",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 3.0,
+  "maps": [
+    "Albedo",
+    "Emission",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.217,
+    0.255,
+    0.327
+  ],
+  "smoothness_mean": 0.202,
+  "height_range_m": 0.056
+}

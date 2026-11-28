@@ -31,6 +31,9 @@ namespace Game.Combat
         private object _source;
         private DamageProfile _profile = DamageProfile.Full;
 
+        // The film the shot leaves on what it hits (the Acid Sprayer); Condition.None for every other weapon.
+        private Condition _condition;
+
         /// <summary>Raised when the projectile leaves the barrel, so the view can dress it.</summary>
         public event Action<Projectile> Launched;
 
@@ -89,8 +92,10 @@ namespace Game.Combat
             float retargetRadius = 0f,
             bool homing = true,
             int splashTargets = 0,
-            DamageProfile? profile = null)
+            DamageProfile? profile = null,
+            Condition condition = default)
         {
+            _condition = condition;
             transform.position = from;
             _source = source;
             Origin = from;
@@ -222,6 +227,14 @@ namespace Game.Combat
             _splashTargetList.RemoveRange(_splashTargets, _splashTargetList.Count - _splashTargets);
         }
 
-        private void Deal(ITargetable target, bool splash) => Hits.Deal(target, _damage, _profile, _source, splash);
+        private void Deal(ITargetable target, bool splash)
+        {
+            Hits.Deal(target, _damage, _profile, _source, splash);
+            // The film is laid after the hit, on what survived it and can wear one.
+            if (!_condition.IsNone && target.IsAlive && target is IConditionable film)
+            {
+                film.ApplyCondition(_condition, _source);
+            }
+        }
     }
 }

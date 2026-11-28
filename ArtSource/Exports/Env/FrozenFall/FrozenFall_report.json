@@ -1,0 +1,41 @@
+{
+  "asset": "FrozenFall",
+  "game_tris": 3000,
+  "source_tris": 669600,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 615,
+    "folded_fallback_faces": 8,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.26,
+    "world_per_uv": 17.251392422841104
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 143.8,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 246.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.267,
+    3.281,
+    3.305
+  ],
+  "level": "C1_12",
+  "role": "landmark on the north pass wall (look variety D12)",
+  "placement": "back (+y in Blender) against the wall, open side towards the camera; about 3.6 wide, 3.4 high, 2.4 deep",
+  "emission": "cold blue-white deep in the flutes, strength ~1.5",
+  "script": "build_s5_props.py"
+}

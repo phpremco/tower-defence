@@ -83,6 +83,37 @@ namespace Game.Balance
         /// <summary>A gate holds walkers this long at most per wave, however strong it is.</summary>
         public float MaxGateHoldSeconds = 8f;
 
+        /// <summary>
+        /// Round 88j: the share of a level boss's bite a gate takes (the base takes the bite in full). A gate is built to
+        /// hold the big ones: at 1 a level boss alone brought a plain gate down in 15 s on Hard and a group of three, six
+        /// cells apart, in under a minute with its brood biting beside it; at 0.5 a gate holds it 30 s on Hard, 21 s on
+        /// Psycho. The game (<c>EnemySpawner</c>) and the model (<see cref="WaveLoad"/>, <see cref="Leak"/>) read this one number.
+        /// </summary>
+        public float BossGateShare = 0.5f;
+
+        /// <summary>
+        /// Round 88n (Remco on Shard Ridge Hard: the Core Wisp "easily breaks through 2 and almost 3 gates, and defending
+        /// that costs money"): the share of its bite on a gate a creature of a level boss's brood lands. The brood is
+        /// sent out of the boss all along its walk and runs ahead of it, so it is the brood, a dozen bites at a time,
+        /// that takes a gate group apart, not the boss (<see cref="BossGateShare"/>). The base takes every bite in full.
+        /// </summary>
+        public float EscortGateShare = 0.4f;
+
+        /// <summary>
+        /// Round 88n: the share of a flyer's hover (the seconds it stands still to strike guns and a gate on its way,
+        /// EnemyStats.StrikeSeconds) a sky gun that covers the route gets as extra time on the raid. A flyer hovers at
+        /// one gate and at the first guns it meets; a gun elsewhere on the route sees none of it.
+        /// </summary>
+        public float AirHoverCover = 0.5f;
+
+        /// <summary>
+        /// Round 88o: the share of the road under the guns along which a walker that strikes guns has one in its own
+        /// reach, so that it stops there (EnemyDefinition.StrikingPace is its pace where a gun is always in reach). Its
+        /// reach is shorter than most guns' and the guns behind the first row are out of it, so the model slows it
+        /// under the guns by this share of the stops: in-range speed = speed / (1 + share x stop / rest).
+        /// </summary>
+        public float GroundStrikeCover = 0.5f;
+
         /// <summary>Share of a gate's hold time the towers can use (only those in reach of the gate fire at the queue).</summary>
         public float GateWindowShare = 0.5f;
 
@@ -98,9 +129,58 @@ namespace Game.Balance
         /// <summary>Towers on a separate front are idle while the other front is busy; they count at this share.</summary>
         public float FrontEfficiency = 0.7f;
 
-        /// <summary>Harvest drones bring in the mines' stock gradually, from this wave on, emptied by this share of the waves.</summary>
+        /// <summary>
+        /// Round 88k: what a walker of a split map (every road a front of its own, <see cref="WaveScriptSpec.SplitFronts"/>)
+        /// walks in with, against the formula's wave: it meets one front's guns and never the whole defence. Round 88j
+        /// took <see cref="FrontEfficiency"/> (0.7) for it; measured on Shard Ridge that was short: the sensible rung held
+        /// Medium on both seeds with the creatures at x0.9 and x0.8 and on neither at x1, and behind a broken front
+        /// nothing stands but the base, so a wave a front cannot stop is the level. A raid and a boss keep their size.
+        /// The model's reading of two fronts (<see cref="FrontEfficiency"/>) is not moved by it.
+        /// Round 88m: per difficulty (Easy to Psycho; a shorter array repeats its last entry). Remco on Shard Ridge:
+        /// Medium "felt good", Hard "still feels quite easy", and the start money is not to go lower. The formula's Hard
+        /// walker is softer than Medium's (DifficultyScale 1.074 against 1.634, lowered for Landing Site where Hard was
+        /// three times Medium) and the split factor took the same 0.6 off both, so on a map of fronts a Hard wave was no
+        /// more health than a Medium one. Hard's own factor is the step between them there; one-road maps do not read it.
+        /// Round 88s: Hard 0.69 -> 0.73. Remco on Shard Ridge Hard after round 88r: "still JUST a tiny bit too easy", and
+        /// the skilled bot won Hard on all three maps of fronts with the base at 90 to 99 %.
+        /// </summary>
+        public float[] SplitFrontWalkers = { 0.6f, 0.6f, 0.73f, 0.6f };
+
+        public float SplitFrontWalkersFor(int difficulty) => SplitFrontWalkers.Length == 0 ? 1f : SplitFrontWalkers[System.Math.Min(difficulty, SplitFrontWalkers.Length - 1)];
+
+        /// <summary>
+        /// Round 88l: the share of its formula bar a level boss of a split map walks in with, per difficulty (Easy to
+        /// Psycho; a shorter array repeats its last entry). One front holds a boss with two or three gates and half the
+        /// guns. Measured on Shard Ridge's Psycho: the last Brood Mother crossed three gates in 100 s behind her own
+        /// brood (the guns shoot what is nearest the base) with her health untouched, and the skilled rung won no seed;
+        /// with every creature at x0.9 it won both seeds with the base whole, with the walkers alone at x0.83 none.
+        /// Easy to Hard stay at 1: they were measured doable as they are (Remco: "Hard was good").
+        /// </summary>
+        public float[] SplitFrontBoss = { 1f, 1f, 1f, 0.85f };
+
+        public float SplitFrontBossFor(int difficulty) => SplitFrontBoss.Length == 0 ? 1f : SplitFrontBoss[System.Math.Min(difficulty, SplitFrontBoss.Length - 1)];
+
+        /// <summary>
+        /// Round 88p: the health of a plated creature that is no boss (body and armour alike), per difficulty (Easy to
+        /// Psycho; a shorter array repeats its last entry), on top of everything else it walks in with. Remco on Shard
+        /// Ridge Hard: "a bit easy on hard ... give the rock creatures ... a bit more HP". The generator writes it on the
+        /// difficulty profiles (<c>DifficultyProfile.PlatedHealth</c>), where the spawner and the ledger read it; the
+        /// threat table and the wave solver do not, so no wave is composed differently for it.
+        /// </summary>
+        public float[] PlatedHealth = { 1f, 1f, 1.3f, 1f };
+
+        public float PlatedHealthFor(int difficulty) => PlatedHealth.Length == 0 ? 1f : PlatedHealth[System.Math.Max(0, System.Math.Min(difficulty, PlatedHealth.Length - 1))];
+
+        /// <summary>
+        /// Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit.
+        /// The nodes never run dry. One harvester (what the models and the bots launch) brings the ore in from wave
+        /// <see cref="MinesOpenFromWave"/> on, at a steady pace: <see cref="MineYield"/> coins a node over
+        /// <see cref="MineDepletionShare"/> of the level's waves, and on at that pace until the level ends. The pace is
+        /// the one the models had while a node held 140 coins, so nothing moves before the wave the nodes used to be empty.
+        /// </summary>
         public int MinesOpenFromWave = 3;
         public float MineDepletionShare = 0.6f;
+        public int MineYield = 140;
 
         // ---- The health formula (round 87): how tough the creatures of a wave are ----------------------------------
 
@@ -261,9 +341,20 @@ namespace Game.Balance
         public float HumanRampPerLevel = 0.015f;
         public float HumanRampMax = 0.2f;
 
-        /// <summary>The surplus the human target asks for at a level of a continent (index from 0) on a difficulty.</summary>
-        public float HumanSurplusAt(int difficulty, int continentIndex) =>
-            HumanSurplus[System.Math.Min(difficulty, HumanSurplus.Length - 1)] / (1f + System.Math.Min(HumanRampMax, HumanRampPerLevel * System.Math.Max(0, continentIndex)));
+        /// <summary>
+        /// The surplus the human target asks for on a difficulty at a level of a continent. <paramref name="levelInContinent"/>
+        /// is the level's place within its continent, from 0 (<see cref="CampaignModel.ContinentIndexOf"/>), not the continent's
+        /// number: the ramp is per level and stops at <see cref="HumanRampMax"/> (with 0.015 a level, from the fifteenth level on).
+        /// </summary>
+        public float HumanSurplusAt(int difficulty, int levelInContinent) =>
+            HumanSurplus[System.Math.Min(difficulty, HumanSurplus.Length - 1)] / (1f + System.Math.Min(HumanRampMax, HumanRampPerLevel * System.Math.Max(0, levelInContinent)));
+
+        /// <summary>
+        /// The most kinds of gun a searched plan builds (S5 Pre-A; <see cref="TowerTypeCap"/>): a player with five or more guns
+        /// in the roster does not field them all, and a search over every mix of them finds plans nobody plays. With four or
+        /// fewer guns owned (Crystal Plains 1 to 8) nothing is capped.
+        /// </summary>
+        public int PlanTowerTypeCap = 4;
 
         /// <summary>
         /// The health multiplier of a level's middle wave per difficulty, Easy to Psycho, on every level alike (round 87;
@@ -284,6 +375,22 @@ namespace Game.Balance
         /// </summary>
         public float LevelScalarLeast = 0.7f;
         public float LevelScalarMost = 1.4f;
+
+        /// <summary>
+        /// The wave count the range above was written for (S5 M1, 2026-11-28, FLAGGED for the curator): the levels the
+        /// formula was fitted on had 12 to 18 waves. A longer level pays more kill money in all, so its scalar moves
+        /// with its length by the accepted length rule (S5 round C4: new scalar = old x new waves / old waves, then the
+        /// ladder); the four lengthened levels shipped at 0.71 to 1.15 of that guess. The range is therefore held on
+        /// the scalar per length (<see cref="LevelScalarPerLength"/>), not on the bare number, for a level longer than this.
+        /// </summary>
+        public int LevelScalarWaves = 16;
+
+        /// <summary>
+        /// A level's scalar brought back to the length the range is written for: the scalar itself up to
+        /// <see cref="LevelScalarWaves"/> waves, the scalar over waves / <see cref="LevelScalarWaves"/> above it.
+        /// </summary>
+        public float LevelScalarPerLength(float scalar, int waves) =>
+            LevelScalarWaves <= 0 || waves <= LevelScalarWaves ? scalar : scalar * LevelScalarWaves / waves;
 
         /// <summary>From one level of a continent to the next the human surplus may rise by at most this share (the ramp is monotone).</summary>
         public float RampTolerance = 0.03f;
@@ -396,7 +503,9 @@ namespace Game.Balance
         /// </summary>
         // Round 88b: 1750 (2050 until then): the boss now brings a brood worth 0.3 to 0.9 of its bar and fires at the guns.
         public float BossBase = 1550f;
-        public float[] BossDifficulty = { 0.7f, 1f, 1.09f, 1.8f };
+        // Round 88p: Hard 1.22 (1.09 until then). Remco on Shard Ridge Hard after round 88o: "balance wise this feels great
+        // ... a bit easy on hard ... maybe give the rock creatures and the bosses a bit more HP".
+        public float[] BossDifficulty = { 0.7f, 1f, 1.22f, 1.8f };
         // Round 88b: 0.16 with BossBase 1550 (0.12 with 2050): the first two levels send no flyers and nothing there ended a run
         // but the last boss (67 and 84 % of the lost runs), so the first bosses come down and the sixth level's stays.
         public float BossLevelGrowth = 0.16f;
@@ -527,19 +636,15 @@ namespace Game.Balance
         public bool FlyersAfterBountiesFor(int difficulty) => FlyersAfterBounties.Length > 0 && FlyersAfterBounties[System.Math.Min(difficulty, FlyersAfterBounties.Length - 1)];
 
         /// <summary>
-        /// The first air raid of a level is announced (round 88c, Remco on Shard Ridge Hard: "suddenly tons of air units,
-        /// none all game ... when all money is already spent on guns"): <see cref="FirstRaidWarningWaves"/> waves before
-        /// the level's first raid wave the player is warned. And a level with an air raid starts with extra money worth
-        /// this many of the sky gun it sells (round 88d, Levels.StartMoneyRule; round 88c paid the same coins as a purse
-        /// with the warning, which Remco found illogical in the middle of a level). Easy and Medium get none: there the
+        /// A level with an air raid starts with extra money worth this many of the sky gun it sells (round 88d,
+        /// Levels.StartMoneyRule; Remco on Shard Ridge Hard in round 88c: "suddenly tons of air units, none all game ...
+        /// when all money is already spent on guns". Round 88c paid the coins as a purse with a warning on the screen two
+        /// waves ahead; the purse went in round 88d and the warning in round 88m, on his word both). Easy and Medium get none: there the
         /// first-flyer rule above already holds the flyers back until the bounties have paid for the gun. On Hard and
         /// Psycho nothing held them back ("expected to know the level"), which a first play cannot: the extra start
         /// money is that knowledge in coins, and spending it on something else is the player's own choice.
         /// </summary>
         public float[] RaidStartGuns = { 0f, 0f, 1f, 1f };
-
-        /// <summary>How many waves before its first air raid a level warns the player.</summary>
-        public int FirstRaidWarningWaves = 2;
 
         public float RaidStartGunsFor(int difficulty) => RaidStartGuns.Length > 0 ? RaidStartGuns[System.Math.Max(0, System.Math.Min(difficulty, RaidStartGuns.Length - 1))] : 0f;
 
@@ -570,6 +675,105 @@ namespace Game.Balance
         /// to 120 that way).
         /// </summary>
         public int RepairDronePrice = 100;
+
+        // ---- Drone energy (round 88t) ------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Round 88t (Remco 2026-11-25: "I never feel room to spend money on drones; it should be a boon, not at the cost
+        /// of my defence"): drones are bought with drone energy, which the base builds up by itself during a level, and
+        /// never with money. A level starts with this much: nothing, so no drone is free at the start.
+        /// </summary>
+        public int DroneEnergyStart = 0;
+
+        /// <summary>
+        /// Drone energy per second of play, from the first wave on. With <see cref="DroneEnergyPerWave"/> it is sized so
+        /// that, at the 33 to 40 seconds a wave takes, the first drone comes around wave 3 to 4 and the second around
+        /// wave 7 to 9 of a sixteen-wave level: slow enough that drones are a boon and never the defence itself.
+        /// </summary>
+        public float DroneEnergyPerSecond = 0.5f;
+
+        /// <summary>Drone energy paid when a wave has come out in full.</summary>
+        public int DroneEnergyPerWave = 10;
+
+        /// <summary>The most drone energy the base stores: the dearest drone and a cheap one, so saving up is never wasted.</summary>
+        public int DroneEnergyCap = 250;
+
+        /// <summary>
+        /// The share of the two gains above a difficulty gets (Easy to Psycho). One on Easy, Medium and Hard: the levels
+        /// are told apart by their waves, not by how soon a drone comes. Psycho 1.5: its start money was sized while a
+        /// harvester bought in the first wave paid for itself, and without that every searched plan of Shard Ridge
+        /// lost by wave 12 (round 88t); at 1.5 the best plan wins every seed again, at 2 it wins no better. The lever
+        /// to pull when drones make one difficulty too easy or too hard.
+        /// </summary>
+        public float[] DroneEnergyFactor = { 1f, 1f, 1f, 1.5f };
+
+        public float DroneEnergyFactorFor(int difficulty) => DroneEnergyFactor.Length == 0 ? 1f : DroneEnergyFactor[System.Math.Max(0, System.Math.Min(difficulty, DroneEnergyFactor.Length - 1))];
+
+        /// <summary>
+        /// What a drone costs in drone energy. The repair drone is the cheapest (the first boon most players want), the
+        /// attack drone the dearest; the harvest drone sits with the attack drone, because it is the one that pays money
+        /// back and it no longer costs any.
+        /// </summary>
+        public int RepairDroneEnergy = 100;
+        public int HarvestDroneEnergy = 150;
+        public int AttackDroneEnergy = 150;
+
+        // ---- The burrowing finale boss (S5 3.8) -----------------------------------------------------------------------
+
+        /// <summary>
+        /// Per difficulty (Easy to Psycho): the share of fights in which the modelled player breaks the weak point before
+        /// the last burrow, so it stays inside the zone instead of passing the gates (<see cref="BurrowRule.ExpectedGatesBypassed"/>).
+        /// A rule, not a measurement: the bots do not play the window. First values, the curator's to set in round J.
+        /// </summary>
+        public float[] WeakPointCancelRate = { 0.6f, 0.5f, 0.35f, 0.25f };
+
+        public float WeakPointCancelRateFor(int difficulty) => WeakPointCancelRate.Length == 0 ? 0f : WeakPointCancelRate[System.Math.Max(0, System.Math.Min(difficulty, WeakPointCancelRate.Length - 1))];
+
+        // ---- Regrowth and the film (S5 3.3, 3.4, 3.10) ---------------------------------------------------------------
+
+        /// <summary>
+        /// How much of a regrower's regrowth the ledger counts: the share of the seconds it walks out of every gun's reach
+        /// that it really spends knitting (it is wounded, the delay has passed), read by
+        /// <see cref="ConditionRule.BodyFactor"/> together with the share of the defence that has no Corrosion gun.
+        /// A first value: round F2 sets it where the model and the regrowth probe level agree, before levels 14 to 16.
+        /// </summary>
+        public float RegrowSpreadShare = 0.5f;
+
+        /// <summary>
+        /// Cells of road on either side of a gate that count as held under fire for a regrower (a ground gun's reach
+        /// from a spot beside the gate, a first value): the road between two gates beyond these is walked alone, and
+        /// that is where a wounded Lichenhide knits back (<see cref="WaveLoad"/>).
+        /// </summary>
+        public float RegrowHeldCells = 4f;
+
+        /// <summary>
+        /// The share of the permanent damage upgrade's bonus a film's rate takes (S5 M4b, the curator's ruling of
+        /// 2026-11-28): factor = 1 + share x (multiplier - 1). A quarter: at the whole bonus a level 3 sprayer with
+        /// every upgrade did 0.73 of the Tesla's work per coin on five late Oozers (under 0.6 asked), and without any
+        /// the three Lichenhide cells would lean on the ceiling alone. The generator writes it to the sprayer
+        /// (TowerDefinition.FilmUpgradeShare); a test holds the two equal.
+        /// </summary>
+        public float FilmUpgradeShare = 0.25f;
+
+        /// <summary>Seconds between two pulses of a film, as the game's combat rules have it (CombatRules.ConditionPulseSeconds; a test holds the two equal).</summary>
+        public float ConditionPulseSeconds = 0.5f;
+
+        /// <summary>What healing is worth under a film in the model (CombatRules.ConditionedHealFactor; a test holds the two equal).</summary>
+        public float ConditionedHealFactor;
+
+        /// <summary>
+        /// Money one load of the harvest drone is worth. 10 while the drone cost 150 coins; 6 since round 88t, when it
+        /// stopped costing money: at 10 a harvester launched in wave 7 or 8 paid about 300 coins on a level whose kills
+        /// pay 1,400, and the plain player's guns grew by a third. At 6 the drone pays what a mid-level buyer used to
+        /// clear after its price. The upgrade screen's "yield per trip" still multiplies it.
+        /// </summary>
+        public int HarvestLoad = 6;
+
+        /// <summary>
+        /// The load the pace of <see cref="MineDepletionShare"/> was measured with. The plan model slows its mines by
+        /// <see cref="HarvestLoad"/> over this; the wave ledger does not (its ore term is explained at BalanceLedger).
+        /// </summary>
+        public int MineDepletionLoad = 10;
 
         /// <summary>
         /// "Beatable" with the hero and the upgrades the campaign expects (<see cref="BalanceChecks.CheckBeatable"/>): the plain
@@ -632,7 +836,7 @@ namespace Game.Balance
         /// <summary>
         /// A continent's research budget (what Psycho alone, or Medium and Hard together, pay) as a share of what the tiers
         /// it opens cost. All four difficulties pay 2.2 budgets, so at 0.55 they pay everything the continent opens with a
-        /// fifth to spare, and no single difficulty buys it all. Crystal Plains' budget (748, FinalePlan) is this share of
+        /// fifth to spare, and no single difficulty buys it all. Crystal Plains' budget (844, FinalePlan) is this share of
         /// its four tiers; it is pinned there because the waves are calibrated on it.
         /// </summary>
         public float ResearchBudgetShare = 0.55f;

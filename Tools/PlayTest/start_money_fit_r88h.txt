@@ -1,0 +1,31 @@
+weights: short_road -0.624, gate_run 1.138, raid_share -1.212 (on the logarithm of the factor)
+
+| Cell | Shared rule | Stored | Estimate (fit on all) | Error | Estimate with its level left out | Error |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1_01 Easy | 160 | 160 | 160 | +0% | 160 | +0% |
+| C1_01 Medium | 200 | 200 | 200 | +0% | 200 | +0% |
+| C1_01 Hard | 200 | 200 | 200 | +0% | 200 | +0% |
+| C1_01 Psycho | 600 | 600 | 600 | +0% | 600 | +0% |
+| C1_02 Easy | 176 | 176 | 176 | +0% | 176 | +0% |
+| C1_02 Medium | 220 | 130 | 220 | +69% | 220 | +69% |
+| C1_02 Hard | 220 | 130 | 220 | +69% | 220 | +69% |
+| C1_02 Psycho | 660 | 660 | 660 | +0% | 660 | +0% |
+| C1_03 Easy | 192 | 192 | 160 | -17% | 149 | -22% |
+| C1_03 Medium | 240 | 140 | 185 | +32% | 173 | +24% |
+| C1_03 Hard | 360 | 400 | 258 | -36% | 241 | -40% |
+| C1_03 Psycho | 840 | 560 | 601 | +7% | 562 | +0% |
+| C1_04 Easy | 208 | 208 | 204 | -2% | 159 | -23% |
+| C1_04 Medium | 260 | 260 | 237 | -9% | 185 | -29% |
+| C1_04 Hard | 380 | 240 | 297 | +24% | 234 | -3% |
+| C1_04 Psycho | 900 | 720 | 652 | -9% | 540 | -25% |
+| C1_05 Easy | 224 | 224 | 194 | -13% | 185 | -18% |
+| C1_05 Medium | 280 | 280 | 226 | -19% | 210 | -25% |
+| C1_05 Hard | 400 | 240 | 280 | +17% | 247 | +3% |
+| C1_05 Psycho | 960 | 660 | 626 | -5% | 576 | -13% |
+| C1_06 Easy | 240 | 240 | 190 | -21% | 203 | -16% |
+| C1_06 Medium | 300 | 180 | 222 | +23% | 238 | +32% |
+| C1_06 Hard | 420 | 250 | 311 | +24% | 333 | +33% |
+| C1_06 Psycho | 1020 | 610 | 660 | +8% | 715 | +17% |
+
+Mean absolute error: the shared rule alone 27.8% (worst 71%); the fit 16.9% (worst 69%); with the level left out 19.2% (worst 69%).
+written Tools/PlayTest/start_money_estimate.txt

@@ -16,7 +16,7 @@ MonoBehaviour:
   _kind: 5
   _interval: 14
   _firstDelay: 8
-  _damage: 60
+  _damage: 120
   _radius: 1
   _sweepSeconds: 1
   _range: 1

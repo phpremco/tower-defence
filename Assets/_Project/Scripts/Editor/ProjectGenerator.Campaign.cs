@@ -182,9 +182,43 @@ namespace Game.Editor
         private static void GenerateHeroPerks(GeneratorContext context)
         {
             AddPerk(context, "Perk_QuickReload", "Quick Reload", HeroPerkSlot.Pistol, "Spencer reloads his pistol in half the time.", reload: QuickReloadMultiplier);
-            AddPerk(context, "Perk_WideSlash", "Wide Slash", HeroPerkSlot.Blade, "A wider sweep of the laser blade that hits several enemies at once.");
+            AddPerk(context, WideSlashId, "Wide Slash", HeroPerkSlot.Blade, "A wider sweep of the laser blade that hits several enemies at once.");
+            WriteWideSlash(context.HeroPerks[WideSlashId]);
             AddPerk(context, "Perk_FieldRepair", "Field Repair", HeroPerkSlot.Ability, "Spencer repairs the gate and the turrets around him.");
             AssignHeroPerks(context);
+        }
+
+        // S5 3.7, Wide Slash: one cut goes through three creatures, reaches a quarter further, and the two after the
+        // first take six tenths of the blade. First values for the ledger and the bots.
+        private const string WideSlashId = "Perk_WideSlash";
+        public const int WideSlashTargets = 3;
+        public const float WideSlashReach = 1.25f;
+        public const float WideSlashExtraShare = 0.6f;
+
+        private static void WriteWideSlash(HeroPerkDefinition perk)
+        {
+            var so = new SerializedObject(perk);
+            so.FindProperty("_meleeTargets").intValue = WideSlashTargets;
+            so.FindProperty("_meleeReachMultiplier").floatValue = WideSlashReach;
+            so.FindProperty("_extraTargetShare").floatValue = WideSlashExtraShare;
+            if (so.ApplyModifiedPropertiesWithoutUndo())
+            {
+                EditorUtility.SetDirty(perk);
+            }
+        }
+
+        /// <summary>S5 round B without the full generator: the Wide Slash perk's numbers on its asset. Safe to run again.</summary>
+        public static string ApplyWideSlash()
+        {
+            var perk = AssetDatabase.LoadAssetAtPath<HeroPerkDefinition>($"{PerkFolder}/{WideSlashId}.asset");
+            if (perk == null)
+            {
+                return $"MISSING {WideSlashId}\n";
+            }
+
+            WriteWideSlash(perk);
+            AssetDatabase.SaveAssets();
+            return System.FormattableString.Invariant($"{WideSlashId}: {perk.MeleeTargets} creatures a cut, reach x{perk.MeleeReachMultiplier:0.##}, the others at {perk.ExtraTargetShare:0.##}\n");
         }
 
         private static void AddPerk(GeneratorContext context, string id, string displayName, HeroPerkSlot slot, string description, float interval = 1f, float reload = 1f)

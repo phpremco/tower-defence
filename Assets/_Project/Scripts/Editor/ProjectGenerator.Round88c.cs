@@ -31,6 +31,13 @@ namespace Game.Editor
             return 0f;
         }
 
+        /// <summary>Round 88p: the plated creatures' health factor of a difficulty of the balance sheet, by its place in the sheet.</summary>
+        public static float PlatedHealthOf(string difficultyId)
+        {
+            int index = System.Array.FindIndex(BalanceSheet.Difficulties, sheet => sheet.Id == difficultyId);
+            return index < 0 ? 1f : BalanceRules.Default.PlatedHealthFor(index);
+        }
+
         public static string ApplyRound88c()
         {
             var report = new StringBuilder();

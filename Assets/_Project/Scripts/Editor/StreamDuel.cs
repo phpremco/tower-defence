@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Balance;
 using Game.Combat;
 using Game.Core;
 using Game.Enemies;
@@ -16,6 +17,9 @@ namespace Game.Editor
     /// and swings to the next, a beam holds one and pays its kill pulse by the share, a shell flies and bursts. What
     /// comes out is the bar (body plus armour) the tower takes off per second something was in reach: what its damage
     /// per second is really worth on that stream, with nothing wasted on dead bodies counted and no kill for free.
+    /// A tower that lays a film (S5 3.4) aims at what wears none and is credited every pulse its films land, and a
+    /// kind that regrows knits back while nothing hits it, both through the game's own <see cref="Afflictions"/>
+    /// (<see cref="RoleFighter"/>); for every other tower and creature the duel is what it was.
     /// A model of the firing rules, not of a level: no gates, no slows, no other towers.
     /// </summary>
     public static class StreamDuel
@@ -47,11 +51,25 @@ namespace Game.Editor
             public TargetLayers Layer;
             public CreatureFamily Family;
 
-            public static Stream Of(EnemyDefinition enemy, float healthScale, float spacingSeconds, int count) => new Stream
+            /// <summary>Share of its maximum body the kind regrows a second once left alone for the delay; zero for most.</summary>
+            public float RegrowShare;
+            public float RegrowDelay;
+
+            /// <summary>Seconds between two pulses of a film on it (zero takes the rules' default) and what healing is worth under one.</summary>
+            public float PulseSeconds;
+            public float ConditionedHealFactor;
+
+            public static Stream Of(EnemyDefinition enemy, float healthScale, float spacingSeconds, int count)
             {
-                Body = enemy.MaxHealth * healthScale, Armour = enemy.Armor * healthScale, Speed = enemy.AverageSpeed,
-                Spacing = spacingSeconds, Count = count, Layer = enemy.Layer, Family = enemy.Family,
-            };
+                RoleFight.Body body = RoleMatrix.BodyOf(enemy, healthScale);
+                return new Stream
+                {
+                    Body = body.Health, Armour = body.Armour, Speed = enemy.AverageSpeed,
+                    Spacing = spacingSeconds, Count = count, Layer = enemy.Layer, Family = enemy.Family,
+                    RegrowShare = body.RegrowShare, RegrowDelay = body.RegrowDelay,
+                    PulseSeconds = body.PulseSeconds, ConditionedHealFactor = body.ConditionedHealFactor,
+                };
+            }
         }
 
         private sealed class Walker
@@ -59,8 +77,10 @@ namespace Game.Editor
             public float X;
             public float Z;
             public float Spawn;
-            public Health Health;
+            public RoleFighter Fighter;
             public bool Gone;
+
+            public Health Health => Fighter.Health;
         }
 
         private struct Shot
@@ -76,12 +96,44 @@ namespace Game.Editor
         /// The health scale a kind of creature walks in with on a difficulty, as the stored waves of the campaign send it:
         /// the mean over every one of them, weighted by head count. Zero when no wave sends it.
         /// </summary>
-        public static float MeanHealthScale(CampaignCatalog catalog, DifficultyProfile difficulty, EnemyDefinition enemy)
+        public static float MeanHealthScale(CampaignCatalog catalog, DifficultyProfile difficulty, EnemyDefinition enemy) =>
+            MeanHealthScale(catalog, difficulty, enemy, catalog.Nodes.Count - 1);
+
+        /// <summary>
+        /// The node a tower is first played on: the first one that owns the reward of the level handing it out
+        /// (<see cref="Progression.OwnsRewardOf"/>), the first node for a gun no level rewards (a starting gun).
+        /// </summary>
+        public static int DebutNode(CampaignCatalog catalog, TowerDefinition tower)
+        {
+            int last = catalog.Nodes.Count - 1;
+            for (int i = 0; i <= last; i++)
+            {
+                LevelDefinition level = catalog.Nodes[i].Level;
+                if (level == null || level.Reward.NewTower != tower)
+                {
+                    continue;
+                }
+
+                int debut = i;
+                while (debut < last && !Progression.OwnsRewardOf(i, debut))
+                {
+                    debut++;
+                }
+
+                return debut;
+            }
+
+            return 0;
+        }
+
+        /// <summary>The same mean over the campaign's nodes up to and including <paramref name="lastNode"/>.</summary>
+        public static float MeanHealthScale(CampaignCatalog catalog, DifficultyProfile difficulty, EnemyDefinition enemy, int lastNode)
         {
             double sum = 0.0;
             double heads = 0.0;
-            foreach (MapNode node in catalog.Nodes)
+            for (int i = 0; i <= lastNode && i < catalog.Nodes.Count; i++)
             {
+                MapNode node = catalog.Nodes[i];
                 if (node.Level == null)
                 {
                     continue;
@@ -110,6 +162,7 @@ namespace Game.Editor
         /// <summary>
         /// Seconds between two of these bodies so that the stream is more than the tower's data can kill: both it and
         /// any tower beside it then fire without a pause, and what comes out is firepower, not how little there was to shoot.
+        /// For a tower that bypasses armour the bar to pass is the body alone: that is all its damage has to pay for.
         /// </summary>
         public static float OverloadSpacing(TowerDefinition tower, int levelIndex, float bar)
         {
@@ -140,6 +193,10 @@ namespace Game.Editor
             DamageProfile profile = tower.Profile;
             float landed = level.Damage * profile.Against(stream.Layer, stream.Family);
             float rangeSqr = level.Range * level.Range;
+            Condition film = tower.ConditionAt(levelIndex);
+            // Only a film or a regrowing kind needs the clock between hits; without either nothing below differs from round 87.
+            bool clings = !film.IsNone || stream.RegrowShare > 0f;
+            float pulse = stream.PulseSeconds > 0f ? stream.PulseSeconds : CombatRules.DefaultConditionPulseSeconds;
             var random = new System.Random(Seed);
             var walkers = new List<Walker>(stream.Count);
             for (int i = 0; i < stream.Count; i++)
@@ -148,7 +205,8 @@ namespace Game.Editor
                 walkers.Add(new Walker
                 {
                     X = -RoadHalfLength, Z = (float)(random.NextDouble() * 2.0 - 1.0) * LaneHalfWidth,
-                    Spawn = (i + 1) * stream.Spacing + jitter, Health = new Health(stream.Body, stream.Armour),
+                    Spawn = (i + 1) * stream.Spacing + jitter,
+                    Fighter = new RoleFighter(stream.Body, stream.Armour, stream.Layer, stream.Family, stream.RegrowShare, stream.RegrowDelay, pulse, stream.ConditionedHealFactor),
                 });
             }
 
@@ -183,6 +241,18 @@ namespace Game.Editor
                         continue;
                     }
 
+                    if (clings)
+                    {
+                        // The film's pulses are the tower's damage too, wherever on the road they land; a body left alone knits back.
+                        float before = walker.Fighter.BarTaken;
+                        walker.Fighter.Tick(step);
+                        useful += walker.Fighter.BarTaken - before;
+                        if (walker.Health.IsDead)
+                        {
+                            continue;
+                        }
+                    }
+
                     pending = true;
                     any |= InReach(walker, rangeSqr);
                 }
@@ -193,7 +263,7 @@ namespace Game.Editor
                 }
 
                 busy += any ? step : 0f;
-                useful += Fly(shots, walkers, caught, tower, splashTargets, landed, profile.Armour, step);
+                useful += Fly(shots, walkers, caught, tower, splashTargets, landed, Hits.ArmourFactorOf(profile), step, film);
                 if (held != null && (held.Gone || held.Health.IsDead || !InReach(held, rangeSqr)))
                 {
                     held = null;
@@ -210,7 +280,7 @@ namespace Game.Editor
                 float underWay = 0f;
                 for (int n = 0; Cadence.Due(cooldown, n); n++)
                 {
-                    Walker target = held ?? Best(walkers, rangeSqr, doomed);
+                    Walker target = held ?? Best(walkers, rangeSqr, doomed, !film.IsNone);
                     if (target == null)
                     {
                         held = null;
@@ -246,7 +316,7 @@ namespace Game.Editor
                         }
                     }
 
-                    float needed = BeamBudget.Needed(target.Health.HitToKill(profile.Armour) / Mathf.Max(0.0001f, profile.Against(stream.Layer, stream.Family)), underWay);
+                    float needed = BeamBudget.Needed(target.Health.HitToKill(Hits.ArmourFactorOf(profile)) / Mathf.Max(0.0001f, profile.Against(stream.Layer, stream.Family)), underWay);
                     shots.Add(new Shot { X = 0f, Z = TowerSide, AimX = target.X, AimZ = target.Z, Target = target });
                     live = true;
                     cooldown = Cadence.Rearm(cooldown, BeamBudget.Seconds(level.FireInterval, needed, level.Damage, tower.BeamSweepSeconds));
@@ -269,7 +339,7 @@ namespace Game.Editor
         }
 
         // Moves every shot a frame on and lands the ones that arrive; returns the bar they took off.
-        private static float Fly(List<Shot> shots, List<Walker> walkers, List<Walker> caught, TowerDefinition tower, int splashTargets, float landed, float armourFactor, float step)
+        private static float Fly(List<Shot> shots, List<Walker> walkers, List<Walker> caught, TowerDefinition tower, int splashTargets, float landed, float armourFactor, float step, Condition film)
         {
             float useful = 0f;
             float reach = tower.ProjectileSpeed * step;
@@ -295,7 +365,7 @@ namespace Game.Editor
                 shots.RemoveAt(i);
                 if (tower.SplashRadius <= 0f)
                 {
-                    useful += shot.Target.Gone ? 0f : shot.Target.Health.TakeDamage(landed, armourFactor);
+                    useful += shot.Target.Gone ? 0f : Land(shot.Target, landed, armourFactor, film);
                     continue;
                 }
 
@@ -315,11 +385,27 @@ namespace Game.Editor
                 int most = splashTargets > 0 ? Mathf.Min(splashTargets, caught.Count) : caught.Count;
                 for (int c = 0; c < most; c++)
                 {
-                    useful += caught[c].Health.TakeDamage(landed, armourFactor);
+                    useful += Land(caught[c], landed, armourFactor, film);
                 }
             }
 
             return useful;
+        }
+
+        // One hit, as the bar it took off. A slug that bypasses armour hurts the body alone and the plate falls with the
+        // body, so it is credited the bar by the share of the body it took (Health.WorthOnBar, the ledger's
+        // ArmourMix.ShareOf): otherwise a Railgun that kills a Bulwark would be credited its body and a Cannon its
+        // body and plate, and no comparison on plated creatures would hold.
+        // The hit holds a regrowth off, and a film is laid after it on what lived through it (Projectile).
+        private static float Land(Walker walker, float landed, float armourFactor, Condition film)
+        {
+            float worth = walker.Fighter.Land(landed, armourFactor);
+            if (!film.IsNone)
+            {
+                walker.Fighter.ApplyCondition(film, null);
+            }
+
+            return worth;
         }
 
         private static float Sqr(Walker walker, float x, float z) => (walker.X - x) * (walker.X - x) + (walker.Z - z) * (walker.Z - z);
@@ -331,18 +417,31 @@ namespace Game.Editor
         }
 
         // The creature furthest along in reach, passing over the ones the beam's pulses of this frame are about to kill.
-        private static Walker Best(List<Walker> walkers, float rangeSqr, List<Walker> except)
+        // A tower that lays a film takes the furthest along that wears none, and only when all in reach wear one the
+        // furthest along (Tower, TargetRegistry.FindBestUnconditioned).
+        private static Walker Best(List<Walker> walkers, float rangeSqr, List<Walker> except, bool unconditionedFirst)
         {
             Walker best = null;
+            Walker bare = null;
             foreach (Walker walker in walkers)
             {
-                if (!walker.Gone && !walker.Health.IsDead && InReach(walker, rangeSqr) && (best == null || walker.X > best.X) && !except.Contains(walker))
+                if (walker.Gone || walker.Health.IsDead || !InReach(walker, rangeSqr) || except.Contains(walker))
+                {
+                    continue;
+                }
+
+                if (best == null || walker.X > best.X)
                 {
                     best = walker;
                 }
+
+                if (unconditionedFirst && !walker.Fighter.IsConditioned && (bare == null || walker.X > bare.X))
+                {
+                    bare = walker;
+                }
             }
 
-            return best;
+            return bare ?? best;
         }
     }
 }

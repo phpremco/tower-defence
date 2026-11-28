@@ -55,6 +55,19 @@ namespace Game.Balance
         public SpotPriority[] Spots = new SpotPriority[0];
         public ThreatWeight[] Weights = new ThreatWeight[0];
 
+        /// <summary>
+        /// The kinds of gun the strategy builds (<see cref="TowerTypeCap"/>); empty for every gun the player owns, which is
+        /// what every strategy written before the cap reads as.
+        /// </summary>
+        public string[] Types = new string[0];
+
+        /// <summary>
+        /// True for a strategy that prices its guns with the combat rules' family table (a beam on an energy body; S5
+        /// round C): every strategy a search has written since. A strategy written before reads false and is played and
+        /// judged exactly as it was (<see cref="LevelInput.ReadsFamilies"/>).
+        /// </summary>
+        public bool ReadsFamilies;
+
         /// <summary>Multiplies an upgrade's value per coin against a new tower's: above 1 the strategy upgrades sooner.</summary>
         public float UpgradeBias = 1f;
 
@@ -96,6 +109,9 @@ namespace Game.Balance
             Family = "creative",
             AllowSell = true,
         };
+
+        /// <summary>Whether the strategy builds this kind of gun at all.</summary>
+        public bool Allows(string tower) => Types == null || Types.Length == 0 || Array.IndexOf(Types, tower) >= 0;
 
         public float WeightOf(string threat, string tower)
         {
@@ -203,6 +219,11 @@ namespace Game.Balance
             }
 
             text.Append("  Towers per threat: ").Append(string.Join("; ", answers)).Append(".\n");
+            if (Types != null && Types.Length > 0)
+            {
+                text.Append("  Builds only: ").Append(string.Join(", ", Array.ConvertAll(Types, Name))).Append(".\n");
+            }
+
             foreach (SpotPriority spots in Spots)
             {
                 var cells = new List<string>();

@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7038ebb93364684fb7bd8b00600503b, type: 3}
+  m_Name: Theme_C1_11
+  m_EditorClassIdentifier: Game.Levels::Game.Levels.VisualTheme
+  _backgroundColor: {r: 0.05490196, g: 0.047058824, b: 0.043137256, a: 1}
+  _groundColor: {r: 0.18039216, g: 0.16862746, b: 0.15686275, a: 1}
+  _groundLift: 1.3
+  _groundTint: {r: 0.5882353, g: 0.5568628, b: 0.5254902, a: 1}
+  _roadTint: {r: 2.0705884, g: 2.0141177, b: 1.9200001, a: 2.4}
+  _decorGlow: {r: 1, g: 0.6901961, b: 0.2901961, a: 1}
+  _plainProps: 01000000i
+  _ambientDrift: {x: 0, y: 0}
+  _pathColor: {r: 0.8, g: 0.84, b: 0.96, a: 1}
+  _slotColor: {r: 0.3, g: 0.55, b: 1, a: 1}
+  _baseColor: {r: 0.35, g: 0.85, b: 1, a: 1}
+  _rockColor: {r: 0.26666668, g: 0.2509804, b: 0.23529412, a: 1}
+  _accentColor: {r: 0.62352943, g: 0.7058824, b: 0.8156863, a: 1}
+  _waterColor: {r: 0.08, g: 0.36, b: 0.6, a: 1}
+  _lavaColor: {r: 1, g: 0.42, b: 0.1, a: 1}
+  _sandColor: {r: 0.55, g: 0.52, b: 0.58, a: 1}
+  _iceColor: {r: 0.75, g: 0.9, b: 1, a: 1}
+  _bogColor: {r: 0.18, g: 0.24, b: 0.12, a: 1}
+  _riftColor: {r: 1, g: 0.6901961, b: 0.2901961, a: 1}
+  _spawnColor: {r: 1, g: 0.4, b: 0.25, a: 1}
+  _plantColor: {r: 0.32, g: 0.42, b: 0.56, a: 1}
+  _propKinds: 0600000001000000060000000f0000000600000001000000i
+  _veinStrength: 0.3
+  _ambientRate: 5
+  _ambientRise: 0.1
+  _ambience: 0
+  _lightColor: {r: 0.9411765, g: 0.8627451, b: 0.76862746, a: 1}
+  _lightIntensity: 1.45
+  _fogColor: {r: 0.09411765, g: 0.08235294, b: 0.07058824, a: 1}
+  _fogDensity: 0.008
+  _bloomIntensity: 1.2
+  _sunPitch: 60
+  _sunYaw: 0.001
+  _rimColor: {r: 0.62352943, g: 0.7058824, b: 0.8156863, a: 1}
+  _rimIntensity: 0.5
+  _skyColor: {r: 0.30588236, g: 0.27058825, b: 0.23529412, a: 1}
+  _skyCubemap: {fileID: 8900000, guid: 1f948324b7b560b4890c6c41bfa0a2b9, type: 3}
+  _skyCubemapLow: {fileID: 8900000, guid: 732c8046f64b25e499201b3883307f22, type: 3}
+  _skyExposure: 1.3
+  _contrast: 12
+  _saturation: 8
+  _shadowTint: {r: 1, g: 0.9892474, b: 0.97849464, a: 1}
+  _highlightTint: {r: 1, g: 0.9678715, b: 0.92931724, a: 1}
+  _baseArt: {fileID: 11400000, guid: 8f160802a7716274998a14b5df1a541c, type: 2}
+  _resourceNodeArt: {fileID: 11400000, guid: 7b534e1491bb60944b460f60568749c0, type: 2}
+  _environment: {fileID: 11400000, guid: e3a7859785c63624b9d85035da4a01b5, type: 2}
+  _liquids: {fileID: 11400000, guid: 3a1f91f500f66f941b2468fc5a0e346b, type: 2}
+  _mist: {fileID: 11400000, guid: 35ec1f5673d72fc4fb8cb06fce3f615c, type: 2}
+  _decorClearance: 0.5
+  _clearedTint: {r: 0.16, g: 0.13, b: 0.2, a: 1}
+  _clearedDarkening: 0.35
+  _clearedCracks: 0.7
+  _clearedCrackGlow: 0.85
+  _closedRubble: 4
+  _closedRubbleScale: {x: 0.45, y: 0.85}
+  _closedShards: 0.4
+  _foundationColor: {r: 0.45, g: 0.62, b: 0.85, a: 1}
+  _foundationBlend: 0.8
+  _foundationGlow: 1.2
+  _baseFootprint: 3.7

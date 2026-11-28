@@ -69,7 +69,9 @@ namespace Game.Balance
     /// path a player of that difficulty takes (<see cref="PathOf"/>: an Easy player clears each level on Easy; a Medium player
     /// on Medium; a Hard player on Medium and Hard; a Psycho player on all four), plus the level itself cleared on the lower
     /// difficulties of that path (<see cref="OwnLevelPathOf"/>: a Hard player has beaten the level on Medium first, a Psycho
-    /// player on Easy, Medium and Hard, and so owns the level's own reward weapon and perk too). So C1_01 Psycho is a player with
+    /// player on Easy, Medium and Hard, and so has the level's own perk too). The level's own reward weapon is never owned
+    /// (the curator, S5 round C5: the roster is the one a first-time player brings, <see cref="OwnsRewardOf"/>; the game lets
+    /// anyone start a level on Hard, so a cell must hold without the weapon it hands out). So C1_01 Psycho is a player with
     /// the first level's research three times over and few upgrades, not one with the whole continent behind them. The research
     /// is spent cheapest first on upgrades of the owned guns, the hero, the gates and the base, which is roughly how a player
     /// spreads it.
@@ -110,6 +112,13 @@ namespace Game.Balance
             return below.ToArray();
         }
 
+        /// <summary>
+        /// Whether the player arriving at a level owns the reward weapon of the level at <paramref name="rewardLevel"/>: only
+        /// that of a level before it in campaign order, never the level's own (S5 round C5). The one rule the paper player, the
+        /// counter table and the bots share.
+        /// </summary>
+        public static bool OwnsRewardOf(int rewardLevel, int levelIndex) => rewardLevel < levelIndex;
+
         public static PlayerState StateAt(
             IReadOnlyList<CampaignLevel> campaign,
             int levelIndex,
@@ -145,8 +154,8 @@ namespace Game.Balance
                 state.ResearchEarned += (int)Math.Round(campaign[i].Research * multiplier, MidpointRounding.AwayFromZero);
             }
 
-            // The level itself, beaten on the lower difficulties of the path before this attempt: its research, and its own reward
-            // weapon and perk, which that first clear handed out (the curator, round 22f; the PlayMode probe owns the same).
+            // The level itself, beaten on the lower difficulties of the path before this attempt: its research and its own perk,
+            // which that first clear handed out (the curator, round 22f). Not its reward weapon (OwnsRewardOf).
             if (levelIndex >= 0 && levelIndex < campaign.Count)
             {
                 int[] ownPath = OwnLevelPathOf(difficulty);
@@ -157,17 +166,9 @@ namespace Game.Balance
                 }
 
                 state.ResearchEarned += (int)Math.Round(campaign[levelIndex].Research * own, MidpointRounding.AwayFromZero);
-                if (ownPath.Length > 0)
+                if (ownPath.Length > 0 && !string.IsNullOrEmpty(campaign[levelIndex].RewardHeroPerkId))
                 {
-                    if (!string.IsNullOrEmpty(campaign[levelIndex].RewardTowerId))
-                    {
-                        state.OwnedTowers.Add(campaign[levelIndex].RewardTowerId);
-                    }
-
-                    if (!string.IsNullOrEmpty(campaign[levelIndex].RewardHeroPerkId))
-                    {
-                        state.HeroPerks.Add(campaign[levelIndex].RewardHeroPerkId);
-                    }
+                    state.HeroPerks.Add(campaign[levelIndex].RewardHeroPerkId);
                 }
             }
 

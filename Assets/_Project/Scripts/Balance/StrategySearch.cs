@@ -65,12 +65,13 @@ namespace Game.Balance
             }
 
             var groundIds = ground.ConvertAll(t => t.Id);
+            var allIds = all.ConvertAll(t => t.Id);
             var top = new List<(StrategySpec Strategy, PlanOutcome Outcome)>();
             StrategySpec creative = StrategySpec.Creative(input.LevelKey, input.Difficulty);
             result.Creative = StrategyExecutor.Evaluate(input, creative);
             for (int i = 0; i < input.Samples; i++)
             {
-                StrategySpec strategy = Sample(input, all, groundIds, random, i);
+                StrategySpec strategy = Sample(input, all, groundIds, allIds, random, i);
                 PlanOutcome outcome = StrategyExecutor.Evaluate(input, strategy);
                 result.Sampled++;
                 result.Holding += outcome.Holds ? 1 : 0;
@@ -85,7 +86,7 @@ namespace Game.Balance
                 {
                     for (int m = 0; m < input.LocalMutations; m++)
                     {
-                        StrategySpec mutated = Mutate(input, all, groundIds, random, best.Strategy);
+                        StrategySpec mutated = Mutate(input, groundIds, allIds, random, best.Strategy);
                         PlanOutcome outcome = StrategyExecutor.Evaluate(input, mutated);
                         if (outcome.Score > best.Outcome.Score)
                         {
@@ -132,6 +133,59 @@ namespace Game.Balance
             return result;
         }
 
+        /// <summary>
+        /// The same strategy for a player who does without its favourite ground gun (the one its build order on paper
+        /// built most), or null when the level's roles need that gun or the plan built no ground gun. Where no
+        /// strategy holds on paper the paper cannot rank the guns either (Glass Meadows on Hard: every searched plan
+        /// massed Gun Turrets and fell to an unkilled Core Wisp, the same plan with Lasers in their place won), so the
+        /// replay, which is the judge, also gets the best plan built round its second choice.
+        /// </summary>
+        public static StrategySpec WithoutFavourite(PlanSearchInput input, StrategySpec best, PlanSpec built)
+        {
+            var guns = new List<string>();
+            var builds = new Dictionary<string, int>();
+            foreach (TowerStats tower in input.Level.Towers)
+            {
+                if (!tower.IsGun)
+                {
+                    continue;
+                }
+
+                guns.Add(tower.Id);
+                if (Layer.Has(tower.Targets, Layer.Ground))
+                {
+                    builds[tower.Id] = 0;
+                }
+            }
+
+            foreach (PlanStep step in built.Steps)
+            {
+                if (step.Kind == PlanStep.Build && builds.ContainsKey(step.Item))
+                {
+                    builds[step.Item]++;
+                }
+            }
+
+            string favourite = null;
+            foreach (string gun in guns)
+            {
+                if (builds.TryGetValue(gun, out int count) && count > 0 && (favourite == null || count > builds[favourite]))
+                {
+                    favourite = gun;
+                }
+            }
+
+            string[] types = favourite != null ? TowerTypeCap.Without(best.Types.Length > 0 ? best.Types : guns.ToArray(), favourite, input.RoleGuns, input.MaxTowerTypes) : null;
+            if (types == null)
+            {
+                return null;
+            }
+
+            StrategySpec variant = Copy(best);
+            variant.Types = types;
+            return variant;
+        }
+
         private static void Insert(List<(StrategySpec Strategy, PlanOutcome Outcome)> top, (StrategySpec Strategy, PlanOutcome Outcome) item, int keep)
         {
             int at = top.Count;
@@ -152,9 +206,9 @@ namespace Game.Balance
 
         // A random point of the space: per type a priority over its best spots (rank order or a biased shuffle), a favoured type for
         // some threats, and the policy parameters from their grids.
-        private static StrategySpec Sample(PlanSearchInput input, List<TowerStats> all, List<string> groundIds, Random random, int index)
+        private static StrategySpec Sample(PlanSearchInput input, List<TowerStats> all, List<string> groundIds, List<string> allIds, Random random, int index)
         {
-            var strategy = new StrategySpec { Level = input.LevelKey, Difficulty = input.Difficulty, Name = $"sample{index}", AllowSell = input.AllowSell };
+            var strategy = new StrategySpec { Level = input.LevelKey, Difficulty = input.Difficulty, Name = $"sample{index}", AllowSell = input.AllowSell, ReadsFamilies = true };
             var spots = new List<SpotPriority>();
             foreach (TowerStats tower in all)
             {
@@ -189,14 +243,20 @@ namespace Game.Balance
             strategy.RepairDroneWear = Pick(RepairWears, random);
             strategy.AttackDroneAfterTowers = Pick(AttackAfter, random);
             strategy.GateUpgradeBias = Pick(GateBiases, random);
+            // Last, and without a draw while the cap does not apply: a search of a small roster samples what it always did.
+            strategy.Types = TowerTypeCap.Pick(allIds, input.RoleGuns, input.MaxTowerTypes, random);
             return strategy;
         }
 
-        // One parameter changed: a spot swapped forward, a threat's favourite or weight, or one policy knob.
-        private static StrategySpec Mutate(PlanSearchInput input, List<TowerStats> all, List<string> groundIds, Random random, StrategySpec from)
+        private const int Mutations = 7;
+
+        // One parameter changed: a spot swapped forward, a threat's favourite or weight, one policy knob, or (under the
+        // tower type cap only) another choice of guns.
+        private static StrategySpec Mutate(PlanSearchInput input, List<string> groundIds, List<string> allIds, Random random, StrategySpec from)
         {
             StrategySpec strategy = Copy(from);
-            switch (random.Next(7))
+            bool capped = TowerTypeCap.Applies(allIds.Count, input.MaxTowerTypes);
+            switch (random.Next(capped ? Mutations + 1 : Mutations))
             {
                 case 0 when strategy.Spots.Length > 0:
                     SpotPriority spots = strategy.Spots[random.Next(strategy.Spots.Length)];
@@ -235,6 +295,9 @@ namespace Game.Balance
                     strategy.HarvesterCover = Pick(HarvesterCovers, random);
                     strategy.HarvesterShare = Pick(HarvesterShares, random);
                     break;
+                case Mutations:
+                    strategy.Types = TowerTypeCap.Pick(allIds, input.RoleGuns, input.MaxTowerTypes, random);
+                    break;
                 default:
                     strategy.RepairDroneWear = Pick(RepairWears, random);
                     strategy.AttackDroneAfterTowers = Pick(AttackAfter, random);
@@ -264,6 +327,8 @@ namespace Game.Balance
                 AttackDroneAfterTowers = from.AttackDroneAfterTowers,
                 GateUpgradeBias = from.GateUpgradeBias,
                 AllowSell = from.AllowSell,
+                ReadsFamilies = from.ReadsFamilies,
+                Types = (string[])from.Types.Clone(),
             };
             var spots = new List<SpotPriority>();
             foreach (SpotPriority priority in from.Spots)

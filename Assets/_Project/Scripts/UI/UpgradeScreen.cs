@@ -254,8 +254,9 @@ namespace Game.UI
             var others = new List<Subject>();
             foreach (UpgradeDefinition upgrade in _catalog.Upgrades)
             {
-                // Upgrades of towers out of the campaign stay saved but are not offered until their continent comes.
-                if (!upgrade.IsInCampaign)
+                // Upgrades of towers out of the campaign stay saved but are not offered until their continent comes;
+                // nor are those of a tower that is budgeted but not built yet.
+                if (!UpgradeOffer.IsListed(upgrade, string.IsNullOrEmpty(upgrade.TowerId) || FindTower(upgrade.TowerId) != null))
                 {
                     continue;
                 }
@@ -381,6 +382,7 @@ namespace Game.UI
                     }
 
                     subject.Stats.Add(Flat(Loc.Get("upgrade.stat.at_once"), drone.MaxActive, UpgradeTarget.DroneCount, "0"));
+
                     break;
                 }
             }
@@ -744,7 +746,7 @@ namespace Game.UI
             _powerText.text = Loc.Format("upgrade.power_balance", Progress.Data.PowerCurrency);
             foreach (Subject subject in _subjects)
             {
-                subject.Locked = subject.Tower != null && !Progress.IsTowerUnlocked(subject.Tower.Id);
+                subject.Locked = subject.Kind == SubjectKind.Tower && !UpgradeOffer.IsForSale(subject.Upgrades[0], subject.Tower != null, Progress);
                 subject.TileIcon.color = subject.Locked ? LockedIcon : Color.white;
                 subject.TileLock.enabled = subject.Locked;
                 subject.TileName.color = subject.Locked ? LockedName : Color.white;

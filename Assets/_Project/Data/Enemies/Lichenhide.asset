@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5705f7eb7bd9a474a8a4063f5375706f, type: 3}
+  m_Name: Lichenhide
+  m_EditorClassIdentifier: Game.Enemies::Game.Enemies.EnemyDefinition
+  _displayName: data.enemy.Lichenhide.displayName
+  _layer: 1
+  _flies: 0
+  _maxHealth: 300
+  _armor: 0
+  _speed: 0.7
+  _reward: 20
+  _baseDamage: 4
+  _element: 0
+  _family: 0
+  _regrowPerSecond: 0.05
+  _regrowDelay: 1.2
+  _attackStyle: 4
+  _attackDamage: 8
+  _blockadeDamage: 20
+  _attackRange: 1.6
+  _attackInterval: 1.6
+  _gateStrikes: 0
+  _gunStrikes: 1
+  _gunDamage: 0
+  _gunStrikeInterval: 0
+  _strikeWindUp: 0
+  _baseSiegeInterval: 0
+  _strikeRest: 5
+  _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
+  _turnRate: 60
+  _bankDegrees: 28
+  _walkSeconds: 0
+  _rollSeconds: 0
+  _rollSpeedMultiplier: 2.5
+  _trailSeconds: 0
+  _trailHaste: 1.4
+  _trailDamagePerSecond: 0
+  _slimeImmune: 0
+  _hitCooldown: 0
+  _rageSeconds: 0
+  _rageSpeedMultiplier: 1.5
+  _rageRadius: 3
+  _isBoss: 0
+  _abilities: []
+  _boss: {fileID: 0}
+  _conditionHealFactor: -1
+  _color: {r: 0.45, g: 0.55, b: 0.4, a: 1}
+  _eyeColor: {r: 1, g: 0.75, b: 0.25, a: 1}
+  _accentColor: {r: 1, g: 0.82, b: 0.3, a: 1}
+  _strikeColor: {r: 1, g: 0.55, b: 0.12, a: 1}
+  _strikeStyle: 1
+  _strikeTheme: 0
+  _bloodColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
+  _scale: 0.9
+  _bodyHalfWidth: 0.9
+  _groundBody: 0
+  _shape: 23
+  _deathStyle: 2
+  _art: {fileID: 11400000, guid: 29af43866ba8100488fbc20d1385d954, type: 2}
+  _voice: {fileID: 11400000, guid: c3613951fc1e3bd4cad551bcf7a6dc60, type: 2}
+  _description: data.enemy.Lichenhide.description

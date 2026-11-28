@@ -581,7 +581,7 @@ namespace Game.Editor
 
             level.name = id;
             var so = new SerializedObject(level);
-            so.FindProperty("_displayName").stringValue = displayName;
+            so.FindProperty("_displayName").stringValue = LocalisationTables.KeyOrText(level, "_displayName", displayName);
             SerializedProperty terrain = so.FindProperty("_terrain");
             var turned = new HashSet<Vector2Int>();
             for (int i = 0; i < terrain.arraySize; i++)

@@ -17,3 +17,6 @@ MonoBehaviour:
   _description: data.heroPerk.Perk_WideSlash.description
   _rangedIntervalMultiplier: 1
   _reloadMultiplier: 1
+  _meleeTargets: 3
+  _meleeReachMultiplier: 1.25
+  _extraTargetShare: 0.6

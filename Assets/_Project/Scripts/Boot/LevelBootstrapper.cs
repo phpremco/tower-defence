@@ -149,10 +149,18 @@ namespace Game.Boot
                 towerModifiers[spot.Blockade.Id] = global;
             }
 
+            // A level opened ahead of the save (the developer switch) is played with the reward weapons of the levels
+            // before it, as its balance assumes; for this play only, nothing of it reaches the save.
+            var jumped = new HashSet<string>();
+            if (debug != null && debug.OpenAllLevels && Services.TryGet(out CampaignCatalog jumpCatalog))
+            {
+                CampaignRules.EarlierRewardTowers(jumpCatalog, level, jumped);
+            }
+
             var towers = new List<TowerDefinition>();
             foreach (TowerDefinition tower in level.AvailableTowers)
             {
-                if (unlockAll || progress.IsTowerUnlocked(tower.Id))
+                if (unlockAll || jumped.Contains(tower.Id) || progress.IsTowerUnlocked(tower.Id))
                 {
                     towers.Add(tower);
                 }
@@ -212,6 +220,13 @@ namespace Game.Boot
             controllers.AddComponent<RouteVisibility>().Initialize(context, routes);
             var levelController = controllers.AddComponent<LevelController>();
             levelController.Initialize(context, waves, spawner, input, progress, callRules, fastForward, session.RandomFor(LevelSession.WaveStream));
+            controllers.AddComponent<LevelEventView>().Initialize(context);
+            // S5: a squall, a supply pod, and the seal of a road that opens or closes (views only; each listens to the
+            // schedule the level controller has just made).
+            controllers.AddComponent<LevelWeatherView>().Initialize(context);
+            controllers.AddComponent<SupplyDropView>().Initialize(context);
+            controllers.AddComponent<RouteSealView>().Initialize(context);
+            controllers.AddComponent<RouteCrustView>().Initialize(context);
             var placement = controllers.AddComponent<PlacementController>();
             placement.Initialize(context, input, _camera, root);
             controllers.AddComponent<HeroController>().Initialize(context, input, placement.Blockades, root);
@@ -233,7 +248,7 @@ namespace Game.Boot
             // Before the HUD: the story must see the level end before the result screen does.
             Services.TryGet(out CampaignCatalog campaign);
             StoryDefinition story = campaign != null ? campaign.Story : null;
-            controllers.AddComponent<LevelStoryListener>().Initialize(context, time, input, progress, briefing, story != null ? story.ScanHints : null, story != null ? story.RearNestWarning : null, story != null ? story.GateTips : null, placement.Blockades, story != null ? story.HighGroundTip : null);
+            controllers.AddComponent<LevelStoryListener>().Initialize(context, time, input, progress, briefing, story != null ? story.ScanHints : null, story != null ? story.RearNestWarning : null, story != null ? story.GateTips : null, placement.Blockades, story != null ? story.HighGroundTip : null, story != null ? story.FrontSwingWarning : null);
             var mix = Services.Get<AudioMix>();
             controllers.AddComponent<SfxPlayer>().Initialize(context, mix, _cameraRig, spawner.Living, drones.Drones);
             controllers.AddComponent<MusicPlayer>().Initialize(context, mix);

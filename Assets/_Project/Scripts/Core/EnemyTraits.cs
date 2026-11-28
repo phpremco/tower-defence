@@ -29,5 +29,8 @@ namespace Game.Core
 
         /// <summary>Outruns an unguided shell: only guided or instant fire lands on it while it moves.</summary>
         Fast = 32,
+
+        /// <summary>Knits its body back when it is left alone: what leaves a kill zone wounded arrives at the next one whole (S5).</summary>
+        Regrowing = 64,
     }
 }

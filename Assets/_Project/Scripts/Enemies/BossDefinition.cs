@@ -14,6 +14,9 @@ namespace Game.Enemies
         // The share of the field one boss effect may hit at most (BOSSES.md: "never more than about a quarter").
         public const float MaxFieldShare = 0.25f;
 
+        /// <summary>The value of <see cref="_conditionHealFactor"/> that means "what the combat rules say" (zero today: under a film nothing heals).</summary>
+        public const float RulesHealFactor = -1f;
+
         [SerializeField] private BossPhase[] _phases = { new BossPhase("Surface", 1f) };
         [SerializeField] private BossArrival _arrival;
         [SerializeField] private BossSignature _signature;
@@ -35,6 +38,8 @@ namespace Game.Enemies
         [SerializeField] [Min(0f)] private float _resultHoldSeconds;
         [Tooltip("This boss's own health factor per difficulty (by profile name), on top of the profile's boss share; a difficulty not listed takes 1.")]
         [SerializeField] private BossDifficultyHealth[] _difficultyHealth = new BossDifficultyHealth[0];
+        [Tooltip("What its own healing (a dive's regeneration, regrowing plates) is worth while a film is on it: 0 nothing, 1 as if there were no film. -1 takes the combat rules' value. A lever for a boss one sprayer would make trivial.")]
+        [SerializeField] [Range(-1f, 1f)] private float _conditionHealFactor = RulesHealFactor;
 
         [Header("Codex (plain words, shown once the boss has been seen)")]
         [SerializeField] [TextArea(2, 4)] private string _signatureText = string.Empty;
@@ -76,6 +81,19 @@ namespace Game.Enemies
 
             return 1f;
         }
+
+        /// <summary>
+        /// What healing is worth on it while a film is on it (S5 3.4): its own factor, or the combat rules' value it is
+        /// handed when it names none. The creature asks once per life (Enemy.Initialize).
+        /// </summary>
+        public float ConditionHealFactorOr(float rulesValue) => HealFactorOr(_conditionHealFactor, rulesValue);
+
+        /// <summary>The one reading of the "-1 takes the rules' value" convention, for this field and EnemyDefinition's.</summary>
+        public static float HealFactorOr(float own, float rulesValue) => own < 0f ? rulesValue : Mathf.Min(1f, own);
+
+        /// <summary>Null when a heal factor under a film makes sense, otherwise what is wrong.</summary>
+        public static string HealFactorProblem(float own) =>
+            own < 0f && !Mathf.Approximately(own, RulesHealFactor) ? "its heal factor under a film must be 0 to 1, or -1 for the combat rules' value." : null;
 
         /// <summary>What its mechanic does, for the Codex.</summary>
         public string SignatureText => Loc.Get(_signatureText);
@@ -221,6 +239,18 @@ namespace Game.Enemies
                         Debug.LogWarning($"BossDefinition '{name}': difficulty {_difficultyHealth[i].Difficulty} has two health factors.", this);
                     }
                 }
+            }
+
+            string healProblem = HealFactorProblem(_conditionHealFactor);
+            if (healProblem != null)
+            {
+                Debug.LogWarning($"BossDefinition '{name}': {healProblem}", this);
+            }
+
+            string surfacing = _signature == BossSignature.Burrow ? _burrow.SurfacingProblem() : null;
+            if (surfacing != null)
+            {
+                Debug.LogWarning($"BossDefinition '{name}': it {surfacing}", this);
             }
 
             if (string.IsNullOrEmpty(_signatureText) || string.IsNullOrEmpty(_telegraphText) || string.IsNullOrEmpty(_counterText))
