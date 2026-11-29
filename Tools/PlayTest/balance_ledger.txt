@@ -1781,8 +1781,623 @@ Level_C1_17 Psycho
   w31  money  5628 towers 32 hp  25103/13009 window   29s pressure 1.47/2.52
   w32  money  5939 towers 21 hp  31351/ 3409 window   26s pressure 0.69/1.30
   w33  money  6204 towers 19 hp  32628/    0 window   30s pressure 0.56/0.00
-  w34B money  6686 towers 22 hp  14419/13071 window   25s pressure 0.67/1.85
+  w34B money  6686 towers 22 hp  14419/13071 window   25s pressure 0.72/1.85
 Level_C1_17 human lens, towers alone, firepower over need on plain waves: 2.62x 1.44x 2.36x 1.97x (Easy asks 0.55 of Medium)
+Level_C1_18 Easy
+  w1   money   420 towers  3 hp    270/    0 window   22s pressure 0.14/0.00
+  w2   money   420 towers  3 hp    286/    0 window   22s pressure 0.15/0.00
+  w3   money   420 towers  3 hp    355/    0 window   20s pressure 0.20/0.00
+  w4   money   428 towers  3 hp    282/    0 window   20s pressure 0.16/0.00
+  w5   money   449 towers  3 hp    290/    0 window   20s pressure 0.13/0.00
+  w6   money   476 towers  5 hp    108/    0 window   26s pressure 0.05/0.00
+  w7   money   512 towers  4 hp    306/    0 window   20s pressure 0.13/0.00
+  w8   money   534 towers  4 hp    314/    0 window   20s pressure 0.12/0.00
+  w9   money   539 towers  4 hp    544/    0 window   21s pressure 0.25/0.00
+  w10  money   548 towers  4 hp    331/    0 window   20s pressure 0.13/0.00
+  w11  money   569 towers  6 hp    123/    0 window   26s pressure 0.05/0.00
+  w12  money   600 towers  4 hp    361/    0 window   22s pressure 0.11/0.00
+  w13  money   640 towers  3 hp    833/    0 window   22s pressure 0.20/0.00
+  w14  money   647 towers  2 hp   1038/    0 window   22s pressure 0.20/0.00
+  w15  money   659 towers  5 hp   1004/    0 window   22s pressure 0.33/0.00
+  w16  money   700 towers  3 hp    110/  177 window   18s pressure 0.13/0.57
+  w17  money   731 towers  4 hp   2514/    0 window   23s pressure 0.98/0.00
+  w18  money   804 towers  3 hp   1836/    0 window   22s pressure 0.35/0.00
+  w19  money   862 towers  4 hp   2028/  124 window   22s pressure 0.38/0.41
+  w20  money   924 towers  4 hp   2207/    0 window   20s pressure 0.62/0.00
+  w21  money   959 towers  4 hp   2665/    0 window   24s pressure 0.61/0.00
+  w22  money  1029 towers  6 hp   2605/    0 window   24s pressure 0.45/0.00
+  w23  money  1102 towers  5 hp   3252/  248 window   20s pressure 0.63/0.79
+  w24  money  1213 towers  5 hp   2944/    0 window   24s pressure 0.56/0.00
+  w25  money  1335 towers  6 hp   2993/    0 window   23s pressure 0.41/0.00
+  w26  money  1412 towers  5 hp   2798/    0 window   23s pressure 0.35/0.00
+  w27  money  1554 towers  6 hp   3104/    0 window   24s pressure 0.44/0.00
+  w28  money  1591 towers  6 hp   4264/    0 window   21s pressure 0.51/0.00
+  w29  money  1605 towers 12 hp   3936/    0 window   23s pressure 0.47/0.00
+  w30  money  1738 towers 10 hp   2692/  381 window   23s pressure 0.45/0.63
+  w31  money  1915 towers  8 hp   4323/    0 window   24s pressure 0.57/0.00
+  w32  money  2055 towers 15 hp   4498/    0 window   24s pressure 0.42/0.00
+  w33  money  2105 towers  8 hp   4757/    0 window   21s pressure 0.61/0.00
+  w34  money  2190 towers  9 hp   4845/  491 window   24s pressure 0.58/0.90
+  w35  money  2455 towers  8 hp   6831/    0 window   29s pressure 0.35/0.00
+  w36  money  2516 towers  9 hp   8152/    0 window   21s pressure 0.52/0.00
+  w37  money  2604 towers  9 hp   6793/    0 window   24s pressure 0.36/0.00
+  w38  money  2727 towers 11 hp   8505/  682 window   29s pressure 0.43/0.95
+  w39  money  3017 towers 10 hp   9028/    0 window   21s pressure 0.47/0.00
+  w40B money  3186 towers 11 hp  11444/    0 window  130s pressure 1.11/0.00
+Level_C1_18 Medium
+  w1   money   510 towers  4 hp    555/    0 window   21s pressure 0.18/0.00
+  w2   money   510 towers  4 hp    587/    0 window   21s pressure 0.18/0.00
+  w3   money   510 towers  4 hp    722/    0 window   20s pressure 0.24/0.00
+  w4   money   520 towers  4 hp    582/    0 window   20s pressure 0.19/0.00
+  w5   money   548 towers  4 hp    598/    0 window   20s pressure 0.19/0.00
+  w6   money   584 towers  4 hp    222/    0 window   26s pressure 0.08/0.00
+  w7   money   629 towers  5 hp    630/    0 window   20s pressure 0.17/0.00
+  w8   money   658 towers  5 hp    647/    0 window   20s pressure 0.17/0.00
+  w9   money   666 towers  5 hp   1107/    0 window   20s pressure 0.29/0.00
+  w10  money   676 towers  5 hp    682/    0 window   20s pressure 0.18/0.00
+  w11  money   704 towers  5 hp    253/    0 window   26s pressure 0.07/0.00
+  w12  money   747 towers  5 hp    742/    0 window   21s pressure 0.17/0.00
+  w13  money   798 towers  6 hp    739/  196 window   20s pressure 0.26/0.34
+  w14  money   834 towers  4 hp   1687/    0 window   21s pressure 0.30/0.00
+  w15  money   880 towers  7 hp   2062/    0 window   22s pressure 0.44/0.00
+  w16  money   920 towers  4 hp    226/  329 window   18s pressure 0.14/0.91
+  w17  money   950 towers  4 hp   2764/  339 window   20s pressure 0.50/1.15
+  w18  money  1067 towers  5 hp   2947/    0 window   22s pressure 0.41/0.00
+  w19  money  1096 towers  4 hp   3360/    0 window   22s pressure 0.42/0.00
+  w20  money  1145 towers  6 hp   2708/  315 window   19s pressure 0.45/0.65
+  w21  money  1246 towers  5 hp   4326/    0 window   24s pressure 0.50/0.00
+  w22  money  1309 towers 10 hp   4498/    0 window   22s pressure 0.65/0.00
+  w23  money  1358 towers  6 hp   6125/  575 window   19s pressure 0.76/1.55
+  w24  money  1507 towers  6 hp   5561/    0 window   24s pressure 0.55/0.00
+  w25  money  1598 towers  6 hp   5671/    0 window   23s pressure 0.48/0.00
+  w26  money  1689 towers  8 hp   5519/    0 window   22s pressure 0.45/0.00
+  w27  money  1843 towers  6 hp   5867/    0 window   24s pressure 0.45/0.00
+  w28  money  1891 towers  7 hp   8062/    0 window   20s pressure 0.69/0.00
+  w29  money  1908 towers 14 hp   7507/    0 window   21s pressure 0.76/0.00
+  w30  money  2064 towers  9 hp   6907/ 1060 window   23s pressure 0.58/1.41
+  w31  money  2315 towers  8 hp   5655/ 1466 window   23s pressure 0.62/1.37
+  w32  money  2460 towers 16 hp   9152/    0 window   22s pressure 0.68/0.00
+  w33  money  2509 towers 10 hp   7925/ 1220 window   24s pressure 0.57/1.01
+  w34  money  2801 towers  9 hp   9378/    0 window   21s pressure 0.77/0.00
+  w35  money  2897 towers 10 hp  12829/    0 window   28s pressure 0.52/0.00
+  w36  money  2955 towers 10 hp  13245/ 1680 window   24s pressure 0.96/1.42
+  w37  money  3146 towers 14 hp  12043/    0 window   22s pressure 0.58/0.00
+  w38  money  3358 towers 16 hp  12349/    0 window   19s pressure 0.81/0.00
+  w39  money  3429 towers 12 hp  16315/ 2209 window   26s pressure 0.63/1.32
+  w40B money  3764 towers 12 hp  19875/  189 window  122s pressure 1.65/0.34
+Level_C1_18 Hard
+  w1   money   600 towers  4 hp    354/    0 window   19s pressure 0.12/0.00
+  w2   money   600 towers  4 hp   1014/    0 window   21s pressure 0.23/0.00
+  w3   money   600 towers  4 hp   1266/    0 window   21s pressure 0.30/0.00
+  w4   money   618 towers  5 hp    384/    0 window   19s pressure 0.12/0.00
+  w5   money   626 towers  5 hp   1051/    0 window   21s pressure 0.23/0.00
+  w6   money   694 towers  5 hp    356/    0 window   26s pressure 0.08/0.00
+  w7   money   741 towers  5 hp    366/    0 window   18s pressure 0.10/0.00
+  w8   money   771 towers  6 hp    376/    0 window   18s pressure 0.10/0.00
+  w9   money   789 towers  6 hp   1823/    0 window   21s pressure 0.37/0.00
+  w10  money   804 towers  6 hp   1173/    0 window   21s pressure 0.21/0.00
+  w11  money   836 towers  6 hp    406/  352 window   26s pressure 0.09/0.42
+  w12  money   926 towers  7 hp   1264/    0 window   21s pressure 0.23/0.00
+  w13  money   973 towers  7 hp   1355/    0 window   21s pressure 0.22/0.00
+  w14  money  1017 towers  7 hp    441/  331 window   18s pressure 0.10/0.36
+  w15  money  1108 towers  8 hp   3313/    0 window   22s pressure 0.54/0.00
+  w16  money  1172 towers  8 hp    362/  811 window   18s pressure 0.07/1.23
+  w17  money  1198 towers  6 hp   7177/  835 window   23s pressure 1.02/1.21
+  w18  money  1341 towers  6 hp  10864/    0 window   26s pressure 0.87/0.00
+  w19  money  1397 towers  5 hp  11195/    0 window   26s pressure 0.84/0.00
+  w20  money  1436 towers  5 hp   9353/  679 window   19s pressure 0.84/1.41
+  w21  money  1635 towers  6 hp  10935/    0 window   26s pressure 0.68/0.00
+  w22  money  1781 towers 13 hp   9050/    0 window   20s pressure 0.86/0.00
+  w23B money  1886 towers  6 hp  20284/    0 window  273s pressure 1.25/0.00
+  w24  money  2172 towers  9 hp   9399/  863 window   26s pressure 0.54/0.91
+  w25  money  2479 towers  9 hp  14033/    0 window   27s pressure 0.55/0.00
+  w26  money  2621 towers  9 hp   4437/    0 window   22s pressure 0.24/0.00
+  w27  money  2785 towers  9 hp  14411/    0 window   26s pressure 0.51/0.00
+  w28  money  3198 towers 11 hp  19664/    0 window   19s pressure 0.74/0.00
+  w29  money  3217 towers 16 hp   9007/    0 window   19s pressure 0.69/0.00
+  w30  money  3391 towers 13 hp  17359/ 1598 window   27s pressure 0.58/1.24
+  w31  money  3735 towers 16 hp  13116/ 1808 window   24s pressure 0.76/1.74
+  w32  money  4031 towers 16 hp  12517/    0 window   19s pressure 0.41/0.00
+  w33  money  4093 towers 16 hp  15840/ 2598 window   26s pressure 0.52/1.08
+  w34  money  4535 towers 14 hp  22648/    0 window   16s pressure 0.67/0.00
+  w35  money  4652 towers 15 hp  28288/    0 window   25s pressure 0.60/0.00
+  w36  money  4739 towers 16 hp  33846/ 3404 window   26s pressure 0.79/1.69
+  w37  money  5249 towers 16 hp  17562/ 4942 window   26s pressure 1.00/2.39
+  w38  money  5459 towers 16 hp  25218/    0 window   15s pressure 0.62/0.00
+  w39  money  5541 towers 16 hp  33435/ 4486 window   25s pressure 0.65/1.54
+  w40B money  5927 towers 16 hp  32237/  700 window  119s pressure 1.13/0.84
+Level_C1_18 Psycho
+  w1   money  1540 towers 11 hp    764/    0 window   18s pressure 0.07/0.00
+  w2   money  1540 towers 11 hp   2178/    0 window   21s pressure 0.16/0.00
+  w3   money  1540 towers 11 hp   2741/    0 window   21s pressure 0.21/0.00
+  w4   money  1564 towers 11 hp    827/    0 window   18s pressure 0.07/0.00
+  w5   money  1568 towers 11 hp   2280/    0 window   21s pressure 0.17/0.00
+  w6   money  1660 towers 12 hp    774/    0 window   26s pressure 0.05/0.00
+  w7   money  1723 towers 12 hp    773/    0 window   18s pressure 0.06/0.00
+  w8   money  1756 towers 13 hp    793/    0 window   18s pressure 0.06/0.00
+  w9   money  1785 towers 13 hp   3920/    0 window   21s pressure 0.26/0.00
+  w10  money  1805 towers 12 hp    749/  620 window   18s pressure 0.09/0.36
+  w11  money  1896 towers 14 hp    884/    0 window   26s pressure 0.05/0.00
+  w12  money  1956 towers 13 hp    789/  654 window   18s pressure 0.08/0.35
+  w13  money  2010 towers 15 hp   2912/    0 window   21s pressure 0.18/0.00
+  w14  money  2048 towers 14 hp    930/  965 window   18s pressure 0.09/0.45
+  w15  money  2124 towers 15 hp   7124/    0 window   19s pressure 0.45/0.00
+  w16  money  2188 towers  7 hp    789/ 1351 window   18s pressure 0.21/1.21
+  w17  money  2217 towers 11 hp   9769/ 2085 window   22s pressure 0.84/1.16
+  w18  money  2414 towers  9 hp  17229/    0 window   22s pressure 0.64/0.00
+  w19  money  2463 towers 12 hp  11623/ 1573 window   23s pressure 0.52/0.96
+  w20  money  2655 towers  9 hp  18900/    0 window   16s pressure 0.77/0.00
+  w21  money  2726 towers 12 hp  24667/ 2687 window   22s pressure 0.97/2.04
+  w22  money  2996 towers 16 hp  16449/    0 window   17s pressure 0.69/0.00
+  w23B money  3089 towers  9 hp  34594/    0 window  270s pressure 1.01/0.00
+  w24  money  3343 towers 14 hp  14739/ 2011 window   22s pressure 0.57/0.97
+  w25  money  3636 towers 11 hp  22180/    0 window   23s pressure 0.50/0.00
+  w26  money  3883 towers 16 hp   9404/    0 window   22s pressure 0.09/0.00
+  w27  money  4014 towers 12 hp  23045/    0 window   22s pressure 0.49/0.00
+  w28  money  4491 towers 14 hp  30373/ 5119 window   16s pressure 0.88/2.17
+  w29  money  4739 towers 16 hp  31020/    0 window   16s pressure 0.74/0.00
+  w30  money  4787 towers 16 hp  20506/ 5323 window   23s pressure 0.82/1.34
+  w31  money  5334 towers 16 hp  20010/ 5017 window   23s pressure 0.69/1.71
+  w32  money  5422 towers 16 hp  29644/    0 window   17s pressure 0.64/0.00
+  w33  money  5477 towers 16 hp  25098/ 6148 window   22s pressure 0.57/1.33
+  w34  money  6090 towers 16 hp  22379/ 7603 window   24s pressure 0.98/2.03
+  w35  money  6204 towers 16 hp  29823/ 8834 window   23s pressure 0.65/1.59
+  w36  money  6482 towers 16 hp  41552/    0 window   13s pressure 0.90/0.00
+  w37  money  6556 towers 16 hp  32415/10580 window   23s pressure 0.76/2.17
+  w38  money  6712 towers 16 hp  59054/ 9874 window   23s pressure 0.95/1.69
+  w39  money  7284 towers 16 hp  55795/    0 window   14s pressure 0.78/0.00
+  w40B money  7402 towers 16 hp  74630/ 2722 window  126s pressure 1.97/0.86
+Level_C1_18 human lens, towers alone, firepower over need on plain waves: 2.70x 1.97x 1.91x 1.63x (Easy asks 0.73 of Medium)
+Level_C1_19 Easy
+  w1   money   390 towers  4 hp    159/    0 window   21s pressure 0.14/0.00
+  w2   money   397 towers  3 hp    297/    0 window   17s pressure 0.26/0.00
+  w3   money   402 towers  2 hp    461/    0 window   17s pressure 0.38/0.00
+  w4   money   419 towers  2 hp    544/    0 window   17s pressure 0.36/0.00
+  w5   money   446 towers  2 hp    566/    0 window   18s pressure 0.33/0.00
+  w6   money   508 towers  4 hp    147/   80 window   15s pressure 0.15/0.19
+  w7   money   519 towers  4 hp    379/    0 window   19s pressure 0.25/0.00
+  w8   money   548 towers  4 hp    406/    0 window   18s pressure 0.32/0.00
+  w9   money   571 towers  4 hp    329/    0 window   15s pressure 0.23/0.00
+  w10  money   596 towers  5 hp    431/    0 window   17s pressure 0.26/0.00
+  w11  money   613 towers  5 hp    564/    0 window   19s pressure 0.29/0.00
+  w12  money   644 towers  5 hp    380/   91 window   16s pressure 0.31/0.62
+  w13  money   668 towers  4 hp    390/    0 window   17s pressure 0.43/0.00
+  w14  money   681 towers  4 hp    363/   98 window   17s pressure 0.36/0.30
+  w15  money   717 towers  6 hp    346/    0 window   18s pressure 0.36/0.00
+  w16  money   740 towers  4 hp    997/    0 window   18s pressure 0.61/0.00
+  w17  money   753 towers  4 hp   1094/    0 window   22s pressure 0.80/0.00
+  w18  money   780 towers  4 hp    579/    0 window   20s pressure 0.37/0.00
+  w19  money   829 towers  3 hp    984/    0 window   20s pressure 0.41/0.00
+  w20  money   862 towers  3 hp   1122/  150 window   17s pressure 0.54/0.50
+  w21  money   928 towers  4 hp   1388/    0 window   23s pressure 0.64/0.00
+  w22  money   997 towers  5 hp   1405/    0 window   20s pressure 0.61/0.00
+  w23  money  1066 towers  5 hp   1642/    0 window   18s pressure 0.61/0.00
+  w24  money  1143 towers  5 hp   1556/    0 window   20s pressure 0.58/0.00
+  w25  money  1182 towers  7 hp   1179/    0 window   21s pressure 0.46/0.00
+  w26  money  1240 towers  5 hp   1628/    0 window   23s pressure 0.51/0.00
+  w27  money  1285 towers  5 hp   2419/    0 window   27s pressure 0.61/0.00
+  w28  money  1366 towers  5 hp   2326/  287 window   20s pressure 0.68/0.80
+  w29  money  1500 towers  6 hp   1897/    0 window   24s pressure 0.39/0.00
+  w30  money  1592 towers  7 hp   1936/    0 window   23s pressure 0.42/0.00
+  w31  money  1665 towers 11 hp   1330/  543 window   18s pressure 0.61/0.91
+  w32  money  1714 towers  7 hp   2705/    0 window   29s pressure 0.58/0.00
+  w33  money  1817 towers  7 hp   2281/    0 window   25s pressure 0.36/0.00
+  w34  money  1953 towers  7 hp   2279/    0 window   25s pressure 0.41/0.00
+  w35  money  2039 towers 14 hp   1829/    0 window   23s pressure 0.23/0.00
+  w36  money  2056 towers 13 hp   2553/    0 window   25s pressure 0.28/0.00
+  w37  money  2141 towers 14 hp   3003/    0 window   29s pressure 0.29/0.00
+  w38  money  2206 towers 11 hp   2842/  203 window   28s pressure 0.26/0.38
+  w39  money  2353 towers 17 hp   3660/    0 window   25s pressure 0.40/0.00
+  w40  money  2461 towers 18 hp   2993/    0 window   29s pressure 0.28/0.00
+  w41  money  2679 towers 16 hp   3925/    0 window   29s pressure 0.29/0.00
+  w42  money  2760 towers 18 hp   4842/    0 window   34s pressure 0.32/0.00
+  w43  money  2879 towers 10 hp   4274/    0 window   28s pressure 0.36/0.00
+  w44  money  3072 towers 13 hp   3816/ 1605 window   19s pressure 0.78/1.54
+  w45  money  3097 towers 11 hp   5715/  282 window   18s pressure 0.61/0.74
+  w46  money  3241 towers 11 hp   5475/    0 window   29s pressure 0.37/0.00
+  w47  money  3411 towers 23 hp   4546/    0 window   25s pressure 0.33/0.00
+  w48  money  3586 towers 12 hp   5537/    0 window   19s pressure 0.44/0.00
+  w49  money  3622 towers 11 hp   7844/    0 window   29s pressure 0.37/0.00
+  w50B money  3893 towers 19 hp   5725/ 2526 window   28s pressure 0.51/1.79
+Level_C1_19 Medium
+  w1   money   470 towers  3 hp    310/    0 window   20s pressure 0.20/0.00
+  w2   money   484 towers  4 hp    541/    0 window   16s pressure 0.33/0.00
+  w3   money   489 towers  4 hp    862/    0 window   16s pressure 0.52/0.00
+  w4   money   507 towers  2 hp   1050/    0 window   18s pressure 0.46/0.00
+  w5   money   531 towers  3 hp   1156/    0 window   18s pressure 0.49/0.00
+  w6   money   580 towers  4 hp    442/  157 window   15s pressure 0.27/0.40
+  w7   money   631 towers  4 hp    684/    0 window   17s pressure 0.29/0.00
+  w8   money   652 towers  5 hp    537/  164 window   15s pressure 0.41/0.99
+  w9   money   663 towers  3 hp    659/    0 window   14s pressure 0.30/0.00
+  w10  money   693 towers  3 hp    946/    0 window   17s pressure 0.36/0.00
+  w11  money   729 towers  4 hp    925/    0 window   18s pressure 0.33/0.00
+  w12  money   755 towers  5 hp    503/  178 window   15s pressure 0.35/0.97
+  w13  money   771 towers  4 hp    966/    0 window   16s pressure 0.61/0.00
+  w14  money   795 towers  4 hp    923/  192 window   16s pressure 0.58/0.58
+  w15  money   832 towers  8 hp    643/    0 window   17s pressure 0.50/0.00
+  w16  money   857 towers  3 hp   2195/    0 window   20s pressure 0.67/0.00
+  w17  money   922 towers  6 hp   1663/    0 window   20s pressure 0.87/0.00
+  w18  money   975 towers  5 hp   1635/    0 window   18s pressure 0.60/0.00
+  w19  money  1032 towers  4 hp   1555/    0 window   19s pressure 0.54/0.00
+  w20  money  1103 towers  5 hp   1490/  294 window   16s pressure 0.57/0.84
+  w21  money  1130 towers  5 hp   2615/    0 window   21s pressure 0.89/0.00
+  w22  money  1196 towers  4 hp   2853/    0 window   19s pressure 0.72/0.00
+  w23  money  1262 towers  5 hp   3504/    0 window   18s pressure 0.79/0.00
+  w24  money  1365 towers  5 hp   3195/    0 window   19s pressure 0.68/0.00
+  w25  money  1440 towers  6 hp   3074/    0 window   20s pressure 0.76/0.00
+  w26  money  1489 towers  6 hp   3491/    0 window   22s pressure 0.80/0.00
+  w27  money  1537 towers  5 hp   4826/    0 window   25s pressure 0.86/0.00
+  w28  money  1656 towers  6 hp   4354/  560 window   19s pressure 0.70/1.44
+  w29  money  1800 towers  7 hp   3567/    0 window   22s pressure 0.62/0.00
+  w30  money  1900 towers  7 hp   3793/    0 window   22s pressure 0.65/0.00
+  w31  money  1987 towers 10 hp   3614/ 1061 window   17s pressure 0.74/1.83
+  w32  money  2018 towers  7 hp   5536/    0 window   26s pressure 0.80/0.00
+  w33  money  2097 towers  8 hp   5404/    0 window   23s pressure 0.78/0.00
+  w34  money  2210 towers  7 hp   6154/    0 window   23s pressure 0.63/0.00
+  w35  money  2357 towers  9 hp   3978/    0 window   22s pressure 0.34/0.00
+  w36  money  2394 towers  8 hp   5072/    0 window   23s pressure 0.39/0.00
+  w37  money  2462 towers  9 hp   6375/    0 window   25s pressure 0.45/0.00
+  w38  money  2573 towers 11 hp   5703/  397 window   24s pressure 0.45/0.59
+  w39  money  2743 towers 19 hp   7970/    0 window   20s pressure 0.78/0.00
+  w40  money  2853 towers 10 hp   6005/    0 window   24s pressure 0.38/0.00
+  w41  money  3087 towers 11 hp   7830/    0 window   24s pressure 0.45/0.00
+  w42  money  3242 towers 11 hp   9651/    0 window   29s pressure 0.45/0.00
+  w43  money  3398 towers 11 hp   8349/    0 window   24s pressure 0.47/0.00
+  w44  money  3569 towers 13 hp   7455/ 3136 window   19s pressure 0.91/1.97
+  w45  money  3681 towers 12 hp  11237/  552 window   16s pressure 0.87/0.73
+  w46  money  3841 towers 12 hp  11423/    0 window   25s pressure 0.55/0.00
+  w47  money  4040 towers 29 hp   8952/    0 window   20s pressure 0.63/0.00
+  w48  money  4246 towers 13 hp  10894/    0 window   15s pressure 0.71/0.00
+  w49  money  4274 towers 13 hp  15406/    0 window   27s pressure 0.63/0.00
+  w50B money  4573 towers 15 hp  11227/ 4837 window   25s pressure 0.58/2.29
+Level_C1_19 Hard
+  w1   money   560 towers  4 hp    393/    0 window   19s pressure 0.19/0.00
+  w2   money   583 towers  4 hp    762/    0 window   16s pressure 0.31/0.00
+  w3   money   596 towers  4 hp   1201/    0 window   16s pressure 0.49/0.00
+  w4   money   634 towers  3 hp   1493/    0 window   19s pressure 0.45/0.00
+  w5   money   688 towers  2 hp   1605/    0 window   18s pressure 0.44/0.00
+  w6   money   768 towers  4 hp    656/  192 window   15s pressure 0.26/0.33
+  w7   money   844 towers  4 hp   1050/    0 window   19s pressure 0.27/0.00
+  w8   money   873 towers  5 hp    898/  247 window   17s pressure 0.29/0.41
+  w9   money   891 towers  4 hp   1287/    0 window   14s pressure 0.39/0.00
+  w10  money   929 towers  4 hp   1768/    0 window   18s pressure 0.41/0.00
+  w11  money  1024 towers  4 hp   1539/    0 window   18s pressure 0.33/0.00
+  w12  money  1112 towers  5 hp   1650/  269 window   19s pressure 0.34/0.46
+  w13  money  1159 towers  5 hp   1636/    0 window   16s pressure 0.55/0.00
+  w14  money  1200 towers  4 hp   1800/  264 window   16s pressure 0.49/0.54
+  w15  money  1288 towers 13 hp   1198/    0 window   18s pressure 0.43/0.00
+  w16  money  1337 towers  6 hp   4599/    0 window   23s pressure 0.53/0.00
+  w17  money  1474 towers  6 hp   3131/    0 window   19s pressure 0.67/0.00
+  w18  money  1555 towers  5 hp   2893/    0 window   18s pressure 0.49/0.00
+  w19  money  1640 towers 16 hp   1491/    0 window   18s pressure 0.40/0.00
+  w20  money  1739 towers 10 hp   1965/  405 window   18s pressure 0.34/0.60
+  w21  money  1815 towers  7 hp   4541/    0 window   20s pressure 0.75/0.00
+  w22B money  1943 towers  7 hp   8702/    0 window  212s pressure 1.65/0.00
+  w23  money  2074 towers  7 hp   4262/    0 window   22s pressure 0.35/0.00
+  w24  money  2169 towers  8 hp   5603/    0 window   18s pressure 0.52/0.00
+  w25  money  2292 towers  8 hp   4885/    0 window   21s pressure 0.50/0.00
+  w26  money  2397 towers  9 hp   5354/    0 window   21s pressure 0.52/0.00
+  w27  money  2507 towers  9 hp   7340/    0 window   22s pressure 0.75/0.00
+  w28  money  2718 towers 10 hp   7438/  721 window   19s pressure 0.57/1.01
+  w29  money  3315 towers 10 hp   5494/    0 window   26s pressure 0.31/0.00
+  w30  money  3512 towers 11 hp   6614/    0 window   25s pressure 0.28/0.00
+  w31  money  3649 towers 19 hp   6397/ 1203 window   18s pressure 0.57/0.99
+  w32  money  3740 towers 12 hp   9420/    0 window   21s pressure 0.60/0.00
+  w33  money  3921 towers 13 hp  10454/    0 window   21s pressure 0.47/0.00
+  w34  money  4198 towers 13 hp   9796/    0 window   26s pressure 0.35/0.00
+  w35  money  4560 towers 16 hp   4948/    0 window   20s pressure 0.20/0.00
+  w36  money  4594 towers 16 hp   7093/    0 window   23s pressure 0.24/0.00
+  w37  money  4703 towers 16 hp   6794/    0 window   22s pressure 0.23/0.00
+  w38  money  4856 towers 21 hp   5251/  511 window   20s pressure 0.23/0.30
+  w39  money  5094 towers 32 hp   4774/ 2372 window   19s pressure 0.34/0.79
+  w40  money  5239 towers 17 hp   9234/    0 window   28s pressure 0.23/0.00
+  w41  money  5568 towers 18 hp  10508/    0 window   27s pressure 0.26/0.00
+  w42  money  5764 towers 19 hp  12778/    0 window   28s pressure 0.30/0.00
+  w43  money  6050 towers 19 hp  13932/    0 window   22s pressure 0.36/0.00
+  w44  money  6367 towers 22 hp  13109/ 3424 window   21s pressure 0.72/1.10
+  w45  money  6412 towers 20 hp  19530/  676 window   13s pressure 0.72/0.60
+  w46  money  6730 towers 20 hp  20816/    0 window   22s pressure 0.49/0.00
+  w47  money  7106 towers 32 hp  11409/    0 window   18s pressure 0.35/0.00
+  w48  money  7478 towers 23 hp  19434/    0 window   13s pressure 0.63/0.00
+  w49  money  7605 towers 23 hp  26212/    0 window   26s pressure 0.45/0.00
+  w50B money  8136 towers 31 hp  17102/ 5771 window   23s pressure 0.44/1.67
+Level_C1_19 Psycho
+  w1   money  1440 towers 10 hp    961/    0 window   18s pressure 0.12/0.00
+  w2   money  1468 towers  5 hp   1815/    0 window   16s pressure 0.20/0.00
+  w3   money  1483 towers  6 hp   2857/    0 window   16s pressure 0.32/0.00
+  w4   money  1531 towers  5 hp   3411/    0 window   19s pressure 0.32/0.00
+  w5   money  1562 towers  6 hp   3327/    0 window   18s pressure 0.31/0.00
+  w6   money  1693 towers  9 hp   1489/  474 window   14s pressure 0.23/0.33
+  w7   money  1781 towers  7 hp   2378/    0 window   19s pressure 0.20/0.00
+  w8   money  1796 towers  8 hp   2581/  593 window   16s pressure 0.38/0.68
+  w9   money  1825 towers  7 hp   2934/    0 window   14s pressure 0.32/0.00
+  w10  money  1881 towers  7 hp   4046/    0 window   16s pressure 0.35/0.00
+  w11  money  2014 towers  8 hp   3209/    0 window   16s pressure 0.26/0.00
+  w12  money  2124 towers  9 hp   3697/  644 window   19s pressure 0.55/0.65
+  w13  money  2150 towers  8 hp   3457/    0 window   16s pressure 0.43/0.00
+  w14  money  2169 towers  9 hp   4099/  608 window   15s pressure 0.48/0.71
+  w15  money  2288 towers 23 hp   2278/    0 window   17s pressure 0.40/0.00
+  w16  money  2361 towers  8 hp   7530/    0 window   20s pressure 0.45/0.00
+  w17  money  2519 towers  9 hp   5861/    0 window   18s pressure 0.65/0.00
+  w18  money  2601 towers  8 hp   5348/    0 window   17s pressure 0.45/0.00
+  w19  money  2667 towers  9 hp   3654/    0 window   17s pressure 0.34/0.00
+  w20  money  2782 towers 13 hp   3673/  931 window   17s pressure 0.37/0.66
+  w21  money  2880 towers 10 hp   8429/    0 window   16s pressure 0.76/0.00
+  w22B money  2990 towers  9 hp  15203/    0 window  212s pressure 1.35/0.00
+  w23  money  3105 towers 11 hp   7177/    0 window   21s pressure 0.32/0.00
+  w24  money  3226 towers 11 hp  10184/    0 window   17s pressure 0.50/0.00
+  w25  money  3375 towers 12 hp   7866/    0 window   19s pressure 0.54/0.00
+  w26  money  3527 towers 15 hp  12067/ 2595 window   20s pressure 0.64/1.42
+  w27  money  3637 towers 12 hp  13565/    0 window   18s pressure 0.85/0.00
+  w28  money  3873 towers 13 hp  13225/ 1827 window   19s pressure 0.53/1.21
+  w29  money  4482 towers 15 hp   9581/    0 window   19s pressure 0.54/0.00
+  w30  money  4677 towers 16 hp  13958/    0 window   22s pressure 0.59/0.00
+  w31  money  4914 towers 24 hp  12891/ 3362 window   19s pressure 0.67/1.45
+  w32  money  4997 towers 16 hp  17075/    0 window   17s pressure 0.71/0.00
+  w33  money  5125 towers 17 hp  21764/    0 window   22s pressure 0.57/0.00
+  w34  money  5323 towers 16 hp  24027/    0 window   17s pressure 0.69/0.00
+  w35  money  5621 towers 19 hp  14035/    0 window   20s pressure 0.35/0.00
+  w36  money  5787 towers 19 hp  17516/    0 window   21s pressure 0.41/0.00
+  w37  money  6020 towers 20 hp  17492/    0 window   16s pressure 0.49/0.00
+  w38  money  6106 towers 21 hp  17423/ 1294 window   20s pressure 0.42/0.72
+  w39  money  6437 towers 32 hp  13671/ 6819 window   18s pressure 0.86/1.90
+  w40  money  6599 towers 22 hp  21309/    0 window   22s pressure 0.42/0.00
+  w41  money  6846 towers 22 hp  28063/    0 window   25s pressure 0.47/0.00
+  w42  money  7197 towers 24 hp  31113/    0 window   24s pressure 0.51/0.00
+  w43  money  7526 towers 23 hp  28262/    0 window   11s pressure 0.88/0.00
+  w44  money  7541 towers 27 hp  33045/10100 window   20s pressure 0.90/3.21
+  w45  money  7925 towers 23 hp  36509/ 1665 window   20s pressure 0.67/1.19
+  w46  money  8326 towers 25 hp  45325/    0 window   11s pressure 1.28/0.00
+  w47  money  8428 towers 27 hp  30569/    0 window   15s pressure 0.65/0.00
+  w48  money  8688 towers 32 hp  44096/    0 window   22s pressure 0.58/0.00
+  w49  money  9166 towers 32 hp  54906/    0 window   24s pressure 0.59/0.00
+  w50B money  9811 towers 30 hp  34693/11721 window   10s pressure 0.94/3.72
+Level_C1_19 human lens, towers alone, firepower over need on plain waves: 2.54x 1.88x 2.74x 2.20x (Easy asks 0.74 of Medium)
+Level_C1_20 Easy
+  w1   money   420 towers  5 hp    143/    0 window   22s pressure 0.11/0.00
+  w2   money   428 towers  3 hp    222/    0 window   17s pressure 0.19/0.00
+  w3   money   457 towers  3 hp    269/    0 window   16s pressure 0.24/0.00
+  w4   money   471 towers  4 hp    236/    0 window   18s pressure 0.19/0.00
+  w5   money   494 towers  4 hp    247/    0 window   18s pressure 0.19/0.00
+  w6   money   532 towers  4 hp    280/    0 window   16s pressure 0.20/0.00
+  w7   money   558 towers  4 hp    262/    0 window   19s pressure 0.18/0.00
+  w8   money   572 towers  4 hp    323/    0 window   17s pressure 0.24/0.00
+  w9   money   611 towers  4 hp     72/   75 window   15s pressure 0.08/0.55
+  w10  money   620 towers  5 hp    317/    0 window   18s pressure 0.23/0.00
+  w11  money   636 towers  5 hp    323/    0 window   18s pressure 0.41/0.00
+  w12  money   668 towers  5 hp    332/    0 window   20s pressure 0.34/0.00
+  w13  money   687 towers  5 hp    548/    0 window   20s pressure 0.35/0.00
+  w14  money   724 towers  5 hp    352/    0 window   20s pressure 0.33/0.00
+  w15  money   759 towers  6 hp    433/    0 window   19s pressure 0.40/0.00
+  w16  money   792 towers  7 hp    374/    0 window   21s pressure 0.30/0.00
+  w17  money   819 towers  6 hp    542/    0 window   20s pressure 0.43/0.00
+  w18  money   854 towers  6 hp    590/    0 window   22s pressure 0.25/0.00
+  w19  money   892 towers  7 hp    569/    0 window   20s pressure 0.40/0.00
+  w20  money   919 towers  7 hp    498/    0 window   20s pressure 0.33/0.00
+  w21  money   967 towers  6 hp   1041/    0 window   18s pressure 0.63/0.00
+  w22  money  1013 towers  7 hp     90/  188 window   15s pressure 0.05/0.47
+  w23  money  1048 towers 10 hp    908/    0 window   20s pressure 0.56/0.00
+  w24  money  1115 towers  8 hp    853/    0 window   23s pressure 0.24/0.00
+  w25  money  1213 towers 12 hp   1282/    0 window   20s pressure 0.70/0.00
+  w26  money  1262 towers 12 hp   1094/    0 window   20s pressure 0.57/0.00
+  w27  money  1327 towers 13 hp   1109/    0 window   19s pressure 0.56/0.00
+  w28  money  1418 towers  6 hp   1313/    0 window   23s pressure 0.49/0.00
+  w29  money  1523 towers 11 hp   1451/    0 window   23s pressure 0.28/0.00
+  w30  money  1620 towers 16 hp   1077/    0 window   20s pressure 0.42/0.00
+  w31  money  1685 towers  7 hp   1105/    0 window   23s pressure 0.24/0.00
+  w32  money  1749 towers  6 hp   1942/    0 window   21s pressure 0.44/0.00
+  w33  money  1828 towers  9 hp   1135/    0 window   23s pressure 0.25/0.00
+  w34  money  1924 towers  8 hp   1313/    0 window   23s pressure 0.25/0.00
+  w35  money  1986 towers 13 hp   1976/    0 window   27s pressure 0.59/0.00
+  w36  money  2106 towers 11 hp   1403/    0 window   25s pressure 0.25/0.00
+  w37  money  2227 towers 14 hp   1239/    0 window   26s pressure 0.22/0.00
+  w38  money  2294 towers 15 hp   1420/    0 window   25s pressure 0.26/0.00
+  w39  money  2357 towers 16 hp   2131/    0 window   27s pressure 0.55/0.00
+  w40  money  2476 towers 18 hp   1360/    0 window   25s pressure 0.24/0.00
+  w41  money  2535 towers 18 hp   1538/    0 window   28s pressure 0.31/0.00
+  w42  money  2653 towers 19 hp   2471/    0 window   29s pressure 0.44/0.00
+  w43  money  2791 towers 19 hp   1592/  812 window   18s pressure 0.73/0.82
+  w44  money  2821 towers 19 hp   2142/    0 window   26s pressure 0.40/0.00
+  w45  money  2954 towers 21 hp   1769/    0 window   29s pressure 0.29/0.00
+  w46  money  3068 towers 22 hp   2199/    0 window   25s pressure 0.37/0.00
+  w47  money  3204 towers 26 hp   2568/    0 window   27s pressure 0.45/0.00
+  w48  money  3335 towers 24 hp   3176/    0 window   24s pressure 0.27/0.00
+  w49  money  3489 towers 27 hp   2679/    0 window   28s pressure 0.44/0.00
+  w50  money  3599 towers 26 hp   3483/    0 window   28s pressure 0.54/0.00
+  w51  money  3781 towers 13 hp   3058/    0 window   20s pressure 0.29/0.00
+  w52  money  3861 towers 13 hp   3253/    0 window   27s pressure 0.23/0.00
+  w53  money  4050 towers 29 hp   5086/    0 window   34s pressure 0.26/0.00
+  w54  money  4265 towers 23 hp   3287/    0 window   20s pressure 0.30/0.00
+  w55  money  4330 towers 13 hp   4331/    0 window   25s pressure 0.21/0.00
+  w56  money  4495 towers 15 hp   5308/    0 window   27s pressure 0.24/0.00
+  w57  money  4683 towers 32 hp   7248/    0 window   36s pressure 0.30/0.00
+  w58  money  4992 towers 16 hp   5186/    0 window   18s pressure 0.29/0.00
+  w59  money  5047 towers 15 hp   5331/    0 window   24s pressure 0.22/0.00
+  w60B money  5280 towers 24 hp   9049/    0 window  162s pressure 0.98/0.00
+Level_C1_20 Medium
+  w1   money   510 towers  4 hp    280/    0 window   21s pressure 0.18/0.00
+  w2   money   522 towers  4 hp    439/    0 window   17s pressure 0.26/0.00
+  w3   money   554 towers  4 hp    525/    0 window   16s pressure 0.32/0.00
+  w4   money   570 towers  4 hp    617/    0 window   17s pressure 0.31/0.00
+  w5   money   605 towers  4 hp    550/    0 window   17s pressure 0.27/0.00
+  w6   money   636 towers  5 hp    569/    0 window   16s pressure 0.29/0.00
+  w7   money   664 towers  5 hp    512/    0 window   18s pressure 0.22/0.00
+  w8   money   696 towers  5 hp    630/    0 window   16s pressure 0.30/0.00
+  w9   money   727 towers  6 hp    181/  146 window   15s pressure 0.14/0.87
+  w10  money   750 towers  6 hp    620/    0 window   17s pressure 0.30/0.00
+  w11  money   777 towers  8 hp    671/    0 window   17s pressure 0.57/0.00
+  w12  money   810 towers  3 hp    816/    0 window   17s pressure 0.58/0.00
+  w13  money   830 towers  6 hp    825/    0 window   19s pressure 0.32/0.00
+  w14  money   857 towers  4 hp    966/    0 window   19s pressure 0.56/0.00
+  w15  money   899 towers  4 hp    845/    0 window   19s pressure 0.49/0.00
+  w16  money   949 towers  9 hp    731/    0 window   19s pressure 0.46/0.00
+  w17  money   995 towers  8 hp    945/    0 window   20s pressure 0.49/0.00
+  w18  money  1028 towers  8 hp   1153/    0 window   20s pressure 0.35/0.00
+  w19  money  1084 towers  5 hp   1147/    0 window   18s pressure 0.56/0.00
+  w20  money  1129 towers  6 hp    997/    0 window   19s pressure 0.42/0.00
+  w21  money  1193 towers  7 hp   2034/    0 window   18s pressure 0.72/0.00
+  w22  money  1264 towers  9 hp    567/  367 window   15s pressure 0.26/0.74
+  w23  money  1331 towers  7 hp   1773/    0 window   19s pressure 0.52/0.00
+  w24  money  1360 towers 10 hp   1982/    0 window   18s pressure 0.49/0.00
+  w25  money  1486 towers  8 hp   2532/    0 window   19s pressure 0.64/0.00
+  w26  money  1567 towers  5 hp   2495/    0 window   19s pressure 0.64/0.00
+  w27  money  1620 towers  6 hp   2625/    0 window   18s pressure 0.61/0.00
+  w28  money  1721 towers  9 hp   1972/    0 window   19s pressure 0.44/0.00
+  w29  money  1813 towers 13 hp   2466/    0 window   19s pressure 0.44/0.00
+  w30  money  1959 towers 11 hp   2103/    0 window   19s pressure 0.41/0.00
+  w31  money  2051 towers  7 hp   2613/    0 window   21s pressure 0.44/0.00
+  w32  money  2081 towers  7 hp   2904/    0 window   20s pressure 0.53/0.00
+  w33  money  2175 towers  8 hp   3621/    0 window   22s pressure 0.59/0.00
+  w34  money  2275 towers  8 hp   2256/    0 window   22s pressure 0.35/0.00
+  w35  money  2390 towers 23 hp   3568/    0 window   22s pressure 0.82/0.00
+  w36  money  2556 towers 10 hp   2698/    0 window   23s pressure 0.36/0.00
+  w37  money  2644 towers 10 hp   3017/    0 window   24s pressure 0.37/0.00
+  w38  money  2720 towers  9 hp   3104/    0 window   23s pressure 0.37/0.00
+  w39  money  2817 towers 10 hp   4164/    0 window   23s pressure 0.64/0.00
+  w40  money  2975 towers 10 hp   3556/    0 window   24s pressure 0.36/0.00
+  w41  money  3087 towers 23 hp   3410/    0 window   23s pressure 0.59/0.00
+  w42  money  3190 towers 24 hp   4323/    0 window   24s pressure 0.70/0.00
+  w43  money  3330 towers 16 hp   4117/ 1586 window   20s pressure 0.59/1.23
+  w44  money  3382 towers 21 hp   4356/    0 window   23s pressure 0.66/0.00
+  w45  money  3530 towers 12 hp   5070/    0 window   24s pressure 0.54/0.00
+  w46  money  3702 towers 25 hp   5063/    0 window   21s pressure 0.75/0.00
+  w47  money  3831 towers 32 hp   5130/    0 window   23s pressure 0.62/0.00
+  w48  money  4019 towers 28 hp   6613/    0 window   19s pressure 0.51/0.00
+  w49  money  4185 towers 32 hp   5425/    0 window   24s pressure 0.51/0.00
+  w50  money  4396 towers 32 hp   7697/    0 window   23s pressure 0.74/0.00
+  w51  money  4533 towers 14 hp   5976/    0 window   20s pressure 0.32/0.00
+  w52  money  4688 towers 15 hp   6721/    0 window   25s pressure 0.28/0.00
+  w53  money  4856 towers 27 hp   7154/ 3149 window   19s pressure 0.94/1.61
+  w54  money  4944 towers 16 hp   7969/    0 window   18s pressure 0.42/0.00
+  w55  money  5099 towers 17 hp   8760/    0 window   23s pressure 0.36/0.00
+  w56  money  5309 towers 16 hp  10825/    0 window   22s pressure 0.43/0.00
+  w57  money  5487 towers 18 hp  14160/    0 window   31s pressure 0.40/0.00
+  w58  money  5890 towers 18 hp  10132/    0 window   15s pressure 0.52/0.00
+  w59  money  5961 towers 19 hp  12484/    0 window   25s pressure 0.42/0.00
+  w60B money  6268 towers 27 hp  15400/  130 window  162s pressure 1.13/0.14
+Level_C1_20 Hard
+  w1   money   600 towers  4 hp    353/    0 window   20s pressure 0.20/0.00
+  w2   money   619 towers  5 hp    590/    0 window   17s pressure 0.23/0.00
+  w3   money   668 towers  5 hp    770/    0 window   16s pressure 0.30/0.00
+  w4   money   712 towers  5 hp    873/    0 window   18s pressure 0.28/0.00
+  w5   money   764 towers  6 hp    667/    0 window   18s pressure 0.21/0.00
+  w6   money   834 towers  5 hp    700/    0 window   15s pressure 0.23/0.00
+  w7   money   881 towers  6 hp    746/    0 window   18s pressure 0.20/0.00
+  w8   money   924 towers  7 hp    889/    0 window   17s pressure 0.25/0.00
+  w9   money   986 towers  7 hp    265/  214 window   16s pressure 0.11/0.33
+  w10  money  1033 towers  8 hp    823/    0 window   16s pressure 0.24/0.00
+  w11  money  1093 towers  7 hp   1188/    0 window   20s pressure 0.51/0.00
+  w12  money  1136 towers  6 hp   1456/    0 window   18s pressure 0.59/0.00
+  w13  money  1207 towers  9 hp   1305/    0 window   17s pressure 0.30/0.00
+  w14  money  1267 towers  8 hp   1517/    0 window   20s pressure 0.51/0.00
+  w15  money  1330 towers  6 hp   1717/  238 window   19s pressure 0.48/0.49
+  w16  money  1437 towers  8 hp   1444/    0 window   20s pressure 0.36/0.00
+  w17  money  1564 towers 15 hp   1420/    0 window   18s pressure 0.47/0.00
+  w18  money  1613 towers 12 hp   1621/    0 window   17s pressure 0.28/0.00
+  w19  money  1696 towers  9 hp   1725/    0 window   20s pressure 0.42/0.00
+  w20  money  1783 towers 10 hp   1760/    0 window   20s pressure 0.40/0.00
+  w21  money  1908 towers 10 hp   2649/    0 window   24s pressure 0.33/0.00
+  w22  money  1995 towers 13 hp    314/  538 window   16s pressure 0.07/0.54
+  w23  money  2018 towers  7 hp   3581/    0 window   17s pressure 0.64/0.00
+  w24  money  2197 towers 16 hp   2563/    0 window   17s pressure 0.33/0.00
+  w25  money  2317 towers  8 hp   4813/    0 window   17s pressure 0.59/0.00
+  w26  money  2491 towers 16 hp   1340/  720 window   16s pressure 0.23/0.59
+  w27  money  2662 towers 14 hp   3902/    0 window   23s pressure 0.36/0.00
+  w28  money  2767 towers  9 hp   4445/    0 window   19s pressure 0.47/0.00
+  w29  money  2848 towers 21 hp   3324/    0 window   18s pressure 0.31/0.00
+  w30  money  3082 towers 16 hp   3643/    0 window   17s pressure 0.37/0.00
+  w31  money  3258 towers 17 hp   3390/    0 window   20s pressure 0.30/0.00
+  w32  money  3454 towers 18 hp   3940/    0 window   20s pressure 0.30/0.00
+  w33  money  3597 towers 11 hp   5629/    0 window   19s pressure 0.42/0.00
+  w34  money  3737 towers 12 hp   4275/    0 window   22s pressure 0.35/0.00
+  w35  money  4022 towers 32 hp   5852/    0 window   19s pressure 0.62/0.00
+  w36  money  4188 towers 21 hp   4088/    0 window   20s pressure 0.28/0.00
+  w37B money  4378 towers 13 hp  10938/    0 window  195s pressure 0.82/0.00
+  w38  money  4563 towers 15 hp   3472/    0 window   19s pressure 0.27/0.00
+  w39  money  4669 towers 32 hp   5951/    0 window   18s pressure 0.47/0.00
+  w40  money  4885 towers 26 hp   3947/    0 window   20s pressure 0.22/0.00
+  w41  money  5488 towers 17 hp   5674/    0 window   19s pressure 0.37/0.00
+  w42  money  5672 towers 18 hp   7782/    0 window   22s pressure 0.36/0.00
+  w43  money  5918 towers 28 hp   5947/ 1745 window   22s pressure 0.47/0.76
+  w44  money  6104 towers 32 hp   5970/    0 window   20s pressure 0.30/0.00
+  w45  money  6253 towers 32 hp   8394/    0 window   24s pressure 0.31/0.00
+  w46  money  6645 towers 20 hp   8147/    0 window   26s pressure 0.34/0.00
+  w47  money  6931 towers 21 hp  10140/    0 window   19s pressure 0.38/0.00
+  w48  money  7249 towers 32 hp   8191/    0 window   17s pressure 0.25/0.00
+  w49  money  7525 towers 32 hp   9202/    0 window   25s pressure 0.28/0.00
+  w50  money  7835 towers 32 hp  12667/    0 window   27s pressure 0.35/0.00
+  w51  money  8158 towers 25 hp  11400/    0 window   16s pressure 0.30/0.00
+  w52  money  8477 towers 25 hp  12861/    0 window   23s pressure 0.24/0.00
+  w53  money  8760 towers 32 hp  11499/ 3232 window   25s pressure 0.64/0.88
+  w54  money  9179 towers 27 hp  14710/    0 window   17s pressure 0.33/0.00
+  w55  money  9427 towers 28 hp  18579/    0 window   24s pressure 0.30/0.00
+  w56  money  9902 towers 30 hp  19283/    0 window   24s pressure 0.30/0.00
+  w57  money 10255 towers 32 hp  16503/    0 window   28s pressure 0.21/0.00
+  w58  money 10994 towers 32 hp  15474/    0 window   17s pressure 0.29/0.00
+  w59  money 11090 towers 32 hp  21996/    0 window   24s pressure 0.29/0.00
+  w60B money 11500 towers 27 hp  34077/  349 window  163s pressure 1.53/0.03
+Level_C1_20 Psycho
+  w1   money  1550 towers 11 hp    852/    0 window   18s pressure 0.12/0.00
+  w2   money  1574 towers  6 hp   1392/    0 window   16s pressure 0.16/0.00
+  w3   money  1607 towers  6 hp   2235/    0 window   14s pressure 0.28/0.00
+  w4   money  1688 towers  6 hp   2053/    0 window   16s pressure 0.22/0.00
+  w5   money  1749 towers 11 hp   1577/    0 window   16s pressure 0.20/0.00
+  w6   money  1840 towers  6 hp   1616/    0 window   15s pressure 0.16/0.00
+  w7   money  1897 towers 12 hp   1715/    0 window   16s pressure 0.20/0.00
+  w8   money  1939 towers 11 hp   2425/    0 window   14s pressure 0.30/0.00
+  w9   money  2019 towers 11 hp   2914/  509 window   16s pressure 0.40/0.58
+  w10  money  2085 towers  7 hp   2488/    0 window   15s pressure 0.23/0.00
+  w11  money  2183 towers 12 hp   2174/    0 window   19s pressure 0.30/0.00
+  w12  money  2242 towers  7 hp   2695/    0 window   18s pressure 0.40/0.00
+  w13  money  2301 towers 16 hp   2853/    0 window   14s pressure 0.33/0.00
+  w14  money  2373 towers  9 hp   2915/    0 window   19s pressure 0.39/0.00
+  w15  money  2464 towers 11 hp   3734/  565 window   18s pressure 0.44/0.75
+  w16  money  2578 towers 14 hp   2607/    0 window   19s pressure 0.25/0.00
+  w17  money  2710 towers 15 hp   2655/    0 window   17s pressure 0.32/0.00
+  w18  money  2744 towers 20 hp   3627/    0 window   14s pressure 0.37/0.00
+  w19  money  2844 towers 10 hp   3348/    0 window   19s pressure 0.37/0.00
+  w20  money  2962 towers  9 hp   3325/    0 window   19s pressure 0.36/0.00
+  w21  money  3096 towers 17 hp   4359/    0 window   20s pressure 0.34/0.00
+  w22  money  3183 towers 21 hp   1895/ 1277 window   15s pressure 0.23/0.81
+  w23  money  3202 towers 18 hp   5813/    0 window   15s pressure 0.55/0.00
+  w24  money  3393 towers 25 hp   5222/    0 window   14s pressure 0.42/0.00
+  w25  money  3541 towers 12 hp   9785/    0 window   15s pressure 0.56/0.00
+  w26  money  3759 towers 25 hp   3223/ 2054 window   16s pressure 0.33/0.79
+  w27  money  3932 towers 20 hp   7207/    0 window   19s pressure 0.46/0.00
+  w28  money  4030 towers 13 hp   8312/    0 window   15s pressure 0.52/0.00
+  w29  money  4128 towers 29 hp   7076/    0 window   14s pressure 0.46/0.00
+  w30  money  4415 towers 13 hp   8500/    0 window   14s pressure 0.50/0.00
+  w31  money  4632 towers 16 hp   7392/    0 window   17s pressure 0.48/0.00
+  w32  money  4813 towers 16 hp   8008/    0 window   17s pressure 0.50/0.00
+  w33  money  4945 towers 17 hp  12715/    0 window   15s pressure 0.82/0.00
+  w34  money  5148 towers 17 hp   9194/    0 window   18s pressure 0.50/0.00
+  w35  money  5489 towers 28 hp  11786/    0 window   15s pressure 0.63/0.00
+  w36  money  5663 towers 18 hp   8327/    0 window   16s pressure 0.45/0.00
+  w37B money  5905 towers 17 hp  19635/    0 window  192s pressure 0.83/0.00
+  w38  money  6108 towers 19 hp  10286/    0 window   15s pressure 0.41/0.00
+  w39  money  6349 towers 32 hp  12519/    0 window   15s pressure 0.58/0.00
+  w40  money  6611 towers 32 hp  11243/    0 window   18s pressure 0.44/0.00
+  w41  money  7254 towers 22 hp  12602/    0 window   16s pressure 0.46/0.00
+  w42  money  7513 towers 23 hp  15122/    0 window   18s pressure 0.40/0.00
+  w43  money  7848 towers 32 hp  12053/ 5067 window   15s pressure 0.77/1.70
+  w44  money  7987 towers 32 hp  10399/    0 window   16s pressure 0.37/0.00
+  w45  money  8192 towers 25 hp  18174/    0 window   18s pressure 0.43/0.00
+  w46  money  8499 towers 26 hp  18438/    0 window   21s pressure 0.43/0.00
+  w47  money  8757 towers 27 hp  18971/    0 window   16s pressure 0.45/0.00
+  w48  money  9174 towers 32 hp  16172/ 6535 window   19s pressure 0.58/1.35
+  w49  money  9368 towers 32 hp  16570/    0 window   22s pressure 0.30/0.00
+  w50  money  9816 towers 32 hp  23789/    0 window   23s pressure 0.40/0.00
+  w51  money 10095 towers 30 hp  23196/    0 window   17s pressure 0.42/0.00
+  w52  money 10385 towers 32 hp  26134/    0 window   21s pressure 0.40/0.00
+  w53  money 10905 towers 32 hp  24780/ 9324 window   23s pressure 0.68/1.93
+  w54  money 11151 towers 32 hp  33285/    0 window   14s pressure 0.67/0.00
+  w55  money 11402 towers 32 hp  28427/    0 window   25s pressure 0.28/0.00
+  w56  money 11769 towers 32 hp  31257/    0 window   22s pressure 0.38/0.00
+  w57  money 12304 towers 32 hp  41336/    0 window   24s pressure 0.52/0.00
+  w58  money 13038 towers 32 hp  29946/    0 window   14s pressure 0.47/0.00
+  w59  money 13278 towers 32 hp  39998/    0 window   22s pressure 0.37/0.00
+  w60B money 13615 towers 31 hp  73310/ 1590 window  160s pressure 2.39/0.07
+Level_C1_20 human lens, towers alone, firepower over need on plain waves: 3.07x 2.37x 3.41x 2.98x (Easy asks 0.77 of Medium)
 Human lens per level (towers alone, plain waves; Easy Medium Hard Psycho), with the hero, and the research the campaign expects:
   Level_C1_01: 1.46x 1.43x 2.03x 2.24x | with hero 2.25x (research 0) 1.86x (research 0) 2.45x (research 13) 2.49x (research 38)
   Level_C1_02: 0.99x 0.82x 1.24x 1.02x | with hero 1.78x (research 4) 1.17x (research 13) 1.56x (research 48) 1.12x (research 112)
@@ -1801,6 +2416,9 @@ Human lens per level (towers alone, plain waves; Easy Medium Hard Psycho), with 
   Level_C1_15: 2.50x 1.96x 2.68x 0.78x | with hero 2.88x (research 108) 2.07x (research 210) 2.73x (research 558) 0.79x (research 1248)
   Level_C1_16: 2.61x 2.28x 2.31x 2.21x | with hero 3.04x (research 118) 2.51x (research 236) 2.37x (research 606) 2.23x (research 1330)
   Level_C1_17: 2.62x 1.44x 2.36x 1.97x | with hero 3.06x (research 124) 1.49x (research 246) 2.42x (research 651) 1.97x (research 1414)
+  Level_C1_18: 2.70x 1.97x 1.91x 1.63x | with hero 2.91x (research 130) 2.03x (research 266) 1.96x (research 684) 1.64x (research 1414)
+  Level_C1_19: 2.54x 1.88x 2.74x 2.20x | with hero 2.88x (research 146) 2.01x (research 286) 2.84x (research 738) 2.23x (research 1414)
+  Level_C1_20: 3.07x 2.37x 3.41x 2.98x | with hero 3.51x (research 156) 2.57x (research 306) 3.56x (research 792) 3.04x (research 1414)
 Paper ramp (a report check since round 22e; play judges the ramp): 
   Level_C1_03 difficulty 0: easier than Level_C1_02 (1.96x against 0.99x)
   Level_C1_03 difficulty 1: easier than Level_C1_02 (1.58x against 0.82x)
@@ -1832,6 +2450,14 @@ Paper ramp (a report check since round 22e; play judges the ramp):
   Level_C1_16 difficulty 0: easier than Level_C1_15 (2.61x against 2.50x)
   Level_C1_16 difficulty 1: easier than Level_C1_15 (2.28x against 1.96x)
   Level_C1_16 difficulty 3: easier than Level_C1_15 (2.21x against 0.78x)
+  Level_C1_18 difficulty 0: easier than Level_C1_17 (2.70x against 2.62x)
+  Level_C1_18 difficulty 1: easier than Level_C1_17 (1.97x against 1.44x)
+  Level_C1_19 difficulty 2: easier than Level_C1_18 (2.74x against 1.91x)
+  Level_C1_19 difficulty 3: easier than Level_C1_18 (2.20x against 1.63x)
+  Level_C1_20 difficulty 0: easier than Level_C1_19 (3.07x against 2.54x)
+  Level_C1_20 difficulty 1: easier than Level_C1_19 (2.37x against 1.88x)
+  Level_C1_20 difficulty 2: easier than Level_C1_19 (3.41x against 2.74x)
+  Level_C1_20 difficulty 3: easier than Level_C1_19 (2.98x against 2.20x)
 Paper reading of the stored waves (a report since round 83; the closed loop judges the level): 
   Level_C1_01 Easy wave 11: pressure 1.09 with the hero (most 1.04)
   Level_C1_01 Medium wave 8: pressure 1.45 with the hero (most 1.20)
@@ -2059,3 +2685,36 @@ Paper reading of the stored waves (a report since round 83; the closed loop judg
   Level_C1_17 Easy: a competent player has 2.62x the firepower the plain waves need (most 2.40x)
   Level_C1_17: difficulty 2 asks no more than difficulty 1 on plain waves at the curve (0.24 vs 0.36; stored 0.42 vs 0.69)
   Level_C1_17: difficulty 3 asks no more than difficulty 2 on plain waves at the curve (0.21 vs 0.24; stored 0.51 vs 0.42)
+  Level_C1_18 Medium wave 23: pressure 1.29 with the hero (most 1.20)
+  Level_C1_18 Medium wave 31: pressure 1.56 with the hero (most 1.20)
+  Level_C1_18 Medium wave 36: pressure 1.71 with the hero (most 1.20)
+  Level_C1_18 Medium wave 39: pressure 1.23 with the hero (most 1.20)
+  Level_C1_18 Hard wave 31: pressure 1.48 with the hero (most 1.30)
+  Level_C1_18 Hard wave 36: pressure 1.37 with the hero (most 1.30)
+  Level_C1_18 Hard wave 37: pressure 1.89 with the hero (most 1.30)
+  Level_C1_18 Psycho wave 21: pressure 1.55 with the hero (most 1.40)
+  Level_C1_18 Psycho wave 28: pressure 1.69 with the hero (most 1.40)
+  Level_C1_18 Psycho wave 34: pressure 1.58 with the hero (most 1.40)
+  Level_C1_18 Psycho wave 37: pressure 2.15 with the hero (most 1.40)
+  Level_C1_18 Psycho wave 38: pressure 2.38 with the hero (most 1.40)
+  Level_C1_18 Easy: a competent player has 2.70x the firepower the plain waves need (most 2.40x)
+  Level_C1_18: difficulty 2 asks no more than difficulty 1 on plain waves at the curve (0.20 vs 0.32; stored 0.52 vs 0.51)
+  Level_C1_19 Easy wave 44: pressure 1.23 with the hero (most 1.04)
+  Level_C1_19 Easy wave 50 (boss): pressure 1.40 with the hero (most 1.04)
+  Level_C1_19 Medium wave 31: pressure 1.43 with the hero (most 1.20)
+  Level_C1_19 Medium wave 44: pressure 1.55 with the hero (most 1.20)
+  Level_C1_19 Medium wave 50 (boss): pressure 1.82 with the hero (most 1.20)
+  Level_C1_19 Psycho wave 26: pressure 1.44 with the hero (most 1.40)
+  Level_C1_19 Psycho wave 39: pressure 1.51 with the hero (most 1.40)
+  Level_C1_19 Psycho wave 44: pressure 2.53 with the hero (most 1.40)
+  Level_C1_19 Psycho wave 50 (boss): pressure 2.90 with the hero (most 1.40)
+  Level_C1_19 Easy: a competent player has 2.54x the firepower the plain waves need (most 2.40x)
+  Level_C1_19: difficulty 2 asks no more than difficulty 1 on plain waves at the curve (0.18 vs 0.27; stored 0.37 vs 0.53)
+  Level_C1_19: difficulty 3 asks no more than difficulty 2 on plain waves at the curve (0.18 vs 0.18; stored 0.46 vs 0.37)
+  Level_C1_20 Medium wave 43: pressure 1.24 with the hero (most 1.20)
+  Level_C1_20 Medium wave 53: pressure 1.28 with the hero (most 1.20)
+  Level_C1_20 Psycho wave 48: pressure 1.41 with the hero (most 1.40)
+  Level_C1_20 Psycho wave 53: pressure 1.92 with the hero (most 1.40)
+  Level_C1_20 Easy: a competent player has 3.07x the firepower the plain waves need (most 2.40x)
+  Level_C1_20: difficulty 2 asks no more than difficulty 1 on plain waves at the curve (0.17 vs 0.23; stored 0.29 vs 0.42)
+  Level_C1_20: difficulty 3 asks no more than difficulty 2 on plain waves at the curve (0.15 vs 0.17; stored 0.34 vs 0.29)

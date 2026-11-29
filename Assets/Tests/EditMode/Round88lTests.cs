@@ -70,6 +70,19 @@ namespace Game.Tests
             if (layout.SecondRoad != null)
             {
                 from = LayoutGeometry.IndexOf(walk, layout.SecondRoad[layout.SecondRoad.Length - 1]);
+                // S5 M6b (2026-11-29, FLAGGED for the curator): a second road that joins inside the base ring (Drillhead
+                // Prime's, three cells before the base) leaves no stretch a second-line cell may stand by
+                // (LayoutChecks.BaseRing); there the stretch is the last approach cells of each road before the join,
+                // and the level's two pockets stand one by each road's last leg.
+                if (walk.Count - 1 - from <= LayoutChecks.BaseRing)
+                {
+                    int approach = RoadGenerator.ApproachCells(layout, forward);
+                    List<Cell> stretch = walk.GetRange(walk.Count - 1 - approach, approach + 1);
+                    List<Cell> side = LayoutGeometry.Walk(layout.SecondRoad);
+                    int sideFrom = System.Math.Max(0, side.Count - 1 - approach);
+                    stretch.AddRange(side.GetRange(sideFrom, side.Count - sideFrom));
+                    return stretch;
+                }
             }
 
             return walk.GetRange(from, walk.Count - from);

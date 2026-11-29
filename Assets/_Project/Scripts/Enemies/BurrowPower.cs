@@ -52,6 +52,8 @@ namespace Game.Enemies
         [SerializeField] [Min(0.5f)] private float _lastTelegraphSeconds = 6f;
         [Tooltip("Cells from its road within which a rock or crack of the level counts as a spot on that road.")]
         [SerializeField] [Min(0.5f)] private float _spotBesideRoad = 3f;
+        [Tooltip("Cells from a known spot within which the nearest gun is thrown as it comes up there (the combat rules' boss reach or more).")]
+        [SerializeField] [Min(0f)] private float _spotThrowReach = 4f;
 
         [Tooltip("Expected seconds under the ground per burrow, for the balance ledger.")]
         [SerializeField] [Min(0f)] private float _expectedHiddenSeconds = 6f;
@@ -79,6 +81,7 @@ namespace Game.Enemies
         public bool LastSurfacesPastGates => _lastSurfacesPastGates;
         public float LastTelegraphSeconds => _lastTelegraphSeconds;
         public float SpotBesideRoad => _spotBesideRoad;
+        public float SpotThrowReach => _spotThrowReach;
 
         /// <summary>Null when the surfacing numbers make sense, otherwise what is wrong (BossDefinition's validation asks).</summary>
         public string SurfacingProblem()

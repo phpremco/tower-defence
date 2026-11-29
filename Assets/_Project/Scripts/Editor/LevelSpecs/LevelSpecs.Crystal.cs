@@ -62,19 +62,20 @@ namespace Game.Editor
                 levels.AddRange(Crystal07To10);
                 levels.AddRange(Crystal11To14);
                 levels.AddRange(Crystal15To17);
+                levels.AddRange(Crystal18To20);
                 return levels.ToArray();
             }
         }
 
         /// <summary>
-        /// Levels 18 to 20 as written, not in the campaign yet (S5 M4 imported 11 to 14, S5 M5 15 to 17). Nothing generates, lists or balances them from here; the pure tests read them so the specs stay
-        /// sound. They move into <see cref="Crystal"/> in the round that imports them.
+        /// Levels written but not in the campaign yet: none since S5 M6 imported 18 to 20 (M4 imported 11 to 14,
+        /// M5 15 to 17). The pure tests and the layout tool read this list, so a later draft has a place to wait.
         /// </summary>
         public static CampaignLevelSpec[] CrystalDrafted
         {
             get
             {
-                return Crystal18To20;
+                return new CampaignLevelSpec[0];
             }
         }
     }

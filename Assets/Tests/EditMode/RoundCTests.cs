@@ -205,7 +205,9 @@ namespace Game.Tests
                 // S5 M5 (2026-11-28): Lichen Terraces (the pod), Corroded Basin (the surge) and Ember Shelf (the quake) joined.
                 bool carries = level.name == "Level_" + Sparkfield || level.name == "Level_" + Steps || level.name == "Level_" + Ironback
                     || level.name == "Level_C1_15" || level.name == "Level_C1_16" || level.name == "Level_C1_17";
-                Assert.AreEqual(carries ? 1 : 0, level.Events.Length, level.name);
+                // S5 M6 (2026-11-28): Drillhead Prime carries its tremor (four quakes and the Gravemaw's cameo).
+                int expected = level.name == "Level_C1_20" ? 5 : carries ? 1 : 0;
+                Assert.AreEqual(expected, level.Events.Length, level.name);
             }
         }
 

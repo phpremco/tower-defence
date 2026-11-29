@@ -315,6 +315,14 @@ namespace Game.Tests
                 if (groups[i].Enemy.IsBoss)
                 {
                     GroupSpec group = groups[i];
+                    // S5 M6c: the stand-in is Drillhead Prime itself now. Its last wave writes the Gravemaw its own
+                    // multiplier (WaveSpec.ContinentBossHealth); a boss of another continent borrowed onto this wave
+                    // is still judged at its arena's.
+                    if (group.Enemy.Id != boss.Id)
+                    {
+                        waves[finale].ContinentBossHealth = 0f;
+                    }
+
                     group.Enemy = boss;
                     group.Count = 1;
                     groups[i] = group;

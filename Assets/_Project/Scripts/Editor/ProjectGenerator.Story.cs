@@ -72,6 +72,7 @@ namespace Game.Editor
             CreateCrystalDialogues07To10(ora, voss, mercer);
             CreateCrystalDialogues11To14(ora, voss, mercer);
             CreateCrystalDialogues15To17(ora, voss, mercer);
+            CreateCrystalDialogues18To20(ora, voss, mercer);
 
             foreach (SpecLevel level in context.CampaignLevels)
             {

@@ -338,6 +338,7 @@ namespace Game.Balance
             {
                 WaveSpec wave = Composed(script, d, i, healths[i], secondRoad);
                 wave.BossHealthScale = bossScales != null ? bossScales[i] : 1f;
+                wave.ContinentBossHealth = wave.Groups.Exists(g => g.Enemy != null && g.Enemy.IsContinentBoss) ? script.FinaleBossHealthFor(d) : 0f;
                 waves.Add(wave);
             }
 

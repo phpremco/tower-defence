@@ -285,7 +285,11 @@ namespace Game.Tests
                     last = boss;
                 }
 
-                if (last == null)
+                // FLAGGED, S5 M6 (2026-11-28), for the curator: a level whose last wave is a continent boss's
+                // (Drillhead Prime: the Gravemaw, which the finale model measures and Bosses() leaves out) has no
+                // last level boss to compare; without this its mid-level Crystal Warlord (wave 37 of 60, Hard and
+                // Psycho) was read as "the last boss" and stood under Kestrel Drop's.
+                if (last == null || ClosesOnAContinentBoss(cell))
                 {
                     continue;
                 }
@@ -307,6 +311,19 @@ namespace Game.Tests
 
             Assert.Greater(compared, 10);
             Assert.IsEmpty(failures, string.Join("\n", failures));
+        }
+
+        private static bool ClosesOnAContinentBoss(StoredCell cell)
+        {
+            foreach (GroupSpec group in cell.Stored[cell.Stored.Count - 1].Groups)
+            {
+                if (group.Enemy != null && group.Enemy.IsContinentBoss)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

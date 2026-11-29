@@ -81,7 +81,29 @@ namespace Game.Editor
             }
 
             so.FindProperty("_ambientDrift").vector2Value = look != null ? new Vector2(look.AmbientDriftX, look.AmbientDriftZ) : Vector2.zero;
+            WriteSky(so, look);
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // S5 M6: a level's own sky (dusk over Kestrel Drop, night over Drillhead Prime). A look that names none
+        // leaves the theme's sky alone (the art builder gives every theme its continent's).
+        private static void WriteSky(SerializedObject theme, LookSpec look)
+        {
+            if (look == null || string.IsNullOrEmpty(look.SkyMap))
+            {
+                return;
+            }
+
+            string folder = BlenderArtBuilder.AssetFolder(BlenderModelImporter.SkiesFolder);
+            var high = AssetDatabase.LoadAssetAtPath<Cubemap>($"{folder}/Sky_{look.SkyMap}.png");
+            if (high == null)
+            {
+                throw new InvalidOperationException($"A look names the sky '{look.SkyMap}', but {folder}/Sky_{look.SkyMap}.png is no cubemap.");
+            }
+
+            theme.FindProperty("_skyCubemap").objectReferenceValue = high;
+            theme.FindProperty("_skyCubemapLow").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Cubemap>($"{folder}/{BlenderSync.LowFolder}/Sky_{look.SkyMap}.png");
+            theme.FindProperty("_skyExposure").floatValue = look.SkyExposure;
         }
 
         /// <summary>
@@ -113,15 +135,23 @@ namespace Game.Editor
         {
             LookSpec look = spec.Look;
             bool layers = !string.IsNullOrEmpty(look.GroundLayer) || !string.IsNullOrEmpty(look.AltLayer) || !string.IsNullOrEmpty(look.RoadLayer);
-            if (theme.Environment == null || (look.MossCoverage < 0f && look.Silhouettes == null && !layers))
+            if (theme.Environment == null)
             {
+                return "environment as the continent's";
+            }
+
+            if (look.MossCoverage < 0f && look.Silhouettes == null && !layers)
+            {
+                // S5 M6b (2026-11-29): a new theme is copied from an earlier sibling and may wear that sibling's
+                // variant (Kestrel Drop came out in Ember Shelf's ground); a look that varies nothing wears the set.
+                SetReference(theme, "_environment", ContinentSetOf(theme.Environment));
                 return "environment as the continent's";
             }
 
             string path = $"{DataRoot}/Levels/Environment_{spec.Key}.asset";
             // Always from the continent's set: a second run must not copy the variant over itself and lose a layer
             // the look no longer names.
-            EnvironmentSet variant = CopyOf(ContinentSetOf(theme.Environment, path), path);
+            EnvironmentSet variant = CopyOf(ContinentSetOf(theme.Environment), path);
             var so = new SerializedObject(variant);
             if (layers)
             {
@@ -158,11 +188,11 @@ namespace Game.Editor
             return $"environment variant (moss {look.MossCoverage:0.##}, silhouettes {(look.Silhouettes == null ? "kept" : string.Join("/", look.Silhouettes))})";
         }
 
-        // A theme that already wears its level's variant is read back to the continent's set the variant was copied
-        // from (same prefix: the set of that name in the art folder).
-        private static EnvironmentSet ContinentSetOf(EnvironmentSet worn, string variantPath)
+        // A theme that wears a level's variant (its own, or the sibling's it was copied from: S5 M6b) is read back to
+        // the continent's set the variant was copied from (same prefix: the set of that name in the art folder).
+        private static EnvironmentSet ContinentSetOf(EnvironmentSet worn)
         {
-            if (AssetDatabase.GetAssetPath(worn) != variantPath)
+            if (!AssetDatabase.GetAssetPath(worn).StartsWith($"{DataRoot}/Levels/Environment_", StringComparison.Ordinal))
             {
                 return worn;
             }

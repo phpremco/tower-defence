@@ -30,6 +30,11 @@ namespace Game.Editor
         public const float StairHardThinCrowd = 0.7f;
         private const int StairChannel = 1;
 
+        // S5 M6: the Emberbats' own delay out of the channel. A nest's troop opens twelve seconds or more into the
+        // front, and this level's fronts are files that are out in under four: at 8 s of their own the field stood
+        // silent for over sixteen seconds on nine waves (WaveShape: a breather is 16 s at most).
+        private const float StairBatsDelay = 3f;
+
         // Kestrel Drop: the nests in the order of the spec (ravine, pool, sand), the wave the north span starts to
         // groan and the wave it falls. Specs v2: five acts (the roster changes with each), the Hive Queen of Hard and
         // Psycho in the second act, and no quake: the tremors are Drillhead Prime's.
@@ -58,10 +63,47 @@ namespace Game.Editor
         public const float DrillAfterWarlordCrowd = 0.8f;
         public const int DrillClimb = 10;
 
+        // S5 M6c: weights that let every leaning wave of the two roads be dealt by its share (Round88mTests; scanned
+        // with Tools/PlayTest/Scripts/rM6c_packs.cs). One Bulwark is a third to a half of a wave here: at 1.3 the third
+        // climb's Medium wave 28 sent the heavy road one Bulwark against a Prowler pack and the Skitters, and the fifth
+        // climb's Psycho waves dealt one Bulwark to each road (0.64 for 0.74).
+        private const float DrillThirdClimbBulwarks = 1.5f;
+        private const float DrillFifthClimbBulwarks = 1f;
+        private const float DrillFifthClimbLarvae = 2.2f;
+
         /// <summary>DRAFT first values, as BasaltWalkers: the walkers of levels 18 to 20 per difficulty.</summary>
-        public static readonly float[] StairWalkers = { 1f, 1f, 1f, 1.4f };
+        // S5 M6 (sensible bot, seed 1): Molten Stair's Hard was won with the base whole at 1 (Hard earns twice Medium's
+        // kill money on the files), Drillhead Prime's Hard lost its base to the Bulwarks of the third climb on wave 33.
+        // S5 M6c (sensible bot, seed 1). Medium fell to the walkers of waves 39 and 40 at 1 (every gate down before the
+        // Roller King reached the first; the King was not what beat it) and keeps its base whole at 0.95 and 0.9: a
+        // cliff. Hard keeps its base whole at 1.35 and 1.55 and loses it on wave 36 at 1.6, wave 33 at 1.65, wave 31
+        // at 1.75 and wave 30 at 2: a cliff too, held on the winning side (a step easy).
+        public static readonly float[] StairWalkers = { 1f, 0.95f, 1.55f, 1.4f };
         public static readonly float[] KestrelWalkers = { 1f, 1f, 1f, 1.3f };
-        public static readonly float[] DrillWalkers = { 1f, 1f, 1f, 1.25f };
+        // S5 M6c: Drillhead Prime's Hard keeps its base whole at 0.85, 0.92 and 0.97 (a step easy; it lost at 1 in M6).
+        public static readonly float[] DrillWalkers = { 1f, 1f, 0.97f, 1.25f };
+
+        /// <summary>
+        /// S5 M6: the last boss's share of its formula bar, the boss ladder's lever as on levels 11 to 17
+        /// (WaveFormulaTests). Molten Stair's Roller King is raised to Ember Shelf's Sky Sovereign on Medium and
+        /// Psycho (read as the walking boss she stands for); Kestrel Drop's Storm Matriarch follows the Roller King.
+        /// </summary>
+        public static readonly float[] StairLastBoss = { 1f, 1.345f, 1f, 1.86f };
+        // S5 M6c: Hard 1.07 -> 1.22, behind Molten Stair's Roller King (8982 on Hard, on its floor, now its walkers
+        // stand at 1.55). Hard won with 820 of 900 at 1.22, 780 at 1.26, 608 at 1.3, 504 at 1.37 and 22 at 1.57.
+        public static readonly float[] KestrelLastBoss = { 1f, 1.3f, 1.22f, 1.79f };
+
+        /// <summary>
+        /// S5 M6c: the Gravemaw's own health multiplier at Drillhead Prime, per difficulty, in place of wave 60's
+        /// (WaveScriptSpec.FinaleBossHealth). Wave 60's multiplier is the walkers' (1.23 / 1.63 / 1.11 / 1.72 at scalar
+        /// 1.8): with it the bar was 65k on Medium and 141k on Psycho. On two roads round the pit only the north road's
+        /// guns meet it, a few seconds each: the sensible bot (seed 1) takes 9k to 12k off it on Medium and about 25k
+        /// on Hard before it has walked out of the first gate's kill zone, and nothing of the bot's stands beyond.
+        /// Medium 0.25 is a bar of 9956 and Hard 0.4 one of 22899: both fell at the rock in front of the first gate
+        /// (0.32 of the road, base whole); at 0.45 and 0.65 (17921 and 37211) both walked on to the base with half
+        /// their bar. Easy and Psycho are not measured (Psycho's bot loses to the walkers before wave 60).
+        /// </summary>
+        public static readonly float[] DrillFinaleBoss = { 0.3f, 0.25f, 0.4f, 0.6f };
 
         /// <summary>
         /// DRAFT: the stretch of Kestrel Drop after the span has fallen, where everything comes down one road. The
@@ -78,7 +120,7 @@ namespace Game.Editor
                 Key = "C1_18",
                 Name = "Molten Stair",
                 Area = "Molten stair",
-                Briefing = "A stair of red rock with lava running down both sides of it. They come in files, nose to tail. Gates at the head of the Stair and gates at its foot, and nothing to build on between: that stretch is the ball's.",
+                Briefing = "A stair of red rock, lava running down both sides. They come in files, nose to tail. Gates at the head of the Stair and at its foot, nothing to build on between: that stretch is the ball's.",
                 Tint = "Molten",
                 Layout = new LayoutSpec
                 {
@@ -96,7 +138,10 @@ namespace Game.Editor
                     Forward = new ForwardDefenceSpec
                     {
                         Road = new[] { new Cell(0, 19), new Cell(41, 19), new Cell(41, 11), new Cell(3, 11), new Cell(3, 3), new Cell(43, 3) },
-                        MainGateShares = new[] { 0.3852, 0.4296, 0.6074, 0.6741 },
+                        // S5 M6b (2026-11-29): the head pair one walk cell further from the turn (it was 0.3852 and
+                        // 0.4296): the mirror walks the road's other row and put the first gate next to the turn
+                        // (RoundATests). The gates keep six cells apart.
+                        MainGateShares = new[] { 0.3926, 0.437, 0.6074, 0.6741 },
                         Liquids = new[]
                         {
                             new LiquidRect("Fire", new Cell(11, 14), new Cell(30, 16)),
@@ -130,7 +175,7 @@ namespace Game.Editor
                     Troops = new[]
                     {
                         Join("FireLarva", 1, 2.4f, 0.25f, pack: 10), Join("Skitter", 1, 2.2f, 0.25f, pack: 10), Join("Lichenhide", 4, 1.4f, 2.6f, loose: true),
-                        Join("Bulwark", 6, 1.3f, LooseBulwarks, loose: true), Join("Emberbat", 10, 1.2f, 1.3f, Nest, 8f, nest: StairChannel),
+                        Join("Bulwark", 6, 1.3f, LooseBulwarks, loose: true), Join("Emberbat", 10, 1.2f, 1.3f, Nest, StairBatsDelay, nest: StairChannel),
                     },
                     Flyer = "Skyray",
                     FlyerInterval = LooseFlyers,
@@ -145,6 +190,7 @@ namespace Game.Editor
                     Rhythm = "PPRPPH" + "PPRPHP" + "PPRPHP" + "PPPRPP" + "HPPPRH" + "PRPPHP" + "RPPP",
                     Bosses = new[] { Boss(StairWaves, "RollerKing"), Boss(StairEarlyBossWave, "AcidEmpress", Hard) },
                     WalkerShare = StairWalkers,
+                    LastBossShare = StairLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
                     // The stampede is the wave: the Rollers' wave is thin on every difficulty. And Hard's rush, heavy,
                     // raid, rush over waves 29 to 32 is thinned before anyone plays it (specs v2, ruling 4: this is
@@ -158,30 +204,41 @@ namespace Game.Editor
                     // played on every difficulty (eight times the count multiplier on Hard and Psycho).
                     Surprises = new[]
                     {
-                        Surprise(StairRollersWave, 0, Medium, DownPath(MainRoadPath, "Roller", 12, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
-                        Surprise(StairRollersWave, Hard, Psycho, DownPath(MainRoadPath, "Roller", 8, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
+                        // S5 M6 (the rules stand, the data bends, as Ember Shelf's files): the Stair is the level's one
+                        // main road and a surprise comes out of a surprise point, so the Rollers break out of the
+                        // lava channel beside the road.
+                        Surprise(StairRollersWave, 0, Medium, FromNest(StairChannel, "Roller", 12, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
+                        Surprise(StairRollersWave, Hard, Psycho, FromNest(StairChannel, "Roller", 8, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
                     },
                 },
                 Look = new LookSpec
                 {
                     Background = "#0C0204", Ground = "#3A0C10", Rock = "#4A1A1C", Accent = "#FFD060", Liquid = "#FFD060", LiquidElement = "Fire", Rift = "#FF7A30",
-                    Light = "#FFB090", LightIntensity = 1.2f, SunPitch = 38f, SunYaw = -90f, Sky = "#3A1014", Fog = "#200608", FogDensity = 0.012f,
-                    Bloom = 2f, Vein = 0.6f, GroundLift = 1.1f,
+                    Light = "#FFB090", LightIntensity = 1.45f, SunPitch = 38f, SunYaw = -90f, Sky = "#3A1014", Fog = "#200608", FogDensity = 0.009f,
+                    // S5 M6: the first still was red on black and the road could not be told from the slag.
+                    Bloom = 2f, Vein = 0.6f, GroundLift = 2.4f,
                     // Specs v2: columns and amber crystal, no Spike, so the two lava levels differ in silhouette too.
                     Props = new[] { "Column", "Crystal", "Column", "Boulder", "Column", "Crystal" },
                     Ambience = "Lava", AmbientRate = 28f, AmbientRise = 0.8f,
-                    MossCoverage = 0.9f, Mist = "#5A1A10",
-                    GroundTint = "#8A3A34", RoadTint = "#7A7474", DecorGlow = "#FFB040",
-                    Landmark = new LandmarkSpec { Name = "Lava fall at the head of the Stair", Mesh = "Column", Cell = new Cell(42, 15), Scale = 4f, Count = 2, Glow = "#FFD060", NeedsArt = true },
+                    MossCoverage = 0.9f, Mist = "#5A1A10", GroundLayer = "Ember", AltLayer = "Ember",
+                    GroundTint = "#8A3A34", RoadTint = "#C8B8AC", RoadLift = 2.2f, DecorGlow = "#FFB040",
+                    // S5 M6: the lava fall built for this level (ArtSource/S5_model_inventory.md 8) stands in the north channel,
+                    // its back to the shoulder and its basin in the lava, where it takes no build cell (at the head of the
+                    // Stair it would have stood in the head pair's kill zone).
+                    // S5 M6b (2026-11-29): the streams at gain 3 burnt out white and read as three pillars; at 1.5 their
+                    // streaks and crust bands show, and a brighter, tighter pool of light is the splash at the foot.
+                    Landmark = new LandmarkSpec { Name = "Lava fall into the north channel", Mesh = "LavaFall", Cell = new Cell(27, 16), Scale = 1.2f, ClearCells = 2.5f, Glow = "#FFB040", GlowStrength = 1.4f, GlowRadius = 3.2f, EmissionGain = 1.5f },
                 },
                 RewardGadgets = new[] { "GroundDrone" },
                 Source = "HomePlanetIntel",
-                Credit = "Dropped from the colony ship",
-                RewardStory = "The colony ship had one more crate for us: the R.A.T., a tracked gun that drives down the road with them and shoots what gets through.",
+                Credit = "Dropped from the mothership",
+                RewardStory = "The mothership had one more crate for us: the R.A.T., a tracked gun that drives the road and shoots what gets through.",
                 Story = new[]
                 {
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L18_Start" },
                     new StorySpec { Kind = "FirstUse", PathObject = "LavaBall", Dialogue = "Dlg_L18_Ball" },
+                    new StorySpec { Kind = "WaveStart", Wave = StairRollersWave, Dialogue = "Dlg_L18_Rollers" },
+                    new StorySpec { Kind = "LevelWon", Dialogue = "Dlg_L18_Won" },
                 },
                 Money = 200 + CrystalMoneyStep * 17,
                 StartEnergy = FirstDroneByWaveThree,
@@ -193,7 +250,7 @@ namespace Game.Editor
                 Key = "C1_19",
                 Name = "Kestrel Drop",
                 Area = "Kestrel drop",
-                Briefing = "Dusk over the ravine. Two roads cross it, each on its own span, and everything we have met comes down them. The north span is old. If it goes, all of it comes south: the R.A.T. buys the time to move the guns.",
+                Briefing = "Dusk over the ravine. Two roads cross it, each on its own span, and everything we have met comes down them. The north span is old. If it goes, all of it comes south.",
                 Tint = "Dusk",
                 Layout = new LayoutSpec
                 {
@@ -214,7 +271,17 @@ namespace Game.Editor
                         MainGateShares = new[] { 0.4673, 0.5234, 0.5794 },
                         SecondGateShares = new[] { 0.4151, 0.5283 },
                         Liquids = new[] { new LiquidRect("Stone", new Cell(7, 0), new Cell(9, 25)) },
-                        SecondLine = new[] { new Cell(27, 17), new Cell(30, 18) },
+                        // S5 M6: the banks beside both crossings are bare ground (a liquid keeps off a road, so the
+                        // ravine stopped short of it and a gun could stand under the span); the field draws them as
+                        // ravine (ApplySpanShoulders), so each road crosses on a span.
+                        BareGround = new[]
+                        {
+                            new Cell(7, 0), new Cell(9, 0), new Cell(7, 3), new Cell(9, 3),
+                            new Cell(7, 22), new Cell(9, 22), new Cell(7, 25), new Cell(9, 25),
+                        },
+                        // S5 M6b (2026-11-29): the block stands over the last stretch, between the track's last
+                        // column and the base (it stood west of the track, out of a gun's reach of the stretch).
+                        SecondLine = new[] { new Cell(34, 16), new Cell(37, 17) },
                         Nests = new[] { new Cell(8, 5), new Cell(18, 5), new Cell(42, 5) },
                         ApproachFlats = string.Empty,
                         NorthAirVia = new[] { new Cell(25, 22), new Cell(43, 23) },
@@ -230,7 +297,10 @@ namespace Game.Editor
                     Waves = KestrelWaves,
                     SplitFronts = true,
                     // TODO(unity): the kill zones as built; LayoutLab's count before rock is scattered.
-                    FrontGround = new[] { 57f, 27f },
+                    // S5 M6b (2026-11-29): the kill zones as built (Round88mTests; they were LayoutLab's 57 and 27
+                    // before rock was scattered). With the second line moved the rock falls elsewhere: the track's
+                    // gates now have a little more ground than the long road's, so the long road is the small front.
+                    FrontGround = new[] { 34f, 36f },
                     AirRouteFronts = new[] { 1, 0 },
                     Budget = 14f, FinalBudget = 240f,
                     // Everything, in five acts (specs v2, ruling 5: a troop's last wave), so wave 40 is not wave 12 with
@@ -270,6 +340,7 @@ namespace Game.Editor
                     Rhythm = "PPRPPP" + "PRHPPR" + "PPPHRP" + "PPRPHP" + "PPRPPH" + "PRPPPH" + "PPRPPH" + "PRPPRP" + "HP",
                     Bosses = new[] { Boss(KestrelWaves, "StormMatriarch"), Boss(KestrelEarlyBossWave, "HiveQueen", Hard) },
                     WalkerShare = KestrelWalkers,
+                    LastBossShare = KestrelLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
                     Crowd = new[]
                     {
@@ -287,26 +358,40 @@ namespace Game.Editor
                         Surprise(28, FromNest(KestrelRavine, "Shalebat", 5, interval: 1.4f, delay: 4f)),
                         Surprise(38, FromNest(KestrelPool, "Tidebat", 5, interval: 1.2f, delay: 4f)),
                         Surprise(45, FromNest(KestrelSand, "Dustbat", 6, interval: 1.2f, delay: 4f)),
+                        // S5 M6: Easy does not lean, so its surprise is the default flank down the second road; after
+                        // the span has fallen that road is closed (RouteChecks named waves 37 and 42).
+                        Surprise(37, 0, 0), Surprise(42, 0, 0),
                     },
                 },
-                // TODO(unity): RouteSchedule (round H): the span view groans from KestrelSpanGroans and falls on RouteChanged.
+                // S5 M6: RouteSpanView cracks the north span from KestrelSpanGroans and drops it on RouteChanged.
+                Spans = new[]
+                {
+                    new SpanSpec { Road = 0, From = new Cell(7, 2), To = new Cell(9, 2) },
+                    new SpanSpec { Road = 1, From = new Cell(7, 24), To = new Cell(9, 24) },
+                },
                 Routes = new[] { new RouteScheduleSpec { Road = 1, ClosesAtWave = new[] { KestrelSpanFalls }, WarnWaves = KestrelSpanFalls - KestrelSpanGroans, Colour = "#FFA040" } },
                 Look = new LookSpec
                 {
-                    Background = "#140C1E", Ground = "#3A2A55", Rock = "#4A3A60", Accent = "#FFA040", Liquid = "#2A6A8A", LiquidElement = "Water", Rift = "#FF8A30",
-                    Light = "#FFC890", LightIntensity = 1.2f, SunPitch = 15f, SunYaw = -90f, Sky = "#6A4050", Rim = "#DCEBFF", Fog = "#3A2418", FogDensity = 0.014f,
-                    Bloom = 1.5f, Vein = 0.4f, GroundLift = 1.2f, ShadowTint = "#B090FF", HighlightTint = "#FFD0A0",
+                    Background = "#140C1E", Ground = "#5C487E", Rock = "#5A4870", Accent = "#FFA040", Liquid = "#2A6A8A", LiquidElement = "Water", Rift = "#FF8A30",
+                    Light = "#FFC890", LightIntensity = 2.4f, SunPitch = 15f, SunYaw = -90f, Sky = "#6A4050", Rim = "#DCEBFF", Fog = "#3A2418", FogDensity = 0.009f,
+                    // S5 M6: the first still was night, not dusk, and the ravine was lost in it.
+                    // S5 M6b (2026-11-29): still the darkest level of the continent; light 1.9 -> 2.4, ground 2.8 -> 3.8.
+                    Bloom = 1.5f, Vein = 0.9f, GroundLift = 3.8f, ShadowTint = "#B090FF", HighlightTint = "#FFD0A0",
                     Props = new[] { "Boulder", "Frond", "Boulder", "Crystal", "Frond", "Rock" },
                     Ambience = "Wind", AmbientRate = 8f, AmbientRise = 0.1f,
                     Mist = "#6A4030",
-                    GroundTint = "#8A6A9A", DecorGlow = "#FFA040",
-                    Landmark = new LandmarkSpec { Name = "The north span (falls in wave 35; RouteSchedule view)", Mesh = "Column", Cell = new Cell(8, 24), Scale = 1f, NeedsArt = true, Glow = "#DCEBFF" },
+                    GroundTint = "#8A6A9A", RoadTint = "#D8C8C0", RoadLift = 1.6f, DecorGlow = "#FFA040",
+                    // S5 M6: the dusk sky; the two spans are what the level is known by (Spans above), no piece beside them.
+                    SkyMap = "C1_Dusk", SkyExposure = 1.3f,
                 },
                 Story = new[]
                 {
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L19_Start" },
                     new StorySpec { Kind = "WaveStart", Wave = KestrelSpanGroans, Dialogue = "Dlg_L19_Span" },
                     new StorySpec { Kind = "FirstUse", PathObject = "GroundDrone", Dialogue = "Dlg_L19_Rat" },
+                    new StorySpec { Kind = "RouteChanged", Road = 1, Dialogue = "Dlg_L19_SpanFalls" },
+                    new StorySpec { Kind = "BossSpawn", Enemy = "HiveQueen", Dialogue = "Dlg_L19_Boss" },
+                    new StorySpec { Kind = "LevelWon", Dialogue = "Dlg_L19_Won" },
                 },
                 Money = 200 + CrystalMoneyStep * 18,
                 StartEnergy = FirstDroneByWaveThree,
@@ -318,7 +403,7 @@ namespace Game.Editor
                 Key = "C1_20",
                 Name = "Drillhead Prime",
                 Area = "Drillhead prime",
-                Briefing = "The main drill, at night, under our own floodlights. The pit is in the middle and a road runs round each side of it. The rocks and the cracks on the map are where the ground has already moved: build where it comes up, and keep a second line. Something under the rig is awake.",
+                Briefing = "The main drill, at night, under our own floodlights. The pit lies in the middle, a road round each side. The rocks and cracks on the map are where the ground has already moved: build where it comes up, and keep a second line.",
                 Tint = "Drill",
                 Layout = new LayoutSpec
                 {
@@ -380,12 +465,15 @@ namespace Game.Editor
                     // eighty Skitters, and none was bought before wave 21 in the first draft either).
                     Troops = new[]
                     {
-                        Join("Skitter", 1, 2.4f, 0.38f, pack: 8),
+                        // S5 M6c: packs of five (eight on the levels before): with eight a small leaning wave could only be
+                        // dealt a pack too many or too few (Hard wave 4 stood at 0.78 for 0.70, Medium wave 14 sent the heavy
+                        // road one Cragback against seventeen Skitters).
+                        Join("Skitter", 1, 2.4f, 0.38f, pack: 5),
                         Join("Prowler", 2, 2f, 1f, pack: 4, lastWave: DrillClimb),
                         Join("Roller", DrillClimb + 1, 1.4f, 1.6f, lastWave: 2 * DrillClimb), Join("Cragback", DrillClimb + 1, 1.5f, 2.4f, lastWave: 2 * DrillClimb),
-                        Join("Bulwark", 2 * DrillClimb + 1, 1.3f, LooseBulwarks, loose: true, lastWave: 3 * DrillClimb), Join("Prowler", 2 * DrillClimb + 1, 1.8f, 1f, pack: 6, lastWave: 3 * DrillClimb),
-                        Join("Lichenhide", 3 * DrillClimb + 1, 1.4f, 2.6f, loose: true, lastWave: 4 * DrillClimb), Join("Stinger", 3 * DrillClimb + 1, 1f, 2.6f, lastWave: 4 * DrillClimb),
-                        Join("FireLarva", 4 * DrillClimb + 1, 2f, 0.25f, pack: 10, lastWave: 5 * DrillClimb), Join("Bulwark", 4 * DrillClimb + 1, 1.3f, LooseBulwarks, loose: true, lastWave: 5 * DrillClimb),
+                        Join("Bulwark", 2 * DrillClimb + 1, DrillThirdClimbBulwarks, LooseBulwarks, loose: true, lastWave: 3 * DrillClimb), Join("Prowler", 2 * DrillClimb + 1, 1.8f, 1f, pack: 6, lastWave: 3 * DrillClimb),
+                        Join("Lichenhide", 3 * DrillClimb + 1, 1.4f, 2.6f, pack: 2, loose: true, lastWave: 4 * DrillClimb), Join("Stinger", 3 * DrillClimb + 1, 1f, 2.6f, lastWave: 4 * DrillClimb),
+                        Join("FireLarva", 4 * DrillClimb + 1, DrillFifthClimbLarvae, 0.25f, pack: 10, lastWave: 5 * DrillClimb), Join("Bulwark", 4 * DrillClimb + 1, DrillFifthClimbBulwarks, LooseBulwarks, loose: true, lastWave: 5 * DrillClimb),
                         Join("Prowler", 5 * DrillClimb + 1, 1.8f, 1f, pack: 6), Join("Bulwark", 5 * DrillClimb + 1, 1.3f, LooseBulwarks, loose: true),
                         Join("Lichenhide", 5 * DrillClimb + 1, 1.4f, 2.6f, loose: true), Join("Stinger", 5 * DrillClimb + 1, 1f, 2.6f),
                     },
@@ -403,14 +491,15 @@ namespace Game.Editor
                     Rhythm = "PPRPPHPRPH" + "PPRPPHPRPP" + "HPPRPPHPRP" + "PHPPRPPPRP" + "PPRPPHPRPH" + "PPRPHPRPHP",
                     Bosses = new[] { Boss(DrillWaves, "Gravemaw"), Boss(DrillEarlyBossWave, "CrystalWarlord", Hard) },
                     WalkerShare = DrillWalkers,
+                    FinaleBossHealth = DrillFinaleBoss,
                     EarlyBossShare = DraftEarlyBoss,
                     // Specs v2 (ruling 4): Hard's waves behind the Warlord.
                     Crowd = new[] { Crowd(DrillEarlyBossWave + 1, DrillEarlyBossWave + 3, Hard, Hard, DrillAfterWarlordCrowd) },
                     // The cameo's wave is the Gravemaw's alone to surprise.
                     Surprises = new[] { Surprise(DrillCameoWave, 0, Psycho) },
                 },
-                // TODO(unity): the Gravemaw's spots, weak-point window, last burrow, cue and the rig's fall are round
-                // J's (S5 3.8). Specs v2: the tremor builds instead of one quake in thirty waves: a quake at 8, a
+                // S5 M6: the spots are written to the level (BurrowSignature reads them), the rocks on them and the
+                // cameo's body are BurrowSpotView's, the weak-point window's glow and ring WeakPointView's. Specs v2: the tremor builds instead of one quake in thirty waves: a quake at 8, a
                 // quake that opens a new crack at the pit's rim at 20, the cameo at 29 (on the third spot, in the
                 // first gate's kill zone), a quake at 40, a stronger one at 52 (the pass under the road), the fight.
                 Events = new[]
@@ -429,18 +518,26 @@ namespace Game.Editor
                 Look = new LookSpec
                 {
                     Background = "#020203", Ground = "#0C0C0E", Rock = "#1C1C20", Accent = "#FFD21E", Rift = "#FF6A1A",
-                    Light = "#F4F8FF", LightIntensity = 0.5f, SunPitch = 75f, SunYaw = 0f, Sky = "#0A0C12", Rim = "#F4F8FF", Fog = "#040406", FogDensity = 0.008f,
-                    Bloom = 1.7f, Vein = 0.7f, GroundLift = 0.6f, Contrast = 30f, Saturation = -5f,
+                    Light = "#F4F8FF", LightIntensity = 0.9f, SunPitch = 75f, SunYaw = 0f, Sky = "#0A0C12", Rim = "#F4F8FF", Fog = "#040406", FogDensity = 0.006f,
+                    // S5 M6: the first still was black; the floodlights are stronger and the pit glows.
+                    Bloom = 1.7f, Vein = 1f, GroundLift = 1.8f, Contrast = 30f, Saturation = -5f,
                     Props = new[] { "Rock", "Scree", "Rock", "Scree", "Boulder", "Rock" },
                     Ambience = "Wind", AmbientRate = 10f, AmbientRise = 0.6f,
                     MossCoverage = 1f, Silhouettes = new string[0], Mist = "none",
                     GroundTint = "#2A2A2E", DecorGlow = "#FF6A1A",
-                    Landmark = new LandmarkSpec { Name = "The colony rig, enlarged, with hazard beacons", Mesh = "Column", Cell = new Cell(41, 15), Scale = 4f, NeedsArt = true, Glow = "#FFD21E" },
+                    // S5 M6: the night sky and the drill pan. The level is known by its pit, the surfacing rocks with
+                    // their stakes and the beacons round the colony rig (BurrowSpotView): no piece beside them.
+                    SkyMap = "C1_Night", SkyExposure = 1.5f, GroundLayer = "Drillpan", AltLayer = "Drillpan",
                 },
                 Story = new[]
                 {
                     // Dlg_L20_Boss is dropped (S5 decisions: Intro_Gravemaw already plays on the boss's entrance).
+                    new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L20_Start" },
                     new StorySpec { Kind = "WaveStart", Wave = DrillFirstQuake, Dialogue = "Dlg_L20_Tremor" },
+                    new StorySpec { Kind = "WaveStart", Wave = DrillCrackQuake, Dialogue = "Dlg_L20_Quake2" },
+                    // The wave after the cameo: the creature has shown itself and dived by then.
+                    new StorySpec { Kind = "WaveStart", Wave = DrillCameoWave + 1, Dialogue = "Dlg_L20_Cameo" },
+                    new StorySpec { Kind = "BossDefeated", Enemy = "Gravemaw", Dialogue = "Dlg_L20_Down" },
                     new StorySpec { Kind = "LevelWon", Dialogue = "Dlg_L20_Won" },
                 },
                 Money = 200 + CrystalMoneyStep * 19,

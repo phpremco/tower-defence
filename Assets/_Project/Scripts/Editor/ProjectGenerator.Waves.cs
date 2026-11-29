@@ -42,6 +42,16 @@ namespace Game.Editor
                         }
                     }
                 }
+
+                // S5 M6: so is a boss the bestiary does not list (a continent boss is made with its boss data): the
+                // Gravemaw closes Drillhead Prime, and without its stats the last wave came out without it.
+                foreach (Game.Balance.BossSpec boss in spec.Waves.Bosses)
+                {
+                    if (!model.Enemies.ContainsKey(boss.Enemy) && bestiary.ById(boss.Enemy) is EnemyDefinition finale)
+                    {
+                        model.Enemies[finale.name] = BalanceLedger.Stats(finale);
+                    }
+                }
             }
 
             var written = new HashSet<string>();
@@ -249,6 +259,7 @@ namespace Game.Editor
             wave.FindPropertyRelative("_spawnJitter").floatValue = WaveDefinition.DefaultSpawnJitter;
             wave.FindPropertyRelative("_healthMultiplier").floatValue = spec.HealthMultiplier;
             wave.FindPropertyRelative("_bossHealthScale").floatValue = spec.BossHealthScale;
+            wave.FindPropertyRelative("_continentBossHealth").floatValue = spec.ContinentBossHealth;
             wave.FindPropertyRelative("_counterCheck").boolValue = spec.CounterCheck;
             wave.FindPropertyRelative("_airRaid").boolValue = spec.AirRaid;
             wave.FindPropertyRelative("_leanRoad").intValue = spec.LeanPath + 1;

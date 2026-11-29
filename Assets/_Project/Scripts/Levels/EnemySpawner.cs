@@ -117,6 +117,9 @@ namespace Game.Levels
         /// <summary>The current wave's level boss health on top of <see cref="WaveHealthScale"/> (WaveDefinition.BossHealthScale); a continent boss does not take it.</summary>
         public float WaveBossHealthScale { get; set; } = 1f;
 
+        /// <summary>The current wave's own multiplier for a continent boss, in place of <see cref="WaveHealthScale"/> (WaveDefinition.ContinentBossHealth); zero leaves it on the wave's.</summary>
+        public float WaveContinentBossHealth { get; set; }
+
         /// <summary>Advances what the spawner runs between spawns: the slime on the road. Called once per frame.</summary>
         public void Step(float deltaTime)
         {
@@ -468,6 +471,9 @@ namespace Game.Levels
             return length;
         }
 
+        // A continent boss with a multiplier of its own on this wave trades the wave's for it.
+        private float ContinentBossOverWave() => WaveContinentBossHealth > 0f && WaveHealthScale > 0f ? WaveContinentBossHealth / WaveHealthScale : 1f;
+
         // A boss's call reaches everyone on the field but the boss itself.
         private void Rally(Enemy caller, float speedFactor, float seconds)
         {
@@ -489,7 +495,7 @@ namespace Game.Levels
             enemy.Initialize(
                 definition,
                 route,
-                escortHealth >= 0f ? escortHealth : ordinary * difficulty.PlatedHealthFor(definition) * (definition.IsBoss && definition.Boss == null ? WaveBossHealthScale : 1f) * (definition.Boss != null ? difficulty.BossHealthShare * definition.Boss.HealthOn(difficulty.name) : 1f),
+                escortHealth >= 0f ? escortHealth : ordinary * difficulty.PlatedHealthFor(definition) * (definition.IsBoss && definition.Boss == null ? WaveBossHealthScale : 1f) * (definition.Boss != null ? difficulty.BossHealthShare * definition.Boss.HealthOn(difficulty.name) * ContinentBossOverWave() : 1f),
                 bountyShare,
                 height,
                 _context.Targets,

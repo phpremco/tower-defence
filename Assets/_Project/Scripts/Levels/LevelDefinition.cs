@@ -48,6 +48,8 @@ namespace Game.Levels
         [SerializeField] private Vector2Int[] _burrowSpots = new Vector2Int[0];
         /// <summary>S5 M4: what the level is known by (a colonnade, a frozen fall); view only, see <see cref="LevelLandmark"/>.</summary>
         [SerializeField] private LevelLandmark[] _landmarks = new LevelLandmark[0];
+        /// <summary>S5 M6, view only: the spans that carry a road over a ravine (Kestrel Drop), see <see cref="RoadSpan"/>.</summary>
+        [SerializeField] private RoadSpan[] _spans = new RoadSpan[0];
         /// <summary>
         /// S5 M4, view only: dry shoulder cells of a road's crossing that are drawn under water, so a causeway has
         /// water against it (Prism Causeway). The game's terrain (<see cref="Terrain"/>), build cells and paths do
@@ -177,6 +179,7 @@ namespace Game.Levels
         /// <summary>The cells a burrowing boss may surface on; empty when the level names none.</summary>
         public Vector2Int[] BurrowSpots => _burrowSpots ?? new Vector2Int[0];
         public LevelLandmark[] Landmarks => _landmarks ?? new LevelLandmark[0];
+        public RoadSpan[] Spans => _spans ?? new RoadSpan[0];
         public Vector2Int[] FloodedCells => _floodedCells ?? new Vector2Int[0];
 
         /// <summary>The terrain as the field is drawn: the game's terrain with the flooded cells as water. The game's own map where a level floods nothing.</summary>
@@ -214,6 +217,28 @@ namespace Game.Levels
         /// <summary>Lookup built from <see cref="TerrainPatches"/>, cached because several systems ask for it.</summary>
         public TerrainMap Terrain => _terrainMap ??= new TerrainMap(_terrain);
 
+        // S5 M6: a flooded cell is drawn as the liquid nearest to it along a row or a column (a span's banks are
+        // ravine, a causeway's shoulders lake); water where none lies within reach.
+        private const int FloodReach = 6;
+        private static readonly Vector2Int[] FloodSides = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
+        private TerrainKind FloodKind(Vector2Int cell)
+        {
+            for (int reach = 1; reach <= FloodReach; reach++)
+            {
+                foreach (Vector2Int side in FloodSides)
+                {
+                    TerrainKind kind = Terrain.KindAt(cell + side * reach);
+                    if (TerrainMap.IsLiquid(kind))
+                    {
+                        return kind;
+                    }
+                }
+            }
+
+            return TerrainKind.Water;
+        }
+
         private System.Collections.Generic.IEnumerable<TerrainPatch> WithFlooded()
         {
             foreach (TerrainPatch patch in _terrain)
@@ -225,7 +250,7 @@ namespace Game.Levels
             {
                 if (Terrain.KindAt(cell) == TerrainKind.Ground)
                 {
-                    yield return new TerrainPatch { Cell = cell, Kind = TerrainKind.Water };
+                    yield return new TerrainPatch { Cell = cell, Kind = FloodKind(cell) };
                 }
             }
         }

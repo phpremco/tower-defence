@@ -201,6 +201,50 @@ namespace Game.Tests
             }
         }
 
+        /// <summary>
+        /// S5 M6c: the Gravemaw is judged on its real level. A continent boss took its wave's health multiplier, which is
+        /// the walkers' (it grows with the level's length and scalar): at wave 60 of Drillhead Prime its bar was 65k on
+        /// Medium and 141k on Psycho, where the model judged it at its arena's multiplier of one on a stand-in of 16 to 18
+        /// waves. The level writes the boss its own multiplier per difficulty (WaveScriptSpec.FinaleBossHealth); the stored
+        /// wave, the ledger and the finale model read that one, and the bars climb with the difficulty.
+        /// </summary>
+        [Test]
+        public void TheGravemaw_IsJudgedOnDrillheadPrime_AtItsOwnMultiplierPerDifficulty()
+        {
+            ContinentFinale finale = BalanceSheet.Finales[0];
+            Assert.AreEqual("Gravemaw", finale.Boss);
+            Setup setup = Prepare(finale);
+            Assert.AreEqual("Level_C1_20", setup.StandIn.name, "the stand-in field is the real finale");
+            WaveScriptSpec script = WaveScripts.ByKey("C1_20");
+            float before = 0f;
+            for (int d = 0; d < setup.Catalog.Difficulties.Count; d++)
+            {
+                DifficultyProfile profile = setup.Catalog.Difficulties[d];
+                WaveDefinition[] stored = setup.StandIn.GetWaves(profile);
+                List<WaveSpec> waves = SpecsWithBoss(setup, d, out int boss);
+                Assert.AreEqual(stored.Length - 1, boss, $"{profile.name}: the Gravemaw closes the level");
+                float own = script.FinaleBossHealthFor(d);
+                Assert.Greater(own, 0f, $"{profile.name}: Drillhead Prime writes the boss its own multiplier");
+                Assert.AreEqual(own, stored[boss].ContinentBossHealth, 1e-4f, $"{profile.name}: the stored wave carries it");
+                Assert.AreEqual(own, waves[boss].ContinentBossHealth, 1e-4f, $"{profile.name}: the ledger reads it");
+                for (int w = 0; w < boss; w++)
+                {
+                    Assert.AreEqual(0f, stored[w].ContinentBossHealth, $"{profile.name} wave {w + 1}: only the boss's wave");
+                }
+
+                // The same boss with and without its multiplier: the ledger's fight follows the multiplier, not the wave's.
+                FinaleLine line = FinaleModel.Judge(setup.Planned, waves, boss, d, setup.Extra);
+                waves[boss].ContinentBossHealth = 2f * own;
+                FinaleLine twice = FinaleModel.Judge(setup.Planned, waves, boss, d, setup.Extra);
+                Assert.Greater(twice.BossAlone, line.BossAlone * 1.5f, $"{profile.name}: the boss alone follows its own multiplier");
+                Assert.AreEqual(line.PlainHero, twice.PlainHero, 1e-4f, $"{profile.name}: the walkers do not");
+
+                float bar = (setup.BossHealth + setup.Boss.Armor) * profile.HealthMultiplier * setup.StandIn.EnemyHealthScale * own * profile.BossHealthShare * setup.Boss.HealthOn(profile.name);
+                Assert.GreaterOrEqual(bar, before, $"{profile.name}: the bar ({bar:0}) is not under the difficulty before it ({before:0})");
+                before = bar;
+            }
+        }
+
         [Test]
         public void EveryBossCounterplay_IsOwnedByItsFinale()
         {
@@ -391,6 +435,14 @@ namespace Game.Tests
                 if (groups[i].Enemy.IsBoss)
                 {
                     GroupSpec group = groups[i];
+                    // S5 M6c: the stand-in is Drillhead Prime itself now. Its last wave writes the Gravemaw its own
+                    // multiplier (WaveSpec.ContinentBossHealth); a boss of another continent borrowed onto this wave
+                    // is still judged at its arena's.
+                    if (group.Enemy.Id != setup.Boss.Id)
+                    {
+                        waves[finale].ContinentBossHealth = 0f;
+                    }
+
                     group.Enemy = setup.Boss;
                     group.Count = 1;
                     groups[i] = group;

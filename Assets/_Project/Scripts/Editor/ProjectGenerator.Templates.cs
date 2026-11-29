@@ -491,11 +491,19 @@ namespace Game.Editor
             Vector2Int[] landmarkGround = LandmarkGround(landmark, layout, size, road, reserved);
             reserved = reserved.Concat(landmarkGround).ToArray();
             WriteLandmark(so.FindProperty("_landmarks"), landmark, layout);
+            // S5 M6: the burrow spots of a level a burrowing boss ends (mirrored with a flipped map, as every cell
+            // of a spec is) and the spans over its ravine.
+            WriteCells(so.FindProperty("_burrowSpots"), spec.BossSpots.Select(cell => SpecCell(cell, layout)).ToArray());
+            WriteSpans(so.FindProperty("_spans"), spec.Spans, layout);
             int seed = spec.Layout.Seed * ScatterSeedFactor + layout.Attempt;
             // S5 round C: a terrace is written whole (the erosion that roughens a drawn patch leaves it alone); so are
             // the level's own raised blocks and its own liquid (ForwardDefenceSpec.Plateaus, Liquids): a mesa's edge,
             // a lava channel's bank and a ravine's lip are where the author drew them.
-            Vector2Int[] authored = Vectors(layout.Terraces).Concat(Vectors(layout.Plateaus)).Concat(Vectors(layout.Liquids)).ToArray();
+            // S5 M6b (2026-11-29): and the cell of a hand-placed nest (they come first in the layout's nests): eroded,
+            // the nest moved to the patch's next cell (Kestrel Drop's quicksand nest at (1,5) came out at (1,6)).
+            int authoredNests = spec.Layout.Forward?.Nests?.Length ?? 0;
+            Vector2Int[] authored = Vectors(layout.Terraces).Concat(Vectors(layout.Plateaus)).Concat(Vectors(layout.Liquids))
+                .Concat(NestCells(nests).Take(authoredNests)).ToArray();
             TerrainPatch[] kept = WriteTerrain(so.FindProperty("_terrain"), terrain, road, gates, authored);
             Vector2Int[] blocked = ScatterBlocked(size, road, terrain, reserved, seed, BlockedFraction);
             Vector2Int[] cleared = ClearedCells(blocked, layout, kept).Concat(Shores(size, road, layout, kept, blocked))
@@ -532,6 +540,24 @@ namespace Game.Editor
             // Round 65: raised ground keeps clear of the road, slopes down over a ring no tower stands on, and closes the
             // cells a gun could not see the road from.
             ApplyPlateauSkirt(level);
+        }
+
+        private static Vector2Int SpecCell(Cell cell, RoadLayout layout) =>
+            new Vector2Int(layout.BaseEdge != BaseEdge.East ? layout.Width - 1 - cell.X : cell.X, cell.Y);
+
+        private static void WriteSpans(SerializedProperty list, SpanSpec[] spans, RoadLayout layout)
+        {
+            list.arraySize = spans.Length;
+            for (int i = 0; i < spans.Length; i++)
+            {
+                SerializedProperty element = list.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("PathIndex").intValue = RouteScheduleSpec.PathOf(spans[i].Road);
+                element.FindPropertyRelative("From").vector2IntValue = SpecCell(spans[i].From, layout);
+                element.FindPropertyRelative("To").vector2IntValue = SpecCell(spans[i].To, layout);
+                element.FindPropertyRelative("Intact").stringValue = spans[i].Intact;
+                element.FindPropertyRelative("Warned").stringValue = spans[i].Warned;
+                element.FindPropertyRelative("Fallen").stringValue = spans[i].Fallen;
+            }
         }
 
         // A landmark is written unmirrored, as the map is: a flipped map stands it on the mirrored cell.

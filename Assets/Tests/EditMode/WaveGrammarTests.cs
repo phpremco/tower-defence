@@ -225,7 +225,9 @@ namespace Game.Tests
                     bool writesItsOwn = spec.Key == "C1_01" || (spec.Key == "C1_02" && d >= medium) || spec.Key == "C1_05" || spec.Key == "C1_07" || spec.Key == "C1_08"
                         || spec.Key == "C1_11" || spec.Key == "C1_13" || spec.Key == "C1_14"
                         // S5 M5 (2026-11-28): Ember Shelf writes its files of Fire Larvae.
-                        || spec.Key == "C1_17";
+                        || spec.Key == "C1_17"
+                        // S5 M6 (2026-11-28): Molten Stair writes its Rollers, Kestrel Drop its bats of three elements.
+                        || spec.Key == "C1_18" || spec.Key == "C1_19";
                     if (heavyRiftOnly.Contains(spec.Key))
                     {
                         Assert.AreEqual(d >= medium ? 1 : 0, surprises, $"{spec.Key} difficulty {d}: the level's one written surprise from Medium on, never a default");

@@ -227,6 +227,7 @@ namespace Game.Boot
             controllers.AddComponent<SupplyDropView>().Initialize(context);
             controllers.AddComponent<RouteSealView>().Initialize(context);
             controllers.AddComponent<RouteCrustView>().Initialize(context);
+            controllers.AddComponent<RouteSpanView>().Initialize(context);
             var placement = controllers.AddComponent<PlacementController>();
             placement.Initialize(context, input, _camera, root);
             controllers.AddComponent<HeroController>().Initialize(context, input, placement.Blockades, root);

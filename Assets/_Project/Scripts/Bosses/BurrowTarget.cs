@@ -14,14 +14,19 @@ namespace Game.Bosses
         /// <param name="last">True for the burrow at its lowest health share.</param>
         /// <param name="windowBreak">How far the weak point was broken in the window before this burrow, 0 to 1 (zero before the first burrow).</param>
         /// <param name="lastGateProgress">Road covered at the last gate of the boss's road; a spot beyond it is past the gates.</param>
-        public static BurrowPlan Plan(BurrowSpots spots, float progress, bool last, float windowBreak, float lastGateProgress, in BurrowReach reach)
+        /// <param name="windowOffered">
+        /// S5 M6c: false while no weak-point window has opened in this fight (every burrow before this one was cancelled
+        /// for want of a spot ahead). Then the last burrow stays in front of the gates too: the players never had the
+        /// window in which to earn that, and a breach they could not influence is a loss, not a fight (decision D6).
+        /// </param>
+        public static BurrowPlan Plan(BurrowSpots spots, float progress, bool last, float windowBreak, float lastGateProgress, in BurrowReach reach, bool windowOffered = true)
         {
             if (spots == null || spots.Count == 0 || windowBreak >= 1f)
             {
                 return BurrowPlan.Walk;
             }
 
-            if (last && reach.LastSurfacesPastGates && windowBreak <= 0f)
+            if (last && reach.LastSurfacesPastGates && windowBreak <= 0f && windowOffered)
             {
                 int beyond = FirstBeyond(spots, lastGateProgress, progress);
                 if (beyond >= 0)
@@ -32,7 +37,7 @@ namespace Game.Bosses
 
             float most = progress + ReachAhead(reach, windowBreak);
             // The last burrow of a fight whose window was hit at all stays in front of the gates: the player earned that.
-            if (last && windowBreak > 0f && lastGateProgress < most)
+            if (last && (windowBreak > 0f || !windowOffered) && lastGateProgress < most)
             {
                 most = lastGateProgress;
             }
@@ -56,6 +61,29 @@ namespace Game.Bosses
             int taken = (int)(windowBreak * steps);
             taken = taken > steps ? steps : taken;
             return reach.MaxAhead - (reach.MaxAhead - reach.MinAhead) * taken / steps;
+        }
+
+        /// <summary>
+        /// S5 decisions (2026-11-28): it keeps its tower throw on a known spot. The gun it throws there is the one
+        /// nearest where it comes up, within <paramref name="reach"/> on the ground; -1 when none stands that near.
+        /// </summary>
+        public static int NearestWithin(System.Collections.Generic.IReadOnlyList<UnityEngine.Vector3> guns, UnityEngine.Vector3 spot, float reach)
+        {
+            int found = -1;
+            float best = reach * reach;
+            for (int i = 0; i < guns.Count; i++)
+            {
+                float dx = guns[i].x - spot.x;
+                float dz = guns[i].z - spot.z;
+                float distance = dx * dx + dz * dz;
+                if (distance <= best)
+                {
+                    best = distance;
+                    found = i;
+                }
+            }
+
+            return found;
         }
 
         // The spot furthest along within the stretch: it travels as far as it may, like the burrow it replaces.

@@ -101,6 +101,7 @@ namespace Game.Tests
             var sprayer = Load<TowerDefinition>("Towers/AcidSprayer");
             var lichenhide = Load<EnemyDefinition>("Enemies/Lichenhide");
             var rat = Load<PathObjectDefinition>("PathObjects/GroundDrone");
+            bool ratGranted = false;
             foreach (MapNode node in catalog.Nodes)
             {
                 LevelDefinition level = node.Level;
@@ -109,7 +110,15 @@ namespace Game.Tests
                     continue;
                 }
 
-                CollectionAssert.DoesNotContain(level.PathObjects, rat, level.name);
+                // S5 M6b (2026-11-29, FLAGGED for the curator): Molten Stair rewards the R.A.T. (specs v2), so the levels
+                // after it list it (Kestrel Drop's ORA line on its first use); it was "no level at all" while no level
+                // granted it.
+                if (!ratGranted)
+                {
+                    CollectionAssert.DoesNotContain(level.PathObjects, rat, level.name);
+                }
+
+                ratGranted |= level.Reward.NewPathObjects != null && System.Array.IndexOf(level.Reward.NewPathObjects, rat) >= 0;
                 // S5 M5 (2026-11-28): Lichen Terraces grants the sprayer and shows the first Lichenhides; the list holds
                 // for the levels before it (RoundM5Tests holds the levels from it on).
                 if (string.CompareOrdinal(level.name, FirstLevelOfTheNewContent) >= 0)

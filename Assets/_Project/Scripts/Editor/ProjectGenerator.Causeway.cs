@@ -39,6 +39,69 @@ namespace Game.Editor
             return $"{level.name}: {flooded.Length} shoulder cell(s) drawn under water";
         }
 
+        /// <summary>
+        /// S5 M6, the spans of a level (Kestrel Drop): the closed cells between each span's road and the ravine, on
+        /// both sides, are written as the level's flooded cells, so the ravine is drawn against the road and the
+        /// span crosses it. View only, as the causeway's shoulders: a flooded cell was closed ground.
+        /// </summary>
+        public static string ApplySpanShoulders(string key)
+        {
+            var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>($"{DataRoot}/Levels/Level_{key}.asset");
+            if (level == null)
+            {
+                return $"Level_{key} is missing";
+            }
+
+            RoadCorridor road = level.Road;
+            var closed = new HashSet<Vector2Int>(level.ClearedCells);
+            var flooded = new HashSet<Vector2Int>();
+            foreach (RoadSpan span in level.Spans)
+            {
+                Vector2Int step = span.To - span.From;
+                int cells = Mathf.Max(Mathf.Abs(step.x), Mathf.Abs(step.y));
+                step = cells > 0 ? new Vector2Int(step.x / cells, step.y / cells) : Vector2Int.zero;
+                for (int i = 0; i <= cells; i++)
+                {
+                    Vector2Int[] rung = road.Rung(span.From + step * i);
+                    if (rung.Length < 2)
+                    {
+                        continue;
+                    }
+
+                    Vector2Int across = rung[rung.Length - 1] - rung[rung.Length - 2];
+                    flooded.UnionWith(SpanBank(rung[0], -across, level, road, closed));
+                    flooded.UnionWith(SpanBank(rung[rung.Length - 1], across, level, road, closed));
+                }
+            }
+
+            var so = new SerializedObject(level);
+            WriteCells(so.FindProperty("_floodedCells"), flooded.OrderBy(cell => cell.x).ThenBy(cell => cell.y).ToArray());
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(level);
+            BakeTerrain(level);
+            RememberBake(level);
+            AssetDatabase.SaveAssets();
+            return $"{level.name}: {flooded.Count} bank cell(s) drawn as ravine under {level.Spans.Length} span(s)";
+        }
+
+        // The closed cells from the road's edge out to the ravine or the field's edge on one side.
+        private static List<Vector2Int> SpanBank(Vector2Int edge, Vector2Int outward, LevelDefinition level, RoadCorridor road, HashSet<Vector2Int> closed)
+        {
+            var cells = new List<Vector2Int>();
+            for (int i = 1; i <= CausewayShoulderCells; i++)
+            {
+                Vector2Int cell = edge + outward * i;
+                if (!level.Grid.Contains(cell) || level.Terrain.IsLiquid(cell) || road.IsRoad(cell) || !closed.Contains(cell))
+                {
+                    break;
+                }
+
+                cells.Add(cell);
+            }
+
+            return cells;
+        }
+
         private static Vector2Int[] CausewayShoulders(LevelDefinition level)
         {
             RoadCorridor road = level.Road;

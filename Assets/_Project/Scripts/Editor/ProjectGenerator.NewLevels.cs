@@ -50,6 +50,7 @@ namespace Game.Editor
             CreateCrystalDialogues07To10(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             CreateCrystalDialogues11To14(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             CreateCrystalDialogues15To17(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateCrystalDialogues18To20(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             GenerateScanHints();
             foreach (LevelDefinition level in made)
             {

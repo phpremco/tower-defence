@@ -386,11 +386,21 @@ namespace Game.Balance
         public int LevelScalarWaves = 16;
 
         /// <summary>
+        /// S5 M6c (2026-11-29, FLAGGED for the curator): the wave count above which a longer level is credited no more
+        /// length. The length rule overshoots on long levels: the first guesses by it for 40 / 50 / 60 waves (2.25 /
+        /// 2.8 / 3.4) lost every game before wave 30, and the measured scalars are 1.65 / 2.0 / 1.8 (S5 M6), which read
+        /// 0.66 / 0.64 / 0.48 per uncapped length, under the floor. The longest level the rule was accepted on has 36
+        /// waves (Thousand Steps, 0.93); credited as 36 waves the three read 0.73 / 0.89 / 0.8.
+        /// </summary>
+        public int LevelScalarWavesMost = 36;
+
+        /// <summary>
         /// A level's scalar brought back to the length the range is written for: the scalar itself up to
-        /// <see cref="LevelScalarWaves"/> waves, the scalar over waves / <see cref="LevelScalarWaves"/> above it.
+        /// <see cref="LevelScalarWaves"/> waves, the scalar over waves / <see cref="LevelScalarWaves"/> above it, a level
+        /// longer than <see cref="LevelScalarWavesMost"/> counted as that long.
         /// </summary>
         public float LevelScalarPerLength(float scalar, int waves) =>
-            LevelScalarWaves <= 0 || waves <= LevelScalarWaves ? scalar : scalar * LevelScalarWaves / waves;
+            LevelScalarWaves <= 0 || waves <= LevelScalarWaves ? scalar : scalar * LevelScalarWaves / System.Math.Min(waves, System.Math.Max(LevelScalarWaves, LevelScalarWavesMost));
 
         /// <summary>From one level of a continent to the next the human surplus may rise by at most this share (the ramp is monotone).</summary>
         public float RampTolerance = 0.03f;

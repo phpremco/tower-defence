@@ -145,17 +145,17 @@ MonoBehaviour:
     Longitude: -43.42
     Latitude: 13.54
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 01c04f6638a3b89489f591280e97a2cd, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.18.displayName
     Longitude: -37.79
     Latitude: 10.72
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 011de3f7f1d83804785dee6277a99a5a, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.19.displayName
     Longitude: -29.36
     Latitude: 12.83
     Region: 0
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 9cd8626ced15c7d43849b439ca68a2b4, type: 2}
   _difficulties:
   - {fileID: 11400000, guid: 0e05aedba53370946a70e2508e12c4e9, type: 2}
   - {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}

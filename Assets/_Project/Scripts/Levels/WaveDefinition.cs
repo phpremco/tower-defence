@@ -23,6 +23,9 @@ namespace Game.Levels
         [SerializeField] [Min(0.1f)] private float _healthMultiplier = 1f;
         [SerializeField] [Min(0.1f)] private float _bossHealthScale = 1f;
 
+        [Tooltip("The health multiplier a continent boss in this wave walks in with, in place of the wave's; 0 leaves it on the wave's (the boss arena).")]
+        [SerializeField] [Min(0f)] private float _continentBossHealth;
+
         [Tooltip("The wave asks for a counter tower: its plated troops have grown past their grace window. For the balance checks only; the game does not read it.")]
         [SerializeField] private bool _counterCheck;
 
@@ -63,6 +66,13 @@ namespace Game.Levels
         /// is not as feeble as a crowded wave's creatures have to be (round 64). One for a wave without a boss.
         /// </summary>
         public float BossHealthScale => _bossHealthScale;
+
+        /// <summary>
+        /// S5 M6c: the multiplier a continent boss in this wave walks in with, in place of <see cref="HealthMultiplier"/>:
+        /// the walkers' multiplier grows with a level's length and scalar, a finale boss has its own per difficulty
+        /// (WaveScriptSpec.FinaleBossHealth). Zero leaves the boss on the wave's multiplier.
+        /// </summary>
+        public float ContinentBossHealth => _continentBossHealth;
 
         /// <summary>
         /// True for a wave whose plated troops have grown past their grace window (round 68): the balance checks leave it out

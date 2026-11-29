@@ -58,16 +58,23 @@ namespace Game.Bosses
         private readonly WeakPointWindow _window = new WeakPointWindow();
         private ThresholdTracker _burrows = new ThresholdTracker(new float[0]);
         private BurrowSpots _spots;
+        private readonly List<Tower> _guns = new List<Tower>();
+        private readonly List<Vector3> _gunPositions = new List<Vector3>();
+        private WeakPointView _weakPoint;
         private BurrowReach _reach;
         private float _lastGateProgress;
         private bool _struck;
         private bool _enraged;
+        private bool _windowOffered;
 
         /// <summary>
         /// Raised when a burrow to a known spot is planned: where it will come up and how long that is announced (the
         /// long telegraph for the burrow that passes the gates). For the cue on the ground and at the screen's edge.
         /// </summary>
         public event System.Action<Vector3, float> SurfaceAnnounced;
+
+        /// <summary>Raised with where it broke out of the ground after a burrow (not at its entrance under the rig).</summary>
+        public event System.Action<Vector3> Surfaced;
 
         /// <summary>The weak point that shows after each surfacing on a known spot; a view listens to its events.</summary>
         public WeakPointWindow Window => _window;
@@ -95,6 +102,7 @@ namespace Game.Bosses
             _burrows = new ThresholdTracker(Boss.Burrow.Thresholds);
             _struck = false;
             _enraged = false;
+            _windowOffered = false;
             _window.Reset();
             ReadSpots();
         }
@@ -118,6 +126,12 @@ namespace Game.Bosses
             }
 
             _spots = BurrowSpots.Along(road, WorldOf(cells), power.SpotBesideRoad);
+            // S5 M6: the window's glow and ring, once for this boss (a pooled boss keeps its signature).
+            if (_weakPoint == null)
+            {
+                _weakPoint = WeakPointView.Create(Field.Effects, _window, View);
+            }
+
             _reach = new BurrowReach(power.MinAhead, power.MaxAhead, power.BreakSteps, power.LastSurfacesPastGates, power.TelegraphSeconds, power.LastTelegraphSeconds);
             // The last gate of its road, by the same measure as the spots: the gates laid along the road like them.
             BlockadeSpot[] gates = Field.Level.Blockades;
@@ -234,7 +248,7 @@ namespace Game.Bosses
             {
                 // S5 decision D6: on a level with known spots it surfaces on one of them, forward on its own road, and
                 // what the players did to its weak point since the last surfacing shortens or cancels the trip.
-                BurrowPlan plan = BurrowTarget.Plan(_spots, Enemy.PathProgress, _burrows.Done, _window.Break, _lastGateProgress, _reach);
+                BurrowPlan plan = BurrowTarget.Plan(_spots, Enemy.PathProgress, _burrows.Done, _window.Break, _lastGateProgress, _reach, _windowOffered);
                 if (plan.Cancelled)
                 {
                     yield return _brain.Roar();
@@ -249,12 +263,20 @@ namespace Game.Bosses
 
             BossClip down = BossClip.Of(View, ModelClipRole.BurrowDown, Boss.MechanicClipRate);
             BossClip up = BossClip.Of(View, ModelClipRole.SurfaceThrow, Boss.MechanicClipRate);
-            if (!PlanBurrow(target, destination, down, up, out Vector3 heading, out Vector3 pivot, out Vector3 forward, out bool throws))
+            if (!PlanBurrow(target, destination, down, up, out Vector3 heading, out Vector3 pivot, out Vector3 forward, out bool throws)
+                && (signature || !PlanStraightReturn(destination.Value, down, up, out heading, out pivot, out forward)))
             {
                 // Nowhere to go under without crossing a structure: it roars and keeps walking.
                 yield return _brain.Roar();
                 yield return _brain.BackToRoad();
                 yield break;
+            }
+
+            if (known)
+            {
+                // S5 decisions (2026-11-28): it keeps its tower throw on a known spot, for the gun nearest the rock.
+                target = NearestGun(destination.Value, Boss.Burrow.SpotThrowReach * Field.Grid.CellSize);
+                throws = target != null;
             }
 
             // An old crack the new line still meets cools away during the dive, before the new one opens there.
@@ -307,16 +329,32 @@ namespace Game.Bosses
             // corner of a footprint; the body travels a route that never does (round 20: "Burrowed: on PulseRifle").
             BossRoutes.KeepOffFootprints(Field, _route);
             yield return TravelUnder(_crack, _route, throws ? target : null, signature, signature ? 1f : Boss.Burrow.ReturnSpeedFactor);
-            yield return Breakout(Position, _struck ? Enemy.Heading : forward, throws && !_struck ? target : null, false);
-            if (known && Alive)
+            yield return Breakout(Position, _struck ? Enemy.Heading : forward, throws && !_struck ? target : null, false, known);
+        }
+
+        // S5 M6: it stands exposed where it came up, in its weak-point take, for as long as the window is open (a
+        // mine's stun has lengthened it by then), and only then makes for the road.
+        private IEnumerator Exposed(bool stunned)
+        {
+            _windowOffered = true;
+            _window.Open(Boss.Burrow.ExposedSeconds, Enemy.Health.Max + Enemy.Health.ArmorMax, Boss.Burrow.WindowBreakShare);
+            if (stunned)
             {
-                // It stands exposed where it came up: the weak point glows for its seconds, and a mine's stun adds its own.
-                _window.Open(Boss.Burrow.ExposedSeconds, Enemy.Health.Max + Enemy.Health.ArmorMax, Boss.Burrow.WindowBreakShare);
-                if (_struck)
-                {
-                    _window.Extend(Boss.Burrow.StunSeconds);
-                }
+                _window.Extend(Boss.Burrow.StunSeconds);
             }
+
+            _brain.State = "Exposed";
+            if (View.HasClip(ModelClipRole.ExposedLoop))
+            {
+                View.LoopScripted(ModelClipRole.ExposedLoop);
+            }
+
+            while (_window.IsOpen && Alive)
+            {
+                yield return null;
+            }
+
+            View.ReleaseScript();
         }
 
         // A point on the main road, a share of the way from its start.
@@ -396,7 +434,73 @@ namespace Game.Bosses
                 return BossRoutes.Crack(Field, start, roadHole, Boss.Burrow.QuicksandFactor, _crack, _scarred);
             }
 
+            // S5 M6c: a destination on a turn of the road has the leg into the turn as its direction, so every cell
+            // searched ahead of it lies off the road (Drillhead Prime: the return point is the first corner, the dive
+            // from the rig failed and the boss walked from the rig to the road's end, by the base). Then the leg that
+            // leaves the turn is searched.
+            if (destination.HasValue && RoadLeg.LeavingNearest(RoadCentres(), from, out Vector3 turn, out along, out float leg)
+                && BossRoutes.SurfaceOnRoad(Field, turn, along, Mathf.Min(ahead, leg), up.Forward, out pivot))
+            {
+                forward = along;
+                return BossRoutes.Crack(Field, start, pivot + along * holeAhead, Boss.Burrow.QuicksandFactor, _crack, _scarred);
+            }
+
             return false;
+        }
+
+        // S5 M6c: the dive from the rig to the road's start must never fail. Walking on from the rig, it met the road at
+        // its end, by the base, with all its health (Drillhead Prime Psycho, 106 guns: no clear line to dive along). When
+        // no line clear of the guns is found it goes straight under them: under the ground a footprint is no wall.
+        private bool PlanStraightReturn(Vector3 destination, BossClip down, BossClip up, out Vector3 heading, out Vector3 pivot, out Vector3 forward)
+        {
+            heading = pivot = Vector3.zero;
+            forward = Field.Level.Road.DirectionAt(Field.Grid.WorldToCell(destination));
+            float ahead = DestinationSearchCells * Field.Grid.CellSize;
+            if (!BossRoutes.SurfaceOnRoad(Field, destination, forward, ahead, up.Forward, out pivot)
+                && !(RoadLeg.LeavingNearest(RoadCentres(), destination, out Vector3 turn, out forward, out float leg)
+                    && (BossRoutes.SurfaceOnRoad(Field, turn, forward, Mathf.Min(ahead, leg), up.Forward, out pivot)
+                        || BossRoutes.SurfaceOnRoad(Field, turn, forward, leg, up.Forward, out pivot))))
+            {
+                return false;
+            }
+
+            heading = BossGeometry.Flat(pivot - Position);
+            _crack.Clear();
+            _crack.Add(Position + heading * down.Forward);
+            _crack.Add(pivot + forward * up.Anchor);
+            return true;
+        }
+
+        // The standing gun (never a gate or a base turret) nearest a point, within a reach.
+        private Tower NearestGun(Vector3 spot, float reach)
+        {
+            _guns.Clear();
+            _gunPositions.Clear();
+            StructureRegistry structures = Field.Context.Structures;
+            for (int i = 0; i < structures.Count; i++)
+            {
+                if (structures[i] is Tower tower && tower.CanBeSold && StillStanding(tower))
+                {
+                    _guns.Add(tower);
+                    _gunPositions.Add(tower.Position);
+                }
+            }
+
+            int nearest = BurrowTarget.NearestWithin(_gunPositions, spot, reach);
+            return nearest >= 0 ? _guns[nearest] : null;
+        }
+
+        // The centre line of its road through the road's waypoints.
+        private Vector3[] RoadCentres()
+        {
+            Vector2Int[] cells = Field.Level.MainRoad;
+            var centres = new Vector3[cells.Length];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                centres[i] = Field.Level.Road.CentreOf(cells[i]);
+            }
+
+            return centres;
         }
 
         // Under the ground along the route, the crack opening ahead of it; the target is ringed for the last seconds; an
@@ -495,7 +599,7 @@ namespace Game.Bosses
         }
 
         // Up out of the ground: the burst of earth, and at the throw moment the tower beside it (or the rig) is flung.
-        private IEnumerator Breakout(Vector3 pivot, Vector3 forward, Tower target, bool rig)
+        private IEnumerator Breakout(Vector3 pivot, Vector3 forward, Tower target, bool rig, bool known = false)
         {
             _brain.State = "Surfacing";
             BossClip up = BossClip.Of(View, ModelClipRole.SurfaceThrow, Boss.MechanicClipRate);
@@ -508,6 +612,11 @@ namespace Game.Bosses
             {
                 WreckRig(hole);
             }
+            else
+            {
+                Surfaced?.Invoke(hole);
+            }
+
             Enemy.SetConcealed(false);
             Field.Context.BossRumble = 0f;
             yield return _brain.Wait(up.Moment - up.Cue);
@@ -524,7 +633,8 @@ namespace Game.Bosses
             yield return _brain.Wait(up.Seconds - up.Moment);
             Enemy.Place(_brain.OnGround(pivot + forward * up.Forward), forward);
             View.ReleaseScript();
-            if (_struck)
+            // On a known spot the stun is served in its weak-point window, which it lengthens (Exposed).
+            if (_struck && !known)
             {
                 yield return Stunned();
             }
@@ -533,7 +643,13 @@ namespace Game.Bosses
                 yield return _brain.Roar();
             }
 
+            bool stunned = _struck;
             _struck = false;
+            if (known && Alive)
+            {
+                yield return Exposed(stunned);
+            }
+
             if (!rig)
             {
                 yield return _brain.BackToRoad();

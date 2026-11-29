@@ -62,6 +62,45 @@ namespace Game.Balance
         /// (<see cref="StreamOverkill"/>).
         /// </summary>
         public float CarriedHealth;
+
+        /// <summary>
+        /// The health multiplier the wave's own creatures carry in this load over the wave as planned: the wave's own,
+        /// and one for the book load the purchase is decided on (<see cref="Ledger.PlanOf"/>).
+        /// </summary>
+        public float OverPlan = 1f;
+
+        /// <summary>
+        /// The body of the mean creature a film lies on (S5 3.4), for <see cref="ConditionRule.Dps"/>: the wave's own
+        /// mean body, and with creatures of earlier waves on the road (<see cref="CarriedHealth"/>) the planned mean
+        /// body grown by as much as the stream as a whole has grown over its plan. A film takes a share of a body, so
+        /// its work may grow in step with the health it is credited against and no faster. S5 M6d: read on the wave's
+        /// own mean alone, the film grew with the wave's multiplier while the carried part of the stream did not, and
+        /// a wave bought with sprayers (a regrower and plate in one wave is what makes the purse buy them) read
+        /// lighter as its creatures grew tougher: Molten Stair Psycho wave 38 fell from 1.02 at a tenth of its health
+        /// to 0.30 at three times (Round83Tests). The share of the stream the film takes is now the planned wave's,
+        /// as the purchase is (round 83); without carried creatures nothing changes.
+        /// </summary>
+        public float FilmBody
+        {
+            get
+            {
+                if (GroundCount <= 0)
+                {
+                    return 0f;
+                }
+
+                float body = StreamArmour.Health / GroundCount;
+                float own = StreamHealth - CarriedHealth;
+                if (CarriedHealth <= 0f || own <= 0f || OverPlan <= 0f)
+                {
+                    return body;
+                }
+
+                float planned = own / OverPlan;
+                return body / OverPlan * StreamHealth / (planned + CarriedHealth);
+            }
+        }
+
         public float BossHealth;
         public float AirHealth;
 
@@ -293,6 +332,7 @@ namespace Game.Balance
             var airStretches = new List<(float Start, float End)>();
             float scale = difficulty.Health * level.HealthScale * (book ? 1f : wave.HealthMultiplier);
             float bossScale = book ? 1f : wave.BossHealthScale > 0f ? wave.BossHealthScale : 1f;
+            load.OverPlan = book ? 1f : wave.HealthMultiplier;
 
             foreach (GroupSpec group in wave.Groups)
             {
@@ -304,7 +344,8 @@ namespace Game.Balance
 
                 int count = enemy.IsBoss ? group.Count : Math.Max(1, (int)Math.Ceiling(group.Count * difficulty.Count));
                 // A level's boss only: a continent boss has its own health share per difficulty and never takes a wave's boss scale.
-                float own = enemy.IsBoss && !enemy.IsContinentBoss ? bossScale : 1f;
+                // S5 M6c: nor its wave's multiplier where the level writes the boss its own (WaveSpec.ContinentBossHealth).
+                float own = !enemy.IsBoss ? 1f : !enemy.IsContinentBoss ? bossScale : book ? 1f : wave.ContinentBossOverWave;
                 // Round 88p: a plated creature that is no boss carries the difficulty's own factor on body and armour, as spawned.
                 float share = difficulty.ShareFor(enemy) * difficulty.PlatedFor(enemy);
                 float each = enemy.EffectiveHealth * scale * own * share;

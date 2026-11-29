@@ -120,7 +120,12 @@ namespace Game.Tests
                 }
 
                 Assert.IsTrue(spec.Layout.Forward.AuthorsAirRoutes, $"{spec.Key} writes its flight routes");
-                CollectionAssert.AreEqual(new[] { 0, 1 }, spec.Waves.AirRouteFronts, $"{spec.Key}: north over the long road's gates, south over the track's");
+                // S5 M6b (2026-11-29, FLAGGED for the curator): each route over one front, in either order. On every map
+                // before Kestrel Drop the north route crossed the long road's gates; Kestrel Drop's long road runs along
+                // the south edge and its track along the north edge, so its north route crosses the track's ({ 1, 0 }).
+                // Which front lies under which route as built is held by GroupUnder in
+                // AFlightRoute_CrossesItsFrontsGates_AndNoGunCoversBothBeforeTheBase.
+                CollectionAssert.AreEquivalent(new[] { 0, 1 }, spec.Waves.AirRouteFronts, $"{spec.Key}: one route over the long road's gates, one over the track's");
                 maps++;
             }
 

@@ -1192,7 +1192,7 @@ MonoBehaviour:
     ResearchPoints: 8
     PowerCurrency: 3
     NewTower: {fileID: 11400000, guid: cbdd54e31020e61479d683dd6a20d387, type: 2}
-    Source: 2
+    Source: 1
     Story: data.level.Level_C1_08.reward.story
     Credit: data.level.Level_C1_08.reward.credit
     NewPathObjects: []

@@ -66,6 +66,9 @@ namespace Game.Editor
         /// <summary>Which sky each theme wears: by theme asset name prefix, the report key.</summary>
         private static readonly (string ThemePrefix, string Sky)[] ThemeSkies =
         {
+            // S5 M6: the two levels with a sky of their own come first (the first prefix that fits is taken).
+            ("Theme_C1_19", "C1_Dusk"),
+            ("Theme_C1_20", "C1_Night"),
             ("Theme_C1_", "CrystalPlains"),
             ("Theme_Earth", "Earth"),
             ("Theme_Underground", "Underground"),

@@ -335,7 +335,8 @@ namespace Game.Editor
                 // S5 M2: the islands are fused glass (the continent's violet ground stays everywhere else).
                 Look = new LookSpec { GroundLayer = "Glass" },
                 RewardTower = "Tesla",
-                Source = "HomePlanetIntel",
+                // Remco, 2026-11-28: it runs on the planet's own crystal.
+                Source = "StolenAlienTech",
                 Credit = "Built in Dr. Voss's crystal lab",
                 RewardStory = "Dr. Voss found what the crystals can power: a coil that throws lightning from one creature to the next.",
                 Story = new[]
@@ -407,7 +408,7 @@ namespace Game.Editor
                     new LevelEvent(LevelEventKind.Lightning, SparkfieldFirstStrike, 0, new[] { new Vector2Int(29, 7), new Vector2Int(11, 12), new Vector2Int(23, 7), new Vector2Int(12, 7) }),
                 },
                 RewardHeroPerk = "Perk_WideSlash",
-                Credit = "Blade drill from the garrison",
+                Credit = "Spencer's own blade drill",
                 Story = new[]
                 {
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L09_Start" },

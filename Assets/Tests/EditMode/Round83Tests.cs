@@ -30,7 +30,10 @@ namespace Game.Tests
         /// <summary>A ground wave is paper under this share of the median ground wave of its level and difficulty.</summary>
         private const float LeastOfTheMedian = 0.4f;
 
+        // S5 M6d (2026-11-29): the walk is whole again (since M6 it stopped at Molten Stair's first falling wave), and
+        // levels 18 to 20 bring 150 waves of 40 to 60: more than the default three minutes, so the test names its own time.
         [Test]
+        [Timeout(1800000)]
         public void AWavesPressure_NeverFalls_AsItsCreaturesGrowTougher()
         {
             // The critic's finding A (Docs/BALANCE_CRITIC_2026-11-18.md): the ledger's player re-bought its defence for every

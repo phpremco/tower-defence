@@ -424,6 +424,15 @@ namespace Game.Balance
         public float BossHealthScale = 1f;
 
         /// <summary>
+        /// S5 M6c: the multiplier a continent boss in this wave walks in with, in place of <see cref="HealthMultiplier"/>
+        /// (WaveScriptSpec.FinaleBossHealth); zero leaves it on the wave's.
+        /// </summary>
+        public float ContinentBossHealth;
+
+        /// <summary>What a continent boss's health is multiplied by in this wave, relative to the wave's own multiplier.</summary>
+        public float ContinentBossOverWave => ContinentBossHealth > 0f && HealthMultiplier > 0f ? ContinentBossHealth / HealthMultiplier : 1f;
+
+        /// <summary>
         /// True for a wave whose plated troops have grown past their grace window (round 68, WaveComposer.GrowthOn): the wave
         /// that asks for the counter tower. It aims above the level's curve by its growth, so the mean of the plain waves
         /// (BalanceChecks.PlainMean) leaves it out, as it leaves a boss wave out; the cap with the hero still holds it.

@@ -470,7 +470,8 @@ namespace Game.Balance
                 float worth = (efficiency >= 0f ? efficiency : tower.Efficiency) * tower.GroundFactor;
                 float interval = stats.Interval / Math.Max(0.01f, boost.Rate);
                 float bodies = Math.Min(load.GroundCount, ConditionRule.BodiesUnderFilm(stats.ConditionSeconds, interval, load.GroundDensity, cover.GroundPass, load.GroundSpeed));
-                float body = load.GroundCount > 0 ? load.StreamArmour.Health / load.GroundCount : 0f;
+                // With carried creatures on the road the film's share of the stream is the planned wave's (S5 M6d, WaveLoad.FilmBody).
+                float body = load.FilmBody;
                 float bossBody = load.BossCount > 0 ? load.BossArmour.Health / load.BossCount : 0f;
                 filmStream = streamShare * worth * rules.Utilisation * bodies * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, body) * load.StreamArmour.Share(tower.ArmourFactor) * (load.Span + pass + queue);
                 filmSingle = bossShare * worth * (load.BossHealth > 0f ? rules.BossFire : rules.Utilisation) * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, bossBody) * load.BossArmour.Share(tower.ArmourFactor) * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules);

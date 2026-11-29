@@ -284,6 +284,15 @@ namespace Game.Tests
             Assert.GreaterOrEqual(bosses.Count, 4, "the stored waves send out bosses");
             foreach (EnemyDefinition boss in bosses)
             {
+                // FLAGGED, S5 M6c (2026-11-29), for the curator: a continent boss in a campaign level (the Gravemaw at
+                // Drillhead Prime) hurts the guns through its own mechanic, which its brain plays and this creature-only
+                // play cannot: it is held to the same reach by its mechanic's data.
+                if (boss.Boss != null)
+                {
+                    AssertMechanicReachesTheGuns(boss, rules);
+                    continue;
+                }
+
                 float reach = boss.AttackDamage > 0f ? boss.StructureReach : 0f;
                 foreach (BossAbilityDefinition ability in boss.Abilities)
                 {
@@ -298,6 +307,21 @@ namespace Game.Tests
                 Play(boss, structures, 20f);
                 Assert.Greater(tower.Damage, 0f, $"{boss.name} stood {rules.BossReach} cells from a tower for 20 s");
             }
+        }
+
+        // The burrower throws a gun as it comes up: the tower that hurt it most on an open field, and on a level with
+        // known spots (S5 decisions, 2026-11-28: "keeps its tower throw when surfacing at a known spot") the gun nearest
+        // the spot, from the boss reach or further.
+        private static void AssertMechanicReachesTheGuns(EnemyDefinition boss, CombatRules rules)
+        {
+            Assert.AreEqual(BossSignature.Burrow, boss.Boss.Signature, $"{boss.name}: a continent boss in a campaign level needs its reach rule written here");
+            Assert.Greater(boss.Boss.Burrow.ThrowHealthShare, 0f, $"{boss.name}: its throw costs the gun health");
+            Assert.GreaterOrEqual(boss.Boss.Burrow.SpotThrowReach, rules.BossReach, $"{boss.name}: its throw at a known spot reaches a gun {rules.BossReach} cells off");
+            var spot = new Vector3(3f, 0f, -2f);
+            var atReach = new List<Vector3> { spot + new Vector3(boss.Boss.Burrow.SpotThrowReach + 1f, 0f, 0f), spot + new Vector3(0f, 0f, rules.BossReach) };
+            Assert.AreEqual(1, Game.Bosses.BurrowTarget.NearestWithin(atReach, spot, boss.Boss.Burrow.SpotThrowReach), $"{boss.name}: the gun {rules.BossReach} cells from the spot is thrown");
+            var beyond = new List<Vector3> { spot + new Vector3(boss.Boss.Burrow.SpotThrowReach + 0.5f, 0f, 0f) };
+            Assert.AreEqual(-1, Game.Bosses.BurrowTarget.NearestWithin(beyond, spot, boss.Boss.Burrow.SpotThrowReach), $"{boss.name}: a gun beyond its reach is left alone");
         }
 
         [Test]

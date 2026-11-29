@@ -231,6 +231,7 @@ namespace Game.Levels
             _origins?.BeginWave(index, _scheduler);
             _spawner.WaveHealthScale = wave.HealthMultiplier;
             _spawner.WaveBossHealthScale = wave.BossHealthScale;
+            _spawner.WaveContinentBossHealth = wave.ContinentBossHealth;
             PublishRoutes(wave);
             _context.WaveNumber = _clock.Started;
             _routes.BeginWave(_clock.Started);

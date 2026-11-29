@@ -1,0 +1,103 @@
+Measured with: bot 5:a7876448; data a3ba6c13; game code 27380937
+
+Pressure P = A + D per run (0-2): A = mean over the waves of the health-weighted share of the road the wave's creatures
+covered (a wave that never came = 1), D = base health lost / base maximum (a lost level = 1). See the header of
+Tools/PlayTest/pressure_report.py. Median over the seeds, range in brackets.
+
+STOP RULE (a): P is monotone non-decreasing in the health multiple (tolerance 0.02 per step) for at least 95% of the unit/seed curves
+  all rungs: 0 of 0 curves monotone = 0.0%  ->  FAIL
+  the same check on other scores (all rungs): P 0 of 0; A 0 of 0; R+D (furthest creature) 0 of 0; D 0 of 0; won/lost 0 of 0
+  curves that are not monotone (P per multiple, the drops marked):
+
+STOP RULE (b): spread over the seeds, (max - min) / median, of P at the data (x1) at most 10% for the 'skilled' rung in every cell
+  skilled: 0 of 0 cells within the limit  ->  FAIL
+  cell                  sensible                  
+  Level_C1_18 Medium    -
+  Level_C1_18 Hard      -
+  Level_C1_19 Medium    -
+  Level_C1_19 Hard      -
+  Level_C1_20 Medium    -
+  Level_C1_20 Hard      -
+  Level_C1_20 Psycho    -
+  the same spread at every multiple (relative; absolute in brackets), fixed-build-order rungs:
+
+THE TABLE: P at the data (x1), median over the seeds (range); wins out of the seeds played
+  cell                  sensible                          
+  Level_C1_18 Medium    0.362 (0.362-0.362) 1/1
+  Level_C1_18 Hard      1.557 (1.557-1.557) 0/1
+  Level_C1_19 Medium    1.102 (1.102-1.102) 1/1
+  Level_C1_19 Hard      1.423 (1.423-1.423) 1/1
+  Level_C1_20 Medium    1.261 (1.261-1.261) 0/1
+  Level_C1_20 Hard      1.240 (1.240-1.240) 0/1
+  Level_C1_20 Psycho    1.319 (1.319-1.319) 0/1
+
+P per multiple: median over the seeds (min-max), wins/seeds
+  sensible
+    Level_C1_18 Medium    x1 0.36 (0.36-0.36) 1/1
+    Level_C1_18 Hard      x1 1.56 (1.56-1.56) 0/1
+    Level_C1_19 Medium    x1 1.10 (1.10-1.10) 1/1
+    Level_C1_19 Hard      x1 1.42 (1.42-1.42) 1/1
+    Level_C1_20 Medium    x1 1.26 (1.26-1.26) 0/1
+    Level_C1_20 Hard      x1 1.24 (1.24-1.24) 0/1
+    Level_C1_20 Psycho    x1 1.32 (1.32-1.32) 0/1
+
+The parts at the data (x1), median over the seeds: A (advance), D (base damage), share of the spawned health that reached the base
+  sensible    Level_C1_18 Medium    A 0.362 (0.362-0.362)  D 0.00 (0.00-0.00)  leaked 0.038 (0.038-0.038)
+  sensible    Level_C1_18 Hard      A 0.557 (0.557-0.557)  D 1.00 (1.00-1.00)  leaked 0.014 (0.014-0.014)
+  sensible    Level_C1_19 Medium    A 0.446 (0.446-0.446)  D 0.66 (0.66-0.66)  leaked 0.049 (0.049-0.049)
+  sensible    Level_C1_19 Hard      A 0.423 (0.423-0.423)  D 1.00 (1.00-1.00)  leaked 0.047 (0.047-0.047)
+  sensible    Level_C1_20 Medium    A 0.261 (0.261-0.261)  D 1.00 (1.00-1.00)  leaked 0.089 (0.089-0.089)
+  sensible    Level_C1_20 Hard      A 0.240 (0.240-0.240)  D 1.00 (1.00-1.00)  leaked 0.123 (0.123-0.123)
+  sensible    Level_C1_20 Psycho    A 0.319 (0.319-0.319)  D 1.00 (1.00-1.00)  leaked 0.000 (0.000-0.000)
+
+DERIVED EDGE H*: the multiple at which the base loses 50% of its health (D crosses 0.5), interpolated on the log of the
+multiple between the grid points; '<1' / '>1' = outside the grid. Per seed, then the median; 'pooled' = the crossing
+of the median-over-seeds D curve. Spread = max / min - 1 over the seeds inside the grid.
+  sensible
+    Level_C1_18 Medium    median >1     pooled <1     per seed: >1                                   spread -
+    Level_C1_18 Hard      median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_19 Medium    median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_19 Hard      median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_20 Medium    median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_20 Hard      median <1     pooled <1     per seed: <1                                   spread -
+    Level_C1_20 Psycho    median <1     pooled <1     per seed: <1                                   spread -
+
+WIN RATE: seeds won per multiple, and H50 = the multiple at which half the seeds are lost (interpolated on the log of
+the multiple). Not a stop rule; it is what the table supports when P turns out two-valued.
+                                    x1     H50
+
+ADVANCE PER WAVE at the data (x1): a_w in percent, median over the seeds (. = the wave never came in most seeds);
+below it the waves in which the base was hit, with the number of seeds.
+  sensible    Level_C1_18 Medium     30  30  31  33  31  27  30  29  32  31  28  27  43  29  31  67  43  30  31  44  34  35  43  32  35  37  36  35  35  47  53  36  45  34  34  48  35  36  45  36
+                                    base hit: never
+  sensible    Level_C1_18 Hard       30  31  31  31  30  28  28  30  31  30  61  30  30  57  31  73  68  71  71  47  36  36  55  61  37  37  33  34  35  24   .   .   .   .   .   .   .   .   .   .
+                                    base hit: w30 1/1
+  sensible    Level_C1_19 Medium     39  40  40  40  41  58  41  57  42  39  44  50  39  48  42  41  42  40  38  51  44  72  74  40  42  59  51  48  36  36  52  37  35  34  37  39  39  43  41  37  37  39  41  55  46  43  40  42  42  76
+                                    base hit: w12 1/1, w28 1/1, w29 1/1, w45 1/1, w46 1/1, w50 1/1
+  sensible    Level_C1_19 Hard       39  42  45  57  55  60  41  43  58  46  38  45  38  46  36  78  41  37  32  46  35  46  38  64  43  37  41  42  31  36  38  35  34  31  35  36  36  40  39  35  32  35  37  42  42  40  38  37  40  76
+                                    base hit: w11 1/1, w20 1/1, w21 1/1, w50 1/1
+  sensible    Level_C1_20 Medium     23  30  29  30  29  30  29  25  21  22  24  25  25  22  22  23  24  24  24  21  31  25  29  27  28  27  29  29  27  26  22  23  22  21  23  21  20  21  25  21  24  27  27  25  23  26  22  26  21  27  22  25  36  26  25  29  25  25  26  87
+                                    base hit: w55 1/1, w60 1/1
+  sensible    Level_C1_20 Hard       25  29  25  26  20  22  21  25  14  23  21  24  24  23  23  26  25  23  23  21  27  15  26  24  28  19  26  26  25  23  21  23  21  19  22  20  27  20  25  21  23  24  24  19  20  24  21  26  19  26  22  22  22  24  24  24  21  21  23  88
+                                    base hit: w60 1/1
+  sensible    Level_C1_20 Psycho     18  24  26  24  24  21  23  24  21  24  14  20  25  18  20  18  17  23  17  19  21  17  18  26  27  25  27  21  28  19  19  21  23  23  24  20  27  22  30  23  24  23  24  24  23  28  25  49  28  28  26  21   8   .   .   .   .   .   .   .
+                                    base hit: w50 1/1, w51 1/1, w52 1/1, w53 1/1
+
+WHAT WAS BUILT at the data (x1), seed 1: towers built, upgrades, coins left, coins earned, repairs paid; the first twelve moves
+  sensible    Level_C1_18 Medium    won w40/40; built 36, upgrades 43, left 46, earned 4336, repairs 95
+                                    w1 build Cannon@39,14; w1 build Railgun@38,16; w1 build PulseRifle@38,14; w3 upgrade@38,14; w5 build PulseRifle@39,13; w5 drone HarvestDrone@0,0; w6 upgrade@39,13; w7 build PulseRifle@34,10; w9 upgrade@34,10; w11 build PulseRifle@38,13; w11 upgrade@38,13; w12 build Rocket@38,4
+  sensible    Level_C1_18 Hard      lost w30/40; built 23, upgrades 22, left 13, earned 2724, repairs 264
+                                    w1 build Cannon@39,14; w1 build Railgun@38,16; w1 build Tesla@39,13; w4 build PulseRifle@38,14; w5 upgrade@38,14; w5 drone HarvestDrone@0,0; w6 build PulseRifle@34,10; w6 upgrade@34,10; w8 build PulseRifle@38,13; w10 build Rocket@38,4; w10 upgrade@38,13; w11 build PulseRifle@39,16
+  sensible    Level_C1_19 Medium    won w50/50; built 47, upgrades 51, left 185, earned 5227, repairs 60
+                                    w1 build PulseRifle@5,12; w1 build PulseRifle@24,22; w1 build Cannon@6,7; w1 build Tesla@5,7; w4 upgrade@5,12; w5 build Rocket@2,7; w5 upgrade@24,22; w5 drone HarvestDrone@0,0; w6 build PulseRifle@4,12; w6 upgrade@4,12; w8 build PulseRifle@25,22; w10 upgrade@25,22
+  sensible    Level_C1_19 Hard      won w50/50; built 76, upgrades 95, left 208, earned 8383, repairs 134
+                                    w1 build PulseRifle@5,12; w1 build PulseRifle@24,22; w1 build Cannon@6,7; w1 build Railgun@24,12; w2 upgrade@5,12; w4 upgrade@24,22; w5 build Rocket@2,7; w5 build PulseRifle@4,12; w5 drone HarvestDrone@0,0; w5 upgrade@4,12; w6 build PulseRifle@25,22; w6 upgrade@25,22
+  sensible    Level_C1_20 Medium    lost w60/60; built 60, upgrades 77, left 101, earned 6508, repairs 0
+                                    w1 build PulseRifle@9,20; w1 build PulseRifle@15,4; w1 build Cannon@9,23; w1 build Tesla@10,23; w1 build PulseRifle@8,19; w3 upgrade@9,20; w5 upgrade@15,4; w6 upgrade@8,19; w7 drone HarvestDrone@0,0; w7 build PulseRifle@14,4; w8 build Rocket@39,21; w8 upgrade@14,4
+  sensible    Level_C1_20 Hard      lost w60/60; built 101, upgrades 134, left 2, earned 10671, repairs 74
+                                    w1 build PulseRifle@9,20; w1 build PulseRifle@15,4; w1 build Cannon@9,23; w1 build Railgun@9,18; w1 build PulseRifle@8,19; w2 upgrade@9,20; w3 upgrade@15,4; w4 upgrade@8,19; w4 build PulseRifle@14,4; w5 upgrade@14,4; w6 build PulseRifle@8,20; w6 drone HarvestDrone@0,0
+  sensible    Level_C1_20 Psycho    lost w53/60; built 83, upgrades 105, left 37, earned 9801, repairs 302
+                                    w1 build PulseRifle@9,20; w1 build PulseRifle@15,4; w1 build Cannon@9,23; w1 build Railgun@9,18; w1 build Railgun@11,6; w1 build Railgun@8,19; w1 build Railgun@14,4; w1 build Railgun@9,17; w1 build Laser@15,3; w2 upgrade@9,20; w3 upgrade@15,4; w4 upgrade@15,3
+
+Cost: 7 runs, 8 machine minutes of play (69 s a run), 0 reference runs for the typical scripts; 1 batches, 4 wall-clock minutes in all.
+  batch 1795915315: 7 units on 3 workers, 3.7 min

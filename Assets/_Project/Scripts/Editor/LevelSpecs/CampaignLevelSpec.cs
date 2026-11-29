@@ -75,9 +75,12 @@ namespace Game.Editor
         public RouteScheduleSpec[] Routes = new RouteScheduleSpec[0];
 
         /// <summary>
-        /// S5 draft (level 20, spec 3.8): the cells a burrowing boss may surface on, marked on the map from wave 1 (rocks
-        /// and cracks), written unmirrored as the map is. TODO(unity): BurrowPower takes the level's spots (round J).
+        /// S5 (level 20, spec 3.8): the cells a burrowing boss may surface on, marked on the map from wave 1 (rocks
+        /// and cracks), written unmirrored as the map is. S5 M6: written to <c>LevelDefinition.BurrowSpots</c>.
         /// </summary>
         public Cell[] BossSpots = new Cell[0];
+
+        /// <summary>S5 M6 (level 19): the spans that carry a road over a ravine; view only.</summary>
+        public SpanSpec[] Spans = new SpanSpec[0];
     }
 }

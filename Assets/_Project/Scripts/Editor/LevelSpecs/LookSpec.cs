@@ -27,6 +27,10 @@ namespace Game.Editor
         public float? SunPitch;
         public float? SunYaw;
         public string Sky = string.Empty;
+
+        /// <summary>S5 M6: the sky the level wears in place of the continent's ("C1_Dusk", "C1_Night": the file Sky_&lt;name&gt;.png of the sky folder) and its exposure; empty keeps the theme's.</summary>
+        public string SkyMap = string.Empty;
+        public float SkyExposure = 1.3f;
         public string Rim = string.Empty;
         public string Fog = string.Empty;
         public float? FogDensity;

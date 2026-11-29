@@ -67,3 +67,15 @@ C1_17 Easy 360
 C1_17 Medium 440
 C1_17 Hard 600
 C1_17 Psycho 1320
+C1_18 Easy 420
+C1_18 Medium 510
+C1_18 Hard 600
+C1_18 Psycho 1540
+C1_19 Easy 390
+C1_19 Medium 470
+C1_19 Hard 560
+C1_19 Psycho 1440
+C1_20 Easy 420
+C1_20 Medium 510
+C1_20 Hard 600
+C1_20 Psycho 1550

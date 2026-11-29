@@ -211,6 +211,18 @@ namespace Game.Balance
 
         public float LastBossShareFor(int difficulty) => LastBossShare == null || LastBossShare.Length == 0 ? 1f : LastBossShare[difficulty < LastBossShare.Length ? difficulty : LastBossShare.Length - 1];
 
+        /// <summary>
+        /// S5 M6c: the health multiplier a continent boss walks in with on this level, per difficulty (Easy to Psycho; a
+        /// shorter array repeats its last entry), in place of its wave's. Its wave's multiplier is the walkers': it grows
+        /// with the level's length and scalar (x3 at wave 60 of Drillhead Prime), so a finale boss sized on its arena came
+        /// out several times too tough and moved every time the walkers were tuned. None written (the default) leaves the
+        /// boss on its wave's multiplier, as the boss arena fights it.
+        /// </summary>
+        public float[] FinaleBossHealth;
+
+        /// <summary>Zero when the level writes none: the boss then takes its wave's multiplier.</summary>
+        public float FinaleBossHealthFor(int difficulty) => FinaleBossHealth == null || FinaleBossHealth.Length == 0 ? 0f : FinaleBossHealth[difficulty < FinaleBossHealth.Length ? difficulty : FinaleBossHealth.Length - 1];
+
         public float EarlyBossShareFor(int difficulty) => EarlyBossShare == null || EarlyBossShare.Length == 0 ? 1f : EarlyBossShare[difficulty < EarlyBossShare.Length ? difficulty : EarlyBossShare.Length - 1];
 
         /// <summary>Waves of grace per difficulty after a counter trait first appears (the combat rules' window; the generator writes both from one table).</summary>
