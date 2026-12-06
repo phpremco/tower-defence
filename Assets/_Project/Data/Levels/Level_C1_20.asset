@@ -188,6 +188,18 @@ MonoBehaviour:
   - {x: 43, y: 14}
   - {x: 43, y: 15}
   - {x: 43, y: 16}
+  - {x: 3, y: 14}
+  - {x: 3, y: 15}
+  - {x: 4, y: 13}
+  - {x: 4, y: 14}
+  - {x: 4, y: 15}
+  - {x: 4, y: 16}
+  - {x: 5, y: 14}
+  - {x: 5, y: 15}
+  - {x: 8, y: 23}
+  - {x: 9, y: 23}
+  - {x: 17, y: 23}
+  - {x: 18, y: 23}
   _secondLineCells:
   - {x: 33, y: 14}
   - {x: 33, y: 15}
@@ -538,10 +550,13 @@ MonoBehaviour:
   - {x: 34, y: 11}
   - {x: 34, y: 19}
   _burrowSpots:
-  - {x: 3, y: 8}
   - {x: 6, y: 15}
   - {x: 10, y: 22}
-  - {x: 37, y: 16}
+  - {x: 18, y: 20}
+  _burrowRocks:
+  - {x: 4, y: 14.5}
+  - {x: 8.3, y: 24.3}
+  - {x: 17.5, y: 24}
   _landmarks: []
   _spans: []
   _floodedCells: []
@@ -549,6 +564,9 @@ MonoBehaviour:
     Kind: 0
     Cell: {x: 0, y: 0}
     Footprint: []
+  _bossRaid:
+    Wave: 30
+    PathIndex: 0
   _nests: []
   _surprisePaths: 
   _mainNests: 
@@ -560,8 +578,8 @@ MonoBehaviour:
   _balanceTargetScale:
   - 1.8
   - 1.8
-  - 1.746
-  - 2.25
+  - 1.4399999
+  - 1.98
   _baseTurret: {fileID: 11400000, guid: dcb0d44c348a74f4ca381bfdc547b2f6, type: 2}
   _hero: {fileID: 11400000, guid: 0ed3ab7e3122f3e4393e6f77b086b291, type: 2}
   _repairDrone: {fileID: 11400000, guid: 36b196f4ee3be4142b2bef6ffb8bdcf5, type: 2}
@@ -614,6 +632,7 @@ MonoBehaviour:
     _feeds: 4
     _feedSeconds: 6
     _feedRate: 1.5
+    _focus: 0
     _color: {r: 1, g: 0.95, b: 0.62, a: 1}
   - _kind: 4
     _fromWave: 20
@@ -629,21 +648,7 @@ MonoBehaviour:
     _feeds: 4
     _feedSeconds: 6
     _feedRate: 1.5
-    _color: {r: 1, g: 0.95, b: 0.62, a: 1}
-  - _kind: 5
-    _fromWave: 29
-    _toWave: 29
-    _cells:
-    - {x: 10, y: 22}
-    _delay: 8
-    _seconds: 6
-    _radius: 1.5
-    _amount: 2.5
-    _energy: 0
-    _coinsPerDifficulty: []
-    _feeds: 4
-    _feedSeconds: 6
-    _feedRate: 1.5
+    _focus: 0
     _color: {r: 1, g: 0.95, b: 0.62, a: 1}
   - _kind: 4
     _fromWave: 40
@@ -658,6 +663,7 @@ MonoBehaviour:
     _feeds: 4
     _feedSeconds: 6
     _feedRate: 1.5
+    _focus: 0
     _color: {r: 1, g: 0.95, b: 0.62, a: 1}
   - _kind: 4
     _fromWave: 52
@@ -672,6 +678,7 @@ MonoBehaviour:
     _feeds: 4
     _feedSeconds: 6
     _feedRate: 1.5
+    _focus: 0
     _color: {r: 1, g: 0.95, b: 0.62, a: 1}
   _routes: []
   _baseHealth: 600
@@ -710,8 +717,8 @@ MonoBehaviour:
     PathIndex: 0
     Dialogue: {fileID: 11400000, guid: f601fa6305ae9b742b6fde400bfc7440, type: 2}
     Repeat: 0
-  - Kind: 1
-    Wave: 30
+  - Kind: 8
+    Wave: 0
     Enemy: {fileID: 0}
     PathObject: {fileID: 0}
     PathIndex: 0

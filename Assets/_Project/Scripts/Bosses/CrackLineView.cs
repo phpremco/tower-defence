@@ -318,6 +318,14 @@ namespace Game.Bosses
             }
         }
 
+        /// <summary>
+        /// S5 P2: the clock it opens, fades and lifts its slabs on (a boss's acts: a held scene's clock while one shows it);
+        /// null for the game's.
+        /// </summary>
+        public System.Func<float> Clock { get; set; }
+
+        private float Dt => Clock != null ? Clock() : Time.deltaTime;
+
         private void Update()
         {
             UpdateChunks();
@@ -327,7 +335,7 @@ namespace Game.Bosses
                 return;
             }
 
-            _fade += Time.deltaTime;
+            _fade += Dt;
             float left = 1f - _fade / FadeSeconds;
             if (left <= 0f)
             {
@@ -364,7 +372,7 @@ namespace Game.Bosses
 
         private void UpdateChunks()
         {
-            float dt = Time.deltaTime;
+            float dt = Dt;
             float sink = _fade >= 0f ? Mathf.Clamp01(_fade / FadeSeconds * 1.6f - 0.6f) : 0f;
             for (int i = 0; i < _chunks.Count; i++)
             {
@@ -418,7 +426,7 @@ namespace Game.Bosses
                     place.Slab.Holder.gameObject.SetActive(true);
                 }
 
-                place.Age += Time.deltaTime;
+                place.Age += Dt;
                 float t = Mathf.Clamp01(place.Age / SlabRiseSeconds);
                 float up = Mathf.SmoothStep(0f, 1f, t);
                 float tilt = SlabFlatTilt * (1f - up) - SlabStandTilt * up - SlabOvershoot * Mathf.Sin(t * Mathf.PI) + SlabSettleTilt * settle;

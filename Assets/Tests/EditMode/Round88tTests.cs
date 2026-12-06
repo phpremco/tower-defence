@@ -139,7 +139,8 @@ namespace Game.Tests
         public void TheFreeHarvester_BringsLighterLoads()
         {
             BalanceRules rules = BalanceRules.Default;
-            Assert.Less(rules.HarvestLoad, rules.MineDepletionLoad, "lighter than the load of the drone that was bought with coins");
+            const int boughtDroneLoad = 10;
+            Assert.Less(rules.HarvestLoad, boughtDroneLoad, "lighter than the load of the drone that was bought with coins");
             Assert.Greater(rules.HarvestLoad, 0, "and it still earns money: that is its job");
         }
 

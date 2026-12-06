@@ -154,6 +154,9 @@ namespace Game.UI
             if (enemy.Definition.IsBoss)
             {
                 _boss = enemy;
+                // Ruling 196: a boss can leave the field alive (a raid); the bar lets go of it then too.
+                enemy.Deactivated -= OnGone;
+                enemy.Deactivated += OnGone;
                 _phase = -1;
                 _noticeLeft = 0f;
                 _label.text = enemy.Definition.DisplayName.ToUpperInvariant();
@@ -163,6 +166,15 @@ namespace Game.UI
 
         private void OnKilled(Enemy enemy)
         {
+            if (enemy == _boss)
+            {
+                _boss = null;
+            }
+        }
+
+        private void OnGone(Enemy enemy)
+        {
+            enemy.Deactivated -= OnGone;
             if (enemy == _boss)
             {
                 _boss = null;

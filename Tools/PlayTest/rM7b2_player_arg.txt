@@ -1,0 +1,1 @@
+SET PulseRifle_Damage=4 PulseRifle_Range=4 PulseRifle_FireRate=4 Cannon_Damage=3 Cannon_Range=1 BlockadeHealth=2 Base_Weapon=1 perk:Perk_QuickReload

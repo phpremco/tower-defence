@@ -70,13 +70,7 @@ namespace Game.Editor
 
         private static LevelDefinition BuildCampaignLevel(CampaignLevelSpec spec, int continent, PathObjectDefinition[] forSale, GeneratorContext context)
         {
-            var theme = LoadOrCreate<VisualTheme>($"{DataRoot}/Levels/Theme_{spec.Key}.asset");
-            Palette palette = ContinentPalette(spec.Tint);
-            // S5: a level's own look rides on top of its tint (LookSpec); null wears the tint alone.
-            ApplyLook(ref palette, spec.Look);
-            ConfigureThemePalette(theme, palette);
-            WriteLookExtras(theme, spec.Look);
-            EditorUtility.SetDirty(theme);
+            VisualTheme theme = BuildTheme(spec);
 
             var level = LoadOrCreate<LevelDefinition>(LevelAssetPath(spec));
             WriteLevelBasics(level, spec, continent, theme, context);
@@ -85,6 +79,38 @@ namespace Game.Editor
 
             WriteBestLayout(level, spec, context.Blockade, context.Difficulties);
             return level;
+        }
+
+        private static VisualTheme BuildTheme(CampaignLevelSpec spec)
+        {
+            var theme = LoadOrCreate<VisualTheme>($"{DataRoot}/Levels/Theme_{spec.Key}.asset");
+            Palette palette = ContinentPalette(spec.Tint);
+            // S5: a level's own look rides on top of its tint (LookSpec); null wears the tint alone.
+            ApplyLook(ref palette, spec.Look);
+            ConfigureThemePalette(theme, palette);
+            WriteLookExtras(theme, spec.Look);
+            EditorUtility.SetDirty(theme);
+            return theme;
+        }
+
+        /// <summary>
+        /// S5 M8d: the themes of these levels from their specs, nothing else (no layout, waves, bake or variants): for a
+        /// change of light, tint or grading. A change to the ground or rock colour needs its terrain baked too
+        /// (<see cref="RebakeLevelTerrain"/>). Tools/PlayTest/Scripts/ApplyRoundM8dThemes.cs.
+        /// </summary>
+        public static string ApplyThemeLooks(params string[] keys)
+        {
+            var report = new System.Text.StringBuilder();
+            foreach (CampaignLevelSpec spec in LevelSpecs.All)
+            {
+                if (System.Array.IndexOf(keys, spec.Key) >= 0)
+                {
+                    report.Append(BuildTheme(spec).name).Append(' ');
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            return report.ToString();
         }
 
         // The first layout attempt that passes the pure checks and the game's validator is written and stays.
@@ -424,6 +450,7 @@ namespace Game.Editor
                 entry.FindPropertyRelative("_radius").floatValue = e.Radius;
                 entry.FindPropertyRelative("_amount").floatValue = e.Amount;
                 entry.FindPropertyRelative("_energy").intValue = e.Energy;
+                entry.FindPropertyRelative("_focus").boolValue = e.Focus;
 
                 // Specs v2: a pod's coins per difficulty, where the spec writes them (level 15).
                 SerializedProperty coins = entry.FindPropertyRelative("_coinsPerDifficulty");
@@ -447,6 +474,7 @@ namespace Game.Editor
             var size = new Vector2Int(layout.Width, layout.Height);
             so.FindProperty("_gridSize").vector2IntValue = size;
             WriteEvents(so.FindProperty("_events"), spec.Events, layout, difficulties);
+            WriteBossRaid(so, spec.BossRaid);
 
             // Road 0, flying routes 1 and 2, an optional second road as path 3 and a third as path 4 (S5: a map of
             // three fronts), which the waves use by index (LayoutChecks.SecondRoadPath, ThirdRoadPath).
@@ -494,6 +522,14 @@ namespace Game.Editor
             // S5 M6: the burrow spots of a level a burrowing boss ends (mirrored with a flipped map, as every cell
             // of a spec is) and the spans over its ravine.
             WriteCells(so.FindProperty("_burrowSpots"), spec.BossSpots.Select(cell => SpecCell(cell, layout)).ToArray());
+            Vector2[] burrowRocks = spec.BossRocks.Select(rock => SpecRock(rock, layout)).ToArray();
+            SerializedProperty rocks = so.FindProperty("_burrowRocks");
+            rocks.arraySize = burrowRocks.Length;
+            for (int i = 0; i < burrowRocks.Length; i++)
+            {
+                rocks.GetArrayElementAtIndex(i).vector2Value = burrowRocks[i];
+            }
+
             WriteSpans(so.FindProperty("_spans"), spec.Spans, layout);
             int seed = spec.Layout.Seed * ScatterSeedFactor + layout.Attempt;
             // S5 round C: a terrace is written whole (the erosion that roughens a drawn patch leaves it alone); so are
@@ -517,7 +553,11 @@ namespace Game.Editor
                 // along a lead-in or between two kill zones, far from the base the harvester flies from.
                 : PickMineCells(size, road, kept, blocked, reserved, seed + MineSeedOffset, cleared.Except(Vectors(layout.Bare)).Except(landmarkGround).ToArray());
             WriteCells(so.FindProperty("_blockedCells"), blocked);
-            WriteCells(so.FindProperty("_clearedCells"), cleared.Except(mines).ToArray());
+            // S5 M7a: the ground under the burrow rocks is closed after the rest is drawn, so no scattered rock and no
+            // ore node moves for it.
+            Vector2Int[] rockGround = RockGround(burrowRocks, size).Where(cell => !road.Contains(cell) && !kept.Any(p => p.Cell == cell && TerrainMap.IsLiquid(p.Kind)))
+                .Except(blocked).ToArray();
+            WriteCells(so.FindProperty("_clearedCells"), cleared.Concat(rockGround).Distinct().Except(mines).ToArray());
             WriteCells(so.FindProperty("_secondLineCells"), Vectors(layout.SecondLine).Concat(Vectors(layout.EmergencySpots)).ToArray());
             WriteCells(so.FindProperty("_mineCells"), mines);
             WriteNests(so.FindProperty("_nests"), nests, kept);
@@ -545,6 +585,28 @@ namespace Game.Editor
         private static Vector2Int SpecCell(Cell cell, RoadLayout layout) =>
             new Vector2Int(layout.BaseEdge != BaseEdge.East ? layout.Width - 1 - cell.X : cell.X, cell.Y);
 
+        private static Vector2 SpecRock(float[] rock, RoadLayout layout) =>
+            new Vector2(layout.BaseEdge != BaseEdge.East ? layout.Width - 1 - rock[0] : rock[0], rock[1]);
+
+        // The cells of the field under the burrow rocks.
+        private static IEnumerable<Vector2Int> RockGround(Vector2[] rocks, Vector2Int size)
+        {
+            foreach (Vector2 rock in rocks)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    for (int y = 0; y < size.y; y++)
+                    {
+                        var cell = new Vector2Int(x, y);
+                        if (LevelDefinition.UnderBurrowRock(rock, cell))
+                        {
+                            yield return cell;
+                        }
+                    }
+                }
+            }
+        }
+
         private static void WriteSpans(SerializedProperty list, SpanSpec[] spans, RoadLayout layout)
         {
             list.arraySize = spans.Length;
@@ -557,6 +619,7 @@ namespace Game.Editor
                 element.FindPropertyRelative("Intact").stringValue = spans[i].Intact;
                 element.FindPropertyRelative("Warned").stringValue = spans[i].Warned;
                 element.FindPropertyRelative("Fallen").stringValue = spans[i].Fallen;
+                element.FindPropertyRelative("Focus").boolValue = spans[i].Focus;
             }
         }
 
@@ -607,6 +670,9 @@ namespace Game.Editor
             element.FindPropertyRelative("Scale").floatValue = landmark.Scale;
             element.FindPropertyRelative("Yaw").floatValue = landmark.Yaw;
             element.FindPropertyRelative("ClearCells").floatValue = landmark.ClearCells;
+            float[] flow = landmark.FlowAtlas;
+            element.FindPropertyRelative("FlowAtlas").rectValue = flow.Length == 4 ? new Rect(flow[0], flow[1], flow[2], flow[3]) : Rect.zero;
+            element.FindPropertyRelative("FlowSpeed").floatValue = landmark.FlowSpeed;
             element.FindPropertyRelative("Glow").colorValue = ColourOr(landmark.Glow, Color.white);
             element.FindPropertyRelative("GlowStrength").floatValue = landmark.GlowStrength;
             element.FindPropertyRelative("GlowRadius").floatValue = landmark.GlowRadius;

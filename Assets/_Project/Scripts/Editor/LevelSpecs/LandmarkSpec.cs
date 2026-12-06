@@ -30,6 +30,15 @@ namespace Game.Editor
         public float ClearCells = 3f;
 
         /// <summary>
+        /// S5 M7a: the corner of the piece's baked sheet its streams are painted in (x, y, width, height, 0 to 1), which
+        /// then flow (<c>LandmarkFlowView</c>); none: nothing on the piece moves.
+        /// </summary>
+        public float[] FlowAtlas = new float[0];
+
+        /// <summary>How fast the streams run, in the piece's own units a second.</summary>
+        public float FlowSpeed;
+
+        /// <summary>
         /// S5 M4e: the glow laid on the ground round the landmark in <see cref="Glow"/> (a point light did not light the
         /// ground): its brightness (0 lays none), the cells it reaches, and the cells of its dark middle (0 is a pool,
         /// more is a ring: the rim of a hole).

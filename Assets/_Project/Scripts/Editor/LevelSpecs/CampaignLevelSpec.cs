@@ -66,6 +66,9 @@ namespace Game.Editor
         /// with the rest. Empty leaves the level's list alone.
         /// </summary>
         public Game.Levels.LevelEvent[] Events = new Game.Levels.LevelEvent[0];
+
+        /// <summary>Ruling 196: the wave on which the level's last boss raids once before its fight, and its road; none by default.</summary>
+        public Game.Levels.BossRaidSpot BossRaid;
         public int BaseHealth = 600;
 
         /// <summary>S5 draft: the level's look beside its tint (S5_look_variety.md); null wears the tint alone.</summary>
@@ -79,6 +82,15 @@ namespace Game.Editor
         /// and cracks), written unmirrored as the map is. S5 M6: written to <c>LevelDefinition.BurrowSpots</c>.
         /// </summary>
         public Cell[] BossSpots = new Cell[0];
+
+        /// <summary>
+        /// S5 M7a: where the rock of each boss spot lies (x, y in cells, fractions allowed, off the field allowed), in
+        /// the order of the spots, unmirrored. S5 M7b: the boss comes up out of it and goes straight to where its road
+        /// passes the spot, so it lies beside the road at its spot, at most five cells off, with only its own closed
+        /// ground and the road between (<c>LevelValidator</c>). Keep them off gates, kill zones, second-line cells and
+        /// ore; the ground under them is closed.
+        /// </summary>
+        public float[][] BossRocks = new float[0][];
 
         /// <summary>S5 M6 (level 19): the spans that carry a road over a ravine; view only.</summary>
         public SpanSpec[] Spans = new SpanSpec[0];

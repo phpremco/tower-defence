@@ -57,6 +57,9 @@ namespace Game.Editor
         public const int MesaEarlyBossWave = 12;
         public const int MesaPlugWave = 16;
         public const int MesaTwoLegsWave = 24;
+        // S5 M7b (Remco: more Rollers in a pack): the stampede of wave 24 as written on Medium and on Hard.
+        public const int MesaStampede = 10;
+        public const int MesaStampedeHard = 8;
         public const float MesaPlugCrowd = 0.6f;
 
         // Hollow Strata: the nests in the order of the level's fronts (rift, sand, pool), the wave they all open,
@@ -511,7 +514,12 @@ namespace Game.Editor
                         // come out of the rift west of the first column, a few cells into the walk.
                         Surprise(MesaPlugWave, 0, Medium, FromNest(MesaRift, "Bulwark", 3, interval: 1f), FromNest(MesaRift, "Skitter", 30, interval: 0.25f, delay: 6f)),
                         Surprise(MesaPlugWave, Hard, Psycho, FromNest(MesaRift, "Bulwark", 2, interval: 1f), FromNest(MesaRift, "Skitter", 20, interval: 0.25f, delay: 6f)),
-                        Surprise(MesaTwoLegsWave, FromNest(MesaRift, "Roller", 6, WavePattern.Swarm, interval: 0.5f), FromNest(MesaRift, "Bulwark", 3, interval: LooseBulwarks, delay: 8f)),
+                        // S5 M7b (Remco: more Rollers in a pack): ten as played on Medium and Hard (eight times
+                        // Hard's count multiplier), six as written on Easy and Psycho, as it was.
+                        Surprise(MesaTwoLegsWave, 0, 0, FromNest(MesaRift, "Roller", 6, WavePattern.Swarm, interval: 0.5f), FromNest(MesaRift, "Bulwark", 3, interval: LooseBulwarks, delay: 8f)),
+                        Surprise(MesaTwoLegsWave, Medium, Medium, FromNest(MesaRift, "Roller", MesaStampede, WavePattern.Swarm, interval: 0.5f), FromNest(MesaRift, "Bulwark", 3, interval: LooseBulwarks, delay: 8f)),
+                        Surprise(MesaTwoLegsWave, Hard, Hard, FromNest(MesaRift, "Roller", MesaStampedeHard, WavePattern.Swarm, interval: 0.5f), FromNest(MesaRift, "Bulwark", 3, interval: LooseBulwarks, delay: 8f)),
+                        Surprise(MesaTwoLegsWave, Psycho, Psycho, FromNest(MesaRift, "Roller", 6, WavePattern.Swarm, interval: 0.5f), FromNest(MesaRift, "Bulwark", 3, interval: LooseBulwarks, delay: 8f)),
                     },
                 },
                 Look = new LookSpec

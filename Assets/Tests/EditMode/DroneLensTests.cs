@@ -159,11 +159,11 @@ namespace Game.Tests
             foreach (Vector2Int cell in level.MineCells)
             {
                 float distance = Vector3.Distance(home, level.Grid.CellToWorld(cell));
-                trip = Mathf.Min(trip, 2f * distance / Mathf.Max(0.01f, drone.Speed) + drone.HarvestSeconds);
+                trip = Mathf.Min(trip, HarvestRule.TripSeconds(distance, drone.Speed, drone.HarvestSeconds));
             }
 
-            // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit: the nearest node never runs dry.
-            return Mathf.FloorToInt(Mathf.Floor(seconds / trip) * drone.HarvestValue * difficulty.IncomeMultiplier);
+            // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit: the ore never runs dry.
+            return HarvestRule.Coins(seconds, trip, difficulty.IncomeMultiplier, BalanceRules.Default);
         }
 
         // When each wave starts: its start delay after the previous wave's last spawn (LevelController), and when it ends.

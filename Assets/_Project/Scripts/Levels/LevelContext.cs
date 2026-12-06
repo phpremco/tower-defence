@@ -113,6 +113,18 @@ namespace Game.Levels
         /// </summary>
         public bool InputBlocked => Paused || Held;
 
+        /// <summary>Shows the moments of the level the player must not miss; null in a level that shows none (bots, tools, tests).</summary>
+        public FocusDirector Focus { get; set; }
+
+        /// <summary>True while such a moment has the screen; the game is held as well, and the build cursor stays where it is.</summary>
+        public bool FocusActive { get; set; }
+
+        /// <summary>
+        /// A boss has shown itself for its cameo and is gone again: after its focus moment, or once it dived when the
+        /// level plays the cameo without one.
+        /// </summary>
+        public GameEvent BossCameoShown { get; } = new GameEvent();
+
         /// <summary>
         /// True while an overlay that covers the field (the codex) is open: the camera then ignores the player's zoom and
         /// pan, so a scroll meant for the overlay's list never moves the view underneath. The pause menu does not block it,
@@ -297,6 +309,24 @@ namespace Game.Levels
         /// <summary>How many bosses are on the field right now.</summary>
         public int BossesAlive { get; set; }
 
+        /// <summary>What a boss left its raid with (ruling 196): its fight in the last wave starts with no more.</summary>
+        public BossCarry BossCarry { get; } = new BossCarry();
+
+        /// <summary>Raised with the place when a raiding boss has dived away for good: no kill, no bounty, the level goes on.</summary>
+        public GameEvent<Vector3> BossRaidEnded { get; } = new GameEvent<Vector3>();
+
+        /// <summary>Raised each time a boss begins to roar (its Roar clip starts), for whoever makes it heard (ruling 197).</summary>
+        public GameEvent<BossRoar> BossRoared { get; } = new GameEvent<BossRoar>();
+
+        /// <summary>Raised when a burrowing boss is about to break out of the ground on another road: where and how soon.</summary>
+        public GameEvent<SurfaceWarning> BossSurfaceWarned { get; } = new GameEvent<SurfaceWarning>();
+
+        /// <summary>Raised with the place of each support creature that flees into the ground when its boss is gone.</summary>
+        public GameEvent<Vector3> BossSupportFled { get; } = new GameEvent<Vector3>();
+
+        /// <summary>Raised with the place when a burrowing boss breaks out of the ground after a burrow.</summary>
+        public GameEvent<Vector3> BossSurfaced { get; } = new GameEvent<Vector3>();
+
         /// <summary>Raised with the centre of a boss shockwave, for the camera and audio.</summary>
         public GameEvent<Vector3> BossPulsed { get; } = new GameEvent<Vector3>();
 
@@ -321,6 +351,9 @@ namespace Game.Levels
 
         /// <summary>Raised where a surprise comes out: the first creature out of a surprise spawn point or a nest behind the gate after a silence (the radar and the HUD ping it, <see cref="SurpriseWatch"/>).</summary>
         public GameEvent<Vector3> SurpriseSpotted { get; } = new GameEvent<Vector3>();
+
+        /// <summary>The ground itself changed at this point (a span cracks or falls): the screen points at it as at a surprise, without its sound.</summary>
+        public GameEvent<Vector3> PlaceCalled { get; } = new GameEvent<Vector3>();
 
         /// <summary>Raised with the gate a boss is heading for to freeze it (the haze and the crack of the ice).</summary>
         public GameEvent<Vector3> BossGateWarned { get; } = new GameEvent<Vector3>();

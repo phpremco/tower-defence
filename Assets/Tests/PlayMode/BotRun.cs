@@ -56,6 +56,7 @@ namespace Game.Tests
         public int Sold;
         public int Mines;
         public int Fields;
+        /// <summary>The coins the harvest drones really brought (after the output upgrade and the income share).</summary>
         public int Harvested;
         public float DroneDamage;
         public float Seconds;
@@ -701,7 +702,7 @@ namespace Game.Tests
             return _near.Count - 1 >= BunchNeighbours ? "bunched" : "loose";
         }
 
-        private void OnDrone(Drone drone) => drone.Delivered += value => Harvested += value;
+        private void OnDrone(Drone drone) => drone.Paid += coins => Harvested += coins;
 
         private static int Hash(string text)
         {

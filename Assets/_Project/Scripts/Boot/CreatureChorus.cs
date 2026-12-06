@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core;
 using Game.Enemies;
+using Game.Levels;
 using UnityEngine;
 
 namespace Game.Boot
@@ -41,6 +42,7 @@ namespace Game.Boot
         private const float FreezeVolume = 0.25f;
         private const float FreezeMinInterval = 0.3f;
         private const float GrowlVolume = 0.8f;
+        private const float RoarVolume = 1f;
         private const float PowerVolume = 3f;
         private const float VolleyVolume = 0.5f;
         private const float RegrowVolume = 0.7f;
@@ -111,6 +113,7 @@ namespace Game.Boot
         private readonly AudioClip _bossPulse;
         private readonly AudioClip _minionBurst;
         private float _lastFreeze = float.NegativeInfinity;
+        private readonly Dictionary<SoundSet, SoundFamily> _roars = new Dictionary<SoundSet, SoundFamily>();
 
         public CreatureChorus(SfxPlayer player, GameObject host, IReadOnlyList<Enemy> living, SfxLibrary library)
         {
@@ -245,6 +248,27 @@ namespace Game.Boot
             {
                 _player.Play(VoicingFor(enemy).Growls, GrowlVolume, SfxKind.Priority);
             }
+        }
+
+        /// <summary>
+        /// A boss's roar clip has started: one of its recorded roars, over everything else. Told by definition, because the
+        /// body that roars may be a display (a cameo). Returns the voice it plays on, or -1 for a boss that roars in silence.
+        /// </summary>
+        public int OnBossRoared(BossRoar roar)
+        {
+            SoundSet set = roar.Roars;
+            if (set == null)
+            {
+                return -1;
+            }
+
+            if (!_roars.TryGetValue(set, out SoundFamily roars))
+            {
+                roars = new SoundFamily(set);
+                _roars[set] = roars;
+            }
+
+            return _player.Play(roars, RoarVolume, SfxKind.Priority);
         }
 
         // One subscription per instance for its whole life; the definition never changes under a pooled enemy.

@@ -28,5 +28,8 @@ namespace Game.Levels
 
         /// <summary>A road of the level opens or closes (RouteSchedule), on whatever wave that is on the difficulty played.</summary>
         RouteChanged = 7,
+
+        /// <summary>The level's last boss has shown itself (a boss cameo among the level's events): right after it is gone again.</summary>
+        BossCameo = 8,
     }
 }

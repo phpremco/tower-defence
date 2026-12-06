@@ -483,6 +483,7 @@ namespace Game.UI
 
             DroneDefinition drone = _buttons[card].Drone;
             _descriptionText.text = Loc.Format("base.drone_description", ColorUtility.ToHtmlStringRGB(_buttons[card].Role.color), drone.DisplayName, drone.Summary)
+                + (drone.Kind == DroneKind.Harvest ? "\n" + Loc.Get("base.drone_deep_ore") : string.Empty)
                 + "\n" + Loc.Format("base.drone_energy_price", _energyHex, drone.EnergyCost);
         }
 

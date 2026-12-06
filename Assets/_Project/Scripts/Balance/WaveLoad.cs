@@ -210,6 +210,26 @@ namespace Game.Balance
         public float MeanHealth;
         public float MeanAirHealth;
         public int KillMoney;
+
+        /// <summary>The part its bosses have in the bounties, before the wave's share (<see cref="WaveBounty"/>).</summary>
+        public int BossKillMoney;
+
+        // The bounties before the wave's share, which is taken off their sum, as the game does.
+        private int _bounties;
+        private float _bountyShare = WaveBounty.Full;
+
+        /// <summary>This load with what its bosses pay in this wave of a level (<see cref="BossBounty"/>): a load by itself doesn't know its wave.</summary>
+        public WaveLoad SentBy(int wave, int waveCount, BalanceRules rules)
+        {
+            int paid = (int)Math.Round(BossKillMoney * BossBounty.ShareFor(wave, waveCount, rules));
+            _bounties += paid - BossKillMoney;
+            BossKillMoney = paid;
+            PayBounties();
+            return this;
+        }
+
+        private void PayBounties() => KillMoney = (int)WaveBounty.Paid(_bounties, _bountyShare);
+
         public bool HasBoss;
 
         /// <summary>The wave asks for a counter tower (WaveSpec.CounterCheck).</summary>
@@ -333,6 +353,7 @@ namespace Game.Balance
             float scale = difficulty.Health * level.HealthScale * (book ? 1f : wave.HealthMultiplier);
             float bossScale = book ? 1f : wave.BossHealthScale > 0f ? wave.BossHealthScale : 1f;
             load.OverPlan = book ? 1f : wave.HealthMultiplier;
+            load._bountyShare = wave.BountyShare;
 
             foreach (GroupSpec group in wave.Groups)
             {
@@ -370,7 +391,9 @@ namespace Game.Balance
 
                 float start = group.Delay + group.Stagger * difficulty.Interval;
                 float end = group.Delay + (group.Stagger + (count - 1) * group.Interval) * difficulty.Interval;
-                load.KillMoney += (int)Math.Round(enemy.Reward * count * level.Income);
+                int bounty = (int)Math.Round(enemy.Reward * count * level.Income);
+                load._bounties += bounty;
+                load.BossKillMoney += enemy.IsBoss ? bounty : 0;
                 load.HasBoss |= enemy.IsBoss;
                 // A flyer besieges the base at its own tempo (round 88n).
                 float siegeInterval = enemy.BaseSiegeInterval > 0f ? enemy.BaseSiegeInterval : enemy.AttackInterval;
@@ -506,6 +529,7 @@ namespace Game.Balance
             load.BossWindow = load.BossGateHold * rules.GateWindowShare;
             load.BossFight = bosses > 0 ? level.Shape.MainLength / Math.Max(0.01f, load.BossSpeed) + load.BossWindow : 0f;
             load.AirWindow = airSpan;
+            load.PayBounties();
             return load;
         }
 

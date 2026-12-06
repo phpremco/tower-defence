@@ -731,6 +731,10 @@ namespace Game.UI
             }
 
             _builder.Append('\n').Append(Loc.Format("codex.enemy_stats", enemy.Speed.ToString("0.0"), enemy.Reward, enemy.BaseDamage)).Append('\n');
+            if (enemy.IsBoss && !EnemySpawner.LastWaveBossPays)
+            {
+                _builder.Append(Loc.Get("codex.boss_bounty_last_wave")).Append('\n');
+            }
 
             // A continent boss's own mechanic decides what it does to towers; the signature below says it.
             string towers = enemy.AttackDamage > 0f ? Loc.Format("codex.towers_damaged", enemy.AttackDamage) : enemy.Boss != null && enemy.Boss.Signature != BossSignature.None ? Loc.Get("codex.towers_see_signature") : HurtsWithPowers(enemy) ? Loc.Get("codex.towers_by_powers") : Loc.Get("codex.towers_left_alone");

@@ -659,19 +659,27 @@ MonoBehaviour:
   - {x: 31, y: 18}
   - {x: 38, y: 9}
   _burrowSpots: []
+  _burrowRocks: []
   _landmarks:
   - Mesh: Landmark_NeedleRock
     Cell: {x: 13, y: 8}
     Scale: 1.1
     Yaw: 0
     ClearCells: 2.5
+    FlowAtlas:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    FlowSpeed: 0
     Glow: {r: 1, g: 0.95686275, b: 0.8784314, a: 1}
     GlowStrength: 0.3
     GlowRadius: 2.5
     GlowRing: 0
     EmissionGain: 1.5
+  _spans: []
   _floodedCells: []
-  _mineStock: 140
   _bossEntrance:
     Kind: 0
     Cell: {x: 0, y: 0}

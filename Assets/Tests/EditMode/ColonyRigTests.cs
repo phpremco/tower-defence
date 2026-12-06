@@ -94,5 +94,47 @@ namespace Game.Tests
 
             Assert.Greater(checkedLevels, 0, "no level wears a colony rig: run Tools/Generate/Colony Rig");
         }
+
+        [Test]
+        public void TheRigsDrill_StaysInTheGround_WhileItSpins()
+        {
+            var rig = AssetDatabase.LoadAssetAtPath<ColonyRigDefinition>("Assets/_Project/Data/Art/Environment/ColonyRig_CrystalPlains.asset");
+            var go = new GameObject("Rig");
+            try
+            {
+                var view = go.AddComponent<ColonyRigView>();
+                view.Initialize(rig);
+                Transform drill = go.transform.Find("Drill");
+                Transform bit = FindDeep(drill, "String");
+                Assert.IsNotNull(bit, "the drill model has its string");
+                float sunk = bit.position.y;
+                Assert.Less(sunk, -0.5f, "the bit is under the platform");
+
+                // Unity does not run Update in EditMode: it is the step that put the string back at the top.
+                System.Reflection.MethodInfo update = typeof(ColonyRigView).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                for (int i = 0; i < 3; i++)
+                {
+                    update.Invoke(view, null);
+                    Assert.AreEqual(sunk, bit.position.y, 1e-3f, "the bit stays down");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        private static Transform FindDeep(Transform root, string childName)
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == childName)
+                {
+                    return child;
+                }
+            }
+
+            return null;
+        }
     }
 }

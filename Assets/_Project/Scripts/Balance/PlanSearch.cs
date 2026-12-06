@@ -279,7 +279,7 @@ namespace Game.Balance
                 for (int i = 0; i < input.Waves.Count; i++)
                 {
                     purse.Begin(input.Waves[i]);
-                    WaveLoad load = WaveLoad.Of(input.Level, input.Waves[i], input.Stats, input.Judge);
+                    WaveLoad load = WaveLoad.Of(input.Level, input.Waves[i], input.Stats, input.Judge).SentBy(i + 1, input.Waves.Count, input.Judge);
                     Air |= load.AirHealth > 0f;
                     if (load.AirHealth > 0f)
                     {

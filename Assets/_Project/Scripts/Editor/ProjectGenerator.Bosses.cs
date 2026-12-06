@@ -86,6 +86,20 @@ namespace Game.Editor
             // Its own health factor per difficulty on top of the profile's boss share (BossDefinition.HealthOn); none listed is 1.
             public BossDifficultyHealth[] DifficultyHealth = new BossDifficultyHealth[0];
 
+            // S5 P2 (ruling 178), a Burrow signature only: cells ahead it surfaces at the least, and the share of its whole
+            // bar that breaks a weak-point window. The class defaults of BurrowPower are 6 and 0.04.
+            public float BurrowMinAhead = 6f;
+            public float BurrowWindowBreakShare = 0.04f;
+
+            // Round B9 (ruling 193), a Burrow signature only: the share of a gun's full health its throw costs (class default 0.4).
+            public float BurrowThrowHealthShare = 0.4f;
+
+            // Ruling 196, a Burrow signature whose arrival is the start of its road: the cells into it where it breaks out (class default 3).
+            public float BurrowEntranceRoadCells = 3f;
+
+            // The packs that come in while it lives, per difficulty (round B9); none for most.
+            public SupportSpec[] Support = new SupportSpec[0];
+
             // Remco 2026-11-09 (round 29): the finale player beat every boss at 5-15x its health, so each carries timed powers on
             // top of its signature: a ward that turns every hit away for a few seconds (telegraphed by the ability view), escorts
             // sent out of its body down the rest of its road to keep the turrets busy, and for the plated ones an armour pool
@@ -117,13 +131,20 @@ namespace Game.Editor
                 {
                     Id = "Gravemaw", Description = "The planet's digging maw: it answers the colony's drill with a drill of its own.",
                     Layer = TargetLayers.Ground, Health = 43250f, Armor = 1200f, Speed = 0.55f, BaseDamage = 25, Boss = true,
-                    Attack = AttackStyle.Bite, BlockadeDamage = 110f, AttackRange = 2.5f, AttackInterval = 1.4f,
+                    // S5 P2 (ruling 178): its blows on the guns beside its road (two a stop, WalkerStrikes).
+                    Attack = AttackStyle.Bite, AttackDamage = GravemawGunBlow, BlockadeDamage = 110f, AttackRange = 2.5f, AttackInterval = 1.4f,
                     Color = new Color(0.55f, 0.2f, 0.4f), Eyes = new Color(1f, 0.45f, 0.75f), Accent = new Color(1f, 0.4f, 0.8f), Blood = new Color(1f, 0.45f, 0.7f),
                     Scale = 0.8f, Shape = EnemyShape.None, Death = DeathStyle.Collapse,
                 },
                 Phases = new[] { new BossPhase("Surface", 1f), new BossPhase("Burrow", 0.75f), new BossPhase("Deep burrow", 0.5f), new BossPhase("Enraged", 0.25f) },
                 Signature = BossSignature.Burrow,
-                Arrival = BossArrival.ColonyRig,
+                BurrowMinAhead = GravemawMinAhead,
+                BurrowWindowBreakShare = GravemawWindowBreakShare,
+                BurrowThrowHealthShare = GravemawThrowHealthShare,
+                BurrowEntranceRoadCells = GravemawEntranceRoadCells,
+                Support = GravemawSupport(),
+                // Ruling 196: it breaks out at the start of its road; the colony rig stays standing.
+                Arrival = BossArrival.Rift,
                 Pools = PoolKinds.Quicksand | PoolKinds.Water | PoolKinds.Bog,
                 // Round 30 (Remco): Gravemaw is the long health bar; its escorts come at a fixed, safe rate well off the cliff the
                 // round-29 probe found (a call every 22 s lost Medium, every 30 s held), so they are never the deciding threat.
@@ -131,7 +152,7 @@ namespace Game.Editor
                 SignatureText = "Rock plates cover it: heavy fire must strip the armour before anything reaches the body, and now and then Skitters pour out of its flanks. At three quarters, half and a quarter of its health it dives under the ground. A crack line runs round your towers to the tower that hurt it most; it breaks out beside it and throws that tower. The tower lands tilted, loses 40% of its health and stays silent for a few seconds, but it is not destroyed. It takes quicksand as a shortcut, climbs over rocks and onto gates, and can hide in a pool for a few seconds.",
                 TelegraphText = "The crack glows warm orange and runs ahead of it, the ground rumbles louder as it comes up, and the tower it is after gets a pulsing red ring three seconds before it breaks out.",
                 CounterText = "Spread your damage over several towers, so no single tower draws it. Sell or move the ringed tower in time, or put a mine on the crack line: a mine that goes off while it burrows leaves it stunned on the surface. Below a quarter it moves faster and its cracks send up Skitters.",
-                Voice = new VoiceSpec { Enemy = "Gravemaw", Move = "Bosses/Scorpion/scorpion_walk_loop_boss", Screech = "Bosses/Scorpion/scorpion_screech_boss", Growl = "Bosses/Scorpion/scorpion_screech_boss", Pulse = EnvironmentFolder + "earthquake" },
+                Voice = new VoiceSpec { Enemy = "Gravemaw", Move = "Bosses/Scorpion/scorpion_walk_loop_boss", Screech = "Bosses/Scorpion/scorpion_screech_boss", Growl = "Bosses/Scorpion/scorpion_screech_boss", Roar = "Bosses/Special/gravemaw_roar", Pulse = EnvironmentFolder + "earthquake" },
             };
             yield return new BossSpec
             {
@@ -464,6 +485,12 @@ namespace Game.Editor
             so.FindProperty("_signature").enumValueIndex = (int)spec.Signature;
             so.FindProperty("_burrow._crackMinion").objectReferenceValue = spec.Signature == BossSignature.Burrow ? skitter : null;
             so.FindProperty("_burrow._minionsPerCrack").intValue = spec.Signature == BossSignature.Burrow ? 4 : 0;
+            if (spec.Signature == BossSignature.Burrow)
+            {
+                WriteBurrowNumbers(so, spec);
+            }
+
+            WriteSupport(so, spec.Support);
             so.FindProperty("_climb._gateBehaviour").enumValueIndex = (int)spec.Gates;
             so.FindProperty("_dive._pools").intValue = (int)spec.Pools;
             so.FindProperty("_dive._wakeGlow").colorValue = spec.WakeGlow;

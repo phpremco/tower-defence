@@ -146,6 +146,7 @@ namespace Game.Balance
             int spent = 0;
             int next = 0;
             int harvestWave = 0;
+            float harvestFrom = 0f;
             // Round 88t: drones are paid from a store of their own that fills by the second and by the wave; a drone
             // step that is due waits in this queue for its energy and holds no money step back.
             var droneQueue = new List<PlanStep>();
@@ -169,8 +170,8 @@ namespace Game.Balance
             {
                 int wave = i + 1;
                 purse.Begin(waves[i]);
-                WaveLoad load = Ledger.LoadOf(level, waves[i], difficulty, rules, purse.Carried(waves[i]), trunkGates > 0 ? siege.GatesLeft / siege.AllGates : -1f);
-                int money = level.StartingMoney + (int)purse.Paid + MineIncome(level, i, waves.Count, rules, harvestWave) - spent;
+                WaveLoad load = Ledger.LoadOf(level, waves[i], difficulty, rules, purse.Carried(waves[i]), trunkGates > 0 ? siege.GatesLeft / siege.AllGates : -1f).SentBy(wave, waves.Count, rules);
+                int money = level.StartingMoney + (int)purse.Paid + (harvestWave > 0 ? HarvestRule.Coins(purse.WaveStart - harvestFrom, level.HarvestTripSeconds, level.Income, rules) : 0) - spent;
                 var line = new PlanWaveLine { Wave = wave, Boss = load.HasBoss, Money = money, KillMoney = load.KillMoney };
                 if (i > 0)
                 {
@@ -228,7 +229,12 @@ namespace Game.Balance
                     energy -= drone.EnergyCost;
                     outcome.StepsTaken++;
                     view?.Drones.Add(launch.Item);
-                    harvestWave = drone.Role == DroneRole.Harvest && harvestWave == 0 ? wave : harvestWave;
+                    if (drone.Role == DroneRole.Harvest && harvestWave == 0)
+                    {
+                        harvestWave = wave;
+                        harvestFrom = purse.WaveStart;
+                    }
+
                     attackDps += drone.Role == DroneRole.Attack ? drone.Dps : 0f;
                     attackArmourFactor = drone.Role == DroneRole.Attack ? drone.ArmourFactor : attackArmourFactor;
                     attackAirFactor = drone.Role == DroneRole.Attack ? drone.AirFactor : attackAirFactor;
@@ -489,27 +495,6 @@ namespace Game.Balance
         /// <summary>What a spot covers for a reach; without a map every spot is ideal.</summary>
         public static SpotCover CoverOf(LevelInput level, Cell cell, float range) =>
             level.Geometry != null ? level.Geometry.CoverAt(cell, range) : SpotCover.Ideal(range);
-
-        // Ore the harvester has brought in by a wave: nothing before it is bought, then a steady pace to the level's end.
-        // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit (BalanceRules.MineYield).
-        private static int MineIncome(LevelInput level, int waveIndex, int waveCount, BalanceRules rules, int harvestWave)
-        {
-            if (harvestWave <= 0 || level.MineCount == 0)
-            {
-                return 0;
-            }
-
-            int open = Math.Max(rules.MinesOpenFromWave, harvestWave);
-            if (waveIndex < open)
-            {
-                return 0;
-            }
-
-            // Round 88t: lighter loads bring the ore in that much more slowly than the depletion share was measured at.
-            float pace = rules.MineDepletionLoad > 0 ? Math.Min(1f, rules.HarvestLoad / (float)rules.MineDepletionLoad) : 1f;
-            float progress = (waveIndex - open) / Math.Max(1f, waveCount * rules.MineDepletionShare) * pace;
-            return Math.Max(0, (int)Math.Round(level.MineCount * rules.MineYield * progress * level.Income));
-        }
 
         // A slow field on a cell the gun reaches holds every creature there longer: the gun's damage per creature grows by the
         // extra seconds, over the share of its route the field covers (Docs/BALANCE.md, "Slow as damage").

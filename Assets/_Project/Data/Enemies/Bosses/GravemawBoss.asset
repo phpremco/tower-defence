@@ -21,7 +21,7 @@ MonoBehaviour:
     StartsAt: 0.5
   - Name: data.boss.GravemawBoss.phases.3.name
     StartsAt: 0.25
-  _arrival: 1
+  _arrival: 4
   _signature: 1
   _burrow:
     _thresholds:
@@ -31,7 +31,7 @@ MonoBehaviour:
     _travelSpeed: 2.6
     _quicksandFactor: 2
     _telegraphSeconds: 3
-    _throwHealthShare: 0.4
+    _throwHealthShare: 0.5
     _upsetSeconds: 4
     _airSeconds: 1.1
     _stunSeconds: 4
@@ -39,7 +39,31 @@ MonoBehaviour:
     _crackMinion: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
     _minionsPerCrack: 4
     _returnToRoadShare: 0.08
+    _entranceRoadCells: 3
     _returnSpeedFactor: 2.5
+    _minAhead: 4
+    _maxAhead: 22
+    _exposedSeconds: 2.5
+    _windowBreakShare: 0.042
+    _breakSteps: 4
+    _lastSurfacesPastGates: 1
+    _lastTelegraphSeconds: 6
+    _spotBesideRoad: 3
+    _spotThrowReach: 4
+    _gateClearance: 3
+    _ontoRoadSeconds: 0.9
+    _ontoRoadSpeed: 3
+    _lanes:
+      _staySeconds: 40
+      _minStaySeconds: 15
+      _maxGainCells: 6
+      _maxLossCells: 0
+      _answerReach: 4.5
+      _minGuns: 1
+      _gateReach: 8
+      _gateWorth: 2
+      _warnSeconds: 3.5
+      _travelFactor: 1.5
     _expectedHiddenSeconds: 6
   _hunt:
     _cooldownSeconds: 14
@@ -177,6 +201,81 @@ MonoBehaviour:
   _mechanicClipRate: 1.4
   _resultHoldSeconds: 0
   _difficultyHealth: []
+  _conditionHealFactor: -1
+  _support:
+    _rows:
+    - _difficulty: Easy
+      _firstDelay: 30
+      _interval: 45
+      _maxAlive: 8
+      _packs:
+      - _members:
+        - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+          Count: 4
+    - _difficulty: Medium
+      _firstDelay: 25
+      _interval: 32
+      _maxAlive: 10
+      _packs:
+      - _members:
+        - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+          Count: 5
+      - _members:
+        - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+          Count: 3
+        - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+          Count: 1
+    - _difficulty: Hard
+      _firstDelay: 20
+      _interval: 26
+      _maxAlive: 14
+      _packs:
+      - _members:
+        - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+          Count: 6
+        - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+          Count: 1
+      - _members:
+        - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+          Count: 4
+        - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+          Count: 2
+    - _difficulty: Psycho
+      _firstDelay: 15
+      _interval: 22
+      _maxAlive: 18
+      _packs:
+      - _members:
+        - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+          Count: 8
+        - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+          Count: 2
+      - _members:
+        - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+          Count: 5
+        - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+          Count: 3
+    _spacing: 0.25
+  _raid:
+    _barShare: 0.2
+    _alarmSeconds: 4
+  _scene:
+    _stops:
+    - Clip: 49
+      ShowTo: 0.8666667
+    _maxTravel: 0.06
+    _full:
+      _heaveSeconds: 0.5
+      _riseRate: 0.8
+      _standSeconds: 1.2
+    _repeat:
+      _heaveSeconds: 0.2
+      _riseRate: 1
+      _standSeconds: 0.5
+    _cameoSinkSeconds: 0.9
+    _cameoRestSeconds: 0.3
+    _cameoEmergeShare: 0.35
+    _cameoRoar: {x: 0.4, y: 1.6}
   _signatureText: data.boss.GravemawBoss.signatureText
   _telegraphText: data.boss.GravemawBoss.telegraphText
   _counterText: data.boss.GravemawBoss.counterText

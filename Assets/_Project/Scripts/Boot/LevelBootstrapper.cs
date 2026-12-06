@@ -208,7 +208,7 @@ namespace Game.Boot
             }
 
             var drones = new GameObject("Drones").AddComponent<DroneController>();
-            drones.Initialize(context, root);
+            drones.Initialize(context, root, session.RandomFor(LevelSession.OreStream));
             var spawner = new EnemySpawner(context, root, session.RandomFor(LevelSession.SpawnStream));
             var slime = new GameObject("Slime");
             slime.transform.SetParent(root, false);
@@ -228,6 +228,7 @@ namespace Game.Boot
             controllers.AddComponent<RouteSealView>().Initialize(context);
             controllers.AddComponent<RouteCrustView>().Initialize(context);
             controllers.AddComponent<RouteSpanView>().Initialize(context);
+            controllers.AddComponent<FilmNumbersView>().Initialize(context, _camera, UiKit.DefaultFont);
             var placement = controllers.AddComponent<PlacementController>();
             placement.Initialize(context, input, _camera, root);
             controllers.AddComponent<HeroController>().Initialize(context, input, placement.Blockades, root);
@@ -246,6 +247,12 @@ namespace Game.Boot
             var time = controllers.AddComponent<TimeController>();
             time.Initialize(context, input);
             controllers.AddComponent<ReconView>().Initialize(context, panZoom, time, input, routes);
+            // Only where a player watches (as the story): without it, what asks for a moment simply happens.
+            if (briefing)
+            {
+                controllers.AddComponent<FocusDirector>().Initialize(context, panZoom, time, input);
+            }
+
             // Before the HUD: the story must see the level end before the result screen does.
             Services.TryGet(out CampaignCatalog campaign);
             StoryDefinition story = campaign != null ? campaign.Story : null;

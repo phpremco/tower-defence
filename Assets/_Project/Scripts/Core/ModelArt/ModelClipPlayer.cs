@@ -219,6 +219,21 @@ namespace Game.Core
         /// <summary>Seconds into the clip on top of the cycle.</summary>
         public float OnceTime => _mixer.OnceTime;
 
+        /// <summary>How far forward (model units) the pose shown now holds the body because of this travel clip, every run of it by its weight.</summary>
+        public float TravelOf(int clip)
+        {
+            float travel = 0f;
+            for (int s = 0; s < _slotCount; s++)
+            {
+                if (_mixer.ClipOf(s) == clip && _mixer.WeightOf(s) > 0f)
+                {
+                    travel += _mixer.WeightOf(s) * _art.Clips[clip].TravelAt(_mixer.TimeOf(s));
+                }
+            }
+
+            return travel;
+        }
+
         /// <summary>The looping cycle, or -1.</summary>
         public int Cycle => _mixer.Cycle;
 

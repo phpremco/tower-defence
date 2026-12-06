@@ -78,6 +78,8 @@ namespace Game.Bosses
 
         public bool WantsOffStructure => false;
 
+        public bool TryLeaveGate(Vector3 land) => true;
+
         public void Begin()
         {
             _split = false;
@@ -314,7 +316,7 @@ namespace Game.Bosses
 
                 Vector3 point = at + (right * spec.Offset.x + Vector3.up * spec.Offset.y + forward * spec.Offset.z) * scale;
                 int path = PathFor(spec.Route, at);
-                Enemy shard = Field.Spawner.SpawnOnPath(spec.Enemy, point, path);
+                Enemy shard = Field.Spawner.SpawnOnPath(spec.Enemy, point, path, Enemy);
                 if (shard == null)
                 {
                     continue;

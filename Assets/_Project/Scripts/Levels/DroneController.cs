@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Balance;
 using Game.Core;
 using Game.Drones;
 using UnityEngine;
@@ -22,13 +23,18 @@ namespace Game.Levels
         private int _launched;
         private Vector3[] _mineNodes;
         private RepairDispatcher _repairs;
+        private System.Random _oreDraws;
+        private OreSeam _ore;
         private readonly List<Drone> _drones = new List<Drone>();
 
         /// <summary>Every drone in the air right now, for audio and effects that follow them.</summary>
         public IReadOnlyList<Drone> Drones => _drones;
 
-        public void Initialize(LevelContext context, Transform parent)
+        /// <param name="oreDraws">The stream of the harvest drones' choice of ore (<see cref="LevelSession.OreStream"/>); null for a fresh draw.</param>
+        public void Initialize(LevelContext context, Transform parent, System.Random oreDraws = null)
         {
+            _oreDraws = oreDraws ?? new System.Random();
+            _ore = new OreSeam(BalanceRules.Default);
             _context = context;
             _parent = parent;
 
@@ -100,11 +106,11 @@ namespace Game.Levels
             // spot of their own (the base art's idle points), and only past those do they wait side by side at the road end.
             Vector3 home = HomeFor(_launched, out float offset);
             _launched++;
-            var world = new DroneWorld(home, _context.Structures, _repairs, _context.Targets, _context.Projectiles, _mineNodes);
+            var world = new DroneWorld(home, _context.Structures, _repairs, _context.Targets, _context.Projectiles, _mineNodes, _oreDraws, _ore);
             drone.Initialize(definition, home + new Vector3(offset, 0f, 0f), _context.ModifiersFor(definition), world);
             go.AddComponent<DroneView>().Initialize(drone);
             drone.Downed += OnDowned;
-            drone.Delivered += OnCollected;
+            drone.Delivered += value => OnCollected(drone, value);
             _drones.Add(drone);
             _context.DroneLaunched.Raise(drone);
 
@@ -150,7 +156,7 @@ namespace Game.Levels
             return points;
         }
 
-        private void OnCollected(int value) => _context.Wallet.Earn(value);
+        private void OnCollected(Drone drone, int value) => drone.ReportPaid(_context.Wallet.Earn(value));
 
         // A drone that is shot down is not gone: it charges at home and comes back, so the HUD only hears about it.
         private void OnDowned(Drone drone) => _context.DronesChanged.Raise();

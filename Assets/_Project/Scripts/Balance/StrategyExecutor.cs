@@ -177,7 +177,7 @@ namespace Game.Balance
 
             foreach (WaveSpec wave in input.Waves)
             {
-                WaveLoad load = WaveLoad.Of(level, wave, input.Stats, input.Judge);
+                WaveLoad load = WaveLoad.Of(level, wave, input.Stats, input.Judge).SentBy(context.Loads.Count + 1, input.Waves.Count, input.Judge);
                 context.Loads.Add(load);
                 context.Air |= load.AirHealth > 0f;
             }

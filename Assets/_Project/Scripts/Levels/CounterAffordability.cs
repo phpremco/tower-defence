@@ -157,10 +157,13 @@ namespace Game.Levels
             long bounty = 0;
             for (int w = 0; w < waveCount && w < waves.Length; w++)
             {
+                long sent = 0;
                 foreach (SpawnGroup group in waves[w].Groups)
                 {
-                    bounty += group.Enemy != null ? (long)WaveScheduler.CountOf(group, difficulty) * group.Enemy.Reward : 0;
+                    sent += group.Enemy != null ? (long)WaveScheduler.CountOf(group, difficulty) * BossBounty.Of(group.Enemy.Reward, group.Enemy.IsBoss, w + 1, waves.Length, BalanceRules.Default) : 0;
                 }
+
+                bounty += WaveBounty.Paid(sent, waves[w].BountyShare);
             }
 
             return CounterPurse.KillCoins(bounty, difficulty.IncomeMultiplier);

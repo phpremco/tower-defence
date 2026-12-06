@@ -32,6 +32,12 @@ namespace Game.Combat
 
         public VfxQuality Quality => _quality;
 
+        /// <summary>
+        /// S5 P2: true while a held scene shows a boss's act: a burst asked for then plays on unscaled time, so it is seen
+        /// under the hold. Set by whoever shows the scene.
+        /// </summary>
+        public bool SceneTime { get; set; }
+
         public void Fire(Vector3 from, ITargetable target, float damage, float speed, float splashRadius, TargetLayers mask, float slowFactor = 1f, float slowSeconds = 0f, ProjectileStyle style = ProjectileStyle.Bolt, Color color = default, float fuseRadius = 0f, object source = null, float retargetRadius = 0f, bool homing = true, int splashTargets = 0, DamageProfile? profile = null, Condition condition = default)
         {
             Projectile projectile = _pool.Get();
@@ -52,7 +58,7 @@ namespace Game.Combat
         public void PlayBurst(Vector3 position, float radius, ImpactVfxDefinition vfx = null, Color color = default)
         {
             ImpactVfxDefinition look = vfx != null ? vfx : _vfx.Death;
-            _flashes.Get().Show(position, radius, color == default ? BurstColor : color, look, _flashes.Release);
+            _flashes.Get().Show(position, radius, color == default ? BurstColor : color, look, _flashes.Release, SceneTime);
             Burst?.Invoke(position, radius, look);
         }
 

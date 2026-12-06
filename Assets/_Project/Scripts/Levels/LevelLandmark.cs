@@ -19,6 +19,10 @@ namespace Game.Levels
         public float Yaw;
         [Tooltip("Cells round the pivot no decoration stands on.")]
         [Min(0f)] public float ClearCells = 3f;
+        [Tooltip("Part of the piece's baked sheet (0 to 1) whose larger islands are streams that flow; no size: nothing on the piece moves.")]
+        public Rect FlowAtlas;
+        [Tooltip("How fast those streams run, in the piece's own units a second.")]
+        [Min(0f)] public float FlowSpeed;
         [Tooltip("The colour of the landmark's glow on the ground and of its own emission.")]
         public Color Glow = Color.white;
         [Tooltip("Brightness of the glow laid on the ground round the landmark; 0 lays none.")]

@@ -84,8 +84,32 @@ namespace Game.Levels
                     }
                 }
 
-                into.Add(new RoadShare(roads[r], count, wave.LeanPath == roads[r], flyers, weight));
+                into.Add(new RoadShare(roads[r], count, LeanOf(wave) == roads[r], flyers, weight));
             }
+        }
+
+        /// <summary>
+        /// The road a wave leans on as the player is told it (round B9, ruling 193): the wave's own
+        /// <see cref="WaveDefinition.LeanPath"/>, but <see cref="WaveDefinition.NoLean"/> for a wave that carries a boss.
+        /// The boss is the news of that wave; a "main push" call beside it says nothing.
+        /// </summary>
+        public static int LeanOf(WaveDefinition wave)
+        {
+            if (wave == null)
+            {
+                return WaveDefinition.NoLean;
+            }
+
+            IReadOnlyList<SpawnGroup> groups = wave.Groups;
+            for (int g = 0; g < groups.Count; g++)
+            {
+                if (groups[g].Enemy != null && groups[g].Enemy.IsBoss)
+                {
+                    return WaveDefinition.NoLean;
+                }
+            }
+
+            return wave.LeanPath;
         }
 
         /// <summary><see cref="RoutesOver"/> of a road no flight route crosses.</summary>
@@ -216,16 +240,16 @@ namespace Game.Levels
         /// </summary>
         public static bool IsSwing(IReadOnlyList<WaveDefinition> waves, int index)
         {
-            if (waves == null || index < 0 || index >= waves.Count || waves[index] == null || waves[index].LeanPath == WaveDefinition.NoLean)
+            if (waves == null || index < 0 || index >= waves.Count || LeanOf(waves[index]) == WaveDefinition.NoLean)
             {
                 return false;
             }
 
             for (int i = index - 1; i >= 0; i--)
             {
-                if (waves[i] != null && waves[i].LeanPath != WaveDefinition.NoLean)
+                if (LeanOf(waves[i]) != WaveDefinition.NoLean)
                 {
-                    return waves[i].LeanPath != waves[index].LeanPath;
+                    return LeanOf(waves[i]) != LeanOf(waves[index]);
                 }
             }
 

@@ -106,6 +106,19 @@ namespace Game.Balance
                     }
                 }
 
+                // S5 M8g: a wave's bounty share is an income setting like the start money, so what was measured or searched
+                // before it is stale. Only a share below one is hashed, so the stamps from before the field stand.
+                for (int d = 0; d < facts.BountyShares.Length; d++)
+                {
+                    for (int w = 0; w < facts.BountyShares[d].Length; w++)
+                    {
+                        if (facts.BountyShares[d][w] != WaveBounty.Full)
+                        {
+                            text.Append("bounty").Append(d).Append(':').Append(w + 1).Append(':').Append(F(facts.BountyShares[d][w])).Append(';');
+                        }
+                    }
+                }
+
                 text.Append(F(facts.HealthScale)).Append(facts.MineCount).Append(facts.Harvest).Append(F(facts.GateHealth)).Append(F(facts.BaseHealth)).Append(F(facts.GateRepairCostPerHealth)).Append(facts.GateRebuildCost);
                 text.Append(F(facts.Shape.MainLength)).Append(facts.Shape.Lanes.Count).Append(facts.Shape.Gates.Count);
                 if (facts.BaseTurret != null)
@@ -188,6 +201,14 @@ namespace Game.Balance
             foreach (float guns in r.RaidStartGuns)
             {
                 text.Append(F(guns));
+            }
+
+            // S5 M7b: the length lift. The harvest rule's RichOre and DeepLoad stay out, as every ore rule before
+            // them did (MineYield, MineDepletionShare, HarvestLoad).
+            text.Append("m7b").Append(r.RampLengthWaves);
+            foreach (float power in r.RampLengthPower)
+            {
+                text.Append(F(power));
             }
 
             text.Append(F(r.BossBase)).Append(F(r.BossLevelGrowth)).Append(F(r.BossEarlyShare)).Append(F(r.FlyingBossShare));

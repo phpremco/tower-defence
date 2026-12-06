@@ -135,7 +135,7 @@ namespace Game.Drones
 
             _restScale = _model.localScale;
             _drone.Fired += OnFired;
-            _drone.Delivered += OnDelivered;
+            _drone.Paid += OnPaid;
         }
 
         // The imported model brings its own rotors, lights and pod; the view adds the flashes, the welding sparks at the
@@ -286,7 +286,7 @@ namespace Game.Drones
             if (_drone != null)
             {
                 _drone.Fired -= OnFired;
-                _drone.Delivered -= OnDelivered;
+                _drone.Paid -= OnPaid;
             }
 
             _art?.Dispose();
@@ -321,7 +321,7 @@ namespace Game.Drones
             _model.localScale = _restScale * scale;
         }
 
-        private void OnDelivered(int value) => MoneyPopup.Show(transform.parent, transform.position, value, MoneyColor);
+        private void OnPaid(int coins) => MoneyPopup.Show(transform.parent, transform.position, coins, MoneyColor);
 
         private void Update()
         {

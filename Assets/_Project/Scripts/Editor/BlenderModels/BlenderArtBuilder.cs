@@ -309,6 +309,7 @@ namespace Game.Editor
             so.FindProperty("_deathEmissionSet").stringValue = entry.DeathEmissionSet ?? string.Empty;
             so.ApplyModifiedPropertiesWithoutUndo();
             WriteBars(art, model, entry);
+            BossTravelBaker.Bake(art);
             return art;
         }
 

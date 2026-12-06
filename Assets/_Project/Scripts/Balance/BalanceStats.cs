@@ -429,6 +429,9 @@ namespace Game.Balance
         /// </summary>
         public float ContinentBossHealth;
 
+        /// <summary>S5 M8g: the share of their bounties the creatures of this wave pay (<see cref="WaveBounty"/>).</summary>
+        public float BountyShare = WaveBounty.Full;
+
         /// <summary>What a continent boss's health is multiplied by in this wave, relative to the wave's own multiplier.</summary>
         public float ContinentBossOverWave => ContinentBossHealth > 0f && HealthMultiplier > 0f ? ContinentBossHealth / HealthMultiplier : 1f;
 

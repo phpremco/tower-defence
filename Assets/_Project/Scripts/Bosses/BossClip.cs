@@ -10,8 +10,13 @@ namespace Game.Bosses
     /// </summary>
     public readonly struct BossClip
     {
-        private BossClip(ModelClipRole role, float rate, float seconds, float moment, float cue, float forward, float up, float anchor)
+        private readonly ModelClip _clip;
+        private readonly float _scale;
+
+        private BossClip(ModelClipRole role, float rate, float seconds, float moment, float cue, float forward, float up, float anchor, ModelClip clip = null, float scale = 1f)
         {
+            _clip = clip;
+            _scale = scale;
             Anchor = anchor;
             Role = role;
             Rate = rate;
@@ -45,6 +50,9 @@ namespace Game.Bosses
 
         public bool Exists => Seconds > 0f;
 
+        /// <summary>World units forward the clip has carried the body after this many real seconds.</summary>
+        public float TravelAt(float seconds) => _clip != null ? _clip.TravelAt(seconds * Rate) * _scale : 0f;
+
         public static BossClip Of(EnemyView view, ModelClipRole role, float rate = 1f)
         {
             ModelClip clip = view != null ? view.ClipOf(role) : null;
@@ -54,7 +62,7 @@ namespace Game.Bosses
             }
 
             float scale = view.ModelScale;
-            return new BossClip(role, rate, clip.Length / rate, clip.EventSeconds / rate, clip.CueSeconds / rate, clip.EndOffset.x * scale, clip.EndOffset.y * scale, clip.AnchorForward * scale);
+            return new BossClip(role, rate, clip.Length / rate, clip.EventSeconds / rate, clip.CueSeconds / rate, clip.EndOffset.x * scale, clip.EndOffset.y * scale, clip.AnchorForward * scale, clip, scale);
         }
     }
 }

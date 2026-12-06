@@ -35,6 +35,9 @@ namespace Game.UI
         private Enemy _boss;
         private Vector3 _target;
         private bool _tracking;
+        private Text _labelText;
+        private readonly BossMarkerTarget _surfacing = new BossMarkerTarget();
+        private bool _saysSurfacing;
 
         public void Initialize(LevelContext context, RectTransform root, Camera camera, HudKeepOut keepOut)
         {
@@ -56,12 +59,29 @@ namespace Game.UI
             Text text = UiKit.CreateFixedText(root, Loc.Get("boss.marker"), LabelSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(LabelWidth, LabelHeight));
             text.color = Warning;
             _label = text.rectTransform;
+            _labelText = text;
 
             Show(false);
             context.BossWaveStarted.Subscribe(OnBossWave);
             context.EnemySpawned.Subscribe(OnSpawned);
             context.EnemyKilled.Subscribe(OnKilled);
+            context.BossSurfaceWarned.Subscribe(OnSurfaceWarned);
+            context.BossSurfaced.Subscribe(OnSurfaced);
         }
+
+        /// <summary>True while the marker points at the place a burrowed boss will come up (for probes and tests).</summary>
+        public bool MarksSurfacing => _surfacing.Warning && _arrow != null && _arrow.gameObject.activeSelf;
+
+        /// <summary>True while the arrow is on the screen (for probes and tests).</summary>
+        public bool Shown => _arrow != null && _arrow.gameObject.activeSelf;
+
+        /// <summary>The point the marker follows; meaningful while it shows.</summary>
+        public Vector3 Target => _target;
+
+        // Round B9 (ruling 193): its burrows play live, so the marker says where it comes up, a short moment before.
+        private void OnSurfaceWarned(SurfaceWarning warning) => _surfacing.Warn(warning.Point, warning.Seconds);
+
+        private void OnSurfaced(Vector3 at) => _surfacing.Clear();
 
         private void OnDestroy()
         {
@@ -73,14 +93,17 @@ namespace Game.UI
             _context.BossWaveStarted.Unsubscribe(OnBossWave);
             _context.EnemySpawned.Unsubscribe(OnSpawned);
             _context.EnemyKilled.Unsubscribe(OnKilled);
+            _context.BossSurfaceWarned.Unsubscribe(OnSurfaceWarned);
+            _context.BossSurfaced.Unsubscribe(OnSurfaced);
         }
 
-        // Until the boss appears the arrow points at its entrance, so the alarm already says where to look.
+        // Until the boss appears the arrow points at its entrance, so the alarm already says where to look; a boss that
+        // comes up out of the ground elsewhere gets no arrow before it is there.
         private void OnBossWave()
         {
             _boss = null;
             _target = EntrancePosition();
-            _tracking = true;
+            _tracking = BossMarkerTarget.PointsAtEntrance(_context.ComingBoss);
         }
 
         private void OnSpawned(Enemy enemy)
@@ -89,6 +112,7 @@ namespace Game.UI
             {
                 _boss = enemy;
                 _tracking = true;
+                _surfacing.Await(!BossMarkerTarget.PointsAtEntrance(enemy.Definition));
             }
         }
 
@@ -98,6 +122,7 @@ namespace Game.UI
             {
                 _boss = null;
                 _tracking = false;
+                _surfacing.Clear();
             }
         }
 
@@ -125,9 +150,23 @@ namespace Game.UI
 
             if (_boss != null)
             {
-                _target = _boss.Position;
+                _surfacing.See(_boss.IsConcealed);
             }
 
+            if (_surfacing.AwaitsEntrance)
+            {
+                // Still under the ground on its way in: nothing to point at until it breaks out.
+                Show(false);
+                return;
+            }
+
+            _surfacing.Tick(Time.deltaTime);
+            if (_boss != null)
+            {
+                _target = _surfacing.Resolve(_boss.Position);
+            }
+
+            SaySurfacing(_boss != null && _surfacing.Warning);
             Place();
         }
 
@@ -142,13 +181,14 @@ namespace Game.UI
             inner.yMax -= EdgeMargin;
             // While the boss lives its bar names it at the top: the marker keeps below the bar and drops its own word.
             bool barShown = _boss != null;
+            bool worded = !barShown || _saysSurfacing;
             if (barShown)
             {
                 inner.yMax = Mathf.Min(inner.yMax, _area.rect.yMax - BarClearance);
             }
 
             Show(true);
-            ShowLabel(!barShown);
+            ShowLabel(worded);
             if (screen.z > 0f && inner.xMin <= local.x && local.x <= inner.xMax && inner.yMin <= local.y && local.y <= inner.yMax + (barShown ? BarClearance : 0f))
             {
                 // In view: the arrow hangs over the boss pointing down (never up into the bar), the word above it.
@@ -181,6 +221,16 @@ namespace Game.UI
             }
 
             _arrow.localScale = Vector3.one * (1f + PulseDepth * Mathf.Sin(Time.unscaledTime * PulseRate));
+        }
+
+        // The marker's word: the boss's, or where it comes up while that is marked.
+        private void SaySurfacing(bool on)
+        {
+            if (_saysSurfacing != on)
+            {
+                _saysSurfacing = on;
+                _labelText.text = on ? Loc.Get("boss.marker.surfacing") : Loc.Get("boss.marker");
+            }
         }
 
         private void Show(bool on)

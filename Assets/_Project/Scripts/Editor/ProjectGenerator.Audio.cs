@@ -120,6 +120,9 @@ namespace Game.Editor
             public string Roll;
             public string Screech;
             public string Growl;
+
+            /// <summary>Ruling 197: a boss's recorded roars, one per roar clip; empty for a voice that roars in silence.</summary>
+            public string Roar;
             public string Attack;
             public string Impact;
             public string Pulse;
@@ -280,6 +283,7 @@ namespace Game.Editor
             FillSet(so.FindProperty("_rollLoop"), ApprovedClips(spec.Roll), spec.Pitch);
             FillSet(so.FindProperty("_screeches"), ApprovedClips(spec.Screech), spec.Pitch);
             FillSet(so.FindProperty("_growls"), ApprovedClips(spec.Growl), spec.Pitch);
+            WriteRoars(so, spec);
             FillSet(so.FindProperty("_attacks"), ApprovedClips(spec.Attack), spec.Pitch);
             FillSet(so.FindProperty("_impacts"), ApprovedClips(spec.Impact), spec.Pitch);
             FillSet(so.FindProperty("_pulse"), ApprovedClips(spec.Pulse), spec.Pitch);

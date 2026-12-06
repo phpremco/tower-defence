@@ -39,6 +39,9 @@ namespace Game.Core
         [Tooltip("A boss announces itself with this when it enters the field.")]
         [SerializeField] private SoundSet _growls = new SoundSet();
 
+        [Tooltip("A boss's roar: one of these each time its roar clip starts. Left empty the roar is silent; nothing stands in for it.")]
+        [SerializeField] private SoundSet _roars = new SoundSet();
+
         [Header("Attacking")]
         [Tooltip("Played on every attack: a bite, a sting, a bolt leaving the mouth.")]
         [SerializeField] private SoundSet _attacks = new SoundSet();
@@ -64,6 +67,7 @@ namespace Game.Core
         public float DeathVolume => _deathVolume;
         public float DeathInterval => _deathInterval;
         public SoundSet Growls => _growls;
+        public SoundSet Roars => _roars;
         public SoundSet Attacks => _attacks;
         public SoundSet Impacts => _impacts;
         public SoundSet Pulse => _pulse;
@@ -77,7 +81,7 @@ namespace Game.Core
         /// <summary>Every set with its label, for the sound board and the content tests.</summary>
         public (string Label, SoundSet Set)[] Sets() => new[]
         {
-            (Loc.Get("sound_set.voice.move"), _moveLoop), (Loc.Get("sound_set.voice.steps"), _steps), (Loc.Get("sound_set.voice.roll"), _rollLoop), (Loc.Get("sound_set.voice.screech"), _screeches), (Loc.Get("sound_set.voice.growl"), _growls),
+            (Loc.Get("sound_set.voice.move"), _moveLoop), (Loc.Get("sound_set.voice.steps"), _steps), (Loc.Get("sound_set.voice.roll"), _rollLoop), (Loc.Get("sound_set.voice.screech"), _screeches), (Loc.Get("sound_set.voice.growl"), _growls), (Loc.Get("sound_set.voice.roar"), _roars),
             (Loc.Get("sound_set.voice.attack"), _attacks), (Loc.Get("sound_set.voice.impact"), _impacts), (Loc.Get("sound_set.voice.pulse"), _pulse), (Loc.Get("sound_set.voice.volley"), _volleyLaunch),
             (Loc.Get("sound_set.voice.volley_impact"), _volleyImpact), (Loc.Get("sound_set.voice.rally"), _rally), (Loc.Get("sound_set.voice.regrow"), _regrow), (Loc.Get("sound_set.voice.spawn"), _spawn), (Loc.Get("sound_set.voice.laser"), _laserStart),
         };

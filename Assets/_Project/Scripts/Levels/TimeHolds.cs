@@ -14,6 +14,9 @@ namespace Game.Levels
 
         public int Count => _owners.Count;
 
+        /// <summary>True when someone else than this owner holds.</summary>
+        public bool IsHeldByOther(object owner) => _owners.Count > (_owners.Contains(owner) ? 1 : 0);
+
         /// <summary>Returns true when the owner did not hold before. Holding twice under one owner is one hold.</summary>
         public bool Acquire(object owner) => _owners.Add(owner);
 

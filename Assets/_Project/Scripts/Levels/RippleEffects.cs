@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Game.Levels
 {
     /// <summary>
-    /// Rings of refraction on the ground where things hit: explosions, the hero's blade, boss pulses and wrecked
-    /// towers. A small pool of flat quads with the ripple shader; each runs outward for a third of a second. Pure
+    /// Rings of refraction on the ground where things hit: explosions, the hero's blade, boss pulses, wrecked
+    /// towers and a boss's support diving away. A small pool of flat quads with the ripple shader; each runs outward for a third of a second. Pure
     /// view, driven by the level's events; silent when the shader or the opaque texture is missing.
     /// </summary>
     public sealed class RippleEffects : MonoBehaviour
@@ -18,6 +18,7 @@ namespace Game.Levels
         private const float MinRadius = 0.9f;
         private const float StrikeRadius = 1.3f;
         private const float WreckRadius = 2.2f;
+        private const float FleeRadius = 1.1f;
         private const float BossPulseScale = 1.1f;
         private const float Strength = 0.035f;
         private static readonly int ProgressId = Shader.PropertyToID("_Progress");
@@ -66,6 +67,7 @@ namespace Game.Levels
             context.Projectiles.Exploded += OnExploded;
             context.BossPulsed.Subscribe(OnBossPulsed);
             context.StructureWrecked.Subscribe(OnWrecked);
+            context.BossSupportFled.Subscribe(OnSupportFled);
             if (context.Hero != null)
             {
                 context.Hero.Struck += OnStruck;
@@ -82,6 +84,7 @@ namespace Game.Levels
             _context.Projectiles.Exploded -= OnExploded;
             _context.BossPulsed.Unsubscribe(OnBossPulsed);
             _context.StructureWrecked.Unsubscribe(OnWrecked);
+            _context.BossSupportFled.Unsubscribe(OnSupportFled);
             if (_context.Hero != null)
             {
                 _context.Hero.Struck -= OnStruck;
@@ -128,6 +131,8 @@ namespace Game.Levels
         private void OnBossPulsed(Vector3 centre) => Play(centre, BossPulseScale * 3f);
 
         private void OnWrecked(Vector3 position) => Play(position, WreckRadius);
+
+        private void OnSupportFled(Vector3 position) => Play(position, FleeRadius);
 
         // A blade landing bends the air; a bolt from the gun is too small a thing for a ripple.
         private void OnStruck(Vector3 position, Game.Hero.HeroWeaponDefinition weapon)

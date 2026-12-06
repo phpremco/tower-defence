@@ -22,7 +22,11 @@ namespace Game.Bosses
         private WaveDefinition[] _waves;
         private LevelEventSchedule _events;
         private readonly BurrowCameo _cameo = new BurrowCameo();
+        private bool _cameoFocus;
         private BurrowSpotView _spots;
+        private BossRiseScenes _scenes;
+        private BossSupport _support;
+        private BossRaid _raid;
 
         public void Initialize(LevelContext context, EnemySpawner spawner, ProgressService progress, WaveDefinition[] waves = null)
         {
@@ -38,16 +42,33 @@ namespace Game.Bosses
             // S5 M6: the surfacing rocks of a level that names burrow spots stand from the first moment, and the cameo
             // of its boss is shown on them.
             _spots = BurrowSpotView.Create(context, transform, _rig);
+            _scenes = gameObject.AddComponent<BossRiseScenes>();
+            _scenes.Initialize(context);
+            _support = new BossSupport(context, spawner);
+            _raid = new BossRaid(context, spawner, waves);
+            spawner.RaiderStays = KeepRaider;
             if (_spots != null)
             {
+                _scenes.Opened += _spots.Open;
+                _scenes.Cancelled += _spots.Cancel;
                 _cameo.Announced += OnCameoAnnounced;
                 _cameo.Surfaced += OnCameoSurfaced;
-                _cameo.Dived += _spots.DiveCameo;
             }
+
+            _cameo.Dived += OnCameoDived;
         }
 
         /// <summary>The surfacing rocks of the level, or null on a level without burrow spots.</summary>
         public BurrowSpotView Spots => _spots;
+
+        /// <summary>The scenes shown each time a boss comes up (for tests and probes).</summary>
+        public BossRiseScenes Scenes => _scenes;
+
+        /// <summary>The support packs of the bosses on the field (for tests and probes).</summary>
+        public BossSupport Support => _support;
+
+        /// <summary>The level's boss raid (for tests and probes).</summary>
+        public BossRaid Raid => _raid;
 
         private Vector3 CameoPoint()
         {
@@ -59,8 +80,34 @@ namespace Game.Bosses
 
         private void OnCameoSurfaced(float seconds)
         {
-            Vector3 facing = _context.Level.Road.DirectionAt(CameoCell);
-            _spots.ShowCameo(CameoPoint(), BurrowingBoss(), facing.sqrMagnitude > 0.01f ? facing : Vector3.right);
+            if (!_cameoFocus || _context.Focus == null)
+            {
+                _spots.ShowCameo(CameoPoint(), BurrowingBoss());
+                return;
+            }
+
+            // The game is held while it shows, so it stays up until the moment is over, shown or skipped, and only then
+            // is anything said about it.
+            _cameo.WaitForEnd();
+            EnemyDefinition boss = BurrowingBoss();
+            Vector3 rock = _spots.RockAt(CameoPoint());
+            CameoRise way = CameoRise.For(_context.Level, boss, CameoPoint(), rock);
+            _context.Focus.Show(new FocusMoment(
+                rock,
+                way != null ? way.SecondsFor(seconds) : _spots.CameoSeconds(seconds),
+                () => _spots.ShowCameo(CameoPoint(), boss, _context.Focus, seconds, way),
+                _cameo.Finish));
+        }
+
+        private void OnCameoDived()
+        {
+            if (_spots != null)
+            {
+                _spots.DiveCameo();
+                _spots.LowerUnused(CameoPoint());
+            }
+
+            _context.BossCameoShown.Raise();
         }
 
         // The boss of this level that burrows: the one whose cameo it is.
@@ -98,6 +145,8 @@ namespace Game.Bosses
             if (_context != null && _context.Outcome == LevelOutcome.Running)
             {
                 _cameo.Tick(Time.deltaTime);
+                _support.Tick(Time.deltaTime);
+                _raid.Tick(Time.deltaTime);
             }
         }
 
@@ -110,6 +159,12 @@ namespace Game.Bosses
 
             _context?.EnemySpawned.Unsubscribe(OnSpawned);
             _context?.WaveStarted.Unsubscribe(OnWaveStarted);
+            if (_spawner != null)
+            {
+                _spawner.RaiderStays = null;
+            }
+
+            _support?.Dispose();
         }
 
         private void OnEventMarked(LevelEvent levelEvent, Vector2Int cell, float seconds)
@@ -117,6 +172,7 @@ namespace Game.Bosses
             if (levelEvent.Kind == LevelEventKind.BossCameo)
             {
                 CameoCell = cell;
+                _cameoFocus = levelEvent.Focus;
                 _cameo.Begin(seconds, levelEvent.Exposed);
             }
         }
@@ -129,6 +185,8 @@ namespace Game.Bosses
                 _events = _context.Events;
                 _events.Marked += OnEventMarked;
             }
+
+            _raid.OnWaveStarted();
 
             // Only a level that sends a boss with roots builds the boss field this early.
             if (_omen == null && !RootOmen.Needed(_waves))
@@ -169,16 +227,56 @@ namespace Game.Bosses
                 enemy.GetComponent<EnemyView>()?.SkipSpawn();
             }
 
-            brain.Begin();
-            if (_spots != null && brain.Signature is BurrowSignature burrow)
+            brain.IsRaid = _raid.Sending;
+            // Ruling 196: a boss that raided this level before comes back with the bar it left with.
+            if (!brain.IsRaid && _context.BossCarry.TryGet(definition, out float body, out float armour))
             {
-                // A pooled boss keeps its signature: never twice.
+                enemy.Health.LowerTo(body, armour);
+            }
+
+            // Before it begins: its first steps run at once.
+            _scenes.Watch(brain);
+            brain.Begin();
+            _support.Follow(brain);
+            _raid.Follow(brain);
+            if (!(brain.Signature is BurrowSignature burrow))
+            {
+                return;
+            }
+
+            // A pooled boss keeps its signature: never twice.
+            burrow.SurfaceWarned -= OnSurfaceWarned;
+            burrow.SurfaceWarned += OnSurfaceWarned;
+            burrow.Surfaced -= OnSurfaced;
+            burrow.Surfaced += OnSurfaced;
+            if (_spots != null)
+            {
                 burrow.SurfaceAnnounced -= _spots.Announce;
                 burrow.SurfaceAnnounced += _spots.Announce;
                 burrow.Surfaced -= _spots.Surface;
                 burrow.Surfaced += _spots.Surface;
             }
         }
+
+        // Ruling 207: the spawner asks before it sends a boss whose raider is still up. Kept, the raider is the wave's
+        // boss: its raid clock is gone, its packs start, its bar stays. One that is already diving away is not kept.
+        private bool KeepRaider(Enemy raider)
+        {
+            if (!raider.TryGetComponent(out ContinentBossBrain brain) || !brain.IsRaid || !(brain.Signature is BurrowSignature burrow) || burrow.LeavingRaid)
+            {
+                return false;
+            }
+
+            _raid.KeepForItsFight(brain);
+            burrow.EndRaid();
+            _support.Follow(brain);
+            return true;
+        }
+
+        // Round B9 (ruling 193): its burrows play live; the HUD's marker is told where it comes up, and when it has.
+        private void OnSurfaceWarned(Vector3 at, float seconds) => _context.BossSurfaceWarned.Raise(new SurfaceWarning(at, seconds));
+
+        private void OnSurfaced(Vector3 at) => _context.BossSurfaced.Raise(at);
 
         private BossField Field()
         {

@@ -83,6 +83,7 @@ namespace Game.Levels
             _context.EnemySpawned.Subscribe(OnEnemySpawned);
             _context.EnemyKilled.Subscribe(OnEnemyKilled);
             _context.PathObjectSpawned.Subscribe(OnPathObjectSpawned);
+            _context.BossCameoShown.Subscribe(OnBossCameoShown);
             // The level's roads that open or close (specs v2: Ember Shelf's crust speaks when it breaks, whatever the
             // wave). TODO(unity): the schedule must be on the context before this listener is built.
             if (_context.Routes != null)
@@ -259,6 +260,7 @@ namespace Game.Levels
             _context.EnemySpawned.Unsubscribe(OnEnemySpawned);
             _context.EnemyKilled.Unsubscribe(OnEnemyKilled);
             _context.PathObjectSpawned.Unsubscribe(OnPathObjectSpawned);
+            _context.BossCameoShown.Unsubscribe(OnBossCameoShown);
             if (_context.Routes != null)
             {
                 _context.Routes.RouteChanged -= OnRouteChanged;
@@ -442,6 +444,14 @@ namespace Game.Levels
             if (Active)
             {
                 Select(StoryEvent.RouteChanged(window.PathIndex), _pending);
+            }
+        }
+
+        private void OnBossCameoShown()
+        {
+            if (Active)
+            {
+                Select(StoryEvent.BossCameo(), _pending);
             }
         }
 

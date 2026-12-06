@@ -44,7 +44,7 @@ namespace Game.Editor
             public BossBark[] Barks { get; }
         }
 
-        private static BossBark Bark(BossMoment moment, string line) => new BossBark(moment, line);
+        private static BossBark Bark(BossMoment moment, string line, int maxPerFight = 0) => new BossBark(moment, line, maxPerFight);
 
         private static IntroSpec[] BossIntros() => new[]
         {
@@ -54,7 +54,7 @@ namespace Game.Editor
                 "It went straight for the drill. Spencer, I think it heard us digging.",
                 new[] { "Oh good. The drill-eater's back.", "It's back. Keep the guns apart." },
                 Bark(BossMoment.Throw, "Did it just THROW my turret?!"),
-                Bark(BossMoment.Burrow, "Where'd it go? ...I hate it when they go quiet.")),
+                Bark(BossMoment.Burrow, "Where'd it go? ...I hate it when they go quiet.", GravemawBurrowBarks)),
             new IntroSpec("CinderMatriarch", LavaTint,
                 "Okay. The lava has legs now. Great.",
                 "Thermal signature hunting cold emitters. Your Cryo towers are bait.",
@@ -134,6 +134,7 @@ namespace Game.Editor
                     SerializedProperty bark = barks.GetArrayElementAtIndex(i);
                     bark.FindPropertyRelative("Moment").enumValueIndex = (int)spec.Barks[i].Moment;
                     bark.FindPropertyRelative("_line").stringValue = spec.Barks[i].Key;
+                    bark.FindPropertyRelative("_maxPerFight").intValue = spec.Barks[i].MaxPerFight;
                 }
 
                 so.ApplyModifiedPropertiesWithoutUndo();

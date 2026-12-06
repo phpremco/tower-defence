@@ -104,12 +104,14 @@ namespace Game.UI
             }
 
             context.SurpriseSpotted.Subscribe(OnSpotted);
+            context.PlaceCalled.Subscribe(OnSpotted);
             context.RearNestWarned.Subscribe(OnRearNestWarned);
         }
 
         private void OnDestroy()
         {
             _context?.SurpriseSpotted.Unsubscribe(OnSpotted);
+            _context?.PlaceCalled.Unsubscribe(OnSpotted);
             _context?.RearNestWarned.Unsubscribe(OnRearNestWarned);
         }
 

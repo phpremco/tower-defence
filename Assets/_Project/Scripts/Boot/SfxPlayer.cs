@@ -272,6 +272,7 @@ namespace Game.Boot
             context.DronesChanged.Subscribe(OnDronesChanged);
             context.BossLaserChanged.Subscribe(OnBossLaser);
             context.BossWaveStarted.Subscribe(OnBossWave);
+            context.BossRoared.Subscribe(OnBossRoared);
             context.BossGateWarned.Subscribe(OnBossGateWarned);
             context.BossGateFrozen.Subscribe(OnBossGateFrozen);
             context.BossBloomed.Subscribe(OnBossBloomed);
@@ -379,6 +380,7 @@ namespace Game.Boot
             _context.DronesChanged.Unsubscribe(OnDronesChanged);
             _context.BossLaserChanged.Unsubscribe(OnBossLaser);
             _context.BossWaveStarted.Unsubscribe(OnBossWave);
+            _context.BossRoared.Unsubscribe(OnBossRoared);
             _context.BossGateWarned.Unsubscribe(OnBossGateWarned);
             _context.BossGateFrozen.Unsubscribe(OnBossGateFrozen);
             _context.BossBloomed.Unsubscribe(OnBossBloomed);
@@ -592,6 +594,30 @@ namespace Game.Boot
             }
 
             _chorus.OnKilled(enemy);
+        }
+
+        /// <summary>How many boss roars have been made heard in this level (for tests and probes).</summary>
+        public int RoarsHeard { get; private set; }
+
+        /// <summary>The level the last roar went out at on its voice, after the mix: zero would be a muted roar (for tests and probes).</summary>
+        public float LastRoarLevel { get; private set; }
+
+        /// <summary>The clip of the last roar (for tests and probes).</summary>
+        public AudioClip LastRoarClip { get; private set; }
+
+        // Ruling 197: one recorded roar per roar clip. It goes out like every effect here, on unscaled time, so a scene
+        // that holds the game does not hold it back.
+        private void OnBossRoared(BossRoar roar)
+        {
+            int voice = _chorus.OnBossRoared(roar);
+            if (voice < 0)
+            {
+                return;
+            }
+
+            RoarsHeard++;
+            LastRoarLevel = _voices[voice].volume;
+            LastRoarClip = _voices[voice].clip;
         }
 
         // From the alarm until the boss shows itself, its entrance gives it away: the boss's own recorded growl from

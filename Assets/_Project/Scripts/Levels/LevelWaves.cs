@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Balance;
 using UnityEngine;
 
 namespace Game.Levels
@@ -47,6 +48,18 @@ namespace Game.Levels
                 }
 
                 WarnAboutEmptyGroups(set);
+                WarnAboutBountyShares(set);
+            }
+        }
+
+        private void WarnAboutBountyShares(DifficultyWaves set)
+        {
+            for (int i = 0; i < set.Waves.Length; i++)
+            {
+                if (!WaveBounty.IsValid(set.Waves[i].BountyShare))
+                {
+                    Debug.LogWarning($"LevelWaves '{name}' {set.Difficulty.name} wave {i + 1} pays a share of {set.Waves[i].BountyShare} of its bounties: it must lie from 0 to 1.", this);
+                }
             }
         }
 

@@ -435,6 +435,8 @@ namespace Game.Editor
             ("PackAlpha", 1, 0f, 4f, 0f, 0f),
             ("SlimeMonarch", 1, 0f, 4f, 0f, 0f),
             ("RollerKing", 1, 0f, RollerKingSlamRest, RollerKingSlamInterval, RollerKingSlamWindUp),
+            // S5 P2 (ruling 178): the Gravemaw stops at a gun beside its road for two blows of its attack damage.
+            ("Gravemaw", GravemawGunStrikes, 0f, GravemawStrikeRest, GravemawGunStrikeInterval, 0f),
         };
 
         /// <summary>

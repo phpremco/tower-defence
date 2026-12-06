@@ -67,6 +67,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -86,6 +87,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -105,6 +107,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -124,6 +127,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -143,6 +147,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -162,6 +167,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -181,6 +187,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -200,6 +207,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -219,6 +227,7 @@ MonoBehaviour:
     _anchorForward: 2.95
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -238,6 +247,7 @@ MonoBehaviour:
     _anchorForward: 3.2
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -257,6 +267,104 @@ MonoBehaviour:
     _anchorForward: 1
     _momentSeconds: []
     _burden: []
+    _travel:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.018704534
+    - 0.033472776
+    - 0.047001243
+    - 0.06050968
+    - 0.06050968
+    - 0.06050968
+    - 0.061728954
+    - 0.061728954
+    - 0.06602466
+    - 0.06602466
+    - 0.06602466
+    - 0.06602466
+    - 0.06602466
+    - 0.06602466
+    - 0.06602466
+    - 0.06602466
+    - 0.07209003
+    - 0.08805132
+    - 0.10874635
+    - 0.13773233
+    - 0.17581248
+    - 0.23570323
+    - 0.31480837
+    - 0.43664742
+    - 0.50490415
+    - 0.56919277
+    - 0.6362406
+    - 0.74269366
+    - 0.91299236
+    - 1.0204762
+    - 1.1400332
+    - 1.2627902
+    - 1.4060673
+    - 1.5675411
+    - 1.6944325
+    - 1.8083386
+    - 1.9319694
+    - 2.0515313
+    - 2.1672788
+    - 2.2954953
+    - 2.4301302
+    - 2.565565
+    - 2.6884787
+    - 2.8043158
+    - 2.9131439
+    - 3.0151007
+    - 3.1137526
+    - 3.20108
+    - 3.2876606
+    - 3.3730159
+    - 3.4542015
+    - 3.5344927
+    - 3.6105282
+    - 3.6763637
+    - 3.7398827
+    - 3.800566
+    - 3.8569233
+    - 3.9092276
+    - 3.95734
+    - 4.0017185
+    - 4.042535
+    - 4.07969
+    - 4.1135387
+    - 4.1440144
+    - 4.1714764
+    - 4.1959324
+    - 4.217654
+    - 4.2367096
+    - 4.253252
+    - 4.267454
+    - 4.2794704
+    - 4.289337
+    - 4.297347
+    - 4.3035755
+    - 4.3081656
+    - 4.311263
+    - 4.312
+    - 4.312
+    - 4.312
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -276,6 +384,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -295,6 +404,7 @@ MonoBehaviour:
     _anchorForward: 3.4
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -314,6 +424,7 @@ MonoBehaviour:
     _anchorForward: 3.2
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -333,6 +444,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -352,6 +464,7 @@ MonoBehaviour:
     _anchorForward: 3.2
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -541,6 +654,7 @@ MonoBehaviour:
     - 0.221
     - 0.212
     - 0.208
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -659,6 +773,7 @@ MonoBehaviour:
     - 0.208
     - 0.208
     - 0.208
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -830,6 +945,7 @@ MonoBehaviour:
     - 0
     - 0
     - 0
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -849,6 +965,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0
@@ -868,6 +985,7 @@ MonoBehaviour:
     _anchorForward: 0
     _momentSeconds: []
     _burden: []
+    _travel: []
     _footfallSeconds: []
     _sustain: {x: 0, y: 0}
     _blendSeconds: 0

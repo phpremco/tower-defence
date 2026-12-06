@@ -8,7 +8,8 @@ namespace Game.Levels
     /// Which cell the pointer means. The camera looks down at a slant, so a tall tower's body is drawn over the cells
     /// behind it: a ray that only hits the ground would land half a tile or more past the tower the player points
     /// at. Every standing structure is therefore a vertical column the ray can hit first; only when it misses them
-    /// all does the ground decide, at the height of the terrain where the ray comes down. Pure math, no scene access.
+    /// all does the ground decide, at the height of the terrain where the ray comes down. With something in hand the
+    /// ground alone decides (<see cref="TryAim"/>): only a cell can take it. Pure math, no scene access.
     /// </summary>
     public static class TowerPicking
     {
@@ -34,6 +35,29 @@ namespace Game.Levels
 
             public float Radius { get; }
             public float Height { get; }
+        }
+
+        /// <summary>
+        /// The cell the pointer means. While looking around, a structure drawn under the pointer wins over the ground
+        /// behind it. With something in hand there is nothing to pick on a structure, and its body would take the free
+        /// cells it is drawn over (a gate up to three quarters of one): pass no <paramref name="bodies"/> then.
+        /// </summary>
+        /// <param name="bodies">The structures that can be picked, or null while something is in hand.</param>
+        public static bool TryAim(Ray ray, IReadOnlyList<Column> bodies, Func<Vector3, float> heightAt, float highest, GridMap map, out Vector2Int cell)
+        {
+            if (bodies != null && TryPick(ray, bodies, out cell))
+            {
+                return true;
+            }
+
+            cell = default;
+            if (!TryGround(ray, heightAt, out Vector3 point, highest))
+            {
+                return false;
+            }
+
+            cell = map.WorldToCell(point);
+            return map.Contains(cell);
         }
 
         /// <summary>The nearest column along the ray, if the ray passes through any.</summary>
@@ -107,12 +131,23 @@ namespace Game.Levels
         /// Where the ray comes down on ground whose height <paramref name="heightAt"/> gives per point (raised
         /// plateaus stand above the flat grid). False when the ray never points down.
         /// </summary>
-        public static bool TryGround(Ray ray, Func<Vector3, float> heightAt, out Vector3 point)
+        /// <param name="highest">The height of the highest ground: the ray meets it first. Without it, the back edge of a
+        /// plateau gave the flat cell behind it, where nothing can stand.</param>
+        public static bool TryGround(Ray ray, Func<Vector3, float> heightAt, out Vector3 point, float highest = 0f)
         {
             point = default;
             if (ray.direction.y >= -Parallel)
             {
                 return false;
+            }
+
+            if (highest > 0f)
+            {
+                point = ray.origin + ray.direction * ((highest - ray.origin.y) / ray.direction.y);
+                if (Mathf.Approximately(heightAt(point), highest))
+                {
+                    return true;
+                }
             }
 
             float height = 0f;

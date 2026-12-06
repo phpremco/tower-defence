@@ -42,6 +42,7 @@ namespace Game.Enemies
         private readonly EscortBrood _brood = new EscortBrood();
         private Action<EnemyDefinition, Enemy, float, float> _spawnEscort;
         private EscortSettings _escort;
+        private bool _broodHeld;
         private EnemyDefinition _escortHeavy;
         private float _escortHealthScale = 1f;
         private float _escortRoad;
@@ -206,6 +207,15 @@ namespace Game.Enemies
             _brood.Begin(_escort, bar, roadLength / speed, (minion.MaxHealth + minion.Armor) * healthScale, heavyCost);
         }
 
+        /// <summary>
+        /// For the walk under way it calls no brood at all (a boss on its raid, ruling 201: it comes alone). Its other
+        /// powers go on. A pooled boss sent out again calls its brood as before.
+        /// </summary>
+        public void HoldBrood() => _broodHeld = true;
+
+        /// <summary>Ruling 207: a raider kept as its own wave's boss calls its brood from here on.</summary>
+        public void ReleaseBrood() => _broodHeld = false;
+
         /// <summary>The brood of the walk under way; the lab and the tests read what it sent.</summary>
         public EscortBrood Brood => _brood;
 
@@ -258,6 +268,7 @@ namespace Game.Enemies
             _boltsInFlight.Clear();
             // A pooled boss sent out again has no staged walk until the spawner stages the new one.
             _brood.Stop();
+            _broodHeld = false;
             StopLaser();
         }
 
@@ -294,6 +305,11 @@ namespace Game.Enemies
                 if (_abilities[i].Kind == BossAbilityKind.Split)
                 {
                     TrySplit(i);
+                    continue;
+                }
+
+                if (_broodHeld && _abilities[i].Kind == BossAbilityKind.Spawn)
+                {
                     continue;
                 }
 

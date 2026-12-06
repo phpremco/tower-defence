@@ -37,6 +37,8 @@ namespace Game.Levels
 
         public static StoryEvent FirstUse(PathObjectDefinition pathObject) => new StoryEvent(StoryTriggerKind.FirstUse, 0, null, pathObject);
 
+        public static StoryEvent BossCameo() => new StoryEvent(StoryTriggerKind.BossCameo, 0, null);
+
         public static StoryEvent RouteChanged(int pathIndex) => new StoryEvent(StoryTriggerKind.RouteChanged, 0, null, null, pathIndex);
     }
 }

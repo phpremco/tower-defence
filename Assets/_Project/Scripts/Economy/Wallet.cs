@@ -52,7 +52,8 @@ namespace Game.Economy
         }
 
         /// <summary>Adds income earned in the level (a bounty, a load of ore), scaled by the difficulty's income share.</summary>
-        public void Earn(int amount)
+        /// <returns>The coins the purse got.</returns>
+        public int Earn(int amount)
         {
             float scaled = amount * _incomeMultiplier + _incomeRemainder;
             int whole = (int)Math.Floor(scaled);
@@ -61,6 +62,8 @@ namespace Game.Economy
             {
                 Add(whole);
             }
+
+            return whole;
         }
     }
 }

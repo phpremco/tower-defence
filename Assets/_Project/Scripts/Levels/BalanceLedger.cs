@@ -464,6 +464,26 @@ namespace Game.Levels
             return gadgets;
         }
 
+        /// <summary>Seconds the level's harvester, without upgrades, takes for one load: the base to the nearest node and back. Zero without ore or drone.</summary>
+        public static float HarvestTripSeconds(LevelDefinition level)
+        {
+            if (level.HarvestDrone == null || level.MineCells.Length == 0)
+            {
+                return 0f;
+            }
+
+            Vector3 home = LevelVisualBuilder.BasePosition(level);
+            float nearest = float.PositiveInfinity;
+            foreach (Vector2Int cell in level.MineCells)
+            {
+                Vector3 way = level.Grid.CellToWorld(cell) - home;
+                way.y = 0f;
+                nearest = Mathf.Min(nearest, way.magnitude);
+            }
+
+            return HarvestRule.TripSeconds(nearest, level.HarvestDrone.Speed, level.HarvestDrone.HarvestSeconds);
+        }
+
         /// <summary>The drones a level offers, as the plan model prices them.</summary>
         public static List<DroneStats> Drones(LevelDefinition level)
         {
@@ -546,6 +566,25 @@ namespace Game.Levels
             return model;
         }
 
+        // The share of every stored wave, or nothing when they all pay in full.
+        private static float[][] BountyShares(LevelDefinition level, IReadOnlyList<DifficultyProfile> difficulties)
+        {
+            bool any = false;
+            var shares = new float[difficulties.Count][];
+            for (int d = 0; d < shares.Length; d++)
+            {
+                WaveDefinition[] waves = level.GetWaves(difficulties[d]) ?? Array.Empty<WaveDefinition>();
+                shares[d] = new float[waves.Length];
+                for (int w = 0; w < waves.Length; w++)
+                {
+                    shares[d][w] = waves[w].BountyShare;
+                    any |= shares[d][w] != WaveBounty.Full;
+                }
+            }
+
+            return any ? shares : Array.Empty<float[]>();
+        }
+
         private static void Add(CampaignModel model, LevelDefinition level, int continent, IReadOnlyList<DifficultyProfile> difficulties)
         {
             var raidStartMoney = new int[difficulties.Count];
@@ -585,10 +624,12 @@ namespace Game.Levels
                 StartingMoney = level.StartingMoney,
                 RaidStartMoney = raidStartMoney,
                 StartEnergy = startEnergy,
+                BountyShares = BountyShares(level, difficulties),
                 HealthScale = level.EnemyHealthScale,
                 Shape = Shape(level),
                 MineCount = level.MineCells.Length,
                 Harvest = level.HarvestDrone != null,
+                HarvestTripSeconds = HarvestTripSeconds(level),
                 SecondRoad = SecondRoad(level),
                 GateHealth = gateHealth,
                 GateRepairCostPerHealth = blockade != null ? blockade.RepairCostPerHealth : 0f,
@@ -678,7 +719,7 @@ namespace Game.Levels
         /// <summary>A stored wave as the model reads it, with the creatures from the model's own table.</summary>
         public static WaveSpec Spec(WaveDefinition wave, IDictionary<string, EnemyStats> enemies)
         {
-            var spec = new WaveSpec { StartDelay = wave.StartDelay, HealthMultiplier = wave.HealthMultiplier, BossHealthScale = wave.BossHealthScale, ContinentBossHealth = wave.ContinentBossHealth, CounterCheck = wave.CounterCheck, AirRaid = wave.AirRaid };
+            var spec = new WaveSpec { StartDelay = wave.StartDelay, HealthMultiplier = wave.HealthMultiplier, BossHealthScale = wave.BossHealthScale, ContinentBossHealth = wave.ContinentBossHealth, BountyShare = wave.BountyShare, CounterCheck = wave.CounterCheck, AirRaid = wave.AirRaid };
             foreach (SpawnGroup group in wave.Groups)
             {
                 if (group.Enemy == null)

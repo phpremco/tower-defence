@@ -316,21 +316,21 @@ Level_C1_13 Easy (hero cap 1.04)
   Tesla only         surplus  2.02x worst   inf waves over cap  3/28 falls
   Railgun only       surplus  1.17x worst  1.88 waves over cap  7/28 falls
 Level_C1_13 Medium (hero cap 1.20)
-  all owned          surplus  1.56x worst  1.97 waves over cap  3/28 falls
-  PulseRifle only    surplus  0.81x worst  3.90 waves over cap 12/28 falls
+  all owned          surplus  1.55x worst  1.97 waves over cap  3/28 falls
+  PulseRifle only    surplus  0.81x worst  3.82 waves over cap 12/28 falls
   Cannon only        surplus   0.00x worst   inf waves over cap 13/28 falls
   Laser only         surplus   0.00x worst   inf waves over cap 16/28 falls
-  Rocket only        surplus  0.17x worst 61.23 waves over cap 20/28 falls
+  Rocket only        surplus  0.16x worst 61.23 waves over cap 20/28 falls
   Tesla only         surplus   0.00x worst   inf waves over cap 15/28 falls
-  Railgun only       surplus  0.80x worst  4.18 waves over cap 16/28 falls
+  Railgun only       surplus  0.78x worst  4.18 waves over cap 16/28 falls
 Level_C1_13 Hard (hero cap 1.30)
-  all owned          surplus  3.19x worst  0.72 waves over cap  0/28 HOLDS
-  PulseRifle only    surplus  1.15x worst  1.73 waves over cap  7/28 falls
+  all owned          surplus  3.15x worst  0.72 waves over cap  0/28 HOLDS
+  PulseRifle only    surplus  1.15x worst  1.74 waves over cap  7/28 falls
   Cannon only        surplus   0.00x worst   inf waves over cap 15/28 falls
   Laser only         surplus   0.00x worst   inf waves over cap 18/28 falls
   Rocket only        surplus  0.16x worst 55.51 waves over cap 18/28 falls
   Tesla only         surplus   0.00x worst   inf waves over cap 15/28 falls
-  Railgun only       surplus  1.36x worst  1.72 waves over cap  2/28 falls
+  Railgun only       surplus  1.35x worst  1.72 waves over cap  2/28 falls
 Level_C1_13 Psycho (hero cap 1.40)
   all owned          surplus  1.56x worst  1.70 waves over cap  3/28 falls
   PulseRifle only    surplus  0.49x worst  6.77 waves over cap 15/28 falls
@@ -518,78 +518,78 @@ Level_C1_18 Psycho (hero cap 1.40)
   AcidSprayer only   surplus   0.00x worst   inf waves over cap 17/40 falls
 
 Level_C1_19 Easy (hero cap 1.04)
-  all owned          surplus  2.88x worst  1.40 waves over cap  2/50 falls
-  PulseRifle only    surplus  1.40x worst  1.69 waves over cap 14/50 falls
+  all owned          surplus  2.80x worst  1.27 waves over cap  2/50 falls
+  PulseRifle only    surplus  1.34x worst  1.72 waves over cap 14/50 falls
   Cannon only        surplus   0.00x worst   inf waves over cap 10/50 falls
-  Laser only         surplus   0.00x worst   inf waves over cap 29/50 falls
-  Rocket only        surplus  0.20x worst 18.74 waves over cap 43/50 falls
+  Laser only         surplus   0.00x worst   inf waves over cap 28/50 falls
+  Rocket only        surplus  0.19x worst 19.87 waves over cap 43/50 falls
   Tesla only         surplus   0.00x worst   inf waves over cap 10/50 falls
-  Railgun only       surplus  0.89x worst  2.27 waves over cap 31/50 falls
+  Railgun only       surplus  0.84x worst  2.38 waves over cap 32/50 falls
   AcidSprayer only   surplus   0.00x worst   inf waves over cap 19/50 falls
 Level_C1_19 Medium (hero cap 1.20)
-  all owned          surplus  2.01x worst  1.82 waves over cap  3/50 falls
-  PulseRifle only    surplus  0.73x worst  3.23 waves over cap 24/50 falls
+  all owned          surplus  1.88x worst  2.18 waves over cap  4/50 falls
+  PulseRifle only    surplus  0.67x worst  3.83 waves over cap 27/50 falls
   Cannon only        surplus   0.00x worst   inf waves over cap 11/50 falls
   Laser only         surplus   0.00x worst   inf waves over cap 39/50 falls
-  Rocket only        surplus  0.09x worst 43.99 waves over cap 49/50 falls
+  Rocket only        surplus  0.08x worst 51.17 waves over cap 49/50 falls
   Tesla only         surplus   0.00x worst   inf waves over cap 17/50 falls
-  Railgun only       surplus  0.49x worst  4.38 waves over cap 40/50 falls
-  AcidSprayer only   surplus   0.00x worst   inf waves over cap 21/50 falls
+  Railgun only       surplus  0.44x worst  4.68 waves over cap 41/50 falls
+  AcidSprayer only   surplus   0.00x worst   inf waves over cap 23/50 falls
 Level_C1_19 Hard (hero cap 1.30)
-  all owned          surplus  2.84x worst  1.28 waves over cap  0/50 HOLDS
-  PulseRifle only    surplus  0.79x worst  4.11 waves over cap 16/50 falls
+  all owned          surplus  2.67x worst  1.38 waves over cap  1/50 falls
+  PulseRifle only    surplus  0.73x worst  4.78 waves over cap 18/50 falls
   Cannon only        surplus   0.00x worst   inf waves over cap 12/50 falls
-  Laser only         surplus   0.00x worst   inf waves over cap 34/50 falls
-  Rocket only        surplus  0.06x worst 81.80 waves over cap 49/50 falls
+  Laser only         surplus   0.00x worst   inf waves over cap 35/50 falls
+  Rocket only        surplus  0.05x worst 95.09 waves over cap 49/50 falls
   Tesla only         surplus   0.00x worst   inf waves over cap 17/50 falls
-  Railgun only       surplus  0.65x worst  2.84 waves over cap 31/50 falls
+  Railgun only       surplus  0.61x worst  3.13 waves over cap 35/50 falls
   AcidSprayer only   surplus   0.00x worst   inf waves over cap 18/50 falls
 Level_C1_19 Psycho (hero cap 1.40)
-  all owned          surplus  2.23x worst  2.90 waves over cap  4/50 falls
-  PulseRifle only    surplus  0.55x worst  8.77 waves over cap 20/50 falls
+  all owned          surplus  2.14x worst  2.97 waves over cap  4/50 falls
+  PulseRifle only    surplus  0.53x worst  9.36 waves over cap 21/50 falls
   Cannon only        surplus   0.00x worst   inf waves over cap 13/50 falls
   Laser only         surplus   0.00x worst   inf waves over cap 38/50 falls
-  Rocket only        surplus  0.03x worst 202.53 waves over cap 50/50 falls
-  Tesla only         surplus   0.00x worst   inf waves over cap 17/50 falls
-  Railgun only       surplus  0.55x worst  4.07 waves over cap 30/50 falls
+  Rocket only        surplus  0.03x worst 216.22 waves over cap 50/50 falls
+  Tesla only         surplus   0.00x worst   inf waves over cap 18/50 falls
+  Railgun only       surplus  0.52x worst  4.46 waves over cap 31/50 falls
   AcidSprayer only   surplus   0.00x worst   inf waves over cap 14/50 falls
 
 Level_C1_20 Easy (hero cap 1.04)
-  all owned          surplus  3.51x worst  0.65 waves over cap  0/60 HOLDS
-  PulseRifle only    surplus  2.20x worst  1.02 waves over cap  0/60 HOLDS
-  Cannon only        surplus  2.95x worst   inf waves over cap  3/60 falls
-  Laser only         surplus  1.03x worst   inf waves over cap 26/60 falls
-  Rocket only        surplus  0.22x worst 90.05 waves over cap 49/60 falls
-  Tesla only         surplus  3.38x worst   inf waves over cap  3/60 falls
-  Railgun only       surplus  1.03x worst  1.77 waves over cap 21/60 falls
-  AcidSprayer only   surplus  2.39x worst   inf waves over cap  3/60 falls
+  all owned          surplus  3.20x worst  0.66 waves over cap  0/60 HOLDS
+  PulseRifle only    surplus  1.95x worst  1.26 waves over cap  1/60 falls
+  Cannon only        surplus  2.76x worst   inf waves over cap  3/60 falls
+  Laser only         surplus  0.89x worst   inf waves over cap 27/60 falls
+  Rocket only        surplus  0.19x worst 90.30 waves over cap 49/60 falls
+  Tesla only         surplus  3.04x worst   inf waves over cap  3/60 falls
+  Railgun only       surplus  0.94x worst  2.02 waves over cap 29/60 falls
+  AcidSprayer only   surplus  2.36x worst   inf waves over cap  3/60 falls
 Level_C1_20 Medium (hero cap 1.20)
-  all owned          surplus  2.57x worst  1.28 waves over cap  2/60 falls
-  PulseRifle only    surplus  1.11x worst  2.34 waves over cap 15/60 falls
-  Cannon only        surplus  2.32x worst   inf waves over cap  5/60 falls
-  Laser only         surplus  0.48x worst   inf waves over cap 41/60 falls
-  Rocket only        surplus  0.10x worst 123.62 waves over cap 58/60 falls
-  Tesla only         surplus  2.12x worst   inf waves over cap  5/60 falls
-  Railgun only       surplus  0.70x worst  2.98 waves over cap 40/60 falls
-  AcidSprayer only   surplus  2.11x worst   inf waves over cap  5/60 falls
+  all owned          surplus  2.10x worst  1.33 waves over cap  2/60 falls
+  PulseRifle only    surplus  0.81x worst  3.81 waves over cap 26/60 falls
+  Cannon only        surplus  2.06x worst   inf waves over cap  5/60 falls
+  Laser only         surplus  0.34x worst   inf waves over cap 41/60 falls
+  Rocket only        surplus  0.08x worst 124.69 waves over cap 58/60 falls
+  Tesla only         surplus  1.64x worst   inf waves over cap  8/60 falls
+  Railgun only       surplus  0.52x worst  5.17 waves over cap 45/60 falls
+  AcidSprayer only   surplus  2.01x worst   inf waves over cap  5/60 falls
 Level_C1_20 Hard (hero cap 1.30)
-  all owned          surplus  3.56x worst  0.70 waves over cap  0/60 HOLDS
-  PulseRifle only    surplus  0.94x worst  3.25 waves over cap 14/60 falls
-  Cannon only        surplus  2.87x worst   inf waves over cap  7/60 falls
-  Laser only         surplus  0.39x worst   inf waves over cap 44/60 falls
-  Rocket only        surplus  0.06x worst 256.54 waves over cap 57/60 falls
-  Tesla only         surplus  2.27x worst   inf waves over cap  7/60 falls
-  Railgun only       surplus  0.93x worst  1.96 waves over cap 11/60 falls
-  AcidSprayer only   surplus  2.21x worst   inf waves over cap  7/60 falls
+  all owned          surplus  3.47x worst  0.54 waves over cap  0/60 HOLDS
+  PulseRifle only    surplus  0.86x worst  4.09 waves over cap 16/60 falls
+  Cannon only        surplus  2.82x worst   inf waves over cap  7/60 falls
+  Laser only         surplus  0.36x worst   inf waves over cap 42/60 falls
+  Rocket only        surplus  0.05x worst 257.62 waves over cap 55/60 falls
+  Tesla only         surplus  2.11x worst   inf waves over cap  7/60 falls
+  Railgun only       surplus  0.91x worst  2.04 waves over cap 10/60 falls
+  AcidSprayer only   surplus  2.28x worst   inf waves over cap  7/60 falls
 Level_C1_20 Psycho (hero cap 1.40)
-  all owned          surplus  3.04x worst  1.92 waves over cap  2/60 falls
-  PulseRifle only    surplus  0.62x worst  5.63 waves over cap 25/60 falls
-  Cannon only        surplus  2.64x worst   inf waves over cap  8/60 falls
-  Laser only         surplus  0.30x worst   inf waves over cap 42/60 falls
-  Rocket only        surplus  0.03x worst 502.81 waves over cap 60/60 falls
+  all owned          surplus  3.13x worst  1.41 waves over cap  1/60 falls
+  PulseRifle only    surplus  0.61x worst  5.80 waves over cap 24/60 falls
+  Cannon only        surplus  2.65x worst   inf waves over cap  8/60 falls
+  Laser only         surplus  0.30x worst   inf waves over cap 40/60 falls
+  Rocket only        surplus  0.03x worst 503.51 waves over cap 60/60 falls
   Tesla only         surplus  1.78x worst   inf waves over cap  8/60 falls
-  Railgun only       surplus  0.68x worst  2.89 waves over cap 34/60 falls
-  AcidSprayer only   surplus  2.45x worst   inf waves over cap  8/60 falls
+  Railgun only       surplus  0.67x worst  3.08 waves over cap 34/60 falls
+  AcidSprayer only   surplus  2.54x worst   inf waves over cap  8/60 falls
 
 Rule breaches (known, awaiting Remco's rebalance by role):
   Level_C1_01 Hard: 1 guns hold alone (Cannon), allowed 0

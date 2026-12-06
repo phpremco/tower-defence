@@ -146,6 +146,7 @@ codex.enemy_health = Health {0}
 codex.enemy_armour =    Armour {0} (nothing hurts the body while it lasts: heavy shells strip it, light fire only chips it)
 codex.enemy_armour_in_field = In the field: the blue line over its health is the armour left; sparks fly while a hit works on it.
 codex.enemy_stats = Speed {0}   Bounty {1}   Base damage {2}
+codex.boss_bounty_last_wave = No bounty in the last wave of a level
 codex.towers_damaged = damages them ({0:0} per hit)
 codex.towers_see_signature = see its signature
 codex.towers_left_alone = leaves them alone
@@ -167,6 +168,8 @@ base.alert_under_attack = BASE UNDER ATTACK!
 base.drones_header = Drones
 base.new_tag = NEW
 base.drone_description = <b><color=#{0}>{1}</color></b>\n{2}
+# S5 M7b: an extra line on the harvest drone's card
+base.drone_deep_ore = Deeper ore, smaller loads.
 # {0} the price in drone energy, {3} its colour (cyan once affordable, grey until then)
 base.drone_count = <color=#{3}>{0}</color>   {1}/{2}
 # Drone energy (round 88t): builds up during a level and buys drones. Not money, and not the upgrade screen's Power.

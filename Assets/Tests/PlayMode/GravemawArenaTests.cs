@@ -55,6 +55,13 @@ namespace Game.Tests
 
             List<Tower> built = Build(context, Towers);
             Assert.GreaterOrEqual(built.Count, Towers / 2, "too few towers could be built");
+            // CHANGED (PLAN rP2 section 7, ruling 178: the boss now strikes guns): whether a thrown tower stands is read as it
+            // lands, in the toss itself; its blows may wreck it later in the fight.
+            var aliveWhenLanded = new Dictionary<Tower, bool>();
+            foreach (Tower tower in built)
+            {
+                tower.Tossed += (thrown, away, seconds) => aliveWhenLanded[thrown] = thrown.IsAlive;
+            }
             context.FastForwardWaveRequested.Raise();
             Time.timeScale = 1f;
             Time.captureDeltaTime = Setting("step", StepSeconds);
@@ -77,7 +84,9 @@ namespace Game.Tests
                 {
                     CheckFootprint(context, boss, brain, overlaps);
                     sinceExtra += Time.deltaTime;
-                    if (sinceExtra >= 1f && !boss.IsConcealed && brain.State == "Road")
+                    // TEST FIX (ruling 188: the player's stand-in fires whenever he is targetable): players shoot him in every
+                    // state he can be aimed at, a gate climb included, not only on his road. Same share, same sources.
+                    if (sinceExtra >= 1f && !boss.IsConcealed && !brain.Hidden)
                     {
                         sinceExtra = 0f;
                         Tower source = built[turn++ % built.Count];
@@ -98,7 +107,7 @@ namespace Game.Tests
             Assert.Greater(brain.Thrown.Count, 0, "it never threw a tower");
             foreach (Tower thrown in brain.Thrown)
             {
-                Assert.IsTrue(thrown.IsAlive, $"{thrown.Definition.name} was wrecked by the throw");
+                Assert.IsTrue(aliveWhenLanded.TryGetValue(thrown, out bool alive) && alive, $"{thrown.Definition.name} was wrecked by the throw");
             }
 
             Assert.IsEmpty(overlaps, string.Join("\n", overlaps));

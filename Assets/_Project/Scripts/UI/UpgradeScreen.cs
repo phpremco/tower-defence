@@ -373,7 +373,7 @@ namespace Game.UI
                             subject.Stats.Add(Stat(Loc.Get("upgrade.stat.repair"), drone.RepairPerSecond, UpgradeTarget.DroneOutput, "0.0", Loc.Get("upgrade.suffix_per_second")));
                             break;
                         case DroneKind.Harvest:
-                            subject.Stats.Add(Stat(Loc.Get("upgrade.stat.per_trip"), drone.HarvestValue, UpgradeTarget.DroneOutput, "0", string.Empty));
+                            subject.Stats.Add(Stat(Loc.Get("upgrade.stat.per_trip"), drone.HarvestValue, UpgradeTarget.DroneOutput, "0.#", string.Empty));
                             break;
                         default:
                             subject.Stats.Add(Stat(Loc.Get("upgrade.stat.damage"), drone.Damage, UpgradeTarget.DroneOutput, "0.0", string.Empty));

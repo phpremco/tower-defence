@@ -28,7 +28,8 @@ namespace Game.UI
         private const float ToastSeconds = 3.2f;
         // The camera frames the boss and the hero together while they are this close, else the boss alone.
         private const float FrameBothDistance = 16f;
-        private static readonly string[] OutStates = { "Roar", "Road", "Surfacing", "Bursting" };
+        // S5 P2: "Exposed" too, the state a boss that came in through a held scene stands in on its first live frame.
+        private static readonly string[] OutStates = { "Roar", "Road", "Surfacing", "Bursting", "Exposed" };
 
         private readonly List<Watch> _watches = new List<Watch>(2);
         private readonly BarkCooldown _cooldown = new BarkCooldown(BarkGapSeconds);
@@ -52,6 +53,8 @@ namespace Game.UI
             public BossIntroDefinition Intro;
             public bool Met;
             public readonly int[] Counts = new int[MomentCount];
+            // How often each moment's line was said in this fight (BossBark.MaxPerFight).
+            public readonly int[] Said = new int[MomentCount];
         }
 
         private sealed class Beat
@@ -197,8 +200,10 @@ namespace Game.UI
 
                 watch.Counts[m] = count;
                 string line = watch.Intro.BarkFor((BossMoment)m);
-                if (line != null && FieldIsLive && _cooldown.TryBark(watch.Brain, watch.Intro.BarkCooldownSeconds, Time.time))
+                int limit = watch.Intro.BarkLimitFor((BossMoment)m);
+                if (line != null && (limit <= 0 || watch.Said[m] < limit) && FieldIsLive && _cooldown.TryBark(watch.Brain, watch.Intro.BarkCooldownSeconds, Time.time))
                 {
+                    watch.Said[m]++;
                     Say(line);
                 }
             }
@@ -224,7 +229,14 @@ namespace Game.UI
             Commander hero = _context.Hero;
             _beat = new Beat { Watch = watch };
             Beats++;
-            _time.SlowDown(this, intro.SlowFactor);
+            // S5 P2 (ruling 178): after an entrance shown as a held scene the words come live, without slow motion and
+            // without moving the camera: the scene was the look at the boss.
+            bool afterScene = watch.Brain.EnteredThroughScene;
+            if (!afterScene)
+            {
+                _time.SlowDown(this, intro.SlowFactor);
+            }
+
             // The beat is a moment to look at the boss: no wave may be called in over it (round 73).
             _context.HoldWaveCall(this);
             _skip = false;
@@ -247,7 +259,10 @@ namespace Game.UI
                 }
             }
 
-            _pan?.GlideTo(focus);
+            if (!afterScene)
+            {
+                _pan?.GlideTo(focus);
+            }
         }
 
         // The hero's line first, then the answers type out and move on by themselves; any button, a pause or the end of

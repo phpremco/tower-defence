@@ -33,6 +33,9 @@ namespace Game.Balance
         public bool Harvest = true;
         public int HarvesterCost;
 
+        /// <summary>Seconds a harvester without upgrades takes for one load, from the base to the nearest node and back; zero without ore.</summary>
+        public float HarvestTripSeconds;
+
         /// <summary>The guns the player owns at this point of the campaign and this level sells.</summary>
         public List<TowerStats> Towers = new List<TowerStats>();
 
@@ -168,7 +171,7 @@ namespace Game.Balance
                 purse.Begin(waves[i]);
                 var next = new AirHoldings();
                 float carried = purse.Carried(waves[i]);
-                WaveLoad load = LoadOf(level, waves[i], difficulty, rules, carried);
+                WaveLoad load = LoadOf(level, waves[i], difficulty, rules, carried).SentBy(i + 1, waves.Count, rules);
                 loads?.Add(load);
                 WaveLine line = EvaluateLoad(level, load, PlanOf(level, waves[i], difficulty, rules, carried), purse.Money(i, waves.Count), rules, held, next);
                 held = next;
@@ -289,7 +292,8 @@ namespace Game.Balance
             }
 
             // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit.
-            // The pace is not capped at the wave the nodes used to be empty (BalanceRules.MineYield).
+            // Not HarvestRule yet: this money sets the Easy raid floor, so a change of it changes solved waves
+            // (BalanceRules.MineYield).
             float progress = (waveIndex - rules.MinesOpenFromWave) / Math.Max(1f, waveCount * rules.MineDepletionShare);
             return Math.Max(0, (int)Math.Round(level.MineCount * rules.MineYield * progress * level.Income) - level.HarvesterCost);
         }

@@ -41,6 +41,15 @@ namespace Game.Enemies
         [Tooltip("What its own healing (a dive's regeneration, regrowing plates) is worth while a film is on it: 0 nothing, 1 as if there were no film. -1 takes the combat rules' value. A lever for a boss one sprayer would make trivial.")]
         [SerializeField] [Range(-1f, 1f)] private float _conditionHealFactor = RulesHealFactor;
 
+        [Tooltip("The small packs of ordinary creatures that come in while it lives, per difficulty. No rows: none.")]
+        [SerializeField] private BossSupportPower _support = new BossSupportPower();
+
+        [Tooltip("Its raid on a level that names a raid wave: when it dives away again, and how near the base it may come.")]
+        [SerializeField] private BossRaidPower _raid = new BossRaidPower();
+
+        [Tooltip("The short scenes shown each time it comes up. No stops: no scenes.")]
+        [SerializeField] private BossSceneTiming _scene = new BossSceneTiming();
+
         [Header("Codex (plain words, shown once the boss has been seen)")]
         [SerializeField] [TextArea(2, 4)] private string _signatureText = string.Empty;
         [SerializeField] [TextArea(2, 4)] private string _telegraphText = string.Empty;
@@ -49,6 +58,9 @@ namespace Game.Enemies
         public BossPhase[] Phases => _phases;
         public BossArrival Arrival => _arrival;
         public BossSignature Signature => _signature;
+
+        /// <summary>True for a boss that comes up out of the ground (at the colony rig, or where its road starts) instead of walking in at the road's entrance.</summary>
+        public bool EntersFromTheGround => _signature == BossSignature.Burrow;
         public BurrowPower Burrow => _burrow;
         public HuntPower Hunt => _hunt;
         public GateBreakerPower GateBreaker => _gateBreaker;
@@ -57,6 +69,9 @@ namespace Game.Enemies
         public RecognitionPower Recognition => _recognition;
         public ClimbPower Climb => _climb;
         public DivePower Dive => _dive;
+        public BossSceneTiming Scene => _scene;
+        public BossSupportPower Support => _support ?? (_support = new BossSupportPower());
+        public BossRaidPower Raid => _raid ?? (_raid = new BossRaidPower());
         public float ImpactKick => _impactKick;
         public float BodyHalfWidth => _bodyHalfWidth;
         public float MechanicClipRate => _mechanicClipRate;
@@ -223,6 +238,18 @@ namespace Game.Enemies
             if (_signature == BossSignature.GateBreaker && _gateBreaker.ExposedPhase >= _phases.Length)
             {
                 Debug.LogWarning($"BossDefinition '{name}': the exposed phase lies past its last phase.", this);
+            }
+
+            string support = Support.Problem();
+            if (support != null)
+            {
+                Debug.LogWarning($"BossDefinition '{name}': {support}", this);
+            }
+
+            string raid = Raid.Problem();
+            if (raid != null)
+            {
+                Debug.LogWarning($"BossDefinition '{name}': {raid}", this);
             }
 
             for (int i = 0; _difficultyHealth != null && i < _difficultyHealth.Length; i++)

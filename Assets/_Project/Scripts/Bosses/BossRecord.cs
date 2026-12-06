@@ -7,6 +7,13 @@ namespace Game.Bosses
     public sealed class BossRecord
     {
         public int Burrows { get; internal set; }
+
+        /// <summary>
+        /// S5 P2: how many signature burrows really took it under the ground, counted in the frame it is hidden.
+        /// <see cref="Burrows"/> counts every burrow that came due, the called-off ones too.
+        /// </summary>
+        public int WentUnder { get; internal set; }
+
         public int Dives { get; internal set; }
         public int Climbs { get; internal set; }
 
@@ -56,7 +63,7 @@ namespace Game.Bosses
 
         public void Clear()
         {
-            Burrows = Dives = Climbs = Rams = Hunts = 0;
+            Burrows = WentUnder = Dives = Climbs = Rams = Hunts = 0;
             EggsLaid = EggsHatched = EggsShot = 0;
             GatesFrozen = GatesShattered = GatesThawed = ArmourCracks = Rage = 0;
             ArmourBroken = false;

@@ -1,4 +1,5 @@
 using System;
+using Game.Balance;
 using Game.Combat;
 using Game.Core;
 using UnityEngine;
@@ -40,7 +41,7 @@ namespace Game.Drones
     public sealed class Drone : MonoBehaviour, IStructure
     {
         private const float Altitude = 2.2f;
-        private const float WorkDistance = 0.5f;
+        private const float WorkDistance = HarvestRule.WorkDistance;
         private const float RetargetSeconds = 0.5f;
         private const float NodeJitter = 6f;
 
@@ -63,6 +64,7 @@ namespace Game.Drones
         private Vector3 _lastPosition;
         private bool _recharging;
         private float _rechargeUntil;
+        private float _deltaTime;
 
         public DroneDefinition Definition => _definition;
 
@@ -110,8 +112,11 @@ namespace Game.Drones
         /// <summary>Raised with the target position whenever the attack drone fires.</summary>
         public event Action<Vector3> Fired;
 
-        /// <summary>Raised with the money when a harvest drone hands its load in at the base.</summary>
+        /// <summary>Raised when a harvest drone hands its load in at the base, with its coins before the difficulty's income share.</summary>
         public event Action<int> Delivered;
+
+        /// <summary>Raised with the coins a load really brought, once the purse has them.</summary>
+        public event Action<int> Paid;
 
         /// <summary>Raised when the drone settles at home with nothing to do (true) and when it sets off again (false).</summary>
         public event Action<Drone, bool> HomeChanged;
@@ -138,6 +143,9 @@ namespace Game.Drones
             IsHome = fromHome.x * fromHome.x + fromHome.z * fromHome.z <= WorkDistance * WorkDistance;
         }
 
+        /// <summary>Told by whoever paid for the load, so what is shown over the drone is what the purse got.</summary>
+        public void ReportPaid(int coins) => Paid?.Invoke(coins);
+
         public void TakeDamage(float amount) => Health.TakeDamage(amount);
 
         public void Repair(float amount)
@@ -152,8 +160,12 @@ namespace Game.Drones
             }
         }
 
-        private void Update()
+        private void Update() => Step(Time.deltaTime);
+
+        /// <summary>Advances the drone by a time step. Update calls it with the frame time; tests call it directly.</summary>
+        public void Step(float deltaTime)
         {
+            _deltaTime = deltaTime;
             if (!IsAlive && !_recharging)
             {
                 return;
@@ -170,7 +182,7 @@ namespace Game.Drones
 
             UpdateHome();
 
-            float step = _speed * Time.deltaTime;
+            float step = _speed * _deltaTime;
             Pace = step > 0f ? Mathf.Clamp01(Vector3.Distance(transform.position, _lastPosition) / step) : 0f;
             _lastPosition = transform.position;
         }
@@ -222,7 +234,7 @@ namespace Game.Drones
         // The dispatcher hands out the work; the drone only asks again now and then, or at once when its job is done.
         private void UpdateRepair()
         {
-            _retarget -= Time.deltaTime;
+            _retarget -= _deltaTime;
             // Whole, a wreck no crew can raise, or no longer on the field: a tower sold under repair is still a live object to this reference, so
             // the registry decides, and the dispatcher is asked again at once instead of at the next retarget.
             bool done = _repairTarget != null && (!RepairDispatcher.NeedsWork(_repairTarget) || !_world.Structures.Contains(_repairTarget));
@@ -241,7 +253,7 @@ namespace Game.Drones
 
             if (FlyTo(Above(_repairTarget.Position)) <= WorkDistance)
             {
-                _repairTarget.Repair(_definition.RepairPerSecond * _modifiers.OutputMultiplier * Time.deltaTime);
+                _repairTarget.Repair(_definition.RepairPerSecond * _modifiers.OutputMultiplier * _deltaTime);
                 WorkPoint = _repairTarget.Position;
                 Activity = DroneActivity.Repairing;
             }
@@ -304,12 +316,12 @@ namespace Game.Drones
 
             WorkPoint = node;
             Activity = DroneActivity.Mining;
-            _harvestRemaining -= Time.deltaTime;
+            _harvestRemaining -= _deltaTime;
             if (_harvestRemaining <= 0f)
             {
                 // Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit.
-                // Every trip brings home a full load.
-                _carried = Mathf.RoundToInt(_definition.HarvestValue * _modifiers.OutputMultiplier);
+                // Every trip brings something home: how much, the level's ore decides.
+                _carried = _world.Ore.Dig(_definition.HarvestValue, _modifiers.OutputMultiplier);
                 _nodeIndex = -1;
                 WorkPoint = null;
             }
@@ -320,8 +332,8 @@ namespace Game.Drones
         private void UpdateAttack()
         {
             WorkPoint = null;
-            _retarget -= Time.deltaTime;
-            _cooldown -= Time.deltaTime;
+            _retarget -= _deltaTime;
+            _cooldown -= _deltaTime;
             if (_prey == null || !_prey.IsAlive || _retarget <= 0f)
             {
                 _retarget = RetargetSeconds;
@@ -365,7 +377,7 @@ namespace Game.Drones
             {
                 Vector3 d = nodes[i] - _home;
                 d.y = 0f;
-                float sqr = d.sqrMagnitude + UnityEngine.Random.value * NodeJitter;
+                float sqr = d.sqrMagnitude + (float)_world.OreDraws.NextDouble() * NodeJitter;
                 if (sqr < bestSqr)
                 {
                     bestSqr = sqr;
@@ -381,7 +393,7 @@ namespace Game.Drones
         {
             Vector3 toTarget = destination - transform.position;
             float distance = toTarget.magnitude;
-            float step = _speed * Time.deltaTime;
+            float step = _speed * _deltaTime;
             if (distance > 0.001f)
             {
                 Heading = Flat(toTarget);

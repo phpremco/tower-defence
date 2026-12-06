@@ -1,5 +1,6 @@
 using System.Collections;
 using Game.Combat;
+using UnityEngine;
 
 namespace Game.Bosses
 {
@@ -7,6 +8,8 @@ namespace Game.Bosses
     public sealed class NoSignature : IBossSignature
     {
         public bool WantsOffStructure => false;
+
+        public bool TryLeaveGate(Vector3 land) => true;
 
         public void Begin()
         {

@@ -39,9 +39,13 @@ namespace Game.Levels
                 at.y = field.HeightAt(at.x, at.z);
                 Quaternion facing = Quaternion.Euler(0f, FrontToCamera + landmark.Yaw, 0f);
                 Material brighter = Brighter(mesh.MaterialFor(low), landmark.EmissionGain, instancer);
-                instancer.Add(mesh, Matrix4x4.TRS(at, facing, Vector3.one * landmark.Scale), low, brighter);
+                Matrix4x4 place = Matrix4x4.TRS(at, facing, Vector3.one * landmark.Scale);
+                instancer.Add(mesh, place, low, brighter);
+                bool flows = LandmarkFlowView.Create(parent, mesh, place, landmark) != null;
                 placed++;
-                if (landmark.GlowStrength > 0f && landmark.GlowRadius > 0f)
+                // A piece that flows lights its own feet. It stands in a pit, whose bank and whose own rock cut the one
+                // flat glow to a pale slab with hard edges.
+                if (!flows && landmark.GlowStrength > 0f && landmark.GlowRadius > 0f)
                 {
                     AddGlow(landmark, at, level.CellSize, parent);
                 }

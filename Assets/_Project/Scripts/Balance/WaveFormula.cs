@@ -46,6 +46,16 @@ namespace Game.Balance
         public static float WalkIn(BalanceRules rules, int difficulty, float levelScalar, float phase, WaveComposer.Kind kind, bool bossWave, bool afterBoss, bool peak) =>
             rules.DifficultyScaleFor(difficulty) * levelScalar * Shape(rules, phase, kind, peak) * Relief(rules, bossWave, afterBoss);
 
+        /// <summary>True for a level long enough to take the length lift (<see cref="BalanceRules.RampLengthWaves"/>).</summary>
+        public static bool Lifts(BalanceRules rules, int waves) => rules.RampLengthWaves > 0 && waves > rules.RampLengthWaves;
+
+        /// <summary>
+        /// What a long level adds to a ground wave's place (S5 M7b): (waves / RampLengthWaves) ^ (power x phase), and
+        /// exactly one for a level that is not longer. Outside <see cref="Shape"/>, so the ceiling does not cut it.
+        /// </summary>
+        public static float Lift(BalanceRules rules, int difficulty, int waves, float phase) =>
+            Lifts(rules, waves) ? (float)Math.Pow(waves / (double)rules.RampLengthWaves, rules.RampLengthPowerFor(difficulty) * phase) : 1f;
+
         /// <summary>
         /// The bar (body plus armour, as spawned) of a level's boss: by the level's index on its continent, the
         /// difficulty and how late in the level it comes. Not by the level's scalar and not by the creatures around it.

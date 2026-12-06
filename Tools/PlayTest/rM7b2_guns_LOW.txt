@@ -1,0 +1,22 @@
+# LOW: Remco's 19 guns of level 20 Medium; his first nine at level 3, the ten later ones as built
+# book cost 4075 coins (builds 2560 + upgrades 1515); with the 12 % off builds seen in the log: 3768
+# x y Kind upgrades   (in the order Remco built them, from Editor_copy.txt)
+6 4 PulseRifle 2
+10 18 PulseRifle 2
+9 5 PulseRifle 2
+5 5 Cannon 2
+10 19 Cannon 2
+15 4 Tesla 2
+6 5 Laser 2
+14 20 Rocket 2
+10 20 Tesla 2
+14 4 Cannon 0
+28 4 Rocket 0
+9 6 Railgun 0
+11 19 Railgun 0
+15 3 Railgun 0
+4 5 Railgun 0
+5 9 AcidSprayer 0
+3 3 AcidSprayer 0
+21 4 Rocket 0
+9 18 Railgun 0

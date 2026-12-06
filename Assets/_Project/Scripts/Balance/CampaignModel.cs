@@ -17,9 +17,18 @@ namespace Game.Balance
         /// difficulty's). Empty for "the difficulty's" on every difficulty.
         /// </summary>
         public int[] StartEnergy = new int[0];
+
+        /// <summary>
+        /// The bounty share of every stored wave per difficulty (<see cref="WaveBounty"/>); empty when they all pay in
+        /// full. For the input hash: a share is an income setting like the start money, and no solve works it out.
+        /// </summary>
+        public float[][] BountyShares = new float[0][];
         public float HealthScale = 1f;
         public LevelShape Shape = new LevelShape();
         public int MineCount;
+
+        /// <summary>See <see cref="LevelInput.HarvestTripSeconds"/>.</summary>
+        public float HarvestTripSeconds;
 
         /// <summary>False when the level offers no harvest drone (yet): its ore pays nothing.</summary>
         public bool Harvest = true;
@@ -92,6 +101,7 @@ namespace Game.Balance
                 MineCount = facts.MineCount,
                 Harvest = facts.Harvest,
                 HarvesterCost = HarvesterCost,
+                HarvestTripSeconds = facts.HarvestTripSeconds,
                 Hero = Hero,
                 HeroDamage = player.HeroDamage,
                 HeroPerks = player.HeroPerks,
@@ -235,13 +245,16 @@ namespace Game.Balance
             long bounty = 0;
             for (int w = 0; w < waveCount && w < waves.Count; w++)
             {
+                long sent = 0;
                 foreach (GroupSpec group in waves[w].Groups)
                 {
                     if (group.Enemy != null)
                     {
-                        bounty += (long)(group.Enemy.IsBoss ? group.Count : Math.Max(1, (int)Math.Ceiling(group.Count * Difficulties[d].Count))) * group.Enemy.Reward;
+                        sent += (long)(group.Enemy.IsBoss ? group.Count : Math.Max(1, (int)Math.Ceiling(group.Count * Difficulties[d].Count))) * BossBounty.Of(group.Enemy.Reward, group.Enemy.IsBoss, w + 1, waves.Count, Rules);
                     }
                 }
+
+                bounty += WaveBounty.Paid(sent, waves[w].BountyShare);
             }
 
             return CounterPurse.KillCoins(bounty, Difficulties[d].Income);

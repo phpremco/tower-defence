@@ -87,7 +87,28 @@ namespace Game.Levels
                 ColonyRigFacing = facing;
                 _zones.Add(new Zone("Colony rig", at, rig.ClearRadius + margin, false));
             }
+
+            // The hole under a span, beside the road on either side: nothing stands over it.
+            foreach (RoadSpan span in level.Spans)
+            {
+                Vector3 from = level.Road.CentreOf(span.From);
+                Vector3 way = level.Road.CentreOf(span.To) - from;
+                Vector3 across = Vector3.Cross(Vector3.up, way.normalized) * (level.RoadWidth * 0.5f * cell + SpanHoleCells * 0.5f * cell);
+                // Round the corners of the hole and no further: what stands is ground to the bosses, so a wider zone moves them.
+                float radius = new Vector2(way.magnitude + cell, SpanHoleCells * cell).magnitude * 0.5f;
+                _zones.Add(new Zone($"Span {span.PathIndex} left", from + way * 0.5f + across, radius, false));
+                _zones.Add(new Zone($"Span {span.PathIndex} right", from + way * 0.5f - across, radius, false));
+            }
+
+            // After the rig, so the rocks never move it.
+            for (int i = 0; i < level.BurrowRocks.Length; i++)
+            {
+                _zones.Add(new Zone($"Burrow rock {i}", level.BurrowRockAt(i), LevelDefinition.BurrowRockRadius * cell + margin, false));
+            }
         }
+
+        // How far beyond the road the hole under a span reaches.
+        private const float SpanHoleCells = RouteSpanView.ChasmSideCells;
 
         public IReadOnlyList<Zone> Zones => _zones;
 

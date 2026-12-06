@@ -16,6 +16,9 @@ namespace Game.Levels
         /// <summary>The draws of the wave flow (nest assignment, group jitter).</summary>
         public const int WaveStream = 2;
 
+        /// <summary>The draws of the harvest drones (which ore a trip goes to).</summary>
+        public const int OreStream = 3;
+
         public LevelSession(LevelDefinition level, DifficultyProfile difficulty, bool briefing = false, IReadOnlyList<PathObjectDefinition> loadout = null, WaveDefinition[] waves = null, int startingMoney = -1, int? seed = null)
         {
             Seed = seed;

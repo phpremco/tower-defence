@@ -104,6 +104,8 @@ namespace Game.Bosses
 
         public bool WantsOffStructure => false;
 
+        public bool TryLeaveGate(Vector3 land) => true;
+
         public void Begin()
         {
             ClearField();
@@ -288,7 +290,7 @@ namespace Game.Bosses
 
         private void Launch(Vector3 from, Vector3 pad, float seconds, TowerAuraView haze)
         {
-            Enemy pod = Field.Spawner.SpawnAt(Power.Pod, from);
+            Enemy pod = Field.Spawner.SpawnAt(Power.Pod, from, Enemy);
             if (pod == null)
             {
                 haze.Hide();

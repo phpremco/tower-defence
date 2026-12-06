@@ -24,6 +24,11 @@ namespace Game.Levels
         // shoulders are drawn under water (LevelDefinition.FloodedCells), so the water lies against the road there.
         public const int ShoreCells = 2;
 
+        // S5 M7a: the crossing is over the liquid only where it lies against the road on both sides somewhere along it.
+        // Molten Stair's road has a row of dry ground between it and the channels on either side; it was laid with
+        // bridge tiles and pylons, whose slabs lay across the road like something left behind.
+        private const int WadeCells = 1;
+
         // A crossing shorter than this many cells is a shore the road brushes, not a bridge.
         private const int MinBridgeCells = 4;
 
@@ -48,7 +53,7 @@ namespace Game.Levels
                 Vector2Int[] rung = road.Rung(roadCell);
                 // One rung once (every cell of it comes by), and no diagonal or plaza cells.
                 if (step.sqrMagnitude != 1 || road.IsPlaza(roadCell) || !done.Add(rung[0]) || !OverLiquid(level, rung)
-                    || Run(level, road, rung[0], step) < MinBridgeCells)
+                    || Run(level, road, rung[0], step) < MinBridgeCells || !Wades(level, road, rung[0], step))
                 {
                     continue;
                 }
@@ -94,11 +99,28 @@ namespace Game.Levels
             return run;
         }
 
+        // True when somewhere along this crossing the liquid lies against the road on both sides.
+        private static bool Wades(LevelDefinition level, RoadCorridor road, Vector2Int cell, Vector2Int step)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (Vector2Int at = cell; Bridge(level, road, at); at += step * side)
+                {
+                    if (OverLiquid(level, road.Rung(at), WadeCells))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         private static bool Bridge(LevelDefinition level, RoadCorridor road, Vector2Int cell) =>
             road.IsRoad(cell) && !road.IsPlaza(cell) && OverLiquid(level, road.Rung(cell));
 
         // Liquid close beside both ends of the rung.
-        private static bool OverLiquid(LevelDefinition level, Vector2Int[] rung)
+        private static bool OverLiquid(LevelDefinition level, Vector2Int[] rung, int shoreCells = ShoreCells)
         {
             if (rung.Length < 2)
             {
@@ -108,7 +130,7 @@ namespace Game.Levels
             Vector2Int across = rung[rung.Length - 1] - rung[rung.Length - 2];
             bool left = false;
             bool right = false;
-            for (int i = 1; i <= ShoreCells; i++)
+            for (int i = 1; i <= shoreCells; i++)
             {
                 left |= level.ViewTerrain.IsLiquid(rung[0] - across * i);
                 right |= level.ViewTerrain.IsLiquid(rung[rung.Length - 1] + across * i);

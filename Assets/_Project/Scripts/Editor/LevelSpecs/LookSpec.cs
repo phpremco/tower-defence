@@ -81,6 +81,12 @@ namespace Game.Editor
         /// </summary>
         public float RoadLift = 1f;
 
+        /// <summary>
+        /// S5 M8d: the ground's tint times this, as <see cref="RoadLift"/> for the road. <see cref="GroundLift"/> stops
+        /// helping once the painting's tint reaches the shader's cap (2.2); this doesn't.
+        /// </summary>
+        public float GroundTintLift = 1f;
+
         /// <summary>Silhouette names the variant set keeps ("Mesa", "Ridge"); null keeps the continent's three, empty has none.</summary>
         public string[] Silhouettes;
 

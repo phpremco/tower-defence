@@ -16,8 +16,9 @@ namespace Game.Enemies
         private const float MinSpeedFactor = Afflictions.MinSpeedFactor;
         private const float MaxSpeedFactor = 3f;
 
-        // One cell is kept free in front of a blockade for the hero, so enemies halt just before that cell.
-        private const float BlockadeStopDistance = 1.4f;
+        /// <summary>How near a gate a walker comes before the gate holds it: one cell in front is kept free for the hero.</summary>
+        public const float BlockadeStopDistance = 1.4f;
+
         /// <summary>Seconds a creature keeps biting a gate that loses no health before it gives up and burrows away.</summary>
         public const float GateStalemateSeconds = 45f;
         private const float StalemateHeadway = 0.001f;
@@ -81,7 +82,14 @@ namespace Game.Enemies
 
         public Health Health { get; private set; }
 
+        /// <summary>Its bounty, before its wave's share and the difficulty's income.</summary>
         public int Reward { get; private set; }
+
+        /// <summary>The wave that sent it (1 is the first), or sent the creature it came from; 0 outside a wave.</summary>
+        public int SentByWave { get; private set; }
+
+        /// <summary>Names the wave it belongs to; the next Initialize resets it.</summary>
+        public void SentBy(int wave) => SentByWave = wave;
 
         public Vector3 Position => transform.position;
 
@@ -216,6 +224,9 @@ namespace Game.Enemies
         /// <summary>Raised with the creature, what hit it (a tower, or null) and the damage it took.</summary>
         public event Action<Enemy, object, float> DamagedBy;
 
+        /// <summary>Raised for every pulse of the film on it, with what the pulse did; raised as well as <see cref="DamagedBy"/>.</summary>
+        public event Action<Enemy, float> FilmHurt;
+
         /// <summary>Raised with the damage of anything that reached it while it was hidden (a mine going off over a burrow).</summary>
         public event Action<Enemy, float> StruckWhileHidden;
 
@@ -227,6 +238,12 @@ namespace Game.Enemies
 
         /// <summary>True while a boss mechanic moves the creature itself: its own walk, siege and attacks wait.</summary>
         public bool IsDirected => _directed;
+
+        /// <summary>
+        /// Where a boss that an act has taken off its road will come back to it, while the act knows; else null. What it
+        /// sends out meanwhile joins a road no further along (Game.Levels.CalledRoads).
+        /// </summary>
+        public Vector3? ReturnsTo { get; private set; }
 
         /// <summary>True while it is hidden under the ground or a liquid: towers cannot aim at it.</summary>
         public bool IsConcealed => _concealedShare >= 0f;
@@ -295,6 +312,7 @@ namespace Game.Enemies
             _strikeRest = 0f;
             _sinceTrailDrop = 0f;
             _directed = false;
+            ReturnsTo = null;
             _concealedShare = -1f;
             _warded = false;
             _pace = 1f;
@@ -304,6 +322,7 @@ namespace Game.Enemies
             BodyFit = 1f;
             Origin = origin;
             Reward = Mathf.RoundToInt(definition.Reward * rewardMultiplier);
+            SentByWave = 0;
             Health = new Health(definition.MaxHealth * healthMultiplier, definition.Armor * healthMultiplier);
             Health.Died += OnDied;
             transform.position = waypoints[0] + Vector3.up * heightOffset;
@@ -367,7 +386,13 @@ namespace Game.Enemies
             // The event carries what the hit was worth (armour chipped plus body hurt), so a tally sees a light pulse on armour as the fraction it was.
             // Noted before the hit lands: a killing hit then stops the regrowth (and tells its view) before the death is announced.
             _afflictions.NoteHit();
+            bool film = _afflictions.IsPulsing;
             float dealt = Health.TakeDamage(amount, armourFactor);
+            if (film)
+            {
+                FilmHurt?.Invoke(this, dealt);
+            }
+
             DamagedBy?.Invoke(this, source, dealt);
         }
 
@@ -384,6 +409,9 @@ namespace Game.Enemies
 
         /// <summary>Hands the creature to a boss mechanic (true) or back to its own walk (false).</summary>
         public void SetDirected(bool directed) => _directed = directed;
+
+        /// <summary>Says where an act will bring it back to its road, or null when that is not known (any more).</summary>
+        public void SetReturnsTo(Vector3? point) => ReturnsTo = point;
 
         /// <summary>
         /// Hides it from aiming (under the ground or a liquid), with the share of a blast that still reaches it; zero means
@@ -426,7 +454,16 @@ namespace Game.Enemies
             _nextWaypoint = route.Length > 1 ? 1 : route.Length;
             _travelled = progress;
             _directed = false;
+            ReturnsTo = null;
             _toGoal = RouteLength(route);
+            // S5 P2: a new way ends a stop at a gun, so a blow braced for before a dive never lands from where it comes up.
+            if (_gunTarget != null || _strikeRecovery > 0f)
+            {
+                WalkOn();
+                _gunTarget = null;
+                _attackCooldown = 0f;
+            }
+
             if (route.Length > 1)
             {
                 Heading = Flat(route[1] - route[0]);
@@ -472,6 +509,7 @@ namespace Game.Enemies
             _concealedShare = -1f;
             _warded = false;
             _directed = false;
+            ReturnsTo = null;
             _registry.Remove(this);
             Health.Died -= OnDied;
             // The film goes with the creature and lets go of the tower that laid it.

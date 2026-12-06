@@ -160,8 +160,9 @@ namespace Game.Tests
             Assert.AreEqual("Enraged", boss.PhaseName(3));
             CollectionAssert.AreEqual(new[] { 0.75f, 0.5f, 0.25f }, boss.Burrow.Thresholds);
             Assert.AreEqual(BossSignature.Burrow, boss.Signature);
-            Assert.AreEqual(BossArrival.ColonyRig, boss.Arrival);
-            Assert.AreEqual(0.4f, boss.Burrow.ThrowHealthShare, 0.001f);
+            // Ruling 196: it breaks out at the start of its road, no longer under the colony rig.
+            Assert.AreEqual(BossArrival.Rift, boss.Arrival);
+            Assert.AreEqual(0.5f, boss.Burrow.ThrowHealthShare, 0.001f);
             Assert.AreEqual(4f, boss.Burrow.UpsetSeconds, 0.001f);
             Assert.AreEqual(3f, boss.Burrow.TelegraphSeconds, 0.001f);
         }

@@ -233,15 +233,25 @@ namespace Game.Enemies
         // own colours while the film is on it. A placeholder until the sprayer's own look (drips, steam) is built.
         // S5 M2: 0.55 at 0.9 whited the creature out (it read as a flash that never ends); a third of that leaves its
         // own colours and still marks it.
-        private const float ModelFilmAmount = 0.22f;
-        private const float FilmEmission = 0.6f;
+        // S5 M7a: a pale wash at 0.22 did not read as acid; it has the acid's own colour now and it seethes. Not above
+        // a quarter: at 0.34 and up every creature was the same yellow-green.
+        private const float ModelFilmAmount = 0.16f;
+        private const float BossFilmAmount = 0.1f;
+        private const float FilmSeethe = 0.1f;
+        private const float FilmSeetheSpeed = 9f;
+        private const float FilmEmission = 0.5f;
+
+        // Fizz off a coated creature: only the big ones, whose bar hardly shows the film (hundreds may be coated at once).
+        private const float FizzHealth = 120f;
+        private const float FizzRate = 16f;
 
         // A regrowing creature without armour wears its wounds on its shed parts (the Lichenhide's six rosettes): one
         // more share of the body gone than it has parts costs the first, so a scratch costs nothing and the last one
         // goes near death. A part that comes back swells from a stub over this long (the model's Regrow take).
         private const float RegrowStub = 0.12f;
         private const float RegrowPartSeconds = 0.9f;
-        private static readonly Color FilmColor = new Color(1f, 0.97f, 0.7f);
+        private static readonly Color FilmColor = new Color(0.85f, 1f, 0.25f);
+        private static readonly Color FizzColor = new Color(0.8f, 1f, 0.25f, 1f);
         private const float BossFrostAmount = 0.18f;
         // A chilled boss cools only a shade: the overlay's own light on its dark body read as a grey wash (the Cinder
         // Matriarch smashing the Cryo that chills her, round 4b).
@@ -332,6 +342,7 @@ namespace Game.Enemies
         private bool _boss;
         private Material[] _currentLook;
         private ParticleSystem _frost;
+        private ParticleSystem _fizz;
         private float _whipSide = 1f;
         private Vector3 _attackTarget;
         private Material[] _shellMaterials;
@@ -423,7 +434,11 @@ namespace Game.Enemies
         /// Lets a boss mechanic play one clip of its own (a climb, a dive, a burrow) at a rate; held clips stay on their last
         /// frame. The creature's own cycle choice waits until <see cref="ReleaseScript"/>.
         /// </summary>
-        public void PlayScripted(ModelClipRole role, float rate = 1f, bool hold = false)
+        /// <param name="carried">
+        /// The creature's own position moves along with the body through a travel clip (S5 M7b): the clip's travel is
+        /// taken out of the pose, so the body is drawn where the creature is.
+        /// </param>
+        public void PlayScripted(ModelClipRole role, float rate = 1f, bool hold = false, bool carried = false)
         {
             int index = _model != null ? _model.Art.IndexOf(role) : -1;
             if (index < 0)
@@ -432,7 +447,41 @@ namespace Game.Enemies
             }
 
             _scripted = true;
+            _scriptRate = rate;
+            _lead.Clear();
+            if (carried || index == _carriedClip)
+            {
+                _carriedClip = carried ? index : -1;
+            }
+
             _model.Player.PlayOnce(index, 0f, hold, rate);
+        }
+
+        /// <summary>
+        /// Puts a cycle under the clip on top, which hides the change: what shows when that clip is let go. Without it
+        /// the pose fell back to the cycle from before the clip (a boss that had just come up out of the ground fell
+        /// back to its travel under the ground and was gone for some frames).
+        /// </summary>
+        public void LoopUnder(ModelClipRole role)
+        {
+            int index = _model != null ? _model.Art.IndexOf(role) : -1;
+            if (index >= 0)
+            {
+                _model.Player.Loop(index, 1f);
+            }
+        }
+
+        /// <summary>
+        /// The creature's position was just moved by its travel clip's whole way (it was not carried along): until the
+        /// next frame's pose the body still holds that way itself, so it is drawn that much further back.
+        /// </summary>
+        public void HandOverTravel(Vector3 way)
+        {
+            if (_model != null && _body != null)
+            {
+                _body.position -= way;
+                _lastPosition = _enemy.Position;
+            }
         }
 
         /// <summary>Loops a cycle of a boss mechanic (crawling on a ledge, travelling under the ground) at a rate.</summary>
@@ -445,6 +494,7 @@ namespace Game.Enemies
             }
 
             _scripted = true;
+            _lead.Clear();
             _model.Player.StopOnce();
             _model.Player.Loop(index, rate);
         }
@@ -456,7 +506,68 @@ namespace Game.Enemies
         public void ReleaseScript()
         {
             _scripted = false;
+            _lead.Clear();
             _model?.Player.StopOnce();
+        }
+
+        /// <summary>
+        /// A scene shown while the game is held takes over the pose of this scripted clip, when it is the one on top.
+        /// Only the pose: the creature's place and everything the game knows of it stay on the game's clock, which
+        /// catches up afterwards.
+        /// </summary>
+        public void BeginPoseLead(ModelClipRole role)
+        {
+            int index = _model != null ? _model.Art.IndexOf(role) : -1;
+            if (index >= 0 && _scripted && _model.Player.Once == index)
+            {
+                _lead.Begin(index, _model.Player.OnceTime, _scriptRate);
+            }
+        }
+
+        /// <summary>Plays the pose on by scene seconds at a rate, up to a clip time.</summary>
+        public void AdvancePoseLead(float seconds, float rate, float stop) => _lead.Advance(seconds, rate, stop);
+
+        /// <summary>Gives the clip back to the game's clock at once: the creature the scene was about is gone.</summary>
+        public void EndPoseLead()
+        {
+            if (_lead.IsActive && _model != null && _model.Player.Once == _lead.Clip)
+            {
+                // It stays in the pose it was shown in; only the rate comes back.
+                _model.Player.SetOnceRate(_lead.Rate);
+            }
+
+            _lead.Clear();
+        }
+
+        // Returns the seconds the clips run on this frame.
+        private float FollowPoseLead(float dt)
+        {
+            if (!_lead.IsActive)
+            {
+                return dt;
+            }
+
+            // Another clip is on top now (its death): the lead is not about that one.
+            if (_model.Player.Once != _lead.Clip)
+            {
+                _lead.Clear();
+                return dt;
+            }
+
+            float before = _lead.Natural;
+            float scene = _lead.TakeSceneSeconds();
+            if (_lead.Follow(dt))
+            {
+                // From here the clip runs exactly as it would have without the scene.
+                _model.Player.SetOnceRate(_lead.Rate);
+                _model.Player.SetOnceTime(before);
+                _lead.Clear();
+                return dt;
+            }
+
+            _model.Player.SetOnceRate(0f);
+            _model.Player.SetOnceTime(_lead.Shown);
+            return dt + scene;
         }
 
         /// <summary>A turn laid over the body (a climb's pitch, a landing's roll); identity for none.</summary>
@@ -465,6 +576,12 @@ namespace Game.Enemies
             get => _tilt;
             set => _tilt = value;
         }
+
+        private readonly PoseLead _lead = new PoseLead();
+        private float _scriptRate = 1f;
+
+        // The travel clip whose way the creature's own position makes, or -1.
+        private int _carriedClip = -1;
 
         /// <summary>Hides the whole body, its shadow and its bar (deep under a liquid), or shows them again.</summary>
         public void SetHidden(bool hidden)
@@ -666,6 +783,9 @@ namespace Game.Enemies
                 Build(enemy.Definition);
                 _built = true;
             }
+
+            _carriedClip = -1;
+            _lead.Clear();
 
             if (_health != null)
             {
@@ -985,6 +1105,12 @@ namespace Game.Enemies
             rush.a = 1f;
             _rush = _attachments.Track(ParticleKit.UseCell(ParticleKit.Create(transform.parent, "Rush", Vector3.zero, rush, 0.25f, 0.45f, 0.02f, 0.05f, 0.1f, 0.4f, 0f, 40, 0.15f), MarkerArt.ParticleCell.Mote));
             _frost = _attachments.Track(ParticleKit.UseCell(ParticleKit.Create(transform.parent, "Frost", Vector3.zero, FrostColor, 0.5f, 1f, 0.03f, 0.07f, 0.15f, 0.5f, -0.1f, 40, 0.2f), MarkerArt.ParticleCell.FrostMote));
+            if (_boss || definition.MaxHealth >= FizzHealth)
+            {
+                float body = Mathf.Max(0.35f, definition.BodyHalfWidth > 0f ? definition.BodyHalfWidth : 0.45f * _creatureScale);
+                _fizz = _attachments.Track(ParticleKit.UseCell(ParticleKit.Create(transform.parent, "Fizz", Vector3.zero, FizzColor, 0.45f, 0.9f, 0.05f, 0.13f, 0.1f, 0.5f, -0.18f, 30, body), MarkerArt.ParticleCell.Mote));
+            }
+
             // Sparks in the creature's colour where its blow lands, or a ring of dust when it slams the ground.
             _impact = _attachments.Track(BuildImpact(definition, rush));
             if (definition.HasArmor)
@@ -1303,14 +1429,25 @@ namespace Game.Enemies
             ParticleKit.SetRate(_rush, (hasted && walking) || Revving ? HasteTrailRate : 0f);
             _frost.transform.position = position + Vector3.up * (0.15f * _creatureScale + lift);
             ParticleKit.SetRate(_frost, _enemy.IsSlowed ? FrostRate : 0f);
+            if (_fizz != null)
+            {
+                _fizz.transform.position = position + Vector3.up * (0.5f * _creatureScale + lift);
+                ParticleKit.SetRate(_fizz, _enemy.IsConditioned && !_hidden ? FizzRate : 0f);
+            }
         }
 
         // An imported creature: the clips move its legs, wings and body; on top the view turns it along its heading,
         // lets a flyer drift and roll, lunges into an attack, knocks it back on a hit, and lifts it out of its entrance.
         // Its own strike and power clips replace most of the procedural attack pose.
+        /// <summary>
+        /// S5 P2: the clock its clips run on while a held scene shows what it does (the scene's), else null for the game's.
+        /// Only the pose and what is drawn: the creature's place is moved by whoever acts on that same clock.
+        /// </summary>
+        public System.Func<float> SceneClock { get; set; }
+
         private void AnimateModelled()
         {
-            float dt = Time.deltaTime;
+            float dt = SceneClock != null ? SceneClock() : Time.deltaTime;
             _clock += dt;
             Vector3 position = _enemy.Position;
             float moved = (position - _lastPosition).magnitude;
@@ -1328,7 +1465,7 @@ namespace Game.Enemies
 
             _clips.Scripted = _scripted;
             bool revving = Revving;
-            _clips.Tick(dt, revving ? RevSpeed : dt > 0f ? moved / dt : 0f, walking || revving, _enemy.IsRolling || revving, _creatureScale);
+            _clips.Tick(FollowPoseLead(dt), revving ? RevSpeed : dt > 0f ? moved / dt : 0f, walking || revving, _enemy.IsRolling || revving, _creatureScale);
             if (_shedByBody)
             {
                 _shed.Grow(dt, RegrowPartSeconds);
@@ -1346,6 +1483,11 @@ namespace Game.Enemies
             AttackPose(style, rear, strike, out float attackPitch, out float attackYaw, out float attackLift, out float lunge);
             float pose = _clips.HasOwnStrike ? ModelStrikePoseShare : ModelPoseShare;
             float along = (strike * lunge * pose - rear * AttackRearBack * pose - knock * HitKnockBack) * _creatureScale;
+            if (_carriedClip >= 0)
+            {
+                along -= _model.Player.TravelOf(_carriedClip) * _creatureScale;
+            }
+
             _body.position = position + Vector3.up * (attackLift * pose * _creatureScale - emerge) + forward * along + right * sway;
             float lean = _enemy.IsHasted && walking && !_dangle ? HasteLeanDegrees : 0f;
             float roll = -swayWave * FlyerRollDegrees + bank;
@@ -1372,7 +1514,8 @@ namespace Game.Enemies
             else if (_enemy.IsConditioned)
             {
                 // Read from the creature every frame, so a pooled creature never comes back wearing an old film.
-                _model.SetOverlay(FilmColor * FilmEmission, ModelFilmAmount);
+                float seethe = FilmSeethe * (0.5f + 0.5f * Mathf.Sin(_clock * FilmSeetheSpeed + _swayPhase));
+                _model.SetOverlay(FilmColor * FilmEmission, (_boss ? BossFilmAmount : ModelFilmAmount) + seethe);
             }
             else if (_enemy.IsSlowed)
             {
@@ -1872,7 +2015,10 @@ namespace Game.Enemies
             }
 
             _brace.TieTo(_body);
-            _brace.Tick(deltaTime, _enemy.IsStriking || (_boss && _enemy.IsBesieging), _body.position, _strikeLength);
+            // S5 M7b: a boss mechanic stops its blows but leaves what it was striking as it was. The pose of a half-wound
+            // blow then stayed on through a whole burrow, and nose down along the rise clip's travel it sank the body.
+            bool striking = !_enemy.IsDirected && (_enemy.IsStriking || (_boss && _enemy.IsBesieging));
+            _brace.Tick(deltaTime, striking, _body.position, _strikeLength);
             if (_brace.IsPosed)
             {
                 _strikePose.Apply(_body, _brace, _strikeLength, flyer, _whipSide);
@@ -2350,7 +2496,10 @@ namespace Game.Enemies
         // The body is handed to the death pool as it stands right now; the pooled enemy itself is recycled at once.
         // Everything that lives beside the creature (sparks, drips, bolts, dust) goes with it when it is taken off
         // the field, so nothing of a dead enemy lingers.
-        private void OnDeactivated(Enemy enemy) => _attachments.Clear();
+        private void OnDeactivated(Enemy enemy)
+        {
+            _attachments.Clear();
+        }
 
         private void OnKilled(Enemy enemy)
         {

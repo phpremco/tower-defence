@@ -80,6 +80,20 @@ namespace Game.Levels
             return null;
         }
 
+        /// <summary>How often the line for a moment is said in one fight at the most; 0 for no limit.</summary>
+        public int BarkLimitFor(BossMoment moment)
+        {
+            foreach (BossBark bark in Barks)
+            {
+                if (bark.Moment == moment && !string.IsNullOrWhiteSpace(bark.Line))
+                {
+                    return bark.MaxPerFight;
+                }
+            }
+
+            return 0;
+        }
+
         /// <summary>Adds every data problem to the list; returns true when there is none.</summary>
         public bool Validate(List<string> errors)
         {

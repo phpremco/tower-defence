@@ -240,12 +240,18 @@ namespace Game.Tests
 
             // Round 88b: what the creatures did to the guns (the record's layout is unchanged; the note carries it).
             note = (note.Length > 0 ? note + "; " : string.Empty) + "wear guns " + F(result.TowerDamage) + " hurt " + I(result.TowersHurt) + " wrecked " + I(result.TowersWrecked) + " gates " + F(result.GateDamage);
+            // S5 M7b: so does the ore, and the purse as the last wave starts (none when the run never got there).
+            note += HarvestNote(result.Harvested, result.Purse, result.WaveCount);
 
             return string.Join("|", tag, level.name, I(difficulty), policy, I(seed), F(multiple), outcome,
                 I(result.Wave), I(result.WaveCount), F(result.BaseHealth), F(result.BaseMax), I(result.Stars), F(result.GameSeconds), F(wallSeconds),
                 I(result.TowersBuilt), I(result.Upgrades), I(result.CoinsUnspent), I(result.Earned), I(result.RepairSpent),
                 string.Join(";", reach), string.Join(";", baseLost), string.Join(";", gateLost), string.Join(";", advance), string.Join(";", moves), note, string.Join(";", purse), result.IdleCounter, ProbeStamp.Line);
         }
+
+        /// <summary>The record's harvest note: "; harvested 621 last wave purse 26". Added to the end of the note, so no field of the record moves.</summary>
+        public static string HarvestNote(int harvested, IReadOnlyDictionary<int, int> purse, int waves) =>
+            "; harvested " + I(harvested) + " last wave purse " + (purse.TryGetValue(waves, out int coins) ? I(coins) : "none");
 
         private static List<string[]> Units()
         {

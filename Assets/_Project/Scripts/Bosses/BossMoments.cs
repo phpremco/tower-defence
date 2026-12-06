@@ -15,7 +15,7 @@ namespace Game.Bosses
                 case BossMoment.Throw:
                     return record.Thrown.Count;
                 case BossMoment.Burrow:
-                    return record.Burrows;
+                    return record.WentUnder;
                 case BossMoment.Smash:
                     return record.Smashed.Count;
                 case BossMoment.Eggs:

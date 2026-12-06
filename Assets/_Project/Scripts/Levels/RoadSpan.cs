@@ -21,5 +21,7 @@ namespace Game.Levels
         public string Intact = string.Empty;
         public string Warned = string.Empty;
         public string Fallen = string.Empty;
+        [Tooltip("The game is held and the camera shows it when it falls (FocusDirector).")]
+        public bool Focus;
     }
 }

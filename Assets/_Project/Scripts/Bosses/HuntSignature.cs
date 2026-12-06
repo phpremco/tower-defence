@@ -73,6 +73,8 @@ namespace Game.Bosses
 
         public bool WantsOffStructure => false;
 
+        public bool TryLeaveGate(Vector3 land) => true;
+
         public void Begin()
         {
             if (_trail == null || !Mathf.Approximately(_trail.Lifetime, Hunt.TrailSeconds))
@@ -262,6 +264,7 @@ namespace Game.Bosses
             if (roar.Exists)
             {
                 View.PlayScripted(ModelClipRole.Roar, roar.Rate);
+                _brain.TellRoar();
             }
 
             float seconds = Mathf.Max(Hunt.HeatLineSeconds, roar.Seconds);
@@ -391,7 +394,7 @@ namespace Game.Bosses
                 yield return _brain.Wait(at - waited);
                 waited = at;
                 Vector3 drop = EggPoint(over, facing, i, eggs);
-                if (_brood.Lay(Hunt.Egg, new Vector3(drop.x, surface, drop.z), facing) != null)
+                if (_brood.Lay(Hunt.Egg, Enemy, new Vector3(drop.x, surface, drop.z), facing) != null)
                 {
                     _brain.Record.EggsLaid++;
                     _brain.Impact(drop, 0.5f, Cinders, false);

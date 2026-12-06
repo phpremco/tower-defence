@@ -111,6 +111,7 @@ hero.ability_price = {0} {1}
 boss.phase_line = {0}  -  {1}
 boss.ora_notice = ORA: {0}
 boss.marker = BOSS
+boss.marker.surfacing = SURFACING
 boss.cut_in_name = SPENCER
 
 # Dialogue box (UI/DialogueView.cs)
@@ -194,6 +195,7 @@ sound_set.voice.steps = steps
 sound_set.voice.roll = roll
 sound_set.voice.screech = screech
 sound_set.voice.growl = growl
+sound_set.voice.roar = roar
 sound_set.voice.attack = attack
 sound_set.voice.impact = impact
 sound_set.voice.pulse = pulse

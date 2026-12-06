@@ -43,6 +43,26 @@ namespace Game.Bosses
             Announced?.Invoke(_remaining);
         }
 
+        /// <summary>It stays up until <see cref="Finish"/>: its body is shown on another clock (a focus moment).</summary>
+        public void WaitForEnd()
+        {
+            if (IsExposed)
+            {
+                _remaining = float.PositiveInfinity;
+            }
+        }
+
+        /// <summary>Ends it now: what showed it is done.</summary>
+        public void Finish()
+        {
+            if (IsExposed)
+            {
+                Current = Stage.Done;
+                _remaining = 0f;
+                Dived?.Invoke();
+            }
+        }
+
         /// <summary>Lengthens the time it stands exposed (a mine went off under it).</summary>
         public void Extend(float seconds)
         {

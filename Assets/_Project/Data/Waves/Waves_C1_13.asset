@@ -44,6 +44,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.959
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -68,6 +69,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.997
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -108,6 +110,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.139
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -140,6 +143,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.076
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -164,6 +168,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.285
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -204,6 +209,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.161
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -252,6 +258,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.327
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -292,6 +299,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.253
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -340,6 +348,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.302
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -380,6 +389,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.217
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -420,6 +430,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.181
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -476,6 +487,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.459
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -564,6 +576,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.668
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -628,6 +641,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.575
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -684,6 +698,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.636
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -724,6 +739,7 @@ MonoBehaviour:
         Nest: 1
       _healthMultiplier: 2.295
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -780,6 +796,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.031
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -836,6 +853,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.835
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -940,6 +958,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.0967853
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1012,6 +1031,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.673
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1076,6 +1096,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.851
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -1148,6 +1169,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.137
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1252,6 +1274,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.4411979
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1316,6 +1339,7 @@ MonoBehaviour:
         Nest: 1
       _healthMultiplier: 2.306
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1388,6 +1412,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.755
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1460,6 +1485,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.489
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1564,6 +1590,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.8434923
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1652,6 +1679,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.477
       _bossHealthScale: 1.168
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1686,6 +1714,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.275
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1710,6 +1739,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.324
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1750,6 +1780,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.513
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1782,6 +1813,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.429
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1806,6 +1838,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.707
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1846,6 +1879,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.542
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1894,6 +1928,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.762
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1934,6 +1969,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.664
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -1966,6 +2002,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.556
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -2022,6 +2059,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.796
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2062,6 +2100,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.897
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2126,6 +2165,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.939
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2214,6 +2254,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.216
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2286,6 +2327,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.092
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2350,6 +2392,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.174
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2398,6 +2441,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.049
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2454,6 +2498,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.698
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2526,6 +2571,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.437
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2630,6 +2676,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.7597528
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2686,6 +2733,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.367
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -2774,6 +2822,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.733
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2862,6 +2911,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.839
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -2966,6 +3016,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.244946
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3013,7 +3064,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 6
+        Count: 10
         PathIndex: 0
         Source: 4
         Interval: 0.3
@@ -3046,6 +3097,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.064
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3126,6 +3178,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.66
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3190,6 +3243,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.976
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -3294,6 +3348,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.7810209
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3406,6 +3461,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.963
       _bossHealthScale: 1.16
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3440,6 +3496,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.586
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3464,6 +3521,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.609
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3504,6 +3562,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.696
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3536,6 +3595,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.657
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3560,6 +3620,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.785
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3600,6 +3661,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.71
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3632,6 +3694,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.663
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -3680,6 +3743,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.766
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3712,6 +3776,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.716
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -3776,6 +3841,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.827
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3816,6 +3882,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.333
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3864,6 +3931,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.491
       _bossHealthScale: 5.087
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -3952,6 +4020,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.815
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4024,6 +4093,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.963
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4088,6 +4158,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4136,6 +4207,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.403
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4192,6 +4264,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.241
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4264,6 +4337,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.121
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4368,6 +4442,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.7295998
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4432,6 +4507,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.089
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -4536,6 +4612,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.257
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4632,6 +4709,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.306
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4736,6 +4814,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.4926752
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4783,7 +4862,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 6
+        Count: 8
         PathIndex: 0
         Source: 4
         Interval: 0.3
@@ -4816,6 +4895,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.41
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4896,6 +4976,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.684
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -4960,6 +5041,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.369
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -5064,6 +5146,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.7359728
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5176,6 +5259,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 0.903
       _bossHealthScale: 2.206
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5210,6 +5294,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.507
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5234,6 +5319,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.566
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5274,6 +5360,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.789
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5306,6 +5393,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.69
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5330,6 +5418,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.019
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5370,6 +5459,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.824
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5402,6 +5492,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.705
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -5450,6 +5541,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.968
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5482,6 +5574,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.84
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -5546,6 +5639,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.124
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5586,6 +5680,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.426
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5634,6 +5729,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 1.261
       _bossHealthScale: 5.072
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5722,6 +5818,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.096
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5794,6 +5891,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.474
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5858,6 +5956,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.57
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5906,6 +6005,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.605
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -5962,6 +6062,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.19
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6018,6 +6119,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.594
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -6122,6 +6224,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.293328
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6186,6 +6289,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.799
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -6274,6 +6378,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.231
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6370,6 +6475,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.357
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6474,6 +6580,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.8365247
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6554,6 +6661,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.623
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6626,6 +6734,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 4.328
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6690,6 +6799,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 3.519
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 1
       _leanRoad: 0
@@ -6794,6 +6904,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 4.4661374
       _bossHealthScale: 1
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0
@@ -6906,6 +7017,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.321
       _bossHealthScale: 1.442
+      _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0

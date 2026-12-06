@@ -21,6 +21,10 @@ namespace Game.Levels
         private const float PadHalf = 0.47f;
         private const float SilhouetteSpread = 1.4f;
 
+        // A piece this many times as long as it is thin is a long one; this much of its way along the view is end-on.
+        private const float LongPiece = 3f;
+        private const float EndOnShare = 0.8f;
+
         /// <summary>Lays the kit, scatter, veins and silhouettes; returns the layout (for tests and reports).</summary>
         public static EnvironmentLayout Build(LevelDefinition level, EnvironmentSet set, TerrainField field, EnvironmentInstancer instancer, bool low)
         {
@@ -221,6 +225,23 @@ namespace Game.Levels
             }
         }
 
+        // True when a long piece (a ridge) would lie along the view. Its flat cut end then faces the camera, near the
+        // field: over Kestrel Drop it read as a grey block hanging in the air.
+        private static bool StandsEndOn(EnvironmentMesh piece, float yaw)
+        {
+            Vector3 size = piece.Mesh.bounds.size;
+            Vector3 along = size.x >= size.y && size.x >= size.z ? new Vector3(size.x, 0f, 0f) : size.y >= size.z ? new Vector3(0f, size.y, 0f) : new Vector3(0f, 0f, size.z);
+            float narrow = Mathf.Min(size.x, Mathf.Min(size.y, size.z));
+            if (along.magnitude < narrow * LongPiece)
+            {
+                return false;
+            }
+
+            Vector3 way = Quaternion.Euler(0f, yaw, 0f) * piece.Node.MultiplyVector(along);
+            way.y = 0f;
+            return Mathf.Abs(way.normalized.z) > EndOnShare;
+        }
+
         // Tall shapes far behind the back wall and the flanks, half lost in the mist, so the world reads as bigger.
         private static void PlaceSilhouettes(LevelDefinition level, EnvironmentSet set, TerrainField field, EnvironmentInstancer instancer, bool low, StructureClearance clearance)
         {
@@ -241,6 +262,11 @@ namespace Game.Levels
                 spot.y = field.HeightAt(spot.x, spot.z);
                 EnvironmentMesh piece = set.Silhouettes[(int)(TerrainNoise.Hash(i, 7, 31) * set.Silhouettes.Length) % set.Silhouettes.Length];
                 float yaw = TerrainNoise.Hash(i, 7, 32) * 360f;
+                if (StandsEndOn(piece, yaw))
+                {
+                    yaw += 90f;
+                }
+
                 AddClear(instancer, clearance, piece, Matrix4x4.TRS(spot, Quaternion.Euler(0f, yaw, 0f), Vector3.one), low, false);
             }
         }

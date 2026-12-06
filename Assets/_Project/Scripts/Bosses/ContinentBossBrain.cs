@@ -101,6 +101,72 @@ namespace Game.Bosses
         /// </summary>
         public bool FirstMeeting { get; internal set; }
 
+        /// <summary>
+        /// True for a boss on its raid (ruling 196): it came up before its fight, takes no lane switch and no support, and
+        /// leaves the field alive. Set by whoever sends it, before <see cref="Begin"/>.
+        /// </summary>
+        public bool IsRaid { get; internal set; }
+
+        /// <summary>Raised when a raiding boss has dived away: whoever runs the raid takes it off the field.</summary>
+        public event System.Action<ContinentBossBrain> RaidLeft;
+
+        internal void LeaveRaid() => RaidLeft?.Invoke(this);
+
+        /// <summary>Raised in the frame it starts the clip that brings it up out of the ground, for views only.</summary>
+        public event System.Action<ContinentBossBrain, BossRise> Rising;
+
+        internal void TellRising(BossRise rise) => Rising?.Invoke(this, rise);
+
+        // S5 P2: the clock of the scene that holds the game while it acts, or null for the game's own.
+        private System.Func<float> _sceneClock;
+
+        /// <summary>
+        /// S5 P2: raised when an act begins that a held scene should show whole (its entrance at the rig, a burrow), with
+        /// true for the entrance. Whoever shows it gives the brain its clock (<see cref="SetSceneClock"/>).
+        /// </summary>
+        public event System.Action<ContinentBossBrain, bool> SceneBegun;
+
+        /// <summary>Raised when the scene's camera may start home: it lands in about a glide.</summary>
+        public event System.Action<ContinentBossBrain> SceneLeaving;
+
+        /// <summary>Raised in the frame it stands on its road after the act, or when it is gone in the middle of it.</summary>
+        public event System.Action<ContinentBossBrain> SceneEnded;
+
+        /// <summary>True while a scene shows what it does and its acts run on the scene's clock.</summary>
+        public bool InScene => _sceneClock != null;
+
+        /// <summary>True when its entrance was shown as a held scene (its words then come live, without slow motion).</summary>
+        public bool EnteredThroughScene { get; internal set; }
+
+        /// <summary>
+        /// The seconds its acts run on this frame: the scene's clock while a scene shows it, else the game's. Every other
+        /// boss never asks for a scene and keeps the game's clock.
+        /// </summary>
+        internal float Dt => _sceneClock != null ? _sceneClock() : Time.deltaTime;
+
+        /// <summary>Gives its acts a scene's clock until the scene ends; null gives back the game's.</summary>
+        public void SetSceneClock(System.Func<float> clock) => _sceneClock = clock;
+
+        internal void BeginScene(bool entrance) => SceneBegun?.Invoke(this, entrance);
+
+        internal void LeaveScene()
+        {
+            if (_sceneClock != null)
+            {
+                SceneLeaving?.Invoke(this);
+            }
+        }
+
+        internal void EndScene()
+        {
+            System.Func<float> was = _sceneClock;
+            _sceneClock = null;
+            if (was != null)
+            {
+                SceneEnded?.Invoke(this);
+            }
+        }
+
         /// <summary>How many times it has gone under at a threshold.</summary>
         public int Burrows => _record.Burrows;
 
@@ -161,6 +227,8 @@ namespace Game.Bosses
             _tally.Clear();
             _record.Clear();
             OnStructure = false;
+            EndScene();
+            EnteredThroughScene = false;
             _signature.Begin();
             if (_life != null)
             {
@@ -199,6 +267,7 @@ namespace Game.Bosses
             _wake.Show(false, transform.position);
             _field.Context.BossRumble = 0f;
             _signature?.End();
+            EndScene();
             State = "Gone";
         }
 
@@ -278,7 +347,11 @@ namespace Game.Bosses
 
         // ---------------------------------------------------------------- shared moments
 
-        internal IEnumerator Roar()
+        /// <summary>How long its roar lasts; zero for a body without the clip.</summary>
+        internal float RoarSeconds => BossClip.Of(_view, ModelClipRole.Roar, RoarRate).Seconds;
+
+        /// <param name="left">Told each frame how many seconds of the roar are left (a scene that ends with it).</param>
+        internal IEnumerator Roar(System.Action<float> left = null)
         {
             BossClip roar = BossClip.Of(_view, ModelClipRole.Roar, RoarRate);
             if (!roar.Exists)
@@ -288,9 +361,20 @@ namespace Game.Bosses
 
             State = "Roar";
             _view.PlayScripted(ModelClipRole.Roar, roar.Rate);
-            yield return Wait(roar.Seconds);
+            TellRoar();
+            float waited = 0f;
+            while (waited < roar.Seconds && Alive)
+            {
+                left?.Invoke(roar.Seconds - waited);
+                waited += Dt;
+                yield return null;
+            }
+
             _view.ReleaseScript();
         }
+
+        /// <summary>Its Roar clip has just started: told once per roar, for whoever makes it heard (ruling 197).</summary>
+        internal void TellRoar() => _field.Context.BossRoared.Raise(new BossRoar(_enemy.Definition, transform.position));
 
         /// <summary>Plays one of its clips to the end at its mechanic rate, breaking fragile decor while it lasts.</summary>
         internal IEnumerator PlayClip(ModelClipRole role, float rate)
@@ -317,7 +401,7 @@ namespace Game.Bosses
             float waited = 0f;
             while (waited < seconds && Alive)
             {
-                waited += Time.deltaTime;
+                waited += Dt;
                 yield return null;
             }
         }
@@ -348,6 +432,7 @@ namespace Game.Bosses
                     break;
                 }
 
+                _enemy.SetReturnsTo(_route[_route.Count - 1]);
                 bool replan = false;
                 yield return WalkRoute(_route, value => replan = value);
                 if (!replan)
@@ -592,7 +677,8 @@ namespace Game.Bosses
 
         /// <summary>
         /// A gate (or the base) in front: it climbs onto it, weighs it down and strikes it from above until it falls (or
-        /// its mechanic calls it away), then climbs down the far side. Walkers follow it over the gate while it stands there.
+        /// its mechanic calls it away; off a gate that holds only when the mechanic may pass it, S5 M7b-3), then climbs down
+        /// the far side. Walkers follow it over the gate while it stands there.
         /// A boss with its own gate crossing (Gate_Mount, Gate_Straddle_Loop, Gate_Dismount) plays that on a gate; the base
         /// and a boss without them use the rock climb.
         /// </summary>
@@ -627,7 +713,8 @@ namespace Game.Bosses
             float blowEvery = kind.AttackInterval;
             float sinceBlow = 0f;
             float multiplier = _field.Context.Difficulty.StructureDamageMultiplier;
-            while (Alive && structure.IsAlive && !_signature.WantsOffStructure)
+            Vector3 behind = top + dir * (FootprintReach(BossGeometry.Flat3(top), dir) + _field.Grid.CellSize);
+            while (Alive && structure.IsAlive && !(_signature.WantsOffStructure && (structure.IsBase || _signature.TryLeaveGate(OnGround(behind)))))
             {
                 float dt = Time.deltaTime;
                 structure.TakeDamage(_boss.Climb.GateWeightDamage * multiplier * dt);
@@ -703,6 +790,8 @@ namespace Game.Bosses
             // It set off at the clip's own reach (StructureAhead), less at most a frame's step: start exactly there.
             _enemy.Place(OnGround(centre - dir * mount.Anchor), dir);
             _view.PlayScripted(ModelClipRole.GateMount, mount.Rate, true);
+            BossClip dismount = BossClip.Of(_view, ModelClipRole.GateDismount, rate);
+            Vector3 land = OnGround(centre + dir * dismount.Forward);
             float blow = _enemy.Definition.BlockadeDamage * _field.Context.Difficulty.StructureDamageMultiplier;
             yield return PressGate(gate, mount, blow);
             if (Alive)
@@ -710,7 +799,7 @@ namespace Game.Bosses
                 _enemy.Place(OnGround(centre), dir);
                 OnStructure = true;
                 State = "OnGate";
-                yield return Straddling(gate);
+                yield return Straddling(gate, land);
             }
 
             if (!Alive)
@@ -721,12 +810,11 @@ namespace Game.Bosses
             }
 
             State = "ClimbingDown";
-            BossClip dismount = BossClip.Of(_view, ModelClipRole.GateDismount, rate);
             _view.PlayScripted(ModelClipRole.GateDismount, dismount.Rate, true);
             yield return PressGate(gate, dismount, blow);
             gate.SetBurden(0f);
             OnStructure = false;
-            _enemy.Place(OnGround(centre + dir * dismount.Forward), dir);
+            _enemy.Place(land, dir);
             _view.ReleaseScript();
             JoinRoad();
         }
@@ -757,8 +845,8 @@ namespace Game.Bosses
         // with the loop's burden (never quite 0 while it lies there, so the walkers keep their bridge), its weight wears the
         // gate down and each weight frame strikes it. A blow carries the creature's damage per attack interval, so the gate
         // falls as fast as it did under the old timed blows. It leaves when the gate falls, or at the end of a loop once its
-        // mechanic calls it away (the dismount starts in the loop's first pose).
-        private IEnumerator Straddling(Tower gate)
+        // mechanic calls it away and may take it past a gate that holds (the dismount starts in the loop's first pose).
+        private IEnumerator Straddling(Tower gate, Vector3 land)
         {
             _view.LoopScripted(ModelClipRole.GateStraddle, 1f);
             ModelClip loop = _view.ClipOf(ModelClipRole.GateStraddle);
@@ -805,7 +893,7 @@ namespace Game.Bosses
                 }
 
                 leaving |= _signature.WantsOffStructure;
-                if (leaving && wrapped)
+                if (leaving && wrapped && _signature.TryLeaveGate(land))
                 {
                     yield break;
                 }
@@ -1182,6 +1270,7 @@ namespace Game.Bosses
             float distance = Vector3.Distance(from, to);
             float seconds = _dives.SecondsFor(distance, dive.SwimSpeed * plan.SpeedUp);
             _wake.SetKind(plan.Kind, WakeSize);
+            _enemy.SetReturnsTo(BurstLanding(to, plan.ExitHeading));
             yield return Swim(from, to, seconds);
             if (!Alive)
             {
@@ -1216,6 +1305,9 @@ namespace Game.Bosses
             _wake.Show(false, to);
         }
 
+        private Vector3 BurstLanding(Vector3 exit, Vector3 heading) =>
+            exit + heading * BossClip.Of(_view, ModelClipRole.SurfaceBurst, _boss.MechanicClipRate).Forward;
+
         // Up out of the pool onto the bank: the burst splashes the structures there, one kick when it lands.
         private IEnumerator BurstOut(Vector3 to, Vector3 heading, TerrainKind kind)
         {
@@ -1232,6 +1324,8 @@ namespace Game.Bosses
             _field.Context.Structures.DamageInRadius(land, dive.BurstRadius, dive.BurstDamage * _field.Context.Difficulty.StructureDamageMultiplier);
             yield return Wait(burst.Seconds - burst.Moment);
             _enemy.Place(new Vector3(land.x, 0f, land.z), heading);
+            // From here it goes where its act takes it (back to the road, or on with a hunt).
+            _enemy.SetReturnsTo(null);
             _view.ReleaseScript();
         }
 
@@ -1279,6 +1373,7 @@ namespace Game.Bosses
 
             Impact(from, BreakoutBurstRadius, SplashOf(kind), false);
             Vector3 to = new Vector3(exit.x, surface, exit.z);
+            _enemy.SetReturnsTo(BurstLanding(to, heading));
             yield return Swim(from, to, _dives.SecondsFor(Vector3.Distance(from, to), _boss.Dive.SwimSpeed));
             _field.Context.BossRumble = 0f;
             yield return BurstOut(to, heading, kind);

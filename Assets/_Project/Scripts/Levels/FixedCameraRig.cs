@@ -27,6 +27,7 @@ namespace Game.Levels
         private Vector3 _basePosition;
         private float _shake;
         private float _shakeSeed;
+        private float _shakeClock;
 
         /// <summary>Zoom factor: one shows the whole field, larger values come closer.</summary>
         public float Zoom => _zoom;
@@ -77,7 +78,10 @@ namespace Game.Levels
                 return;
             }
 
-            _shake = ShakeCurve.Fade(_shake, Time.deltaTime);
+            // A kick under a held clock (a focus moment) plays out in real time instead of freezing the view off its place.
+            float dt = Time.timeScale > 0f ? Time.deltaTime : Time.unscaledDeltaTime;
+            _shakeClock += dt;
+            _shake = ShakeCurve.Fade(_shake, dt);
             if (_shake < ShakeCurve.Floor)
             {
                 _shake = 0f;
@@ -85,7 +89,7 @@ namespace Game.Levels
                 return;
             }
 
-            Vector2 offset = ShakeCurve.Offset(Time.time, _shakeSeed) * _shake;
+            Vector2 offset = ShakeCurve.Offset(_shakeClock, _shakeSeed) * _shake;
             transform.position = _basePosition + transform.right * offset.x + transform.up * offset.y;
         }
 

@@ -7,6 +7,8 @@ namespace Game.Bosses
     /// (<see cref="WeakPointWindow.Break"/>) shortens that reach step by step and, when the window was broken, cancels
     /// the burrow: the breach is a fight, never a script. The last burrow may pass the gates onto the second line,
     /// with a long telegraph, unless the window before it was broken: then it stays inside the zone.
+    /// A plan that walks says why (S5 P2): a broken window (<see cref="BurrowPlan.Walk"/>) or no spot in its reach
+    /// (<see cref="BurrowPlan.NoSpot"/>).
     /// </summary>
     public static class BurrowTarget
     {
@@ -19,7 +21,11 @@ namespace Game.Bosses
         /// for want of a spot ahead). Then the last burrow stays in front of the gates too: the players never had the
         /// window in which to earn that, and a breach they could not influence is a loss, not a fight (decision D6).
         /// </param>
-        public static BurrowPlan Plan(BurrowSpots spots, float progress, bool last, float windowBreak, float lastGateProgress, in BurrowReach reach, bool windowOffered = true)
+        /// <param name="nextGateProgress">
+        /// S5 M7b, P2: road covered at the first gate still STANDING ahead of the boss (a fallen gate stops no burrow);
+        /// infinity without one. Only the last burrow that passes the gates comes up beyond it.
+        /// </param>
+        public static BurrowPlan Plan(BurrowSpots spots, float progress, bool last, float windowBreak, float lastGateProgress, in BurrowReach reach, bool windowOffered = true, float nextGateProgress = float.PositiveInfinity)
         {
             if (spots == null || spots.Count == 0 || windowBreak >= 1f)
             {
@@ -42,8 +48,9 @@ namespace Game.Bosses
                 most = lastGateProgress;
             }
 
+            most = most < nextGateProgress ? most : nextGateProgress;
             int spot = FurthestWithin(spots, progress + reach.MinAhead, most);
-            return spot < 0 ? BurrowPlan.Walk : new BurrowPlan(spot, spots.ProgressOf(spot) > lastGateProgress, reach.TelegraphSeconds);
+            return spot < 0 ? BurrowPlan.NoSpot : new BurrowPlan(spot, spots.ProgressOf(spot) > lastGateProgress, reach.TelegraphSeconds);
         }
 
         /// <summary>

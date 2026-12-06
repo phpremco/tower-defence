@@ -206,7 +206,8 @@ namespace Game.Tests
                 bool carries = level.name == "Level_" + Sparkfield || level.name == "Level_" + Steps || level.name == "Level_" + Ironback
                     || level.name == "Level_C1_15" || level.name == "Level_C1_16" || level.name == "Level_C1_17";
                 // S5 M6 (2026-11-28): Drillhead Prime carries its tremor (four quakes and the Gravemaw's cameo).
-                int expected = level.name == "Level_C1_20" ? 5 : carries ? 1 : 0;
+                // TEST FIX (ruling 198 c): the cameo is dropped in data (the raid on wave 30 is the first meeting): four quakes.
+                int expected = level.name == "Level_C1_20" ? 4 : carries ? 1 : 0;
                 Assert.AreEqual(expected, level.Events.Length, level.name);
             }
         }

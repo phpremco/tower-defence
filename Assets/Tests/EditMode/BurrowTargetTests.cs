@@ -79,13 +79,14 @@ namespace Game.Tests
         }
 
         [Test]
-        public void AnOrdinaryBurrow_MayAlsoCarryItPastAGate_AndSaysSo()
+        public void AnOrdinaryBurrow_NeverCarriesItPastTheNextGate()
         {
             BurrowSpots spots = Spots();
-            // From 60 it reaches 66 to 82: the furthest spot is the rock at 80, beyond the last gate at 70.
-            BurrowPlan plan = BurrowTarget.Plan(spots, 60f, false, 0f, LastGate, Reach);
-            Assert.AreEqual(80f, spots.ProgressOf(plan.Spot), 1e-3f);
-            Assert.IsTrue(plan.PastGates, "the plan tells the view and the model");
+            // S5 M7b: from 60 it reaches 66 to 82, which holds the rock at 80 beyond the gate at 70: only the last burrow
+            // may pass a gate, so it takes the one at 66 in front of it.
+            BurrowPlan plan = BurrowTarget.Plan(spots, 60f, false, 0f, LastGate, Reach, nextGateProgress: LastGate);
+            Assert.AreEqual(66f, spots.ProgressOf(plan.Spot), 1e-3f);
+            Assert.IsFalse(plan.PastGates);
         }
 
         // ---- the weak point shortens and cancels ---------------------------------------------------------------------------

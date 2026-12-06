@@ -15,25 +15,27 @@ MonoBehaviour:
   _displayName: data.enemy.Gravemaw.displayName
   _layer: 1
   _flies: 0
-  _maxHealth: 26550
-  _armor: 13275
+  _maxHealth: 23895
+  _armor: 15930
   _speed: 0.55
   _reward: 6965
   _baseDamage: 25
   _element: 0
   _family: 0
+  _regrowPerSecond: 0
+  _regrowDelay: 0
   _attackStyle: 0
-  _attackDamage: 0
+  _attackDamage: 56
   _blockadeDamage: 110
   _attackRange: 2.5
   _attackInterval: 1.4
   _gateStrikes: 0
-  _gunStrikes: 0
+  _gunStrikes: 2
   _gunDamage: 0
-  _gunStrikeInterval: 0
+  _gunStrikeInterval: 1.6
   _strikeWindUp: 0
   _baseSiegeInterval: 0
-  _strikeRest: 0
+  _strikeRest: 5
   _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
   _turnRate: 60
   _bankDegrees: 28
@@ -52,6 +54,7 @@ MonoBehaviour:
   _abilities:
   - {fileID: 11400000, guid: 71bd27906822dfb4b83d916bc848da12, type: 2}
   _boss: {fileID: 11400000, guid: 347ee501fc3a46848828bf818c12780a, type: 2}
+  _conditionHealFactor: -1
   _color: {r: 0.55, g: 0.2, b: 0.4, a: 1}
   _eyeColor: {r: 1, g: 0.45, b: 0.75, a: 1}
   _accentColor: {r: 1, g: 0.4, b: 0.8, a: 1}

@@ -67,6 +67,9 @@ namespace Game.PathObjects
             remove => _gun.Fired -= value;
         }
 
+        /// <summary>Raised with the place of each creature a roller rams, every step it touches it: only to be shown.</summary>
+        public event Action<Vector3> Rammed;
+
         /// <summary>True while a roller is still being dropped: nothing waits on the view for it, the time is the logic's.</summary>
         public bool IsDropping => _drive.IsDropping;
 
@@ -175,6 +178,12 @@ namespace Game.PathObjects
             float damage = _definition.Damage * deltaTime;
             for (int i = 0; i < _buffer.Count; i++)
             {
+                // Told before the hit: the last one kills, and the creature may be gone after it.
+                if (_buffer[i].IsAlive)
+                {
+                    Rammed?.Invoke(_buffer[i].Position);
+                }
+
                 Hit(_buffer[i], damage);
             }
 

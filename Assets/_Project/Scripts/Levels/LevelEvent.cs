@@ -64,6 +64,8 @@ namespace Game.Levels
         [SerializeField] [Min(0f)] private float _feedSeconds = 6f;
         [Tooltip("Lightning: how much faster an overcharged gun fires (1.5: half as fast again).")]
         [SerializeField] [Min(1f)] private float _feedRate = 1.5f;
+        [Tooltip("Boss cameo: the game is held and the camera shows it (FocusDirector), so nobody misses it. Views read it, logic does not.")]
+        [SerializeField] private bool _focus;
         [Tooltip("The colour of the mark and of what lands; views read it, logic does not.")]
         [ColorUsage(false)] [SerializeField] private Color _color = new Color(1f, 0.95f, 0.62f);
 
@@ -114,8 +116,9 @@ namespace Game.Levels
         /// The level's last boss shows itself during a wave: the cell is marked for the telegraph's seconds, it surfaces
         /// there and stands exposed for its window, then dives.
         /// </summary>
-        public static LevelEvent BossCameo(int wave, Vector2Int cell, float delay = DefaultCameoDelay, float telegraph = DefaultCameoTelegraph, float exposed = DefaultCameoExposed) =>
-            new LevelEvent(LevelEventKind.BossCameo, wave, wave, new[] { cell }, delay, telegraph, amount: exposed);
+        /// <param name="focus">The game is held and the camera shows it (S5 M7a: nobody saw the one at Drillhead Prime).</param>
+        public static LevelEvent BossCameo(int wave, Vector2Int cell, float delay = DefaultCameoDelay, float telegraph = DefaultCameoTelegraph, float exposed = DefaultCameoExposed, bool focus = false) =>
+            new LevelEvent(LevelEventKind.BossCameo, wave, wave, new[] { cell }, delay, telegraph, amount: exposed) { _focus = focus };
 
         public LevelEventKind Kind => _kind;
         public int FromWave => _fromWave;
@@ -129,6 +132,9 @@ namespace Game.Levels
         public float FeedSeconds => _feedSeconds;
         public float FeedRate => _feedRate;
         public Color Color => _color;
+
+        /// <summary>Boss cameo: shown as a focus moment, the game held meanwhile.</summary>
+        public bool Focus => _focus;
 
         /// <summary>Supply drop: the coins in the pod.</summary>
         public int Coins => (int)Math.Round(_amount);

@@ -95,6 +95,28 @@ namespace Game.Bosses
             return true;
         }
 
+        /// <summary>
+        /// The same to a hole that may lie beyond the field's edge (a rock beside an edge road): the line is planned to the
+        /// edge cell next to it and runs straight on.
+        /// </summary>
+        public static bool CrackBeyondField(BossField field, Vector3 travelStart, Vector3 hole, float quicksandFactor, List<Vector3> points, HashSet<Vector2Int> avoid = null)
+        {
+            GridMap grid = field.Grid;
+            Vector2Int cell = grid.WorldToCell(hole);
+            if (grid.Contains(cell))
+            {
+                return Crack(field, travelStart, hole, quicksandFactor, points, avoid);
+            }
+
+            if (!Crack(field, travelStart, grid.CellToWorld(Clamp(grid, cell)), quicksandFactor, points, avoid))
+            {
+                return false;
+            }
+
+            points.Add(BossGeometry.Flat3(hole));
+            return true;
+        }
+
         // The cell staircase pulled straight where no costlier ground lies between, back-tracks dropped, corners rounded:
         // one clean fissure whose wide strip never folds over itself at a step.
         private static void Shape(BossField field, List<Vector3> points, System.Func<Vector2Int, float> cost)

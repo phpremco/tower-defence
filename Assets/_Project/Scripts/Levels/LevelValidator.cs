@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using Game.Balance;
 using Game.Core;
+using Game.Enemies;
 using UnityEngine;
 
 namespace Game.Levels
@@ -20,6 +22,13 @@ namespace Game.Levels
         private const float DefenceWindowShare = 0.85f;
         private const int MinPlotsPerGate = 8;
 
+        // S5 M7b: how far from the road a burrow rock lies at the most, and how far from a gate it closes a cell at the least.
+        private const float MostRockToRoadCells = 4f;
+        private const float RockToGateCells = 4f;
+
+        // How finely the way from a rock to the road is looked along.
+        private const float WayStepCells = 0.1f;
+
         // How many road cells before its end the base model may cover (the deck reaches over the last rung).
         private const int BaseDoorstepCells = 1;
 
@@ -31,7 +40,9 @@ namespace Game.Levels
             }
 
             CheckWaves(level, errors);
+            CheckBossRaid(level, errors);
             CheckRoutes(level, errors);
+            CheckBurrowLandings(level, errors);
             return errors.Count == 0;
         }
 
@@ -57,6 +68,7 @@ namespace Game.Levels
             CheckTerrain(level, errors);
             CheckPlateaus(level, grid, errors);
             CheckMines(level, grid, errors);
+            CheckBurrowRocks(level, grid, errors);
             CheckRoad(level, grid, errors);
             CheckRoadsReachBase(level, errors);
             CheckBaseFootprint(level, grid, errors);
@@ -459,6 +471,141 @@ namespace Game.Levels
         }
 
         // A mining node on the road, on liquid or outside the grid could never be reached or built around.
+        // S5 M7b: the rocks are gameplay: a burrowing boss comes up out of them.
+        private static void CheckBurrowRocks(LevelDefinition level, GridMap grid, List<string> errors)
+        {
+            Vector2[] rocks = level.BurrowRocks;
+            if (rocks.Length != 0 && rocks.Length != level.BurrowSpots.Length)
+            {
+                errors.Add($"{rocks.Length} burrow rocks for {level.BurrowSpots.Length} burrow spots.");
+            }
+
+            HashSet<Vector2Int> closed = ClosedCells(level);
+            foreach (Vector2 rock in rocks)
+            {
+                float toRoad = float.PositiveInfinity;
+                foreach (Vector2Int cell in level.Road.Cells)
+                {
+                    toRoad = Mathf.Min(toRoad, (cell - rock).magnitude);
+                }
+
+                if (toRoad > MostRockToRoadCells)
+                {
+                    errors.Add($"Burrow rock {rock} does not lie beside a road.");
+                }
+
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    for (int y = 0; y < grid.Size.y; y++)
+                    {
+                        var cell = new Vector2Int(x, y);
+                        if (LevelDefinition.UnderBurrowRock(rock, cell))
+                        {
+                            CheckRockCell(level, rock, cell, closed, errors);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void CheckRockCell(LevelDefinition level, Vector2 rock, Vector2Int cell, HashSet<Vector2Int> closed, List<string> errors)
+        {
+            if (level.Road.IsRoad(cell) || !closed.Contains(cell) || System.Array.IndexOf(level.SecondLineCells, cell) >= 0 || System.Array.IndexOf(level.MineCells, cell) >= 0)
+            {
+                errors.Add($"Burrow rock {rock} covers {cell}, which is road, open, second line or ore.");
+            }
+
+            foreach (BlockadeSpot gate in level.Blockades)
+            {
+                if ((gate.Cell - cell).magnitude <= RockToGateCells)
+                {
+                    errors.Add($"Burrow rock {rock} closes {cell} in the kill zone of the gate at {gate.Cell}.");
+                }
+            }
+        }
+
+        private static HashSet<Vector2Int> ClosedCells(LevelDefinition level)
+        {
+            var closed = new HashSet<Vector2Int>(level.BlockedCells);
+            closed.UnionWith(level.ClearedCells);
+            return closed;
+        }
+
+        // S5 M7b: where every burrowing boss of the level stands after a burrow: on its road, in front of the next gate,
+        // reached from its rock over ground no gun can stand on.
+        private static void CheckBurrowLandings(LevelDefinition level, List<string> errors)
+        {
+            if (level.BurrowSpots.Length == 0)
+            {
+                return;
+            }
+
+            HashSet<Vector2Int> closed = ClosedCells(level);
+            foreach (EnemyDefinition boss in Burrowers(level))
+            {
+                BurrowPower power = boss.Boss.Burrow;
+                var landings = new BurrowLandings(level, power.SpotBesideRoad, power.GateClearance);
+                foreach (BurrowLanding landing in landings.All)
+                {
+                    Vector2Int cell = level.BurrowSpots[landing.Spot];
+                    float spot = landings.Road.Project(landing.SpotPoint, out _);
+                    if (!level.Road.IsRoad(level.Grid.WorldToCell(landing.Stand)))
+                    {
+                        errors.Add($"{boss.name} stands off its road after it came up at {cell}.");
+                    }
+
+                    if (landing.Progress > spot + WayStepCells || landings.NextGateAfter(landing.Progress) - landing.Progress < power.GateClearance * level.CellSize - WayStepCells)
+                    {
+                        errors.Add($"{boss.name} stands at or past a gate after it came up at {cell}.");
+                    }
+
+                    if (level.BurrowRocks.Length > 0 && !landing.Rock.HasValue)
+                    {
+                        errors.Add($"The rock of burrow spot {cell} lies more than {LevelDefinition.MostBurrowRockCells} cells from where {boss.name} stands.");
+                    }
+                    else if (landing.Rock.HasValue && !WayIsClear(level, landing.Rock.Value, landing.Stand, closed))
+                    {
+                        errors.Add($"Between the rock of burrow spot {cell} and the road lies a cell a gun can stand on.");
+                    }
+                }
+            }
+        }
+
+        private static bool WayIsClear(LevelDefinition level, Vector3 from, Vector3 to, HashSet<Vector2Int> closed)
+        {
+            int steps = Mathf.Max(1, Mathf.CeilToInt((to - from).magnitude / (WayStepCells * level.CellSize)));
+            for (int i = 0; i <= steps; i++)
+            {
+                Vector2Int cell = level.Grid.WorldToCell(Vector3.Lerp(from, to, i / (float)steps));
+                if (level.Grid.Contains(cell) && !level.Road.IsRoad(cell) && !closed.Contains(cell))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static HashSet<EnemyDefinition> Burrowers(LevelDefinition level)
+        {
+            var burrowers = new HashSet<EnemyDefinition>();
+            foreach (DifficultyWaves set in level.DifficultyWaves)
+            {
+                foreach (WaveDefinition wave in set.Waves)
+                {
+                    foreach (SpawnGroup group in wave.Groups)
+                    {
+                        if (group.Enemy != null && group.Enemy.Boss != null && group.Enemy.Boss.Signature == BossSignature.Burrow)
+                        {
+                            burrowers.Add(group.Enemy);
+                        }
+                    }
+                }
+            }
+
+            return burrowers;
+        }
+
         private static void CheckMines(LevelDefinition level, GridMap grid, List<string> errors)
         {
             foreach (Vector2Int cell in level.MineCells)
@@ -589,6 +736,11 @@ namespace Game.Levels
                     foreach (SpawnGroup group in set.Waves[i].Groups)
                     {
                         CheckGroup(level, wave, group, set.Difficulty, errors);
+                    }
+
+                    if (!WaveBounty.IsValid(set.Waves[i].BountyShare))
+                    {
+                        errors.Add($"Wave {wave} pays a share of {set.Waves[i].BountyShare} of its bounties: it must lie from 0 to 1.");
                     }
 
                     WaveShape.Check(wave, set.Waves[i], set.Difficulty, errors);
@@ -871,6 +1023,16 @@ namespace Game.Levels
         }
 
         // A pool entrance must name a liquid cell; a ground entrance a plain cell off the road, inside the grid.
+        // Ruling 196: a raid lies before the last wave, on a ground road, and the last wave brings the boss it sends.
+        private static void CheckBossRaid(LevelDefinition level, List<string> errors)
+        {
+            string problem = level.RaidProblem();
+            if (problem != null)
+            {
+                errors.Add(char.ToUpperInvariant(problem[0]) + problem.Substring(1));
+            }
+        }
+
         private static void CheckBossEntrance(LevelDefinition level, GridMap grid, List<string> errors)
         {
             BossEntrance entrance = level.BossEntrance;

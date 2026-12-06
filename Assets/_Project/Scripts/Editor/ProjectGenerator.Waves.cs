@@ -260,6 +260,7 @@ namespace Game.Editor
             wave.FindPropertyRelative("_healthMultiplier").floatValue = spec.HealthMultiplier;
             wave.FindPropertyRelative("_bossHealthScale").floatValue = spec.BossHealthScale;
             wave.FindPropertyRelative("_continentBossHealth").floatValue = spec.ContinentBossHealth;
+            wave.FindPropertyRelative("_bountyShare").floatValue = spec.BountyShare;
             wave.FindPropertyRelative("_counterCheck").boolValue = spec.CounterCheck;
             wave.FindPropertyRelative("_airRaid").boolValue = spec.AirRaid;
             wave.FindPropertyRelative("_leanRoad").intValue = spec.LeanPath + 1;

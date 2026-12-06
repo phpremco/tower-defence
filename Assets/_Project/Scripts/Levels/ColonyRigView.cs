@@ -10,6 +10,11 @@ namespace Game.Levels
     /// </summary>
     public sealed class ColonyRigView : MonoBehaviour
     {
+        private const string BlockBone = "Block";
+
+        // How far down the Deploy clip the rig drills: the bit is in the ground and the pipe above it still turns in view
+        // (at the clip's end the whole string is under the platform and the rig looks switched off).
+        private const float DrillDepthShare = 0.65f;
         private const string RotorPrefix = "Rotor";
         private const string CargoSuffix = "_Cargo";
         private const float RotorDegreesPerSecond = 1440f;
@@ -36,6 +41,8 @@ namespace Game.Levels
 
         private ColonyRigDefinition _rig;
         private ArtModel _drill;
+        private Transform _block;
+        private Vector3 _blockSunk;
         private ArtModel _wreck;
         private ArtModel[] _haulers = new ArtModel[0];
         private Transform[] _holders = new Transform[0];
@@ -90,8 +97,11 @@ namespace Game.Levels
             drillRoot.SetParent(transform, false);
             drillRoot.localScale = Vector3.one * rig.DrillScale;
             _drill = ArtModel.CreateSampled(drillRoot, rig.Drill, ownMaterial: false);
-            // The string sinks once (the cutscene's drilling) and then only spins: the Idle clip does not move it back up.
-            _drill.Sample(ModelClipRole.Deploy, _drill.LengthOf(ModelClipRole.Deploy), loop: false);
+            // The string hangs on the block, which the Deploy clip (the cutscene's drilling) lowers into the ground. The
+            // Idle clip spins the string but has the block back at the top, so the block is kept where Deploy left it.
+            _block = _drill.Find(BlockBone);
+            _drill.Sample(ModelClipRole.Deploy, _drill.LengthOf(ModelClipRole.Deploy) * DrillDepthShare, loop: false);
+            _blockSunk = _block != null ? _block.localPosition : Vector3.zero;
             BuildHaulers(rig);
         }
 
@@ -142,6 +152,9 @@ namespace Game.Levels
             return cargo;
         }
 
+        /// <summary>S5 P2: the clock its collapse runs on (the boss's: a held scene's while one shows it); null for the game's.</summary>
+        public System.Func<float> Clock { get; set; }
+
         private void Update()
         {
             if (_rig == null)
@@ -149,7 +162,7 @@ namespace Game.Levels
                 return;
             }
 
-            float dt = Time.deltaTime;
+            float dt = Clock != null ? Clock() : Time.deltaTime;
             _clock += dt;
             if (Smashed)
             {
@@ -171,6 +184,11 @@ namespace Game.Levels
             }
 
             _drill.Sample(ModelClipRole.Idle, _clock, loop: true);
+            if (_block != null)
+            {
+                _block.localPosition = _blockSunk;
+            }
+
             for (int i = 0; i < _haulers.Length; i++)
             {
                 float lap = Mathf.Repeat(_clock / _rig.LapSeconds + i / (float)_haulers.Length, 1f);

@@ -56,9 +56,8 @@ namespace Game.Tests
                 Assert.IsNotNull(set.Landmark(piece), "the level's set holds " + piece);
             }
 
-            // Its cameo comes up on one of the spots, so the rock that heaves is the rock on the map.
-            LevelEvent cameo = level.Events.First(e => e.Kind == LevelEventKind.BossCameo);
-            CollectionAssert.Contains(level.BurrowSpots, cameo.CellFor(LevelSpecs.DrillCameoWave));
+            // Ruling 198: the cameo one wave before its raid is gone; the raid is the first meeting.
+            Assert.IsFalse(level.Events.Any(e => e.Kind == LevelEventKind.BossCameo), "level 20 still has a cameo");
             Assert.AreEqual(4, level.Events.Count(e => e.Kind == LevelEventKind.Quake), "the tremor builds over four quakes");
         }
 

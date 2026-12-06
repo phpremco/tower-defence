@@ -7,10 +7,11 @@ namespace Game.Levels
 {
     /// <summary>
     /// The spans of a level whose roads cross a ravine (S5 M6, Kestrel Drop), view only: each
-    /// <see cref="RoadSpan"/> wears its standing piece; a span whose road is scheduled to close cracks while the
-    /// closing is announced (<see cref="RouteSchedule.RouteNearing"/>) and falls on the wave the road closes, in dust
-    /// and a kick of the camera, with the road over the gap blacked out so the hole reads from above. A level without
-    /// spans, or a set without the pieces, gets nothing.
+    /// <see cref="RoadSpan"/> wears its standing piece over a hole with a real depth (<see cref="ChasmView"/>), between
+    /// lit pylons with cables and parapets (<see cref="SpanRigging"/>). A span whose road is scheduled to close cracks
+    /// while the closing is announced (<see cref="RouteSchedule.RouteNearing"/>: a kick, dust and the screen's marker
+    /// the first time) and falls into the hole on the wave the road closes (<see cref="SpanCollapse"/>), as a focus
+    /// moment where its data asks for one. A level without spans, or a set without the pieces, gets nothing.
     /// </summary>
     public sealed class RouteSpanView : MonoBehaviour
     {
@@ -21,16 +22,23 @@ namespace Game.Levels
         // The abutments stand a little into the banks.
         private const float BankCells = 0.3f;
 
-        // The deck lies just over the road's own surface (S5 M6: under it, as the causeway's, nothing of the span showed
-        // from above: its ribs hang in ground the field draws flat).
-        private const float Rise = 0.06f;
-        private const float GapLift = 0.04f;
+        // The deck lies a hand over the road's own surface, clear of the opening of the hole under it.
+        private const float Rise = 0.16f;
 
-        // S5 M6b: the ravine beside a span is a black void, a bank row on each side of the road (the banks are drawn as
-        // ravine, but as dark ground with seams the deck did not read as a bridge over anything). Beside the deck, not
-        // under it: the deck's top lies at the road's height, below any sheet laid over the ground.
-        private const float ChasmLift = 0.03f;
-        private const float ChasmBankCells = 1f;
+        // S5 M7a: the hole reaches this far beyond the road on each side (M6b had a flat black sheet of one cell, which
+        // read as a dark patch of ground).
+        public const float ChasmSideCells = 2.1f;
+        // The rock of the hole and the stone of the bridge are the theme's rock, greyed: pure plum read as plastic.
+        private const float RimLift = 1.5f;
+        private const float StoneLift = 1.15f;
+        private const float Greyed = 0.55f;
+        private const float CrackKick = 0.45f;
+        private const float CrackDustRadius = 1.8f;
+        private const int CrackPuffs = 30;
+        private const float LampGlow = 3f;
+        private const float WarnedLampGlow = 3f;
+        // In a focus moment the span holds for a breath after the camera has come, and the hole is looked at after.
+        private const float HoldBefore = 0.35f;
 
         // S5 M6b: the three states told apart by their glow as well as their shape: a whole span shows its stone (its
         // crack glyph had read as a warning from wave 1), a groaning one burns amber, a fallen one cools.
@@ -45,15 +53,23 @@ namespace Game.Levels
         private const float FallKick = 0.7f;
         private const float DustRadius = 2.6f;
 
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly Quaternion LongSideForward = Quaternion.Euler(0f, -90f, 0f);
         private static readonly Color Dust = new Color(0.5f, 0.46f, 0.44f);
-        private static readonly Color Gap = new Color(0.015f, 0.012f, 0.02f);
+        private static readonly Color CrackDustColour = new Color(0.62f, 0.56f, 0.54f, 0.5f);
+        private static readonly Color CableColour = new Color(0.16f, 0.15f, 0.2f);
+        private static readonly Color LampColour = new Color(1f, 0.82f, 0.5f);
+        private static readonly Color WarnedLampColour = new Color(1f, 0.1f, 0.03f);
+        private static readonly Color DeadLampColour = new Color(0.12f, 0.1f, 0.1f);
 
         private readonly List<Span> _spans = new List<Span>();
         private LevelContext _context;
         private RouteSchedule _routes;
-        private Material _gapMaterial;
+        private ParticleSystem _crackDust;
+        private FocusMoment _fall;
+        private Span _falling;
+        private float _fallWait;
 
         private sealed class Span
         {
@@ -62,7 +78,13 @@ namespace Game.Levels
             public Transform Body;
             public MeshFilter Filter;
             public MeshRenderer Renderer;
-            public GameObject GapCover;
+            public MeshFilter Rigging;
+            public Material Lamps;
+            public Quaternion Facing;
+            public float HalfLength;
+            public float HalfRoad;
+            public bool Cracked;
+            public bool Down;
             public GameObject Warning;
             public Vector3 Centre;
             public readonly List<Material> Owned = new List<Material>();
@@ -109,11 +131,8 @@ namespace Game.Levels
                 {
                     Destroy(material);
                 }
-            }
 
-            if (_gapMaterial != null)
-            {
-                Destroy(_gapMaterial);
+                Destroy(span.Rigging.sharedMesh);
             }
         }
 
@@ -139,18 +158,14 @@ namespace Game.Levels
             span.Filter = span.Body.gameObject.AddComponent<MeshFilter>();
             span.Renderer = span.Body.gameObject.AddComponent<MeshRenderer>();
 
-            // The road's own surface still runs over a fallen span: a black sheet over it is the hole.
-            span.GapCover = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            span.GapCover.name = "Gap";
-            Destroy(span.GapCover.GetComponent<Collider>());
-            span.GapCover.transform.SetParent(transform, false);
-            span.GapCover.transform.SetPositionAndRotation(span.Centre + Vector3.up * GapLift, Quaternion.LookRotation(Vector3.down, along));
-            span.GapCover.transform.localScale = new Vector3(level.RoadWidth * level.CellSize, gap, 1f);
-            var cover = span.GapCover.GetComponent<MeshRenderer>();
-            cover.sharedMaterial = GapMaterial();
-            cover.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Chasm(span.Centre, along, gap, level, 1f);
-            Chasm(span.Centre, along, gap, level, -1f);
+            // Local x along the bridge, as the chasm and the rigging are built.
+            span.Facing = Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up);
+            span.HalfLength = gap * 0.5f;
+            span.HalfRoad = level.RoadWidth * level.CellSize * 0.5f;
+            VisualTheme theme = level.Theme;
+            float width = 2f * (span.HalfRoad + ChasmSideCells * level.CellSize);
+            ChasmView.Create(transform, span.Centre, along, gap, width, span.HalfRoad, Lifted(theme.RockColor, RimLift), theme.RiftColor);
+            BuildRigging(span, Lifted(theme.RockColor, StoneLift));
             Transform warning = new GameObject("SpanWarning").transform;
             warning.SetParent(transform, false);
             warning.position = span.Centre;
@@ -160,26 +175,52 @@ namespace Game.Levels
             // S5 M6b: not before the first wave. At wave 0 a road that is open from wave 1 reads as one wave from a
             // change (RouteWindow.NextChange), so the north span wore its cracking piece from the start.
             bool warned = open && span.Window != null && _context.WaveNumber > 0 && _routes.Nearness(span.Window, _context.WaveNumber) > 0f;
-            Wear(span, set, open ? (warned ? data.Warned : data.Intact) : data.Fallen, open ? (warned ? WarnedGlow : IntactGlow) : FallenGlow);
-            span.GapCover.SetActive(!open);
-            span.Warning.SetActive(warned);
+            span.Cracked = warned;
+            Show(span, set, open ? (warned ? SpanRigging.State.Warned : SpanRigging.State.Whole) : SpanRigging.State.Fallen);
             return span;
         }
 
-        // The void the span crosses on one side of the road (side +1 or -1 across it).
-        private void Chasm(Vector3 centre, Vector3 along, float gap, LevelDefinition level, float side)
+        private static Color Lifted(Color colour, float gain)
         {
-            Vector3 across = Vector3.Cross(Vector3.up, along).normalized;
-            float offset = (level.RoadWidth + ChasmBankCells) * 0.5f * level.CellSize;
-            GameObject chasm = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            chasm.name = "Chasm";
-            Destroy(chasm.GetComponent<Collider>());
-            chasm.transform.SetParent(transform, false);
-            chasm.transform.SetPositionAndRotation(centre + across * (side * offset) + Vector3.up * ChasmLift, Quaternion.LookRotation(Vector3.down, along));
-            chasm.transform.localScale = new Vector3(ChasmBankCells * level.CellSize, gap, 1f);
-            var renderer = chasm.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = GapMaterial();
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Color lifted = Color.Lerp(colour, Color.white * colour.grayscale, Greyed) * gain;
+            lifted.a = 1f;
+            return lifted;
+        }
+
+        private void BuildRigging(Span span, Color stone)
+        {
+            var rigging = new GameObject("SpanRigging");
+            rigging.transform.SetParent(transform, false);
+            rigging.transform.SetPositionAndRotation(span.Centre + Vector3.up * Rise, span.Facing);
+            span.Rigging = rigging.AddComponent<MeshFilter>();
+            Material masonry = SurfaceMaterials.Create(stone, 0f, 0.2f);
+            Material cable = SurfaceMaterials.Create(CableColour, 0f, 0.45f);
+            span.Lamps = SurfaceMaterials.Create(LampColour, LampGlow, 0.5f);
+            // Snapped cables hang into the hole, which is drawn after everything that stands.
+            cable.renderQueue = ChasmView.InsideQueue;
+            span.Owned.Add(masonry);
+            span.Owned.Add(cable);
+            span.Owned.Add(span.Lamps);
+            rigging.AddComponent<MeshRenderer>().sharedMaterials = new[] { masonry, cable, span.Lamps };
+        }
+
+        // Everything that tells the state: the deck's piece and its glow, the rigging, the lamps, the pool of light.
+        private static void Show(Span span, EnvironmentSet set, SpanRigging.State state)
+        {
+            bool warned = state == SpanRigging.State.Warned;
+            bool fallen = state == SpanRigging.State.Fallen;
+            Wear(span, set, fallen ? span.Data.Fallen : warned ? span.Data.Warned : span.Data.Intact, fallen ? FallenGlow : warned ? WarnedGlow : IntactGlow);
+            Mesh old = span.Rigging.sharedMesh;
+            span.Rigging.sharedMesh = SpanRigging.Build(state, span.HalfLength, span.HalfRoad);
+            if (old != null)
+            {
+                Destroy(old);
+            }
+
+            Color lamps = fallen ? DeadLampColour : warned ? WarnedLampColour : LampColour;
+            span.Lamps.SetColor(BaseColorId, lamps);
+            span.Lamps.SetColor(EmissionColorId, fallen ? Color.black : lamps * (warned ? WarnedLampGlow : LampGlow));
+            span.Warning.SetActive(warned);
         }
 
         private RouteWindow WindowOf(int pathIndex)
@@ -199,11 +240,22 @@ namespace Game.Levels
         {
             foreach (Span span in _spans)
             {
-                if (span.Window == window && _routes.IsOpen(window.PathIndex))
+                if (span.Window != window || span.Cracked || !_routes.IsOpen(window.PathIndex))
                 {
-                    Wear(span, _context.Level.Theme.Environment, span.Data.Warned, WarnedGlow);
-                    span.Warning.SetActive(true);
+                    continue;
                 }
+
+                // The first crack is seen and felt, and the screen points at it; the game goes on.
+                span.Cracked = true;
+                Show(span, _context.Level.Theme.Environment, SpanRigging.State.Warned);
+                CrackDust(span.Centre);
+                // The kick draws its direction, which a fight's kicks do at the same moment in every game; this one is new.
+                using (RandomHold.Begin())
+                {
+                    _context.BossImpact.Raise(CrackKick);
+                }
+
+                _context.PlaceCalled.Raise(span.Centre);
             }
         }
 
@@ -216,23 +268,98 @@ namespace Game.Levels
                     continue;
                 }
 
-                Wear(span, _context.Level.Theme.Environment, open ? span.Data.Intact : span.Data.Fallen, open ? IntactGlow : FallenGlow);
-                span.GapCover.SetActive(!open);
-                span.Warning.SetActive(false);
-                if (!open)
+                span.Cracked = false;
+                if (open)
                 {
-                    DustAt(span.Centre);
-                    _context.BossImpact.Raise(FallKick);
+                    Show(span, _context.Level.Theme.Environment, SpanRigging.State.Whole);
+                }
+                else if (span.Data.Focus && _context.Focus != null && _fall == null)
+                {
+                    // It stands until the camera is there; a skip before that leaves the hole without the fall.
+                    Span falling = span;
+                    _fall = new FocusMoment(span.Centre, HoldBefore + SpanCollapse.Seconds, () => BeginFall(falling), () => EndFall(falling));
+                    _context.Focus.Show(_fall);
+                }
+                else
+                {
+                    Drop(span, false);
+                    _context.PlaceCalled.Raise(span.Centre);
                 }
             }
         }
 
-        private void DustAt(Vector3 at)
+        private void BeginFall(Span span)
+        {
+            _falling = span;
+            _fallWait = HoldBefore;
+            enabled = true;
+        }
+
+        private void EndFall(Span span)
+        {
+            // Skipped before it fell: it is down all the same.
+            if (!span.Down)
+            {
+                Show(span, _context.Level.Theme.Environment, SpanRigging.State.Fallen);
+                span.Down = true;
+            }
+
+            _falling = null;
+            _fall = null;
+            enabled = false;
+        }
+
+        // Only while a span waits for its fall in a focus moment.
+        private void Update()
+        {
+            if (_falling == null)
+            {
+                enabled = false;
+                return;
+            }
+
+            _fallWait -= _context.Focus.DeltaTime;
+            if (_fallWait <= 0f)
+            {
+                Span span = _falling;
+                _falling = null;
+                Drop(span, true);
+            }
+        }
+
+        // The deck gives way: its pieces fall, what is left hangs on the banks.
+        private void Drop(Span span, bool inScene)
+        {
+            span.Down = true;
+            Show(span, _context.Level.Theme.Environment, SpanRigging.State.Fallen);
+            FocusDirector focus = _context.Focus;
+            System.Func<float> clock = inScene ? () => focus.DeltaTime : () => Time.deltaTime;
+            SpanCollapse.Create(transform, span.Centre + Vector3.up * Rise, span.Facing, span.HalfLength, span.HalfRoad, Lifted(_context.Level.Theme.RockColor, StoneLift), clock, inScene);
+            _context.BossImpact.Raise(FallKick);
+            if (!inScene)
+            {
+                DustAt(span.Centre, DustRadius);
+            }
+        }
+
+        // A puff of its own: the pooled bursts draw on the game's random stream for as long as they last.
+        private void CrackDust(Vector3 at)
+        {
+            if (_crackDust == null)
+            {
+                _crackDust = ParticleKit.UseSmoke(ParticleKit.Create(transform, "CrackDust", Vector3.zero, CrackDustColour, 0.8f, 1.7f, 0.4f, 0.9f, 0.4f, 1.6f, -0.03f, CrackPuffs, CrackDustRadius));
+            }
+
+            _crackDust.transform.position = at + Vector3.up * Rise;
+            _crackDust.Emit(CrackPuffs);
+        }
+
+        private void DustAt(Vector3 at, float radius)
         {
             ProjectilePool projectiles = _context.Projectiles;
             if (projectiles != null)
             {
-                projectiles.PlayBurst(new Vector3(at.x, 0f, at.z), DustRadius, projectiles.Vfx.Death, Dust);
+                projectiles.PlayBurst(new Vector3(at.x, 0f, at.z), radius, projectiles.Vfx.Death, Dust);
             }
         }
 
@@ -251,6 +378,8 @@ namespace Game.Levels
             span.Body.localScale = node.lossyScale;
             span.Filter.sharedMesh = piece.Mesh;
             var material = new Material(piece.MaterialFor(ModelQuality.IsLow));
+            // Its ribs hang in the hole, which is drawn after everything that stands.
+            material.renderQueue = ChasmView.InsideQueue;
             span.Owned.Add(material);
             if (material.HasProperty(EmissionColorId))
             {
@@ -258,16 +387,6 @@ namespace Game.Levels
             }
 
             span.Renderer.sharedMaterial = material;
-        }
-
-        private Material GapMaterial()
-        {
-            if (_gapMaterial == null)
-            {
-                _gapMaterial = SurfaceMaterials.Create(Gap, 0f, 0f);
-            }
-
-            return _gapMaterial;
         }
     }
 }

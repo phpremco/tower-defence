@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Game.Balance;
 using Game.Core;
 using Game.Enemies;
 using Game.Economy;
@@ -232,6 +233,8 @@ namespace Game.Levels
             _spawner.WaveHealthScale = wave.HealthMultiplier;
             _spawner.WaveBossHealthScale = wave.BossHealthScale;
             _spawner.WaveContinentBossHealth = wave.ContinentBossHealth;
+            _spawner.WaveBossBountyShare = BossBounty.ShareFor(_clock.Started, _waves.Length, BalanceRules.Default);
+            _spawner.BeginWave(_clock.Started, wave.BountyShare);
             PublishRoutes(wave);
             _context.WaveNumber = _clock.Started;
             _routes.BeginWave(_clock.Started);

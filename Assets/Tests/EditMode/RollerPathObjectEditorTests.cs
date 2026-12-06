@@ -268,5 +268,26 @@ namespace Game.Tests
             so.ApplyModifiedPropertiesWithoutUndo();
             Assert.IsNotNull(definition.RollerProblem(), "an escort time without a pace range");
         }
+
+        [Test]
+        public void ARat_TellsWhereItRams_OnlyOnceItIsDown()
+        {
+            PathObject rat = Place(2f, Ram, true);
+            var onTop = new Walker { Position = Road[0], DistanceToGoal = 20f };
+            _targets.Add(onTop);
+            int rammed = 0;
+            Vector3 at = Vector3.one;
+            rat.Rammed += position =>
+            {
+                rammed++;
+                at = position;
+            };
+
+            Run(rat, 2.3f);
+            Assert.AreEqual(0, rammed, "nothing is rammed in the carrier's claws");
+            Run(rat, 0.4f);
+            Assert.Greater(rammed, 0);
+            Assert.AreEqual(Road[0], at);
+        }
     }
 }

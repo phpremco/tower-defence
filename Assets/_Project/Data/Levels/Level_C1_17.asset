@@ -418,7 +418,9 @@ MonoBehaviour:
   - {x: 31, y: 5}
   - {x: 38, y: 2}
   _burrowSpots: []
+  _burrowRocks: []
   _landmarks: []
+  _spans: []
   _floodedCells: []
   _bossEntrance:
     Kind: 0
@@ -491,6 +493,7 @@ MonoBehaviour:
     _feeds: 4
     _feedSeconds: 6
     _feedRate: 1.5
+    _focus: 0
     _color: {r: 1, g: 0.95, b: 0.62, a: 1}
   _routes:
   - _pathIndex: 3
@@ -535,7 +538,7 @@ MonoBehaviour:
     Wave: 0
     Enemy: {fileID: 0}
     PathObject: {fileID: 0}
-    PathIndex: 0
+    PathIndex: 3
     Dialogue: {fileID: 11400000, guid: 5eb0633b5dae58a4a9993b975382c160, type: 2}
     Repeat: 0
   - Kind: 2

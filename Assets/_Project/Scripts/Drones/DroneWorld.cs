@@ -1,3 +1,4 @@
+using Game.Balance;
 using Game.Combat;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ namespace Game.Drones
     /// <summary>Everything a drone needs from the level to do its job, handed over once when it is launched.</summary>
     public readonly struct DroneWorld
     {
-        public DroneWorld(Vector3 home, StructureRegistry structures, RepairDispatcher repairs, TargetRegistry targets, ProjectilePool projectiles, Vector3[] resourceNodes)
+        public DroneWorld(Vector3 home, StructureRegistry structures, RepairDispatcher repairs, TargetRegistry targets, ProjectilePool projectiles, Vector3[] resourceNodes, System.Random oreDraws = null, OreSeam ore = null)
         {
             Repairs = repairs;
             Home = home;
@@ -14,6 +15,8 @@ namespace Game.Drones
             Targets = targets;
             Projectiles = projectiles;
             ResourceNodes = resourceNodes;
+            OreDraws = oreDraws ?? new System.Random();
+            Ore = ore ?? new OreSeam(BalanceRules.Default);
         }
 
         /// <summary>Where the base is: drones start here and the harvest drone delivers here.</summary>
@@ -28,5 +31,11 @@ namespace Game.Drones
 
         /// <summary>The ore nodes. Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit: a node never runs dry.</summary>
         public Vector3[] ResourceNodes { get; }
+
+        /// <summary>What the level's ore gives, shared by all its harvest drones.</summary>
+        public OreSeam Ore { get; }
+
+        /// <summary>The draws of which node a harvest drone flies to: nothing else uses them, and they use no other stream.</summary>
+        public System.Random OreDraws { get; }
     }
 }

@@ -173,10 +173,21 @@ namespace Game.Balance
 
         /// <summary>
         /// Remco 2026-11-28: harvest drone keeps its cap; harvested money has no limit.
-        /// The nodes never run dry. One harvester (what the models and the bots launch) brings the ore in from wave
-        /// <see cref="MinesOpenFromWave"/> on, at a steady pace: <see cref="MineYield"/> coins a node over
-        /// <see cref="MineDepletionShare"/> of the level's waves, and on at that pace until the level ends. The pace is
-        /// the one the models had while a node held 140 coins, so nothing moves before the wave the nodes used to be empty.
+        /// S5 M7b (Remco 2026-11-29): the first coins of a level's ore, in book coins (before the output upgrade and the
+        /// income share), come home in full loads of <see cref="HarvestLoad"/>; after them every load is
+        /// <see cref="DeepLoad"/>. Per level, however many nodes or drones it has. <see cref="HarvestRule"/> is the rule.
+        /// </summary>
+        public int RichOre = 420;
+
+        /// <summary>The book coins of a load once the rich ore is gone. The ore itself never runs out.</summary>
+        public int DeepLoad = 3;
+
+        /// <summary>
+        /// The wave ledger's own ore term, still the pace from before <see cref="RichOre"/>: from wave
+        /// <see cref="MinesOpenFromWave"/> on, <see cref="MineYield"/> coins a node over <see cref="MineDepletionShare"/> of
+        /// the level's waves, and on at that pace. Nothing else reads it. The ledger's money sets the Easy raid floor
+        /// (<see cref="CampaignModel.EasyRaidFloor"/>), so with <see cref="HarvestRule"/> here the solve would deal other
+        /// Easy waves on levels 12 and 17 (measured in S5 M7b-1c).
         /// </summary>
         public int MinesOpenFromWave = 3;
         public float MineDepletionShare = 0.6f;
@@ -241,6 +252,21 @@ namespace Game.Balance
         /// wave. The boss-crowd and after-boss factors are applied after it.
         /// </summary>
         public float WaveCeiling = 1.8f;
+
+        /// <summary>
+        /// The length lift (S5 M7b, Remco 2026-11-29: Drillhead Prime's late waves were too easy). Kill coins per
+        /// wave follow the same curve by phase on every level, so a level of 60 waves has paid almost twice the coins
+        /// of one of 34 for the same creature at the same phase. A level longer than <see cref="RampLengthWaves"/>
+        /// waves therefore climbs further: every ground wave walks in (waves / RampLengthWaves) ^ (RampLengthPower x
+        /// phase) times tougher (<see cref="WaveFormula.Lift"/>). Nothing at the first wave (the opening binds on a
+        /// long level), all of it at the last. Applied after the ceiling, and not to an air raid.
+        /// </summary>
+        public int RampLengthWaves = 45;
+
+        /// <summary>The lift's power per difficulty (Easy to Psycho). Easy and Psycho take half: neither was played on a long level.</summary>
+        public float[] RampLengthPower = { 0.75f, 1.5f, 1.5f, 0.75f };
+
+        public float RampLengthPowerFor(int difficulty) => RampLengthPower == null || RampLengthPower.Length == 0 ? 0f : RampLengthPower[System.Math.Min(difficulty, RampLengthPower.Length - 1)];
 
         /// <summary>Seconds before the first wave and between waves, as the generator writes them: the model's purse runs on the same clock.</summary>
         public float FirstWaveDelay = 10f;
@@ -570,6 +596,12 @@ namespace Game.Balance
         public float EscortBountyShare;
 
         /// <summary>
+        /// Share of its bounty a boss of a level's last wave pays (<see cref="BossBounty"/>). Zero: its coins came after
+        /// the last chance to spend them. Not in the input hash: no wave is solved on the coins of the last wave.
+        /// </summary>
+        public float FinalBossBountyShare;
+
+        /// <summary>
         /// Where a creature of the brood goes when it comes out of the boss (round 88c, Remco: "those Cragbacks were on top
         /// of the boss at the same speed"). A Cragback walks at 0.6, a Brood Mother at 0.55: sent out at the boss's feet it
         /// stays there and hides it for the whole walk. So every creature of a brood breaks out of the boss's front and
@@ -778,12 +810,6 @@ namespace Game.Balance
         /// clear after its price. The upgrade screen's "yield per trip" still multiplies it.
         /// </summary>
         public int HarvestLoad = 6;
-
-        /// <summary>
-        /// The load the pace of <see cref="MineDepletionShare"/> was measured with. The plan model slows its mines by
-        /// <see cref="HarvestLoad"/> over this; the wave ledger does not (its ore term is explained at BalanceLedger).
-        /// </summary>
-        public int MineDepletionLoad = 10;
 
         /// <summary>
         /// "Beatable" with the hero and the upgrades the campaign expects (<see cref="BalanceChecks.CheckBeatable"/>): the plain

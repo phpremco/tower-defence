@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Balance;
 using UnityEngine;
 
 namespace Game.Levels
@@ -35,14 +36,18 @@ namespace Game.Levels
         [Tooltip("The ground path this wave leans on, counted from 1 (a map of fronts: that road gets the larger share of the walkers); 0 for a wave dealt evenly. The HUD says it before the wave.")]
         [SerializeField] [Min(0)] private int _leanRoad;
 
+        [Tooltip("The share of their bounties the creatures this wave sends pay, and the creatures those send out in turn. 1 pays in full.")]
+        [SerializeField] [Range(0f, WaveBounty.Full)] private float _bountyShare = WaveBounty.Full;
+
         /// <summary>Unity's serializer builds waves through this constructor, so the field defaults apply.</summary>
         public WaveDefinition()
         {
         }
 
         /// <summary>A wave built in code, for tests and tools; the generator writes waves through serialized properties.</summary>
-        public WaveDefinition(IEnumerable<SpawnGroup> groups, float spawnJitter = DefaultSpawnJitter, float startDelay = DefaultStartDelay, float healthMultiplier = 1f, float bossHealthScale = 1f, bool airRaid = false, int leanPath = NoLean)
+        public WaveDefinition(IEnumerable<SpawnGroup> groups, float spawnJitter = DefaultSpawnJitter, float startDelay = DefaultStartDelay, float healthMultiplier = 1f, float bossHealthScale = 1f, bool airRaid = false, int leanPath = NoLean, float bountyShare = WaveBounty.Full)
         {
+            _bountyShare = bountyShare;
             _leanRoad = leanPath + 1;
             _airRaid = airRaid;
             _healthMultiplier = healthMultiplier;
@@ -93,6 +98,13 @@ namespace Game.Levels
         /// wave dealt evenly. Stored from 1 so a wave written before the field existed reads as even.
         /// </summary>
         public int LeanPath => _leanRoad - 1;
+
+        /// <summary>
+        /// The share of their bounties the creatures of this wave pay, whichever wave they fall in (S5 M8g,
+        /// <see cref="WaveBounty"/>). One for a wave written before the field existed: the serializer keeps the default
+        /// of a field its data doesn't have.
+        /// </summary>
+        public float BountyShare => _bountyShare;
 
         /// <summary>
         /// How far each spawn may drift from its scheduled moment, as a share of its group's interval. Zero spawns

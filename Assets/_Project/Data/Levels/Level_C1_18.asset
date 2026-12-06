@@ -602,12 +602,20 @@ MonoBehaviour:
   - {x: 27, y: 6}
   - {x: 15, y: 5}
   _burrowSpots: []
+  _burrowRocks: []
   _landmarks:
   - Mesh: LavaFall
     Cell: {x: 27, y: 16}
     Scale: 1.2
     Yaw: 0
     ClearCells: 2.5
+    FlowAtlas:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0.45
+      height: 0.38
+    FlowSpeed: 1.5
     Glow: {r: 1, g: 0.6901961, b: 0.2509804, a: 1}
     GlowStrength: 1.4
     GlowRadius: 3.2

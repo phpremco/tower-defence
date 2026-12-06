@@ -95,8 +95,9 @@ namespace Game.UI
             if (wave != _wave)
             {
                 _wave = wave;
-                _leans = wave != null && _roads.Contains(wave.LeanPath);
-                _target = _leans ? FrontSplit.EntranceOf(_context.Level, wave.LeanPath) : Vector3.zero;
+                int lean = FrontSplit.LeanOf(wave);
+                _leans = _roads.Contains(lean);
+                _target = _leans ? FrontSplit.EntranceOf(_context.Level, lean) : Vector3.zero;
             }
 
             // Only in the countdown: while the wave before it still spawns, the field belongs to that wave.

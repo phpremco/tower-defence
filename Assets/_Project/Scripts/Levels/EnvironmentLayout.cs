@@ -31,6 +31,7 @@ namespace Game.Levels
         private readonly RoadCorridor _road;
         private readonly TerrainMap _terrain;
         private readonly HashSet<Vector2Int> _gateCells = new HashSet<Vector2Int>();
+        private readonly HashSet<Vector2Int> _spanCells = new HashSet<Vector2Int>();
         private readonly List<EnvironmentPlacement> _placements = new List<EnvironmentPlacement>();
         private readonly float _cell;
 
@@ -46,6 +47,17 @@ namespace Game.Levels
             foreach (BlockadeSpot spot in level.Blockades)
             {
                 _gateCells.UnionWith(_road.Rung(spot.Cell));
+            }
+
+            // A span has parapets of its own, and kerb stones would hang over its hole.
+            foreach (RoadSpan span in level.Spans)
+            {
+                Vector2Int way = span.To - span.From;
+                int cells = Mathf.Max(Mathf.Abs(way.x), Mathf.Abs(way.y));
+                for (int i = 0; i <= cells; i++)
+                {
+                    _spanCells.UnionWith(_road.Rung(cells == 0 ? span.From : span.From + way / cells * i));
+                }
             }
         }
 
@@ -101,7 +113,7 @@ namespace Game.Levels
         {
             foreach (Vector2Int cell in _road.Cells)
             {
-                if (_gateCells.Contains(cell))
+                if (_gateCells.Contains(cell) || _spanCells.Contains(cell))
                 {
                     continue;
                 }

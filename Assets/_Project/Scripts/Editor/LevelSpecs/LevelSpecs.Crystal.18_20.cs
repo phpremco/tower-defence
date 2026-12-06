@@ -50,18 +50,34 @@ namespace Game.Editor
         private const int KestrelSand = 3;
 
         // Drillhead Prime: the tremor that builds (specs v2: a quake at 8, a quake and a new crack at 20, the
-        // Gravemaw's cameo at 29, a quake at 40, a pass under the road at 52, the fight at 60), the Crystal Warlord
+        // Gravemaw's raid at 30 (ruling 196; the cameo at 29 it replaces is gone, ruling 198, its wave still the
+        // Gravemaw's alone to surprise), a quake at 40, a pass under the road at 52, the fight at 60), the Crystal Warlord
         // of Hard and Psycho and the three waves behind it that Hard thins.
         public const int DrillWaves = 60;
         public const int DrillEarlyBossWave = 37;
         public const int DrillFirstQuake = 8;
         public const int DrillCrackQuake = 20;
         public const int DrillCameoWave = 29;
+        public const int DrillRaidWave = 30;
         public const int DrillThirdQuake = 40;
         public const int DrillPassUnder = 52;
         public const float DrillPassUnderStrength = 1f;
         public const float DrillAfterWarlordCrowd = 0.8f;
         public const int DrillClimb = 10;
+
+        // S5 M7b (Remco: big packs of Rollers): two stampedes. The level has no nest and no surprise path, so they are
+        // troops of one wave each, in packs the composer deals over both roads. Weights and packs scanned with
+        // rM6c_packs.cs: in packs of four the nine Rollers of Medium's wave 34 left the leaning road under half of the
+        // wave (27 of 57 points); packs of two, three, five and six all deal it by its share.
+        public const int DrillFirstStampede = 34;
+        public const int DrillStampede = 47;
+        private const float DrillFirstStampedeRollers = 16f;
+        private const float DrillStampedeRollers = 11f;
+        private const int DrillFirstStampedePack = 5;
+        private const int DrillStampedePack = 4;
+
+        // S5 M7b: the stampede of Kestrel Drop.
+        public const int KestrelRollersWave = 33;
 
         // S5 M6c: weights that let every leaning wave of the two roads be dealt by its share (Round88mTests; scanned
         // with Tools/PlayTest/Scripts/rM6c_packs.cs). One Bulwark is a third to a half of a wave here: at 1.3 the third
@@ -81,7 +97,9 @@ namespace Game.Editor
         public static readonly float[] StairWalkers = { 1f, 0.95f, 1.55f, 1.4f };
         public static readonly float[] KestrelWalkers = { 1f, 1f, 1f, 1.3f };
         // S5 M6c: Drillhead Prime's Hard keeps its base whole at 0.85, 0.92 and 0.97 (a step easy; it lost at 1 in M6).
-        public static readonly float[] DrillWalkers = { 1f, 1f, 0.97f, 1.25f };
+        // S5 M7b-2 (first tries, written before any game on them): the length lift makes Hard's wave 33 x1.26 tougher,
+        // where it lost at 1 in M6, so Hard 0.97 -> 0.8; Psycho 1.25 -> 1.1 keeps the level's total creature health.
+        public static readonly float[] DrillWalkers = { 1f, 1f, 0.8f, 1.1f };
 
         /// <summary>
         /// S5 M6: the last boss's share of its formula bar, the boss ladder's lever as on levels 11 to 17
@@ -102,8 +120,12 @@ namespace Game.Editor
         /// Medium 0.25 is a bar of 9956 and Hard 0.4 one of 22899: both fell at the rock in front of the first gate
         /// (0.32 of the road, base whole); at 0.45 and 0.65 (17921 and 37211) both walked on to the base with half
         /// their bar. Easy and Psycho are not measured (Psycho's bot loses to the walkers before wave 60).
+        /// S5 P2 (ruling 178): Medium 0.25 -> 0.40, a bar of 15930 (body 10620, armour 5310), set for a human on Remco's
+        /// won game of 2026-12-02 (9956 died in 38 s on the road without a burrow or a blow); the others stay.
+        /// Round B9 (ruling 193): all four x3.5 on Remco's word that the fight was far too easy. Ruling 205: x2.5 of the
+        /// values before that (0.3 / 0.4 / 0.4 / 0.6), a Medium bar of 39825, after x3.5 walked through his row to the base.
         /// </summary>
-        public static readonly float[] DrillFinaleBoss = { 0.3f, 0.25f, 0.4f, 0.6f };
+        public static readonly float[] DrillFinaleBoss = { 0.75f, 1f, 1f, 1.5f };
 
         /// <summary>
         /// DRAFT: the stretch of Kestrel Drop after the span has fallen, where everything comes down one road. The
@@ -214,20 +236,23 @@ namespace Game.Editor
                 Look = new LookSpec
                 {
                     Background = "#0C0204", Ground = "#3A0C10", Rock = "#4A1A1C", Accent = "#FFD060", Liquid = "#FFD060", LiquidElement = "Fire", Rift = "#FF7A30",
-                    Light = "#FFB090", LightIntensity = 1.45f, SunPitch = 38f, SunYaw = -90f, Sky = "#3A1014", Fog = "#200608", FogDensity = 0.009f,
+                    Light = "#FFB090", LightIntensity = 1.5f, SunPitch = 38f, SunYaw = -90f, Sky = "#705650", Fog = "#200608", FogDensity = 0.009f,
                     // S5 M6: the first still was red on black and the road could not be told from the slag.
-                    Bloom = 2f, Vein = 0.6f, GroundLift = 2.4f,
+                    // S5 M8d (Remco: as bright as Kestrel Drop): the ground read 4 of 255 beside a road of 126. The ground is
+                    // lifted, the road and the grading's contrast come down; the lava is its own light and keeps its look.
+                    Bloom = 2f, Vein = 0.6f, GroundLift = 7f, Contrast = 6f,
                     // Specs v2: columns and amber crystal, no Spike, so the two lava levels differ in silhouette too.
                     Props = new[] { "Column", "Crystal", "Column", "Boulder", "Column", "Crystal" },
                     Ambience = "Lava", AmbientRate = 28f, AmbientRise = 0.8f,
                     MossCoverage = 0.9f, Mist = "#5A1A10", GroundLayer = "Ember", AltLayer = "Ember",
-                    GroundTint = "#8A3A34", RoadTint = "#C8B8AC", RoadLift = 2.2f, DecorGlow = "#FFB040",
+                    GroundTint = "#8A706A", GroundTintLift = 2.7f, RoadTint = "#C8B8AC", RoadLift = 1.42f, DecorGlow = "#FFB040",
                     // S5 M6: the lava fall built for this level (ArtSource/S5_model_inventory.md 8) stands in the north channel,
                     // its back to the shoulder and its basin in the lava, where it takes no build cell (at the head of the
                     // Stair it would have stood in the head pair's kill zone).
                     // S5 M6b (2026-11-29): the streams at gain 3 burnt out white and read as three pillars; at 1.5 their
                     // streaks and crust bands show, and a brighter, tighter pool of light is the splash at the foot.
-                    Landmark = new LandmarkSpec { Name = "Lava fall into the north channel", Mesh = "LavaFall", Cell = new Cell(27, 16), Scale = 1.2f, ClearCells = 2.5f, Glow = "#FFB040", GlowStrength = 1.4f, GlowRadius = 3.2f, EmissionGain = 1.5f },
+                    // S5 M7a: the streams flow (they are painted in the lower left of the piece's sheet).
+                    Landmark = new LandmarkSpec { Name = "Lava fall into the north channel", Mesh = "LavaFall", Cell = new Cell(27, 16), Scale = 1.2f, ClearCells = 2.5f, Glow = "#FFB040", GlowStrength = 1.4f, GlowRadius = 3.2f, EmissionGain = 1.5f, FlowAtlas = new[] { 0f, 0f, 0.45f, 0.38f }, FlowSpeed = 1.5f },
                 },
                 RewardGadgets = new[] { "GroundDrone" },
                 Source = "HomePlanetIntel",
@@ -358,6 +383,13 @@ namespace Game.Editor
                         Surprise(28, FromNest(KestrelRavine, "Shalebat", 5, interval: 1.4f, delay: 4f)),
                         Surprise(38, FromNest(KestrelPool, "Tidebat", 5, interval: 1.2f, delay: 4f)),
                         Surprise(45, FromNest(KestrelSand, "Dustbat", 6, interval: 1.2f, delay: 4f)),
+                        // S5 M7b: a stampede while the north span groans, twelve as played, down the long road. It is
+                        // written to the ravine's nest, but it comes in at the road's start: this level has no spawn
+                        // origins asset, so the game finds no nest for a creature without an element.
+                        // Not on the raid of 31: a raid's creatures walk in at the raid's multiplier.
+                        Surprise(KestrelRollersWave, 0, Medium, FromNest(KestrelRavine, "Roller", 12, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
+                        Surprise(KestrelRollersWave, Hard, Hard, FromNest(KestrelRavine, "Roller", 9, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
+                        Surprise(KestrelRollersWave, Psycho, Psycho, FromNest(KestrelRavine, "Roller", 7, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
                         // S5 M6: Easy does not lean, so its surprise is the default flank down the second road; after
                         // the span has fallen that road is closed (RouteChecks named waves 37 and 42).
                         Surprise(37, 0, 0), Surprise(42, 0, 0),
@@ -367,20 +399,25 @@ namespace Game.Editor
                 Spans = new[]
                 {
                     new SpanSpec { Road = 0, From = new Cell(7, 2), To = new Cell(9, 2) },
-                    new SpanSpec { Road = 1, From = new Cell(7, 24), To = new Cell(9, 24) },
+                    // S5 M7a: its fall is a focus moment; nobody could tell what had happened.
+                    new SpanSpec { Road = 1, From = new Cell(7, 24), To = new Cell(9, 24), Focus = true },
                 },
                 Routes = new[] { new RouteScheduleSpec { Road = 1, ClosesAtWave = new[] { KestrelSpanFalls }, WarnWaves = KestrelSpanFalls - KestrelSpanGroans, Colour = "#FFA040" } },
                 Look = new LookSpec
                 {
                     Background = "#140C1E", Ground = "#5C487E", Rock = "#5A4870", Accent = "#FFA040", Liquid = "#2A6A8A", LiquidElement = "Water", Rift = "#FF8A30",
-                    Light = "#FFC890", LightIntensity = 2.4f, SunPitch = 15f, SunYaw = -90f, Sky = "#6A4050", Rim = "#DCEBFF", Fog = "#3A2418", FogDensity = 0.009f,
+                    Light = "#FFD6A8", LightIntensity = 1.85f, SunPitch = 40f, SunYaw = -72f, Sky = "#8C84B4", Rim = "#DCEBFF", Fog = "#4A4058", FogDensity = 0.006f,
                     // S5 M6: the first still was night, not dusk, and the ravine was lost in it.
                     // S5 M6b (2026-11-29): still the darkest level of the continent; light 1.9 -> 2.4, ground 2.8 -> 3.8.
-                    Bloom = 1.5f, Vein = 0.9f, GroundLift = 3.8f, ShadowTint = "#B090FF", HighlightTint = "#FFD0A0",
+                    // S5 M7a: Remco still could not see the creatures. The sun stood at 15 degrees, so flat ground took a
+                    // quarter of it whatever its strength: it stands at 40 now, the sky fills the shadows with cool dusk
+                    // light, the fog is thinner, and the road is pale under that light (a paler tint burnt out to white).
+                    // S5 M8d: a touch darker on Remco's word, light 2.1 -> 1.85; 18 and 20 are matched to it.
+                    Bloom = 1.3f, Vein = 0.9f, GroundLift = 6.5f, ShadowTint = "#D4C8FF", HighlightTint = "#FFDDB8", Contrast = 6f,
                     Props = new[] { "Boulder", "Frond", "Boulder", "Crystal", "Frond", "Rock" },
                     Ambience = "Wind", AmbientRate = 8f, AmbientRise = 0.1f,
                     Mist = "#6A4030",
-                    GroundTint = "#8A6A9A", RoadTint = "#D8C8C0", RoadLift = 1.6f, DecorGlow = "#FFA040",
+                    GroundTint = "#BCA4D4", RoadTint = "#B4A8A4", RoadLift = 1.3f, DecorGlow = "#FFA040",
                     // S5 M6: the dusk sky; the two spans are what the level is known by (Spans above), no piece beside them.
                     SkyMap = "C1_Dusk", SkyExposure = 1.3f,
                 },
@@ -476,6 +513,8 @@ namespace Game.Editor
                         Join("FireLarva", 4 * DrillClimb + 1, DrillFifthClimbLarvae, 0.25f, pack: 10, lastWave: 5 * DrillClimb), Join("Bulwark", 4 * DrillClimb + 1, DrillFifthClimbBulwarks, LooseBulwarks, loose: true, lastWave: 5 * DrillClimb),
                         Join("Prowler", 5 * DrillClimb + 1, 1.8f, 1f, pack: 6), Join("Bulwark", 5 * DrillClimb + 1, 1.3f, LooseBulwarks, loose: true),
                         Join("Lichenhide", 5 * DrillClimb + 1, 1.4f, 2.6f, loose: true), Join("Stinger", 5 * DrillClimb + 1, 1f, 2.6f),
+                        Join("Roller", DrillFirstStampede, DrillFirstStampedeRollers, 1f, pack: DrillFirstStampedePack, lastWave: DrillFirstStampede),
+                        Join("Roller", DrillStampede, DrillStampedeRollers, 1f, pack: DrillStampedePack, lastWave: DrillStampede),
                     },
                     Flyer = "Skyray",
                     FlyerInterval = LooseFlyers,
@@ -500,31 +539,43 @@ namespace Game.Editor
                 },
                 // S5 M6: the spots are written to the level (BurrowSignature reads them), the rocks on them and the
                 // cameo's body are BurrowSpotView's, the weak-point window's glow and ring WeakPointView's. Specs v2: the tremor builds instead of one quake in thirty waves: a quake at 8, a
-                // quake that opens a new crack at the pit's rim at 20, the cameo at 29 (on the third spot, in the
-                // first gate's kill zone), a quake at 40, a stronger one at 52 (the pass under the road), the fight.
+                // quake that opens a new crack at the pit's rim at 20, a quake at 40, a stronger one at 52 (the pass under the road), the fight.
+                // Ruling 196: the Gravemaw raids the north road once, half-way, and comes back for its fight.
+                BossRaid = new BossRaidSpot(DrillRaidWave, 0),
                 Events = new[]
                 {
                     LevelEvent.Quake(DrillFirstQuake),
                     LevelEvent.Quake(DrillCrackQuake, cells: new[] { new Vector2Int(22, 16) }),
-                    LevelEvent.BossCameo(DrillCameoWave, new Vector2Int(10, 22)),
                     LevelEvent.Quake(DrillThirdQuake),
                     LevelEvent.Quake(DrillPassUnder, DrillPassUnderStrength),
                 },
-                // Specs v2 (ruling 9, D6): only the last burrow may pass the gates. The first three spots lie on the
-                // north road before its first gate (the lead-in, the west side, and in front of gate 1 inside its
-                // kill zone), so no burrow between them carries the Gravemaw past a gate; the fourth is the last
-                // burrow's, behind every gate at the head of the second line.
-                BossSpots = new[] { new Cell(3, 8), new Cell(6, 15), new Cell(10, 22), new Cell(37, 16) },
+                // Specs v2 (ruling 9, D6): only the last burrow may pass the gates. The first two spots lie on the
+                // north road before its first gate (the west side, where the Gravemaw returns to the road, and in
+                // front of gate 1 inside its kill zone), so no burrow between them carries it past a gate; the third
+                // is the last burrow's, behind every gate at the head of the second line. S5 M7b: a spot on the
+                // lead-in (3, 8) is gone, because it lay before its return and nothing could ever come up there.
+                // S5 P2 (rulings 178, 179): a spot between gates 1 and 2 (road 33, among the guns that stand there at
+                // wave 60), and the one past the last gate is gone: no gun reached it in either of Remco's games.
+                BossSpots = new[] { new Cell(6, 15), new Cell(10, 22), new Cell(18, 20) },
+                // S5 M7b: the rocks lie beside the road at their own spots: the Gravemaw comes up out of them and goes to
+                // where the road passes the spot (BurrowLandings). Each way there crosses only the rock's own closed
+                // ground and the road, so no gun can stand in it. In order: west of the west side,
+                // north of the road past the field's edge (it closes two cells, outside the first gate's kill zone), and
+                // the closed ground east of the last leg. S5 P2: the third now lies just past the field's north edge
+                // outside the road's corner by (18, 20), closing cells (17, 23) and (18, 23) only.
+                BossRocks = new[] { new[] { 4f, 14.5f }, new[] { 8.3f, 24.3f }, new[] { 17.5f, 24f } },
                 Look = new LookSpec
                 {
                     Background = "#020203", Ground = "#0C0C0E", Rock = "#1C1C20", Accent = "#FFD21E", Rift = "#FF6A1A",
-                    Light = "#F4F8FF", LightIntensity = 0.9f, SunPitch = 75f, SunYaw = 0f, Sky = "#0A0C12", Rim = "#F4F8FF", Fog = "#040406", FogDensity = 0.006f,
+                    Light = "#F4F8FF", LightIntensity = 0.9f, SunPitch = 75f, SunYaw = 0f, Sky = "#22283A", Rim = "#F4F8FF", Fog = "#040406", FogDensity = 0.006f,
                     // S5 M6: the first still was black; the floodlights are stronger and the pit glows.
-                    Bloom = 1.7f, Vein = 1f, GroundLift = 1.8f, Contrast = 30f, Saturation = -5f,
+                    // S5 M8d (Remco: as bright as Kestrel Drop): off the road it was black (2 of 255), mostly the contrast
+                    // of 30 and a ground tint that is nearly black in linear light. Same charcoal, readable now.
+                    Bloom = 1.7f, Vein = 1f, GroundLift = 8f, Contrast = 10f, Saturation = -5f,
                     Props = new[] { "Rock", "Scree", "Rock", "Scree", "Boulder", "Rock" },
                     Ambience = "Wind", AmbientRate = 10f, AmbientRise = 0.6f,
                     MossCoverage = 1f, Silhouettes = new string[0], Mist = "none",
-                    GroundTint = "#2A2A2E", DecorGlow = "#FF6A1A",
+                    GroundTint = "#2A2A2E", GroundTintLift = 7f, RoadLift = 0.8f, DecorGlow = "#FF6A1A",
                     // S5 M6: the night sky and the drill pan. The level is known by its pit, the surfacing rocks with
                     // their stakes and the beacons round the colony rig (BurrowSpotView): no piece beside them.
                     SkyMap = "C1_Night", SkyExposure = 1.5f, GroundLayer = "Drillpan", AltLayer = "Drillpan",
@@ -535,8 +586,8 @@ namespace Game.Editor
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L20_Start" },
                     new StorySpec { Kind = "WaveStart", Wave = DrillFirstQuake, Dialogue = "Dlg_L20_Tremor" },
                     new StorySpec { Kind = "WaveStart", Wave = DrillCrackQuake, Dialogue = "Dlg_L20_Quake2" },
-                    // The wave after the cameo: the creature has shown itself and dived by then.
-                    new StorySpec { Kind = "WaveStart", Wave = DrillCameoWave + 1, Dialogue = "Dlg_L20_Cameo" },
+                    // Right after the cameo's moment (S5 M7a: it was the wave after, with nothing left to see).
+                    new StorySpec { Kind = "BossCameo", Dialogue = "Dlg_L20_Cameo" },
                     new StorySpec { Kind = "BossDefeated", Enemy = "Gravemaw", Dialogue = "Dlg_L20_Down" },
                     new StorySpec { Kind = "LevelWon", Dialogue = "Dlg_L20_Won" },
                 },

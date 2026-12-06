@@ -46,6 +46,13 @@ namespace Game.Levels
         /// without such a boss: it then burrows to the tower that hurt it most, as it always did.
         /// </summary>
         [SerializeField] private Vector2Int[] _burrowSpots = new Vector2Int[0];
+        /// <summary>
+        /// S5 M7a: where the rock of each burrow spot lies, in cells (so it may lie between cells or off the field's edge):
+        /// beside the road where the boss comes up, never on it. The boss is shown rising there and moving onto the
+        /// road; the game itself knows only the spots. The ground under a rock on the field is closed
+        /// (<see cref="ClearedCells"/>). Empty: the rocks lie on the spots.
+        /// </summary>
+        [SerializeField] private Vector2[] _burrowRocks = new Vector2[0];
         /// <summary>S5 M4: what the level is known by (a colonnade, a frozen fall); view only, see <see cref="LevelLandmark"/>.</summary>
         [SerializeField] private LevelLandmark[] _landmarks = new LevelLandmark[0];
         /// <summary>S5 M6, view only: the spans that carry a road over a ravine (Kestrel Drop), see <see cref="RoadSpan"/>.</summary>
@@ -58,6 +65,10 @@ namespace Game.Levels
         [SerializeField] private Vector2Int[] _floodedCells = new Vector2Int[0];
         /// <summary>Where bosses come up: the gate, a pool or the ground. Pool and ground entrances name a cell.</summary>
         [SerializeField] private BossEntrance _bossEntrance;
+
+        [Tooltip("The raid of the level's last boss before its fight (ruling 196): the wave that brings it and the ground road it breaks out on. Wave 0: none.")]
+        [SerializeField] private BossRaidSpot _bossRaid;
+
         /// <summary>Where element creatures come up. Each nest names a cell off the road and the element it belongs to.</summary>
         [SerializeField] private ElementNest[] _nests = new ElementNest[0];
         /// <summary>
@@ -178,6 +189,42 @@ namespace Game.Levels
 
         /// <summary>The cells a burrowing boss may surface on; empty when the level names none.</summary>
         public Vector2Int[] BurrowSpots => _burrowSpots ?? new Vector2Int[0];
+
+        /// <summary>Cells the rock of a burrow spot takes up round its middle: no decor stands there, and no tower.</summary>
+        public const float BurrowRockRadius = 1.1f;
+
+        /// <summary>Cells between where a boss stands after a burrow and the rock it came up out of, at the most: a rock further off is not used.</summary>
+        public const float MostBurrowRockCells = 5f;
+
+        /// <summary>Where the rocks of the burrow spots lie, in cells, in the order of the spots; empty when they lie on the spots.</summary>
+        public Vector2[] BurrowRocks => _burrowRocks ?? new Vector2[0];
+
+        /// <summary>Where the rock of a burrow spot lies in the world: its own place, or the spot's road point without one.</summary>
+        public Vector3 BurrowRockAt(int spot)
+        {
+            if (spot < BurrowRocks.Length)
+            {
+                Vector2 cell = BurrowRocks[spot];
+                return Grid.CellToWorld(Vector2Int.zero) + new Vector3(cell.x, 0f, cell.y) * CellSize;
+            }
+
+            return BurrowSpotAt(spot);
+        }
+
+        /// <summary>A burrow spot's own point in the world: the middle of the road at its cell.</summary>
+        public Vector3 BurrowSpotAt(int spot)
+        {
+            Vector2Int own = BurrowSpots[spot];
+            return Road.IsRoad(own) ? Road.CentreOf(own) : Grid.CellToWorld(own);
+        }
+
+        /// <summary>True when the rock of a burrow spot covers part of this cell.</summary>
+        public static bool UnderBurrowRock(Vector2 rock, Vector2Int cell)
+        {
+            float dx = Mathf.Max(0f, Mathf.Abs(rock.x - cell.x) - 0.5f);
+            float dy = Mathf.Max(0f, Mathf.Abs(rock.y - cell.y) - 0.5f);
+            return dx * dx + dy * dy < BurrowRockRadius * BurrowRockRadius;
+        }
         public LevelLandmark[] Landmarks => _landmarks ?? new LevelLandmark[0];
         public RoadSpan[] Spans => _spans ?? new RoadSpan[0];
         public Vector2Int[] FloodedCells => _floodedCells ?? new Vector2Int[0];
@@ -187,6 +234,9 @@ namespace Game.Levels
 
         /// <summary>How and where the bosses of this level arrive.</summary>
         public BossEntrance BossEntrance => _bossEntrance;
+
+        /// <summary>The raid of the level's last boss before its fight; <see cref="BossRaidSpot.Exists"/> is false on a level without one.</summary>
+        public BossRaidSpot BossRaid => _bossRaid;
 
         /// <summary>The element nests of this level; a spawn group with source Nest picks one that matches its creature.</summary>
         public ElementNest[] Nests => _nests;
@@ -408,6 +458,39 @@ namespace Game.Levels
             return null;
         }
 
+        /// <summary>
+        /// Null when the level's boss raid fits every wave set it stores (before the last wave, on a ground road) and that
+        /// set's last wave brings a boss with a fight of its own to raid; otherwise what is wrong.
+        /// </summary>
+        public string RaidProblem()
+        {
+            if (!_bossRaid.Exists)
+            {
+                return null;
+            }
+
+            foreach (DifficultyWaves set in DifficultyWaves)
+            {
+                if (set.Waves == null || set.Waves.Length == 0)
+                {
+                    continue;
+                }
+
+                string problem = _bossRaid.Problem(set.Waves.Length, _paths);
+                if (problem != null)
+                {
+                    return problem;
+                }
+
+                if (BossRaidSpot.FinaleBoss(set.Waves) == null)
+                {
+                    return $"the boss raid on wave {_bossRaid.Wave} has no boss to send: the last wave brings no continent boss.";
+                }
+            }
+
+            return null;
+        }
+
         // An event is read against the longest wave set the level stores: one that spans waves the level has not, or
         // marks a cell off the map, is a typing mistake.
         private string EventProblem()
@@ -525,6 +608,12 @@ namespace Game.Levels
             if (eventProblem != null)
             {
                 Debug.LogWarning($"LevelDefinition '{name}': {eventProblem}", this);
+            }
+
+            string raidProblem = RaidProblem();
+            if (raidProblem != null)
+            {
+                Debug.LogWarning($"LevelDefinition '{name}': {raidProblem}", this);
             }
 
             string routeProblem = _routes != null && _routes.Length > 0 ? RouteProblem() : null;

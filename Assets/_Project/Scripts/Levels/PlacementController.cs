@@ -79,6 +79,11 @@ namespace Game.Levels
         private float _repeatTimer;
         private float _lastPointerMove = float.NegativeInfinity;
         private Vector2 _lastPointer;
+        // The pointer moved the cursor last (not the stick), and what it last aimed along, with something in hand or not.
+        private bool _pointerAims;
+        private bool _aimed;
+        private Ray _aimedRay;
+        private bool _aimedInHand;
         private readonly List<TowerPicking.Column> _columns = new List<TowerPicking.Column>();
         private readonly List<Renderer> _renderers = new List<Renderer>();
         private float _columnsValidUntil = float.NegativeInfinity;
@@ -162,7 +167,8 @@ namespace Game.Levels
 
         private void Update()
         {
-            if (_context == null || _context.Outcome != LevelOutcome.Running || _context.Paused)
+            // A focus moment moves the camera, not the player: the cursor stays on its cell until it is over.
+            if (_context == null || _context.Outcome != LevelOutcome.Running || _context.Paused || _context.FocusActive)
             {
                 return;
             }
@@ -200,40 +206,54 @@ namespace Game.Levels
             }
 
             _repeatTimer = StickRepeatSeconds;
+            _pointerAims = false;
+            _aimed = false;
             MoveCursor(GridCursor.Step(_cursor, move, _map));
         }
 
         private void UpdatePointer()
         {
             Vector2 pointer = _input.PointerPosition;
-            if ((pointer - _lastPointer).sqrMagnitude < PointerMovedPixels * PointerMovedPixels)
+            bool moved = (pointer - _lastPointer).sqrMagnitude >= PointerMovedPixels * PointerMovedPixels;
+            if (moved)
             {
-                return;
+                _lastPointer = pointer;
+                _lastPointerMove = Time.unscaledTime;
+                _pointerAims = true;
             }
 
-            _lastPointer = pointer;
-            _lastPointerMove = Time.unscaledTime;
+            if (_pointerAims)
+            {
+                AimPointer();
+            }
+        }
+
+        // The cell under the pointer as it is now. Not only a move changes it: so does the view panning or zooming under
+        // a pointer that lies still, and taking something in hand or putting it down. A pointer over the interface is
+        // aimed as soon as it is off it, also when its last move fell in the frame it left.
+        private void AimPointer()
+        {
             if (_context.PointerOverUi || _context.OverviewActive)
             {
                 return;
             }
 
-            // A structure drawn under the pointer wins over the ground behind it: the slanted camera draws a tower's
-            // body over the cells past its foot, and a raised cell lifts the ground the ray comes down on.
-            Ray ray = _camera.ScreenPointToRay(pointer);
-            if (TowerPicking.TryPick(ray, PickColumns(), out Vector2Int picked))
+            bool inHand = _context.Mode == PlacementMode.Placing;
+            Ray ray = _camera.ScreenPointToRay(_input.PointerPosition);
+            if (_aimed && inHand == _aimedInHand && ray.origin == _aimedRay.origin && ray.direction == _aimedRay.direction)
             {
-                MoveCursor(picked);
                 return;
             }
 
-            if (TowerPicking.TryGround(ray, _groundHeight, out Vector3 point))
+            _aimed = true;
+            _aimedInHand = inHand;
+            _aimedRay = ray;
+
+            // While looking around, a structure drawn under the pointer wins over the ground behind it: the slanted
+            // camera draws a tower's body over the cells past its foot. With something in hand only the ground counts.
+            if (TowerPicking.TryAim(ray, inHand ? null : PickColumns(), _groundHeight, TerrainMap.PlateauHeight, _map, out Vector2Int cell))
             {
-                Vector2Int cell = _map.WorldToCell(point);
-                if (_map.Contains(cell))
-                {
-                    MoveCursor(cell);
-                }
+                MoveCursor(cell);
             }
         }
 
@@ -332,6 +352,14 @@ namespace Game.Levels
             {
                 Debug.Log($"[Placement] confirm ignored: outcome={_context.Outcome} paused={_context.Paused} held={_context.Held} pointerOverUi={_context.PointerOverUi}");
                 return;
+            }
+
+            // A click means the cell under it now: the press comes before this frame's Update, so the cursor may still be
+            // on the cell of the frame before.
+            if (_input.FromPointer)
+            {
+                _pointerAims = true;
+                AimPointer();
             }
 
             Debug.Log($"[Placement] confirm: mode={_context.Mode} cell={_cursor} canBuild={_buildGrid.CanBuild(_cursor)} road={_buildGrid.IsRoad(_cursor)} blocked={_buildGrid.IsBlocked(_cursor)} selected={(_context.SelectedTower != null ? _context.SelectedTower.name : "none")} money={_context.Wallet.Money}");

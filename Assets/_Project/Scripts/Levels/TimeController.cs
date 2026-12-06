@@ -18,6 +18,9 @@ namespace Game.Levels
 
         public float CurrentSpeed => _paused || _holds.IsHeld ? 0f : _speedSteps[_speedIndex] * _slow;
 
+        /// <summary>True when a panel or a conversation other than this owner freezes the game.</summary>
+        public bool IsHeldByOther(object owner) => _holds.IsHeldByOther(owner);
+
         /// <summary>True while a short slow-motion beat (a boss intro) runs.</summary>
         public bool IsSlowed => _slowOwner != null;
 

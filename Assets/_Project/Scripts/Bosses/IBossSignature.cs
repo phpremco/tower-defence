@@ -1,5 +1,6 @@
 using System.Collections;
 using Game.Combat;
+using UnityEngine;
 
 namespace Game.Bosses
 {
@@ -23,8 +24,15 @@ namespace Game.Bosses
         /// <summary>What it does at a structure ahead instead of the shared climb, or null for the shared climb.</summary>
         IEnumerator AtStructure(IStructure structure);
 
-        /// <summary>True when it should climb down off the structure it stands on (a burrow is due).</summary>
+        /// <summary>True when it would climb down off the structure it stands on before that falls (a burrow is due).</summary>
         bool WantsOffStructure { get; }
+
+        /// <summary>
+        /// Asked while <see cref="WantsOffStructure"/> on a gate that still holds: whether it climbs down now, past that
+        /// gate. True commits it to what it climbs down for, so the caller must then do so.
+        /// </summary>
+        /// <param name="land">Where it would climb down to, behind the gate.</param>
+        bool TryLeaveGate(Vector3 land);
 
         /// <summary>A step on the road, between acts (its rage).</summary>
         void OnRoad(float deltaTime);

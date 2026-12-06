@@ -56,7 +56,8 @@ namespace Game.Balance
 
         /// <summary>
         /// Books the wave's kills for the moment each creature reaches the defence. A wave over pressure one leaks in
-        /// proportion, and creatures that get through pay nothing.
+        /// proportion, and creatures that get through pay nothing. The last wave's kills are booked in full: no wave
+        /// follows that could read them, so what its boss pays (<see cref="BossBounty"/>) doesn't count here.
         /// </summary>
         public void Add(WaveSpec wave, WaveLine line)
         {
@@ -80,7 +81,7 @@ namespace Game.Balance
                 {
                     float spawn = group.Delay + (group.Stagger + k * group.Interval) * _difficulty.Interval;
                     span = Math.Max(span, spawn);
-                    _pending.Add((_waveStart + spawn + travel, enemy.Reward * _level.Income * kept, ground ? health : 0f));
+                    _pending.Add((_waveStart + spawn + travel, enemy.Reward * _level.Income * kept * wave.BountyShare, ground ? health : 0f));
                 }
             }
 

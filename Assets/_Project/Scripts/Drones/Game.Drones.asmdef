@@ -3,6 +3,7 @@
     "rootNamespace":  "Game.Drones",
     "references":  [
                        "Game.Core",
+                       "Game.Balance",
                        "Game.Combat"
                    ],
     "includePlatforms":  [

@@ -93,6 +93,8 @@ namespace Game.Bosses
 
         public bool WantsOffStructure => false;
 
+        public bool TryLeaveGate(Vector3 land) => true;
+
         public void Begin()
         {
             _tally.Clear();

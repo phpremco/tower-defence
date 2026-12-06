@@ -387,6 +387,12 @@ namespace Game.Enemies
                 Debug.LogWarning($"EnemyDefinition '{name}' flies but air defence cannot hit it.", this);
             }
 
+            string sceneProblem = _boss != null && _art != null ? _boss.Scene.Problem(_art, _scale * _art.Scale) : null;
+            if (sceneProblem != null)
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' gets no scene for a rise: {sceneProblem}.", this);
+            }
+
             string healProblem = BossDefinition.HealFactorProblem(_conditionHealFactor);
             if (healProblem != null)
             {

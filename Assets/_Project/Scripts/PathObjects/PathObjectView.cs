@@ -7,7 +7,8 @@ namespace Game.PathObjects
     /// <summary>
     /// Look of a path object: its imported (Blender) model when it has one (<see cref="PathObjectArtRig"/>), else a
     /// procedural model or a placeholder chosen by kind: a dark disc with a red light, a see-through field or a glowing
-    /// ball. A slow field keeps its see-through reach; a lava ball also throws embers behind it and lights the road.
+    /// ball. A slow field keeps its see-through reach; a lava ball also throws embers behind it and lights the road; a
+    /// roller with a gun (the R.A.T.) is drawn larger and gets a <see cref="RollerSignalView"/>.
     /// </summary>
     [RequireComponent(typeof(PathObject))]
     public sealed class PathObjectView : MonoBehaviour
@@ -44,6 +45,9 @@ namespace Game.PathObjects
         private const int ChronoMotes = 40;
         private const float ChronoMoteRate = 9f;
         private static readonly Color MineBase = new Color(0.12f, 0.13f, 0.16f);
+
+        // At its built size (0.37 high) the R.A.T. was lost between the creatures it drives into.
+        private const float GunRollerScale = 1.6f;
 
         private Transform _light;
         private bool _paintedField;
@@ -119,7 +123,12 @@ namespace Game.PathObjects
         // reach on the ground and its rising motes, a lava ball's embers and glow.
         private void BuildArt(PathObjectDefinition definition)
         {
-            _art = new PathObjectArtRig(transform, definition);
+            _art = new PathObjectArtRig(transform, definition, definition.HasGun ? GunRollerScale : 1f);
+            if (definition.HasGun)
+            {
+                gameObject.AddComponent<RollerSignalView>().Initialize(_object, definition.Art.Height * GunRollerScale);
+            }
+
             if (definition.Kind == PathObjectKind.SlowField)
             {
                 _light = BuildFieldDisc(definition);

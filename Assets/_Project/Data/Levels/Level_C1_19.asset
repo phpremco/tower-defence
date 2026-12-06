@@ -541,6 +541,7 @@ MonoBehaviour:
   - {x: 20, y: 16}
   - {x: 8, y: 23}
   _burrowSpots: []
+  _burrowRocks: []
   _landmarks: []
   _spans:
   - PathIndex: 0
@@ -549,12 +550,14 @@ MonoBehaviour:
     Intact: Span_Intact
     Warned: Span_Cracking
     Fallen: Span_Collapsed
+    Focus: 0
   - PathIndex: 3
     From: {x: 36, y: 24}
     To: {x: 34, y: 24}
     Intact: Span_Intact
     Warned: Span_Cracking
     Fallen: Span_Collapsed
+    Focus: 1
   _floodedCells:
   - {x: 34, y: 0}
   - {x: 34, y: 3}
@@ -680,7 +683,7 @@ MonoBehaviour:
     Wave: 0
     Enemy: {fileID: 0}
     PathObject: {fileID: 0}
-    PathIndex: 0
+    PathIndex: 3
     Dialogue: {fileID: 11400000, guid: 019a4ead177767c48994980742fa741e, type: 2}
     Repeat: 0
   - Kind: 3

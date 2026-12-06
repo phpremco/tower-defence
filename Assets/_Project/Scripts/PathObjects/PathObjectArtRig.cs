@@ -28,10 +28,12 @@ namespace Game.PathObjects
         private float _roll;
         private int _cycle = -1;
 
-        public PathObjectArtRig(Transform parent, PathObjectDefinition definition)
+        /// <param name="scale">How much larger than built the model is drawn.</param>
+        public PathObjectArtRig(Transform parent, PathObjectDefinition definition, float scale = 1f)
         {
             _holder = new GameObject("Model").transform;
             _holder.SetParent(parent, false);
+            _holder.localScale = Vector3.one * scale;
             _model = ArtModel.Create(_holder, definition.Art, ownMaterial: false);
             ModelArtDefinition art = definition.Art;
             _idle = art.IndexOf(ModelClipRole.Idle);

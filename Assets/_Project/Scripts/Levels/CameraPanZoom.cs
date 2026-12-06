@@ -23,6 +23,9 @@ namespace Game.Levels
         private const float ScrollThreshold = 1.5f;
         private const float DeadZone = 0.1f;
         private const float EdgeMargin = 1.5f;
+
+        // A focus moment may look this far past the field's edge: what it shows can stand just outside it.
+        private const float FocusBeyondEdge = 4f;
         private const float EdgePanPixels = 36f;
         private const float EdgePanRecentSeconds = 10f;
         private const float GlideSeconds = 0.9f;
@@ -59,6 +62,30 @@ namespace Game.Levels
         private Transform _reticle;
         private Material _reticleMaterial;
 
+        /// <summary>The view as it stands, the glide under way included, so a scene can give back exactly what it took.</summary>
+        public readonly struct ViewState
+        {
+            internal ViewState(Vector3 focus, float zoom, Vector3 glideFrom, Vector3 glideTo, float glideTime)
+            {
+                Focus = focus;
+                Zoom = zoom;
+                GlideFrom = glideFrom;
+                GlideTo = glideTo;
+                GlideTime = glideTime;
+            }
+
+            public Vector3 Focus { get; }
+            public float Zoom { get; }
+            internal Vector3 GlideFrom { get; }
+            internal Vector3 GlideTo { get; }
+            internal float GlideTime { get; }
+        }
+
+        /// <summary>The point on the ground the view is centred on.</summary>
+        public Vector3 Focus => _focus;
+
+        public float Zoom => _zoom;
+
         /// <summary>The zoom the level is played at: close enough to read the hero.</summary>
         public float PlayZoom => _playZoom;
 
@@ -67,6 +94,9 @@ namespace Game.Levels
 
         /// <summary>While locked, player input is ignored; a cutscene such as the recon drives the view instead.</summary>
         public bool Locked { get; set; }
+
+        /// <summary>True while a focus moment has the view: it may look a little past the field's edge.</summary>
+        public bool MayLeaveField { get; set; }
 
         public void Initialize(LevelContext context, FixedCameraRig rig, LevelDefinition level, IInputProvider input)
         {
@@ -110,6 +140,17 @@ namespace Game.Levels
             _focus = focus;
             _zoom = zoom;
             Apply();
+        }
+
+        public ViewState Capture() => new ViewState(_focus, _zoom, _glideFrom, _glideTo, _glideTime);
+
+        /// <summary>Puts a captured view back; a glide that was under way then carries on.</summary>
+        public void Restore(ViewState view)
+        {
+            SetView(view.Focus, view.Zoom);
+            _glideFrom = view.GlideFrom;
+            _glideTo = view.GlideTo;
+            _glideTime = view.GlideTime;
         }
 
         /// <summary>Moves the view smoothly to a point on the ground, keeping the zoom; player input cuts it short.</summary>
@@ -369,8 +410,9 @@ namespace Game.Levels
             _zoom = Mathf.Clamp(_zoom, MinZoom, MaxZoom);
 
             // Keep the focus inside the field; when zoomed out the whole field is in view anyway.
-            float x = Mathf.Clamp(_focus.x, -_halfField.x + EdgeMargin, _halfField.x - EdgeMargin);
-            float z = Mathf.Clamp(_focus.z, -_halfField.y + EdgeMargin, _halfField.y - EdgeMargin);
+            float margin = MayLeaveField ? -FocusBeyondEdge : EdgeMargin;
+            float x = Mathf.Clamp(_focus.x, -_halfField.x + margin, _halfField.x - margin);
+            float z = Mathf.Clamp(_focus.z, -_halfField.y + margin, _halfField.y - margin);
             _focus = new Vector3(x, 0f, z);
             _rig.SetView(_focus, _zoom);
         }

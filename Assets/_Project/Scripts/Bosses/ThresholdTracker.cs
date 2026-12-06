@@ -19,6 +19,9 @@ namespace Game.Bosses
         /// <summary>True once every threshold has fired.</summary>
         public bool Done => Passed >= _thresholds.Length;
 
+        /// <summary>True when the next threshold to fire is the last one.</summary>
+        public bool NextIsLast => Passed == _thresholds.Length - 1;
+
         /// <summary>The share of health below which the last threshold lies (the rage), or zero without thresholds.</summary>
         public float Last => _thresholds.Length > 0 ? _thresholds[_thresholds.Length - 1] : 0f;
 

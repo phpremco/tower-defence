@@ -70,6 +70,9 @@ namespace Game.Combat
 
         public bool IsConditioned => _pulsesLeft > 0;
 
+        /// <summary>True while a pulse of the film is being dealt: the hit that lands now is the film's, not a weapon's.</summary>
+        public bool IsPulsing { get; private set; }
+
         /// <summary>True while the body is growing back: wounded, left alone for the delay and not under a heal block.</summary>
         public bool IsRegrowing => _regrowing;
 
@@ -236,7 +239,9 @@ namespace Game.Combat
                 _pulsesLeft--;
                 _pulseCooldown = Cadence.Rearm(_pulseCooldown, _pulseSeconds);
                 float damage = ConditionRule.PulseDamage(_condition.Share, _condition.Cap, health.Max, _pulseSeconds);
+                IsPulsing = true;
                 Hits.Deal(owner, damage, _condition.Profile, LivingSource(), false);
+                IsPulsing = false;
                 if (health.IsDead)
                 {
                     // Dead of the film: its owner is taken off the field and clears what it showed. The film ends here

@@ -216,7 +216,7 @@ namespace Game.Balance
             var alone = new List<WaveSpec>(waves);
             WaveSpec boss = waves[finale];
             // S5 M6c: on a level that writes the boss its own multiplier, that one is the fight's.
-            var only = new WaveSpec { StartDelay = boss.StartDelay, HealthMultiplier = ArenaMultiplier, BossHealthScale = boss.BossHealthScale, ContinentBossHealth = boss.ContinentBossHealth };
+            var only = new WaveSpec { StartDelay = boss.StartDelay, HealthMultiplier = ArenaMultiplier, BossHealthScale = boss.BossHealthScale, ContinentBossHealth = boss.ContinentBossHealth, BountyShare = boss.BountyShare };
             only.Groups.AddRange(boss.Groups.FindAll(g => g.Enemy.IsBoss));
             alone[finale] = only;
             return alone;
@@ -227,7 +227,7 @@ namespace Game.Balance
             var scaled = new List<WaveSpec>(waves.Count);
             foreach (WaveSpec wave in waves)
             {
-                var copy = new WaveSpec { StartDelay = wave.StartDelay, HealthMultiplier = (float)(wave.HealthMultiplier * scale), BossHealthScale = wave.BossHealthScale, ContinentBossHealth = wave.ContinentBossHealth };
+                var copy = new WaveSpec { StartDelay = wave.StartDelay, HealthMultiplier = (float)(wave.HealthMultiplier * scale), BossHealthScale = wave.BossHealthScale, ContinentBossHealth = wave.ContinentBossHealth, BountyShare = wave.BountyShare };
                 copy.Groups.AddRange(wave.Groups);
                 scaled.Add(copy);
             }

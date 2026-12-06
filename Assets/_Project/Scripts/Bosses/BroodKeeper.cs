@@ -17,6 +17,9 @@ namespace Game.Bosses
         private readonly List<Enemy> _hatched = new List<Enemy>(4);
         private readonly List<Enemy> _cracking = new List<Enemy>(4);
         private readonly List<float> _crackLeft = new List<float>(4);
+
+        // Where the brood of each egg may join a road: as it was for its mother when she laid it, as she may be dead by then.
+        private readonly Dictionary<Enemy, float[]> _limits = new Dictionary<Enemy, float[]>(8);
         private BossField _field;
         private EggClutch<Enemy> _clutch;
         private EnemyDefinition _hatchling;
@@ -52,14 +55,15 @@ namespace Game.Bosses
         }
 
         /// <summary>Puts an egg on the field, held still at a point (its pivot on the liquid surface).</summary>
-        public Enemy Lay(EnemyDefinition egg, Vector3 at, Vector3 facing)
+        public Enemy Lay(EnemyDefinition egg, Enemy mother, Vector3 at, Vector3 facing)
         {
-            Enemy laid = _field.Spawner != null ? _field.Spawner.SpawnAt(egg, at) : null;
+            Enemy laid = _field.Spawner != null ? _field.Spawner.SpawnAt(egg, at, mother) : null;
             if (laid == null)
             {
                 return null;
             }
 
+            _limits[laid] = _field.Spawner.CallLimits(mother);
             laid.SetDirected(true);
             laid.Place(at, facing);
             laid.GetComponent<EnemyView>()?.SkipSpawn();
@@ -71,6 +75,7 @@ namespace Game.Bosses
         private void OnEggKilled(Enemy egg)
         {
             egg.Killed -= OnEggKilled;
+            _limits.Remove(egg);
             int cracking = _cracking.IndexOf(egg);
             if (cracking >= 0)
             {
@@ -129,6 +134,7 @@ namespace Game.Bosses
         private void Release(Enemy egg)
         {
             egg.Killed -= OnEggKilled;
+            _limits.Remove(egg, out float[] limits);
             if (!egg.IsAlive)
             {
                 return;
@@ -138,7 +144,7 @@ namespace Game.Bosses
             for (int i = 0; i < _perEgg; i++)
             {
                 float side = (i - (_perEgg - 1) * 0.5f) * BroodSpread;
-                _field.Spawner?.SpawnFromCrack(_hatchling, at + new Vector3(side, 0f, -side));
+                _field.Spawner?.SpawnFromCrack(_hatchling, at + new Vector3(side, 0f, -side), limits, egg);
             }
 
             _field.Spawner?.Withdraw(egg);

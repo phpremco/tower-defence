@@ -47,6 +47,9 @@ namespace Game.Core
         [Tooltip("How hard the body presses a structure under it, one value per frame at 30 fps (a gate crossing's gate_burden).")]
         [SerializeField] private float[] _burden = System.Array.Empty<float>();
 
+        [Tooltip("For a travel clip whose owner moves along with the body: how far forward the body has got, in model units, one value per frame at 30 fps, baked from its spine (Tools/Generate/Boss Clip Travel); empty for the others.")]
+        [SerializeField] private float[] _travel = System.Array.Empty<float>();
+
         [Tooltip("Seconds into the clip where a foot plants, in order, baked from the foot bones (Tools/Generate/Hero Footfalls); empty when no foot lands.")]
         [SerializeField] private float[] _footfallSeconds = System.Array.Empty<float>();
 
@@ -87,6 +90,25 @@ namespace Game.Core
         public Vector2 EndOffset => _endOffset;
 
         public float CueSeconds => _cueSeconds;
+
+        /// <summary>True when the body's own way through this travel clip was measured (<see cref="TravelAt"/>).</summary>
+        public bool HasTravel => _travel != null && _travel.Length > 1;
+
+        /// <summary>
+        /// Model units forward the body has moved this far into a fixed-pivot travel clip, up to <see cref="EndOffset"/>. Zero
+        /// for a clip whose travel was not measured.
+        /// </summary>
+        public float TravelAt(float seconds)
+        {
+            if (!HasTravel)
+            {
+                return 0f;
+            }
+
+            float frame = Mathf.Clamp(seconds * FramesPerSecond, 0f, _travel.Length - 1);
+            int below = Mathf.Min((int)frame, _travel.Length - 2);
+            return Mathf.Lerp(_travel[below], _travel[below + 1], frame - below);
+        }
 
         /// <summary>Model units ahead of the pivot where the clip meets the world (a hole, a bank edge, a ledge face).</summary>
         public float AnchorForward => _anchorForward;

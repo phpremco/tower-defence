@@ -56,13 +56,18 @@ namespace Game.Levels
         private readonly LiquidPools _liquids;
         private readonly Vector3[] _gates;
         private readonly List<Enemy> _living = new List<Enemy>(128);
+        // Ruling 196: the bosses on a raid; they bite no base.
+        private readonly HashSet<Enemy> _raiders = new HashSet<Enemy>();
         private int _escortSlot;
         private readonly List<int> _nestBuffer = new List<int>(8);
         private readonly SurpriseWatch _surprises;
         private readonly EscortSettings _escort;
+        private readonly CalledRoads _calledRoads;
         // The toughest plated walker sent so far in this level: the plated part of a level boss's brood (EscortRule).
         private EnemyDefinition _toughestPlated;
         private HeroTarget _heroTarget;
+        private readonly WaveBountyBook _bounties = new WaveBountyBook();
+        private int _wave;
         private readonly Dictionary<EnemyDefinition, ObjectPool<Enemy>> _pools = new Dictionary<EnemyDefinition, ObjectPool<Enemy>>();
 
         /// <param name="random">The spawner's draws (nest choice, spread, pool cells); seeded for a reproducible run.</param>
@@ -96,6 +101,7 @@ namespace Game.Levels
             _kerb = road.HalfWidthCells * context.Level.CellSize - KerbMargin;
             _maxLateral = StrayCells(road.Width) * context.Level.CellSize;
             _surprises = SurpriseWatch.For(context.Level);
+            _calledRoads = new CalledRoads(context.Level);
             _escort = EscortRule.For(context.Difficulty, BalanceRules.Default);
         }
 
@@ -120,6 +126,22 @@ namespace Game.Levels
         /// <summary>The current wave's own multiplier for a continent boss, in place of <see cref="WaveHealthScale"/> (WaveDefinition.ContinentBossHealth); zero leaves it on the wave's.</summary>
         public float WaveContinentBossHealth { get; set; }
 
+        /// <summary>The share of its bounty a boss of the current wave pays (<see cref="BossBounty"/>): settled as it is sent, whatever wave it dies in.</summary>
+        public float WaveBossBountyShare { get; set; } = 1f;
+
+        /// <summary>Whether a boss of a level's last wave pays anything, for what the player is told about it.</summary>
+        public static bool LastWaveBossPays => BalanceRules.Default.FinalBossBountyShare > 0f;
+
+        /// <summary>
+        /// The wave (1 is the first) that sends what is spawned from now on, and the share of their bounties its creatures
+        /// pay (<see cref="WaveBounty"/>), whichever wave they fall in.
+        /// </summary>
+        public void BeginWave(int wave, float bountyShare)
+        {
+            _wave = wave;
+            _bounties.Open(wave, bountyShare);
+        }
+
         /// <summary>Advances what the spawner runs between spawns: the slime on the road. Called once per frame.</summary>
         public void Step(float deltaTime)
         {
@@ -136,9 +158,20 @@ namespace Game.Levels
         /// <param name="nest">For a nest spawn, the index of the level's nest it comes out of; -1 picks one at random.</param>
         public void Spawn(EnemyDefinition definition, int pathIndex, SpawnSource source = SpawnSource.Gate, int nest = -1)
         {
+            if (definition.Boss != null && KeepsRaider(definition))
+            {
+                return;
+            }
+
             LevelDefinition level = _context.Level;
             if (definition.Boss != null && definition.Boss.Arrival == BossArrival.ColonyRig && TrySpawnAtRig(definition))
             {
+                return;
+            }
+
+            if (BreaksOutOnItsRoad(definition))
+            {
+                SpawnUnderRoad(definition, pathIndex);
                 return;
             }
 
@@ -184,6 +217,70 @@ namespace Game.Levels
             {
                 _context.SurpriseSpotted.Raise(_paths[pathIndex][0]);
             }
+        }
+
+        // Ruling 196: a boss that burrows and whose arrival is a rift is sent out under the first cell of its own road;
+        // its mechanic hides it and breaks it out a few cells in.
+        private static bool BreaksOutOnItsRoad(EnemyDefinition definition) =>
+            definition.Boss != null && definition.Boss.Arrival == BossArrival.Rift && definition.Boss.EntersFromTheGround;
+
+        private Enemy SpawnUnderRoad(EnemyDefinition definition, int pathIndex) =>
+            Launch(definition, _paths[pathIndex], 0f, EnemyOrigin.Ground, 0f);
+
+        /// <summary>
+        /// Sends a level's last boss on its raid (ruling 196), under the start of this road and with the bar it has in
+        /// that last wave, whatever wave is under way. It calls no brood; whoever sent it takes it off the field again
+        /// with <see cref="Withdraw"/>, unpaid. Until then it is a boss like any other, the base included (ruling 205).
+        /// </summary>
+        public Enemy SpawnRaidBoss(EnemyDefinition definition, int pathIndex, WaveDefinition finale)
+        {
+            float ofThisWave = WaveContinentBossHealth;
+            WaveContinentBossHealth = finale.ContinentBossHealth > 0f ? finale.ContinentBossHealth : finale.HealthMultiplier;
+            Enemy raider = SpawnUnderRoad(definition, pathIndex);
+            WaveContinentBossHealth = ofThisWave;
+            // Ruling 201: a raider comes alone; its brood walks with it in its fight only.
+            if (raider.TryGetComponent(out BossAbilities powers))
+            {
+                powers.HoldBrood();
+            }
+
+            _raiders.Add(raider);
+            return raider;
+        }
+
+        /// <summary>
+        /// Asked when a wave sends a boss whose raider is still on the field (ruling 207): true when whoever runs the raid
+        /// keeps that raider as the wave's boss. Unset, or false, the wave's boss is sent as always.
+        /// </summary>
+        public System.Func<Enemy, bool> RaiderStays { get; set; }
+
+        // Ruling 207: a raider still up when its own wave sends it is that wave's boss. No second one comes, it keeps its
+        // bar, counts for this wave and calls its brood from here on.
+        private bool KeepsRaider(EnemyDefinition definition)
+        {
+            if (RaiderStays == null)
+            {
+                return false;
+            }
+
+            foreach (Enemy raider in _raiders)
+            {
+                if (raider.Definition != definition || !raider.IsAlive || !RaiderStays(raider))
+                {
+                    continue;
+                }
+
+                _raiders.Remove(raider);
+                raider.SentBy(_wave);
+                if (raider.TryGetComponent(out BossAbilities powers))
+                {
+                    powers.ReleaseBrood();
+                }
+
+                return true;
+            }
+
+            return false;
         }
 
         // A continent boss that answers the colony's drill comes up under the rig beside the field and makes for the road;
@@ -306,23 +403,33 @@ namespace Game.Levels
             return _heroTarget;
         }
 
-        /// <summary>A creature clawing up out of a crack at a point on the field, then making for the nearest road.</summary>
-        public void SpawnFromCrack(EnemyDefinition definition, Vector3 point)
+        /// <summary>How far along each road what this boss sends out now may join it, for <see cref="SpawnFromCrack"/>.</summary>
+        public float[] CallLimits(Enemy boss) => _calledRoads.LimitsOf(boss);
+
+        /// <summary>
+        /// A creature a boss sends up out of a crack or an egg at a point on the field, then making for the nearest road. A
+        /// walker keeps to the limits its boss had when it was sent or laid (<see cref="CallLimits"/>), so it skips no gate.
+        /// </summary>
+        /// <param name="parent">The boss or egg it comes from: it belongs to the same wave.</param>
+        public void SpawnFromCrack(EnemyDefinition definition, Vector3 point, float[] limits, Enemy parent)
         {
             if (definition == null)
             {
                 return;
             }
 
-            Vector3[] route = WayToRoad(point, definition.Flies, out float progress);
-            Launch(definition, route, FlightHeight(definition), EnemyOrigin.Rift, progress);
+            Vector3[] route = definition.Flies
+                ? WayToRoad(point, true, out float progress)
+                : OffRoadRoute.Build(_context.Level, point, out progress, _context.Routes, limits);
+            Launch(definition, route, FlightHeight(definition), EnemyOrigin.Rift, progress, parent: parent);
         }
 
         /// <summary>
         /// Puts a creature on the field at a point and hands it back (a boss's egg in a pool): its route leads to the nearest
         /// road, but whoever placed it usually holds it there.
         /// </summary>
-        public Enemy SpawnAt(EnemyDefinition definition, Vector3 point)
+        /// <param name="parent">The boss that places it: it belongs to the same wave.</param>
+        public Enemy SpawnAt(EnemyDefinition definition, Vector3 point, Enemy parent)
         {
             if (definition == null)
             {
@@ -331,14 +438,15 @@ namespace Game.Levels
 
             Vector3[] route = WayToRoad(point, definition.Flies, out float progress);
             route[0] = new Vector3(point.x, 0f, point.z);
-            return Launch(definition, route, 0f, EnemyOrigin.Lava, progress);
+            return Launch(definition, route, 0f, EnemyOrigin.Lava, progress, parent: parent);
         }
 
         /// <summary>
         /// Puts a creature on the field at a point and sends it along one of the level's paths from the point of that path
         /// nearest to it (a boss's shard taking its own route); a flyer at its flight height.
         /// </summary>
-        public Enemy SpawnOnPath(EnemyDefinition definition, Vector3 point, int pathIndex)
+        /// <param name="parent">The boss it splits off from: it belongs to the same wave.</param>
+        public Enemy SpawnOnPath(EnemyDefinition definition, Vector3 point, int pathIndex, Enemy parent)
         {
             if (definition == null || pathIndex < 0 || pathIndex >= _paths.Length)
             {
@@ -346,7 +454,7 @@ namespace Game.Levels
             }
 
             Vector3[] route = RouteFrom(_paths[pathIndex], new Vector3(point.x, 0f, point.z), out float progress);
-            return Launch(definition, route, FlightHeight(definition), EnemyOrigin.Gate, progress);
+            return Launch(definition, route, FlightHeight(definition), EnemyOrigin.Gate, progress, parent: parent);
         }
 
         /// <summary>The world points of one of the level's paths, from its start to the base.</summary>
@@ -404,7 +512,20 @@ namespace Game.Levels
             }
         }
 
-        /// <summary>Sends a creature out of a boss's body, down the rest of the boss's road.</summary>
+        // The way of a creature that comes out of a boss's body, from where the boss is: the rest of the boss's route, or,
+        // for a walker while an act has the boss off its road, the road the rule of CalledRoads gives it.
+        private Vector3[] RouteFromBoss(EnemyDefinition definition, Enemy boss, out float progress)
+        {
+            if (definition.Flies || _calledRoads.FollowsItsRoute(boss))
+            {
+                progress = boss.PathProgress;
+                return boss.RemainingRoute();
+            }
+
+            return OffRoadRoute.Build(_context.Level, boss.Position, out progress, _context.Routes, _calledRoads.LimitsOf(boss));
+        }
+
+        /// <summary>Sends a creature out of a boss's body, down the boss's road (<see cref="CalledRoads"/>).</summary>
         public void SpawnMinion(EnemyDefinition definition, Enemy boss)
         {
             if (definition == null || boss == null)
@@ -412,10 +533,10 @@ namespace Game.Levels
                 return;
             }
 
-            Vector3[] route = boss.RemainingRoute();
+            Vector3[] route = RouteFromBoss(definition, boss, out float progress);
             Vector3 scatter = new Vector3(Range(-MinionSpread, MinionSpread), 0f, Range(-MinionSpread, MinionSpread));
             route[0] += scatter;
-            Launch(definition, route, FlightHeight(definition), EnemyOrigin.Gate, boss.PathProgress);
+            Launch(definition, route, FlightHeight(definition), EnemyOrigin.Gate, progress, parent: boss);
         }
 
         // A creature of a level boss's brood (round 88b): as tough as the ordinary creatures of the boss's own wave, whichever
@@ -438,7 +559,7 @@ namespace Game.Levels
             float lead = ownHalf + (rules.EscortLeadCells + slot * rules.EscortSpacingCells) * cell;
             Vector3 heading = new Vector3(boss.Heading.x, 0f, boss.Heading.z);
             Vector3 scatter = new Vector3(Range(-MinionSpread, MinionSpread), 0f, Range(-MinionSpread, MinionSpread));
-            Vector3[] route = boss.RemainingRoute();
+            Vector3[] route = RouteFromBoss(definition, boss, out float progress);
             // A creature too slow to take a place ahead of this boss (a plated walker behind a fast boss) comes out
             // behind it instead: the boss walks away from it, and neither covers the other. Judged at the creature's
             // slowest pace, so one kind always comes out the same way.
@@ -449,12 +570,12 @@ namespace Game.Levels
                 var behind = new Vector3[route.Length + 1];
                 behind[0] = route[0] - heading * back + scatter;
                 System.Array.Copy(route, 0, behind, 1, route.Length);
-                Launch(definition, behind, FlightHeight(definition), EnemyOrigin.Gate, boss.PathProgress - back, healthMultiplier, bountyShare);
+                Launch(definition, behind, FlightHeight(definition), EnemyOrigin.Gate, progress - back, healthMultiplier, bountyShare, boss);
                 return;
             }
 
             route[0] += heading * bossHalf + scatter;
-            Enemy escort = Launch(definition, route, FlightHeight(definition), EnemyOrigin.Gate, boss.PathProgress + bossHalf, healthMultiplier, bountyShare);
+            Enemy escort = Launch(definition, route, FlightHeight(definition), EnemyOrigin.Gate, progress + bossHalf, healthMultiplier, bountyShare, boss);
             escort.ApplyHaste(rules.EscortDashFactor, EscortDash.Seconds(lead, escort.GroundSpeed, boss.GroundSpeed, rules.EscortDashFactor));
         }
 
@@ -487,7 +608,8 @@ namespace Game.Levels
         }
 
         /// <param name="escortHealth">For a creature of a level boss's brood: the health multiplier it walks in with; below zero for every other spawn.</param>
-        private Enemy Launch(EnemyDefinition definition, Vector3[] route, float height, EnemyOrigin origin, float progress, float escortHealth = -1f, float bountyShare = 1f)
+        /// <param name="parent">The creature it comes from, whose wave it belongs to; without one it is the current wave's.</param>
+        private Enemy Launch(EnemyDefinition definition, Vector3[] route, float height, EnemyOrigin origin, float progress, float escortHealth = -1f, float bountyShare = 1f, Enemy parent = null)
         {
             Enemy enemy = PoolFor(definition).Get();
             DifficultyProfile difficulty = _context.Difficulty;
@@ -496,7 +618,7 @@ namespace Game.Levels
                 definition,
                 route,
                 escortHealth >= 0f ? escortHealth : ordinary * difficulty.PlatedHealthFor(definition) * (definition.IsBoss && definition.Boss == null ? WaveBossHealthScale : 1f) * (definition.Boss != null ? difficulty.BossHealthShare * definition.Boss.HealthOn(difficulty.name) * ContinentBossOverWave() : 1f),
-                bountyShare,
+                definition.IsBoss ? bountyShare * WaveBossBountyShare : bountyShare,
                 height,
                 _context.Targets,
                 _context.Structures,
@@ -511,6 +633,7 @@ namespace Game.Levels
                 enemy.FitBody(half > _kerb ? Mathf.Max(MinBodyFit, _kerb / half) : 1f);
             }
 
+            enemy.SentBy(parent != null ? parent.SentByWave : _wave);
             _living.Add(enemy);
             _toughestPlated = EscortRule.Tougher(_toughestPlated, definition);
             if (definition.IsBoss)
@@ -679,7 +802,8 @@ namespace Game.Levels
 
         private void OnKilled(Enemy enemy)
         {
-            _context.Wallet.Earn(enemy.Reward);
+            // The wave's share is taken here and nowhere else; the wallet then takes the difficulty's income.
+            _context.Wallet.Earn(_bounties.Pay(enemy.SentByWave, enemy.Reward));
             // A boss goes down in a chain of blasts; any other creature in a small burst.
             if (enemy.Definition.IsBoss)
             {
@@ -734,6 +858,7 @@ namespace Game.Levels
                 return;
             }
 
+            _raiders.Remove(enemy);
             enemy.Deactivate();
             _pools[enemy.Definition].Release(enemy);
             if (enemy.Definition.IsBoss)

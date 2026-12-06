@@ -97,6 +97,13 @@ namespace Game.Balance
                 // A troop capped at the largest group size makes every creature of its wave tougher by what it could not
                 // buy (the composer's lift): the formula is the multiplier the creatures walk in with, so the lift comes off.
                 float lift = WaveComposer.Compose(script, enemies, difficulty, number, 1f, secondRoad, rules).HealthMultiplier;
+                // S5 M7b: a long level climbs further. Not on a raid (as the split-front factor), and behind a branch,
+                // so a level of RampLengthWaves or fewer runs the very same arithmetic as before, bit for bit.
+                if (!raid && WaveFormula.Lifts(rules, script.Waves))
+                {
+                    walkIn *= WaveFormula.Lift(rules, difficulty, script.Waves, phase);
+                }
+
                 float health = walkIn / lift * (raid ? 1f : fronts);
                 if (raid)
                 {

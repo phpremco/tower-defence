@@ -18,5 +18,7 @@ namespace Game.Editor
         public string Intact = "Span_Intact";
         public string Warned = "Span_Cracking";
         public string Fallen = "Span_Collapsed";
+        /// <summary>Its fall is shown as a focus moment.</summary>
+        public bool Focus;
     }
 }

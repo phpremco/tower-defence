@@ -59,6 +59,8 @@ namespace Game.Combat
         private ParticleSystem _smoke;
         private ParticleSystem _haze;
         private ParticleSystem _linger;
+        private bool _unscaled;
+        private ParticleSystem[] _systems;
         private MeshRenderer _ring;
         private MeshRenderer _shock;
 
@@ -82,7 +84,8 @@ namespace Game.Combat
 
         public void Configure(VfxQuality quality) => _quality = quality;
 
-        public void Show(Vector3 position, float radius, Color color, ImpactVfxDefinition vfx, System.Action<ImpactFlash> release)
+        /// <param name="unscaled">S5 P2: it plays on unscaled time (a burst under a held scene), particles included.</param>
+        public void Show(Vector3 position, float radius, Color color, ImpactVfxDefinition vfx, System.Action<ImpactFlash> release, bool unscaled = false)
         {
             if (_fireball == null)
             {
@@ -93,6 +96,7 @@ namespace Game.Combat
             _radius = radius;
             _release = release;
             _age = 0f;
+            Unscaled(unscaled);
             transform.position = position;
             // Hits glow in the colour of the weapon; big blasts lean towards fire.
             _tint = radius > 0f ? Color.Lerp(color, FireColor, vfx.FireShare) : Color.Lerp(color, Color.white, 0.35f);
@@ -188,9 +192,24 @@ namespace Game.Combat
 
         private int Budget(int count, int max) => count <= 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt(count * _quality.ParticleScale), 1, max);
 
+        // A pooled flash is set again on every show.
+        private void Unscaled(bool unscaled)
+        {
+            _unscaled = unscaled;
+            _systems = _systems ?? new[] { _fireball, _flash, _sparks, _shards, _dust, _smoke, _haze, _linger };
+            foreach (ParticleSystem system in _systems)
+            {
+                if (system != null)
+                {
+                    ParticleSystem.MainModule main = system.main;
+                    main.useUnscaledTime = unscaled;
+                }
+            }
+        }
+
         private void Update()
         {
-            _age += Time.deltaTime;
+            _age += _unscaled ? Time.unscaledDeltaTime : Time.deltaTime;
             Animate();
             if (_age >= _life)
             {

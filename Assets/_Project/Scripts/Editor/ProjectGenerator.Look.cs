@@ -68,7 +68,7 @@ namespace Game.Editor
         private static void WriteLookExtras(VisualTheme theme, LookSpec look)
         {
             var so = new SerializedObject(theme);
-            so.FindProperty("_groundTint").colorValue = ColourOr(look?.GroundTint, Color.white);
+            so.FindProperty("_groundTint").colorValue = ColourOr(look?.GroundTint, Color.white) * (look?.GroundTintLift ?? 1f);
             so.FindProperty("_roadTint").colorValue = ColourOr(look?.RoadTint, Color.white) * (look?.RoadLift ?? 1f);
             // Alpha zero keeps the set's own glow (VisualTheme.HasDecorGlow).
             so.FindProperty("_decorGlow").colorValue = ColourOr(look?.DecorGlow, new Color(0f, 0f, 0f, 0f));

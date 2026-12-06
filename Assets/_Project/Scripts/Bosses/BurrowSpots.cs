@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Game.Levels;
 using UnityEngine;
 
 namespace Game.Bosses
@@ -32,6 +34,24 @@ namespace Game.Bosses
         public float ProgressOf(int index) => _progress[index];
 
         /// <summary>
+        /// The places a level's boss stands after a burrow, in road order (S5 M7b): what the plan reaches for is where it
+        /// will stand, index for index the landing.
+        /// </summary>
+        public static BurrowSpots Of(BurrowLandings landings)
+        {
+            IReadOnlyList<BurrowLanding> all = landings.All;
+            var positions = new Vector3[all.Count];
+            var progress = new float[all.Count];
+            for (int i = 0; i < all.Count; i++)
+            {
+                positions[i] = all[i].Stand;
+                progress[i] = all[i].Progress;
+            }
+
+            return new BurrowSpots(positions, progress, all.Count, landings.Road.Length);
+        }
+
+        /// <summary>
         /// Lays the level's spots along a road. A spot further than <paramref name="besideRoad"/> cells from the road is
         /// another road's and is dropped; the rest are sorted by the road length at which the road passes them.
         /// </summary>
@@ -41,10 +61,10 @@ namespace Game.Bosses
             var positions = new Vector3[capacity];
             var progress = new float[capacity];
             int count = 0;
-            float length = Length(road);
+            var line = new RoadLine(road);
             for (int i = 0; i < capacity; i++)
             {
-                float along = Project(road, spots[i], out float off);
+                float along = line.Project(spots[i], out float off);
                 if (off > besideRoad)
                 {
                     continue;
@@ -64,44 +84,7 @@ namespace Game.Bosses
                 count++;
             }
 
-            return new BurrowSpots(positions, progress, count, length);
+            return new BurrowSpots(positions, progress, count, line.Length);
         }
-
-        private static float Length(Vector3[] road)
-        {
-            float length = 0f;
-            for (int i = 1; road != null && i < road.Length; i++)
-            {
-                length += Flat(road[i] - road[i - 1]).magnitude;
-            }
-
-            return length;
-        }
-
-        // The road length at the point of the road nearest the spot, and how far the spot is from it.
-        private static float Project(Vector3[] road, Vector3 spot, out float off)
-        {
-            off = float.PositiveInfinity;
-            float best = 0f;
-            float walked = 0f;
-            for (int i = 1; road != null && i < road.Length; i++)
-            {
-                Vector3 leg = Flat(road[i] - road[i - 1]);
-                float legLength = leg.magnitude;
-                float t = legLength > 0.0001f ? Mathf.Clamp01(Vector3.Dot(Flat(spot - road[i - 1]), leg) / (legLength * legLength)) : 0f;
-                float distance = Flat(spot - (road[i - 1] + leg * t)).magnitude;
-                if (distance < off)
-                {
-                    off = distance;
-                    best = walked + legLength * t;
-                }
-
-                walked += legLength;
-            }
-
-            return best;
-        }
-
-        private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }
 }

@@ -21,8 +21,10 @@ MonoBehaviour:
   _barks:
   - Moment: 0
     _line: data.bossIntro.Intro_Gravemaw.barks.0.line
+    _maxPerFight: 0
   - Moment: 1
     _line: data.bossIntro.Intro_Gravemaw.barks.1.line
+    _maxPerFight: 1
   _cutInTint: {r: 1, g: 0.52, b: 0.18, a: 1}
   _slowFactor: 0.25
   _focusSeconds: 0.5

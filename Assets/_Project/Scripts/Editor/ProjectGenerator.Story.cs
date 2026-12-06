@@ -202,6 +202,7 @@ namespace Game.Editor
                 element.FindPropertyRelative("Wave").intValue = triggers[i].Wave;
                 element.FindPropertyRelative("Enemy").objectReferenceValue = triggers[i].Enemy;
                 element.FindPropertyRelative("PathObject").objectReferenceValue = triggers[i].PathObject;
+                element.FindPropertyRelative("PathIndex").intValue = triggers[i].PathIndex;
                 element.FindPropertyRelative("Dialogue").objectReferenceValue = triggers[i].Dialogue;
                 element.FindPropertyRelative("Repeat").enumValueIndex = (int)triggers[i].Repeat;
             }

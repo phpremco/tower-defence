@@ -68,13 +68,28 @@ namespace Game.Tests
                     gates.UnionWith(level.Road.Rung(spot.Cell));
                 }
 
+                // S5 M7a: a bridge has parapets over its hole and no kerb, as a gate has its plinth: exactly the rungs from
+                // its one end to its other.
+                var bridges = new HashSet<Vector2Int>();
+                foreach (RoadSpan span in level.Spans)
+                {
+                    foreach (Vector2Int cell in level.Road.Cells)
+                    {
+                        if (cell.x >= Mathf.Min(span.From.x, span.To.x) && cell.x <= Mathf.Max(span.From.x, span.To.x)
+                            && cell.y >= Mathf.Min(span.From.y, span.To.y) && cell.y <= Mathf.Max(span.From.y, span.To.y))
+                        {
+                            bridges.UnionWith(level.Road.Rung(cell));
+                        }
+                    }
+                }
+
                 int openSides = 0;
                 foreach (Vector2Int cell in level.Road.Cells)
                 {
                     foreach (Vector2Int side in new[] { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down })
                     {
                         Vector2Int beyond = cell + side;
-                        openSides += !gates.Contains(cell) && grid.Contains(beyond) && !level.Road.IsRoad(beyond) ? 1 : 0;
+                        openSides += !gates.Contains(cell) && !bridges.Contains(cell) && grid.Contains(beyond) && !level.Road.IsRoad(beyond) ? 1 : 0;
                     }
                 }
 

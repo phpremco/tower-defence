@@ -33,6 +33,8 @@ namespace Game.Enemies
         [SerializeField] [Min(0)] private int _minionsPerCrack = 4;
         [Tooltip("After its entrance it burrows back to this share of the main road from its start, so the fight runs the road.")]
         [SerializeField] [Range(0f, 0.5f)] private float _returnToRoadShare = 0.08f;
+        [Tooltip("Cells from the first cell of its road where it breaks out at its entrance (an entrance at the road's start, ruling 196).")]
+        [SerializeField] [Min(0f)] private float _entranceRoadCells = 3f;
         [Tooltip("Speed factor of that trip back to the road under the ground.")]
         [SerializeField] [Min(1f)] private float _returnSpeedFactor = 2.5f;
         [Header("Known surfacing spots and the weak point (S5 decision D6)")]
@@ -55,6 +57,17 @@ namespace Game.Enemies
         [Tooltip("Cells from a known spot within which the nearest gun is thrown as it comes up there (the combat rules' boss reach or more).")]
         [SerializeField] [Min(0f)] private float _spotThrowReach = 4f;
 
+        [Header("Where it stands exposed (S5 M7b)")]
+        [Tooltip("Cells it keeps between where it stands after a burrow and any gate of its road, standing or fallen: its own length, a gate and the reach in which it starts to climb one (2.6).")]
+        [SerializeField] [Min(0f)] private float _gateClearance = 3f;
+        [Tooltip("Seconds it takes from where its clip leaves it to where it stands, turning onto its road: the first part of its window.")]
+        [SerializeField] [Min(0.1f)] private float _ontoRoadSeconds = 0.9f;
+        [Tooltip("The fastest it walks there, in world units per second: a way too long for those seconds is walked before the window opens.")]
+        [SerializeField] [Min(0.5f)] private float _ontoRoadSpeed = 3f;
+
+        [Header("A burrow is a lane switch (ruling 193), on a level with more than one ground road")]
+        [SerializeField] private LaneSwitchPower _lanes = new LaneSwitchPower();
+
         [Tooltip("Expected seconds under the ground per burrow, for the balance ledger.")]
         [SerializeField] [Min(0f)] private float _expectedHiddenSeconds = 6f;
 
@@ -72,6 +85,7 @@ namespace Game.Enemies
         public float ExpectedHiddenSeconds => _expectedHiddenSeconds;
         public float ReturnToRoadShare => _returnToRoadShare;
         public float ReturnSpeedFactor => _returnSpeedFactor;
+        public float EntranceRoadCells => _entranceRoadCells;
 
         public float MinAhead => _minAhead;
         public float MaxAhead => _maxAhead;
@@ -82,6 +96,10 @@ namespace Game.Enemies
         public float LastTelegraphSeconds => _lastTelegraphSeconds;
         public float SpotBesideRoad => _spotBesideRoad;
         public float SpotThrowReach => _spotThrowReach;
+        public float GateClearance => _gateClearance;
+        public float OntoRoadSeconds => _ontoRoadSeconds;
+        public float OntoRoadSpeed => _ontoRoadSpeed;
+        public LaneSwitchPower Lanes => _lanes ?? (_lanes = new LaneSwitchPower());
 
         /// <summary>Null when the surfacing numbers make sense, otherwise what is wrong (BossDefinition's validation asks).</summary>
         public string SurfacingProblem()
@@ -96,7 +114,7 @@ namespace Game.Enemies
                 return "announces the burrow that passes the gates shorter than the others: that one needs the long telegraph.";
             }
 
-            return null;
+            return Lanes.Problem();
         }
 
         /// <summary>A thrown tower is silent from the throw until it stands again.</summary>

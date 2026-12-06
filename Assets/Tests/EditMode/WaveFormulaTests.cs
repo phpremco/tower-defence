@@ -164,6 +164,8 @@ namespace Game.Tests
                     // Round 88j: on a split map a walker meets one front (the two-front rule comes off the ground waves; raids keep their size).
                     bool raid = kind == WaveComposer.Kind.Air && WaveComposer.BossOn(cell.Script, cell.Difficulty, number) == null;
                     expected *= cell.Script.SplitFronts && !raid ? cell.Rules.SplitFrontWalkersFor(cell.Difficulty) : 1f;
+                    // S5 M7b: the length lift, on every wave that is not a raid.
+                    expected *= raid ? 1f : WaveFormula.Lift(cell.Rules, cell.Difficulty, cell.Script.Waves, WaveFormula.Phase(number, cell.Script.Waves));
                     float stored = cell.Stored[i].HealthMultiplier;
                     // A raid may stand on its own floor instead (BalanceRules.RaidHealthFloor): never under the formula.
                     if (cell.Stored[i].AirRaid && stored > expected)
