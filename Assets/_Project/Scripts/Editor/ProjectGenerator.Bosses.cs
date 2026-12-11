@@ -68,6 +68,10 @@ namespace Game.Editor
             public BossArrival Arrival;
             public PoolKinds Pools;
             public GateBehaviour Gates = GateBehaviour.Climb;
+
+            // What a gate takes of its weight and blows, and whether walkers climb over a gate it stands on (ClimbPower's defaults).
+            public float GateDamageShare = 1f;
+            public bool WalkersFollowOverGates = true;
             public Color WakeGlow = new Color(1f, 0.35f, 0.6f, 0.8f);
             public string ArmourPart = string.Empty;
 
@@ -99,6 +103,17 @@ namespace Game.Editor
 
             // The packs that come in while it lives, per difficulty (round B9); none for most.
             public SupportSpec[] Support = new SupportSpec[0];
+
+            // Round C2-F9: the share of its bar that ends its raid on a difficulty, where it differs from the class default.
+            public DifficultyShare[] RaidShareOn = new DifficultyShare[0];
+
+            // Round C2-F9, a HuntTheCold signature only: the phase from which it lays eggs, how many clutches, how far apart.
+            public int BroodPhase = 1;
+            public int Clutches = 2;
+            public float ClutchInterval = 30f;
+
+            // Round C2-F9: each rise out of a pool is one held scene ending with its roar.
+            public bool HeldRise;
 
             // Remco 2026-11-09 (round 29): the finale player beat every boss at 5-15x its health, so each carries timed powers on
             // top of its signature: a ward that turns every hit away for a few seconds (telegraphed by the ability view), escorts
@@ -142,6 +157,8 @@ namespace Game.Editor
                 BurrowWindowBreakShare = GravemawWindowBreakShare,
                 BurrowThrowHealthShare = GravemawThrowHealthShare,
                 BurrowEntranceRoadCells = GravemawEntranceRoadCells,
+                GateDamageShare = GravemawGateDamageShare,
+                WalkersFollowOverGates = GravemawWalkersFollowOverGates,
                 Support = GravemawSupport(),
                 // Ruling 196: it breaks out at the start of its road; the colony rig stays standing.
                 Arrival = BossArrival.Rift,
@@ -164,12 +181,18 @@ namespace Game.Editor
                 Pools = PoolKinds.Lava,
                 WakeGlow = new Color(1f, 0.45f, 0.1f, 0.9f),
                 BodyHalfWidth = 1.8f,
+                // Round C2-F9: a kinder raid on Easy and Medium. Gates take her in full (the Gravemaw's softer gate is his alone, ruling 215).
+                RaidShareOn = MatriarchRaidShares,
+                BroodPhase = MatriarchBroodPhase,
+                Clutches = MatriarchClutches,
+                ClutchInterval = MatriarchClutchInterval,
+                HeldRise = true,
                 WardSeconds = 5f, WardInterval = 16f,
                 SummonMinion = "FireLarva", SummonCount = 4, SummonInterval = 20f,
-                SignatureText = "Her shell is plated lava that heavy fire must break; every so often it goes molten for five seconds and nothing hurts her; fire larvae crawl out of her trail to keep your guns busy. She leaves the road to hunt your cold towers (every tower that slows), the nearest first, and smashes it into a wreck you can rebuild: one tower each time she sets out, never more than about a quarter of your towers. She walks between the pads round your towers and climbs the rock ridges, and a lava pool nearer her prey is her shortcut. Without cold towers she walks the road. Her trail of lava burns the towers it touches, and walkers less. Below half her health she lays eggs in the lava that hatch into fire larvae after ten seconds.",
-                TelegraphText = "She rises out of the largest lava pool. When she sets out she rears up, a thin line of heat runs from her to the tower she hunts, and that tower starts to glow warm.",
-                CounterText = "Use a cheap cold tower far from the road as bait so she walks a long way past your firepower, or build no cold at all and let her take the long road. Keep towers off the banks of the lava pools, and shoot her eggs before they hatch.",
-                Voice = new VoiceSpec { Enemy = "CinderMatriarch", Move = "Bosses/Ant/ant_walk_loop_boss", Screech = "Bosses/Ant/ant_screech_boss", Growl = "Bosses/Ant/ant_screech_boss" },
+                SignatureText = MatriarchSignatureText,
+                TelegraphText = MatriarchTelegraphText,
+                CounterText = MatriarchCounterText,
+                Voice = new VoiceSpec { Enemy = "CinderMatriarch", Move = "Bosses/Ant/ant_walk_loop_boss", Screech = "Bosses/Ant/ant_screech_boss", Growl = "Bosses/Ant/ant_screech_boss", Roar = MatriarchRoar },
             };
             yield return new BossSpec
             {
@@ -492,13 +515,21 @@ namespace Game.Editor
 
             WriteSupport(so, spec.Support);
             so.FindProperty("_climb._gateBehaviour").enumValueIndex = (int)spec.Gates;
+            WriteGateNumbers(so, spec);
             so.FindProperty("_dive._pools").intValue = (int)spec.Pools;
             so.FindProperty("_dive._wakeGlow").colorValue = spec.WakeGlow;
             so.FindProperty("_bodyHalfWidth").floatValue = spec.BodyHalfWidth;
             bool hunts = spec.Signature == BossSignature.HuntTheCold;
             so.FindProperty("_hunt._egg").objectReferenceValue = hunts ? egg : null;
             so.FindProperty("_hunt._hatchling").objectReferenceValue = hunts ? larva : null;
-            so.FindProperty("_hunt._clutches").intValue = hunts ? 2 : 0;
+            so.FindProperty("_hunt._clutches").intValue = hunts ? spec.Clutches : 0;
+            if (hunts)
+            {
+                WriteBrood(so, spec);
+            }
+
+            WriteRaidShares(so, spec);
+            so.FindProperty("_scene._heldRise").boolValue = spec.HeldRise;
             so.FindProperty("_gateBreaker._armourPart").stringValue = spec.ArmourPart;
             so.FindProperty("_signatureText").stringValue = spec.SignatureText;
             so.FindProperty("_telegraphText").stringValue = spec.TelegraphText;

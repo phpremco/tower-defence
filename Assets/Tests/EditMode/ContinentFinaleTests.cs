@@ -279,7 +279,8 @@ namespace Game.Tests
             Setup setup = Prepare(BalanceSheet.Finales[0]);
             CampaignModel real = setup.Real;
             Assert.AreEqual(real.Rules.LevelsPerContinent, setup.Planned.Levels.Count);
-            for (int i = 0; i < real.Levels.Count; i++)
+            // Ruling 220: the plan is Crystal Plains' twenty levels; the campaign goes on after them.
+            for (int i = 0; i < System.Math.Min(real.Levels.Count, setup.Planned.Levels.Count); i++)
             {
                 Assert.AreSame(real.Levels[i], setup.Planned.Levels[i], "the real levels stay as they are");
             }
@@ -402,11 +403,12 @@ namespace Game.Tests
             }
 
             setup.Planned = FinaleModel.Planned(real, BalanceSheet.PlannedTowers, planned, BalanceSheet.Continents[0].ResearchBudget);
-            foreach (MapNode node in catalog.Nodes)
+            // Ruling 220: the stand-in is Crystal Plains' last real level (its finale), not the campaign's last level.
+            for (int i = 0; i < catalog.Nodes.Count && i < real.Rules.LevelsPerContinent; i++)
             {
-                if (node.Level != null)
+                if (catalog.Nodes[i].Level != null)
                 {
-                    setup.StandIn = node.Level;
+                    setup.StandIn = catalog.Nodes[i].Level;
                 }
             }
 

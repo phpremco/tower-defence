@@ -20,6 +20,8 @@ namespace Game.Levels
         private const float BlastMinInterval = 1.2f;
         private const float BigBlast = 0.6f;
         private const float Shockwave = 0.45f;
+        // C2-F5b: a fully charged slash shakes like a shockwave; a quick one barely stirs the camera.
+        private const float ChargedSlashMin = 0.12f;
         private const float StructureWreck = 0.65f;
         private const float HeroDown = 0.4f;
         private const float BaseDestroyed = 1f;
@@ -63,6 +65,7 @@ namespace Game.Levels
             if (context.Hero != null)
             {
                 context.Hero.AbilityUsed += OnAbilityUsed;
+                context.Hero.ChargeReleased += OnChargeReleased;
                 context.Hero.Downed += OnHeroDown;
             }
         }
@@ -166,6 +169,7 @@ namespace Game.Levels
             if (_context.Hero != null)
             {
                 _context.Hero.AbilityUsed -= OnAbilityUsed;
+                _context.Hero.ChargeReleased -= OnChargeReleased;
                 _context.Hero.Downed -= OnHeroDown;
             }
         }
@@ -206,6 +210,11 @@ namespace Game.Levels
             {
                 Kick(Shockwave);
             }
+        }
+
+        private void OnChargeReleased(HeroAbilityDefinition ability, float share, int struck)
+        {
+            Kick(Mathf.Lerp(ChargedSlashMin, Shockwave, share));
         }
     }
 }

@@ -619,13 +619,17 @@ namespace Game.UI
             for (int i = 0; i < _pathObjectButtons.Length; i++)
             {
                 PathObjectButton entry = _pathObjectButtons[i];
-                bool affordable = _context.Wallet.CanAfford(entry.Definition.Cost);
+                // A gadget out of stock (one stands already, or the next is not ready) reads as one that cannot be paid;
+                // while it recharges its card counts the seconds down instead of naming its price.
+                float wait = _context.Stock.CooldownLeft(entry.Definition);
+                bool affordable = _context.Wallet.CanAfford(entry.Definition.Cost) && _context.Stock.CanPlace(entry.Definition);
                 bool selected = entry.Definition == _context.SelectedPathObject;
 
                 bool pictured = entry.Picture.enabled;
+                string price = wait > 0f ? Loc.Format("hud.card_recharging", Mathf.CeilToInt(wait)) : entry.Definition.Cost.ToString();
                 entry.Fill.color = selected ? SelectedFill : NormalFill;
                 entry.Label.color = affordable ? TextColor : Unaffordable;
-                entry.Label.text = pictured ? entry.Definition.Cost.ToString() : Loc.Format("hud.card_name_price", entry.Definition.DisplayName, entry.Definition.Cost);
+                entry.Label.text = pictured ? price : Loc.Format("hud.card_name_price", entry.Definition.DisplayName, price);
                 PriceStrip(entry.Label, pictured);
             }
         }
@@ -635,7 +639,20 @@ namespace Game.UI
         // Between the wave count and the words behind it (the table trims a text's own leading spaces).
         private const string RouteCountdownGap = "  ";
 
-        private string WaveLine() => WaveCount() + RouteCountdown();
+        private string WaveLine() => WaveCount() + RouteCountdown() + SinkholeCountdown();
+
+        // C2-F6, "Sinkhole opens in 2 waves": every wave of a sinkhole's warning, beside the cracks in the field, so a
+        // player who looks elsewhere still knows something is coming up behind a gate.
+        private string SinkholeCountdown()
+        {
+            int left = _context.Origins != null ? _context.Origins.Countdown : 0;
+            if (left <= 0)
+            {
+                return string.Empty;
+            }
+
+            return RouteCountdownGap + Loc.Format(left == 1 ? "hud.sinkhole_opens_next" : "hud.sinkhole_opens_in", left, BossWarningHex);
+        }
 
         // "Road breaks in 2 waves": the last waves before a road opens or closes, where the level asks for the words
         // (RouteWindow.CountdownWaves), in the warning colour behind the wave count.

@@ -14,6 +14,7 @@
                        "Game.Balance",
                        "Game.UI",
                        "Game.Platform",
+                       "Unity.InputSystem",
                        "UnityEngine.TestRunner",
                        "UnityEditor.TestRunner"
                    ],

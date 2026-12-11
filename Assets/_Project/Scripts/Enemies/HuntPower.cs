@@ -18,6 +18,16 @@ namespace Game.Enemies
         [SerializeField] [Min(0.5f)] private float _huntPace = 1.25f;
         [Tooltip("A lava pool is a shortcut when it lets it come up at least this much nearer its target (world units).")]
         [SerializeField] [Min(0f)] private float _diveGain = 4f;
+        [Tooltip("Round C2-F9 (ruling 179): cells from a cold tower within which a gun that shoots ground answers it. She hunts only a cold tower the player can answer.")]
+        [SerializeField] [Min(0.5f)] private float _answerReach = 4.5f;
+        [Tooltip("A hunted tower (and a bank she lays eggs from) needs at least this many such guns; the cold tower itself and the gates never count.")]
+        [SerializeField] [Min(1)] private int _minGuns = 1;
+        [Tooltip("Cells from where she stands within which she sets out for a cold tower; one further off waits until she has come nearer along her road.")]
+        [SerializeField] [Min(1f)] private float _huntReach = 14f;
+        [Tooltip("Cells she walks to a lava bank to dive away when her raid is over; with no bank that near she sinks into the ground where she stands.")]
+        [SerializeField] [Min(0f)] private float _leaveWalkCells = 12f;
+        [Tooltip("Round C2-F9: driven off with no way to a bank, she still goes head first into lava this near (cells, to the liquid behind the bank); farther, she sinks where she stands.")]
+        [SerializeField] [Min(0f)] private float _leapCells = 4f;
         [Tooltip("Seconds a smashed tower is out until the player has rebuilt it, for the balance ledger.")]
         [SerializeField] [Min(0f)] private float _rebuildSeconds = 12f;
 
@@ -52,6 +62,11 @@ namespace Game.Enemies
         public float HeatLineSeconds => _heatLineSeconds;
         public float HuntPace => _huntPace;
         public float DiveGain => _diveGain;
+        public float AnswerReach => _answerReach;
+        public int MinGuns => _minGuns;
+        public float HuntReach => _huntReach;
+        public float LeaveWalkCells => _leaveWalkCells;
+        public float LeapCells => _leapCells;
         public float RebuildSeconds => _rebuildSeconds;
         public float TrailSeconds => _trailSeconds;
         public float TrailSpacing => _trailSpacing;

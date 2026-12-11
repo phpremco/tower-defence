@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf5bbf51dfe602a4080cdcb2ab5e55bf, type: 3}
+  m_Name: Voice_Slagstrider
+  m_EditorClassIdentifier: Game.Core::Game.Core.CreatureVoice
+  _moveLoop:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _steps:
+    _clips:
+    - {fileID: 8300000, guid: dee46bde3fb33d942a295231031ee9d6, type: 3}
+    - {fileID: 8300000, guid: 920d81dae8eb17f4da4a502fb314efaf, type: 3}
+    - {fileID: 8300000, guid: 956fb317204b27c4794b4701be6ac552, type: 3}
+    - {fileID: 8300000, guid: c0ce839cf3dbce74b8b4995e1179ff3e, type: 3}
+    _gain: 0.3757237
+    _pitch: 0.9
+    _impact: 0
+  _stepSpacing: 0.6
+  _presence: 1
+  _rollLoop:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _screeches:
+    _clips:
+    - {fileID: 8300000, guid: 017b50565ee389f499013fd9177f9463, type: 3}
+    - {fileID: 8300000, guid: 22fa3a0b977d1f14f81f5f0b9b34820f, type: 3}
+    _gain: 0.44603163
+    _pitch: 0.9
+    _impact: 0.02
+  _deathVolume: 1
+  _deathInterval: 0
+  _growls:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _roars:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _attacks:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _impacts:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _pulse:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _volleyLaunch:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _volleyImpact:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _rally:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _regrow:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _spawn:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0
+  _laserStart:
+    _clips: []
+    _gain: 1
+    _pitch: 0.9
+    _impact: 0

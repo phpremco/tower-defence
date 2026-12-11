@@ -16,7 +16,6 @@ namespace BalanceLab
         public float HealthScale = 1f;
         public LevelShape Shape;
         public int MineCount;
-        public int MineStock;
 
         /// <summary>False when the level offers no harvest drone (yet), as the game's bridge reads it.</summary>
         public bool Harvest = true;
@@ -283,7 +282,6 @@ namespace BalanceLab
                 StartingMoney = n["_startingMoney"].Int,
                 HealthScale = n["_enemyHealthMultiplier"].Float,
                 MineCount = n["_mineCells"].Items.Count,
-                MineStock = n["_mineStock"].Int,
                 Harvest = !string.IsNullOrEmpty(n["_harvestDrone"].Guid),
                 Research = n["_reward"]["ResearchPoints"].Int,
                 Power = n["_reward"]["PowerCurrency"].Int,

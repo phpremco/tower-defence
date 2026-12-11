@@ -32,6 +32,9 @@ namespace Game.Balance
         /// <summary>The creature's family number (<see cref="EnemyStats.Family"/>).</summary>
         public int Family;
 
+        /// <summary>The creature's element number (<see cref="EnemyStats.Element"/>).</summary>
+        public int Element;
+
         /// <summary>Share of the route already behind the group where it joins (a boss's escorts come out mid-road); zero for a normal spawn.</summary>
         public float StartShare;
 
@@ -50,6 +53,9 @@ namespace Game.Balance
     {
         /// <summary>The wave's groups for the route-sampled kill model (round 27); empty for a load built by hand.</summary>
         public readonly List<WaveGroup> Groups = new List<WaveGroup>();
+
+        /// <summary>The wave's number in its level (<see cref="WaveSpec.Number"/>), 0 = not known.</summary>
+        public int Number;
 
         /// <summary>Spawn source value of a boss that comes up through the level's own boss entrance.</summary>
         public const int EntranceSource = 7;
@@ -330,6 +336,7 @@ namespace Game.Balance
         public static WaveLoad Of(LevelInput level, WaveSpec wave, DifficultyStats difficulty, BalanceRules rules, float gateHealth, bool book)
         {
             var load = new WaveLoad();
+            load.Number = wave.Number;
             load.CounterCheck = wave.CounterCheck;
             load.AirRaid = wave.AirRaid;
             float speed = 0f;
@@ -376,8 +383,11 @@ namespace Game.Balance
                     each += enemy.Health * scale * own * share * (RegrowFactor(level, enemy, group, rules) - 1f);
                 }
 
+                // C2: fire at a creature that is hidden is fire lost; its body and its plate count for that much more.
+                float hidden = enemy.HiddenShare > 0f ? HiddenRule.HealthFactor(enemy, rules) : 1f;
+                each *= hidden;
                 float health = each * count;
-                float armour = enemy.Armor * scale * own * share * count;
+                float armour = enemy.Armor * scale * own * share * hidden * count;
                 if (enemy.IsBoss && enemy.ArmourRegrowPerSecond > 0f)
                 {
                     // S5 3.4: a boss's plate that grows back is armour to strip again (a slug that bypasses it never
@@ -411,6 +421,7 @@ namespace Game.Balance
                     Flies = !Layer.Has(enemy.Layer, Layer.Ground),
                     Layer = enemy.Layer,
                     Family = enemy.Family,
+                    Element = enemy.Element,
                 });
 
                 if (!Layer.Has(enemy.Layer, Layer.Ground))

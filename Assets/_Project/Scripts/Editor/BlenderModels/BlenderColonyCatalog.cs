@@ -40,6 +40,8 @@ namespace Game.Editor
             // S5 3.6: the R.A.T. is the tracked model behind the same look (the old wheeled drone stays built, unworn).
             { PathObjectLook.GroundDrone, RatAsset },
             { PathObjectLook.Barrel, "Gadget_Barrel" },
+            // C2-F4: the Decoy Beacon wears the thumper of round 18 (build_gadgets3.py), built ahead of its data until now.
+            { PathObjectLook.Beacon, "Gadget_Decoy" },
         };
 
         /// <summary>Built ahead of their data: no path object or drone wears them yet.</summary>
@@ -64,6 +66,8 @@ namespace Game.Editor
             { "Drop", ModelClipRole.Deploy },
             { "Land", ModelClipRole.Deploy },
             { "Fire", ModelClipRole.Fire },
+            // The Decoy Beacon's hammer blow, played with every call it sends out (C2-F4, PathObject.Pulsed).
+            { "Pulse", ModelClipRole.Fire },
             // The R.A.T. braking at the base ring and scanning (S5 3.6, PathObject.Parked).
             { "Park", ModelClipRole.Work },
             // The flag's cloth in the wind is its resting cycle.

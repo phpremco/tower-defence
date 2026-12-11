@@ -13,10 +13,10 @@ namespace Game.PathObjects
         [SerializeField] private TargetLayers _targets = TargetLayers.Ground;
         [SerializeField] [Min(0)] private int _cost = 40;
 
-        /// <summary>Area of effect: the blast of a mine, the field of a slow field, the contact size of a roller.</summary>
+        /// <summary>Area of effect: the blast of a mine, the field of a slow field, the contact size of a roller, the call of a decoy.</summary>
         [SerializeField] [Min(0.2f)] private float _radius = 1.2f;
 
-        /// <summary>How close an enemy must come to set off a mine.</summary>
+        /// <summary>How close an enemy must come to set off a mine, or how near a decoy a walker stands to bite it.</summary>
         [SerializeField] [Min(0.1f)] private float _triggerRadius = 0.6f;
 
         /// <summary>Blast damage of a mine, or damage per second of a roller.</summary>
@@ -59,6 +59,20 @@ namespace Game.PathObjects
         [SerializeField] [Min(0f)] private float _escortSeconds;
         [Tooltip("Seconds it stays at the end of its road as a turret before it is used up. Zero: used up on arrival.")]
         [SerializeField] [Min(0f)] private float _parkSeconds;
+
+        [Header("Decoy (the Decoy Beacon); zero for every other kind")]
+        [Tooltip("Hit points the walkers have to bite through. A decoy needs them and a lifetime.")]
+        [SerializeField] [Min(0f)] private float _health;
+        [Tooltip("Seconds between two pulses of its call. Only shown: it calls all the time.")]
+        [SerializeField] [Min(0f)] private float _pulseSeconds;
+        [Tooltip("What a pulse of its call looks like; empty shows none.")]
+        [SerializeField] private Game.Combat.ImpactVfxDefinition _pulseVfx;
+
+        [Header("Supply; zero is no limit, as every gadget had until C2-F4")]
+        [Tooltip("How many of it may stand in the level at once.")]
+        [SerializeField] [Min(0)] private int _maxActive;
+        [Tooltip("Seconds after one is placed before the next can be.")]
+        [SerializeField] [Min(0f)] private float _cooldown;
 
         [SerializeField] private Color _color = new Color(1f, 0.6f, 0.2f);
         [SerializeField] private PathObjectLook _look;
@@ -104,6 +118,38 @@ namespace Game.PathObjects
         public float EscortSeconds => _escortSeconds;
         public float ParkSeconds => _parkSeconds;
 
+        /// <summary>Hit points of a decoy.</summary>
+        public float Health => _health;
+        public float PulseSeconds => _pulseSeconds;
+        public Game.Combat.ImpactVfxDefinition PulseVfx => _pulseVfx;
+
+        /// <summary>How many may stand at once; zero for no limit.</summary>
+        public int MaxActive => _maxActive;
+
+        /// <summary>Seconds after one is placed before the next can be; zero for none.</summary>
+        public float Cooldown => _cooldown;
+
+        /// <summary>Null when the decoy's numbers make sense, otherwise what is wrong (for validation and the tests).</summary>
+        public string DecoyProblem()
+        {
+            if (_kind != PathObjectKind.Decoy)
+            {
+                return _health > 0f || _pulseSeconds > 0f || _pulseVfx != null ? "is no decoy but has a decoy's health or pulse." : null;
+            }
+
+            if (_health <= 0f || _lifetime <= 0f)
+            {
+                return "is a decoy without health or without a lifetime: it would hold walkers for ever or not at all.";
+            }
+
+            if (_triggerRadius >= _radius)
+            {
+                return "is a decoy whose biters stand outside its own call.";
+            }
+
+            return _placement != PathObjectPlacement.Beside ? "is a decoy on the road: walkers would be called to where they already are." : null;
+        }
+
         /// <summary>Null when the roller's extras make sense, otherwise what is wrong (for validation and the level validator).</summary>
         public string RollerProblem()
         {
@@ -147,6 +193,12 @@ namespace Game.PathObjects
             if (roller != null)
             {
                 Debug.LogWarning($"Path object '{name}' {roller}", this);
+            }
+
+            string decoy = DecoyProblem();
+            if (decoy != null)
+            {
+                Debug.LogWarning($"Path object '{name}' {decoy}", this);
             }
 
             if (_damage > 0f && _rules == null)

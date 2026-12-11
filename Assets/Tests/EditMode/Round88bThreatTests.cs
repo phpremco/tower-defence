@@ -314,6 +314,15 @@ namespace Game.Tests
         // the spot, from the boss reach or further.
         private static void AssertMechanicReachesTheGuns(EnemyDefinition boss, CombatRules rules)
         {
+            if (boss.Boss.Signature == BossSignature.HuntTheCold)
+            {
+                // Ruling 254 (C2-L5): the Cinder Matriarch hurts the guns through her hunt: she walks to a cold gun within her hunt reach and smashes it, and her heat trail burns the towers it passes.
+                Assert.IsNotNull(boss.Boss.Hunt, $"{boss.name}: a hunter has its hunt data");
+                Assert.GreaterOrEqual(boss.Boss.Hunt.HuntReach, rules.BossReach, $"{boss.name}: its hunt reaches a gun {rules.BossReach} cells off");
+                Assert.Greater(boss.Boss.Hunt.TowerBurn, 0f, $"{boss.name}: its trail burns the towers");
+                return;
+            }
+
             Assert.AreEqual(BossSignature.Burrow, boss.Boss.Signature, $"{boss.name}: a continent boss in a campaign level needs its reach rule written here");
             Assert.Greater(boss.Boss.Burrow.ThrowHealthShare, 0f, $"{boss.name}: its throw costs the gun health");
             Assert.GreaterOrEqual(boss.Boss.Burrow.SpotThrowReach, rules.BossReach, $"{boss.name}: its throw at a known spot reaches a gun {rules.BossReach} cells off");

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Core;
 using Game.Levels;
 using NUnit.Framework;
@@ -38,6 +39,11 @@ namespace Game.Tests
             foreach (string guid in AssetDatabase.FindAssets("t:DialogueDefinition", new[] { "Assets/_Project/Data/Story/Dialogues" }))
             {
                 var dialogue = AssetDatabase.LoadAssetAtPath<DialogueDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (WaitsForItsLevel(dialogue.name))
+                {
+                    continue;
+                }
+
                 Assert.IsTrue(listed.Contains(dialogue), $"the story viewer misses {dialogue.name}");
             }
 
@@ -51,5 +57,11 @@ namespace Game.Tests
 
             Assert.Greater(briefings, 0, "no level briefing listed");
         }
+
+        // A continent's story is written before its levels are imported; the viewer reaches a dialogue only
+        // through a level, so the skip turns itself off for each level once that level exists.
+        private static bool WaitsForItsLevel(string dialogueId) => Game.Editor.LevelSpecs.AshenStoryKeys.Any(key =>
+            AssetDatabase.LoadAssetAtPath<LevelDefinition>($"Assets/_Project/Data/Levels/Level_{key}.asset") == null
+            && Game.Editor.LevelSpecs.AshenStory(key).Any(row => row.Dialogue == dialogueId));
     }
 }

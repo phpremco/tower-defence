@@ -461,6 +461,51 @@ namespace Game.Core
             return b.ToMesh("Barrel");
         }
 
+        /// <summary>
+        /// The Decoy Beacon (C2-F4): a mast on three splayed legs with a caged lamp on top and a collar of emitters under
+        /// it. Its turning head is <see cref="BeaconHead"/>, a mesh of its own so it can spin.
+        /// </summary>
+        public static Mesh Beacon()
+        {
+            var b = new PropMeshBuilder();
+            b.AddTube(new[] { new Vector3(0f, 0.02f, 0f), new Vector3(0f, 0.1f, 0f) }, new[] { 0.2f, 0.16f }, 10, Dark, true);
+            for (int i = 0; i < 3; i++)
+            {
+                float angle = (i / 3f + 0.08f) * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                b.AddTube(new[] { dir * 0.34f + Vector3.up * 0.02f, dir * 0.1f + Vector3.up * 0.3f }, new[] { 0.03f, 0.04f }, 5, Metal, true);
+                b.AddBox(dir * 0.34f + Vector3.up * 0.025f, new Vector3(0.12f, 0.05f, 0.12f), Dark, -angle * Mathf.Rad2Deg);
+            }
+
+            b.AddTube(new[] { new Vector3(0f, 0.1f, 0f), new Vector3(0f, 0.34f, 0f), new Vector3(0f, 0.62f, 0f) }, new[] { 0.11f, 0.09f, 0.06f }, 8, Body, false);
+            b.AddTube(new[] { new Vector3(0f, 0.36f, 0f), new Vector3(0f, 0.41f, 0f) }, new[] { 0.115f, 0.115f }, 10, Glow, false);
+            b.AddTube(new[] { new Vector3(0f, 0.62f, 0f), new Vector3(0f, 0.66f, 0f) }, new[] { 0.13f, 0.13f }, 10, Metal, true);
+            b.AddBlob(new Vector3(0f, 0.76f, 0f), new Vector3(0.1f, 0.12f, 0.1f), 5, 10, 0f, 0, Glow, false);
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i / 4f * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                b.AddTube(new[] { dir * 0.12f + Vector3.up * 0.66f, dir * 0.12f + Vector3.up * 0.88f, Vector3.up * 0.93f }, new[] { 0.012f, 0.012f, 0.012f }, 4, Metal, true);
+            }
+
+            b.AddTube(new[] { new Vector3(0f, 0.93f, 0f), new Vector3(0f, 1.08f, 0f) }, new[] { 0.014f, 0.004f }, 4, Metal, true);
+            return b.ToMesh("Beacon");
+        }
+
+        /// <summary>The beacon's turning head: two reflector vanes on a ring around the lamp, modelled around its own origin.</summary>
+        public static Mesh BeaconHead()
+        {
+            var b = new PropMeshBuilder();
+            b.AddTorus(Vector3.zero, Vector3.up, 0.17f, 0.014f, 16, 5, Metal);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                b.AddBox(new Vector3(0.2f * side, 0.02f, 0f), new Vector3(0.03f, 0.2f, 0.16f), Body);
+                b.AddBox(new Vector3(0.183f * side, 0.02f, 0f), new Vector3(0.008f, 0.15f, 0.11f), Glow);
+            }
+
+            return b.ToMesh("BeaconHead");
+        }
+
         /// <summary>A resource node: a boulder with a cluster of golden crystals that collector drones mine.</summary>
         public static Mesh MiningNode()
         {

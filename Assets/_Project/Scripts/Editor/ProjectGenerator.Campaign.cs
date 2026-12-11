@@ -88,12 +88,11 @@ namespace Game.Editor
                     continue;
                 }
 
-                ContinentSpec continent = ContinentTable[c];
-                GlobePoint[] places = PlanetLayout.Sites(continent.Key) ?? NodePlacer.Route(continent.Longitude, continent.Latitude, continent.Radius, BalanceSheet.Rules.LevelsPerContinent, continent.Bearing, SiteRuggedness);
+                GlobePoint[] places = ContinentSites(c);
                 for (int i = 0; i < places.Length; i++)
                 {
                     SpecLevel level = levels.Find(l => l.Index == i);
-                    nodes.Add((level != null ? level.Spec.Name : $"{continent.Name} {i + 1}", places[i], c, level?.Level));
+                    nodes.Add((level != null ? level.Spec.Name : SiteName(c, i), places[i], c, level?.Level));
                 }
             }
 
@@ -119,6 +118,63 @@ namespace Game.Editor
 
             so.ApplyModifiedPropertiesWithoutUndo();
             return catalog;
+        }
+
+        // The twenty level sites of a continent: its painted route, or the placer's where none is painted yet.
+        private static GlobePoint[] ContinentSites(int continent)
+        {
+            ContinentSpec spec = ContinentTable[continent];
+            return PlanetLayout.Sites(spec.Key) ?? NodePlacer.Route(spec.Longitude, spec.Latitude, spec.Radius, BalanceSheet.Rules.LevelsPerContinent, spec.Bearing, SiteRuggedness);
+        }
+
+        // A site without a level is named after its continent and its place in it ("Ashen Reach 3").
+        private static string SiteName(int continent, int index) => $"{ContinentTable[continent].Name} {index + 1}";
+
+        /// <summary>
+        /// Round C2-F0: a continent's twenty sites on the campaign map, as the full generator lays them out, for the first
+        /// level of a continent imported without it (<see cref="ApplyCampaignLevels"/>). They go after the sites of the
+        /// continents before it (regions fill in order) and hold no level yet ("coming soon"). A continent that has its
+        /// sites keeps them: returns how many sites were added, 0 when there were. Only the catalog given changes, and
+        /// nothing is saved here.
+        /// </summary>
+        public static int AddContinentSites(CampaignCatalog campaign, int continent)
+        {
+            if (campaign.NodeCount(continent) > 0)
+            {
+                return 0;
+            }
+
+            int at = 0;
+            while (at < campaign.Nodes.Count && campaign.Nodes[at].Region < continent)
+            {
+                at++;
+            }
+
+            GlobePoint[] places = ContinentSites(continent);
+            var so = new SerializedObject(campaign);
+            SerializedProperty nodes = so.FindProperty("_nodes");
+            for (int i = 0; i < places.Length; i++)
+            {
+                if (at + i < nodes.arraySize)
+                {
+                    nodes.InsertArrayElementAtIndex(at + i);
+                }
+                else
+                {
+                    nodes.arraySize++;
+                }
+
+                SerializedProperty element = nodes.GetArrayElementAtIndex(at + i);
+                element.FindPropertyRelative("_displayName").stringValue = SiteName(continent, i);
+                element.FindPropertyRelative("Longitude").floatValue = places[i].Longitude;
+                element.FindPropertyRelative("Latitude").floatValue = places[i].Latitude;
+                element.FindPropertyRelative("Region").intValue = continent;
+                element.FindPropertyRelative("Level").objectReferenceValue = null;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(campaign);
+            return places.Length;
         }
 
         /// <summary>
@@ -178,13 +234,20 @@ namespace Game.Editor
         // The route of level sites keeps off the mountain chains the globe painter draws.
         private static float SiteRuggedness(GlobePoint place) => Game.UI.GlobePainter.Ruggedness(PlanetCoordinates.ToDirection(place.Longitude, place.Latitude));
 
-        // STORY.md, hero upgrades of continent 1: the pistol at level 5, the blade at 10, an ability at 15.
+        // STORY.md, hero upgrades of continent 1: the pistol at level 5, the blade at 10, an ability at 15; continent 2's
+        // pistol perk (ProjectGenerator.RoundC2F1), blade perk (ProjectGenerator.RoundC2F6) and ability perk, the Dash
+        // (ProjectGenerator.RoundC2F5c), follow them.
         private static void GenerateHeroPerks(GeneratorContext context)
         {
             AddPerk(context, "Perk_QuickReload", "Quick Reload", HeroPerkSlot.Pistol, "Spencer reloads his pistol in half the time.", reload: QuickReloadMultiplier);
             AddPerk(context, WideSlashId, "Wide Slash", HeroPerkSlot.Blade, "A wider sweep of the laser blade that hits several enemies at once.");
             WriteWideSlash(context.HeroPerks[WideSlashId]);
             AddPerk(context, "Perk_FieldRepair", "Field Repair", HeroPerkSlot.Ability, "Spencer repairs the gate and the turrets around him.");
+            AddCrysiumRounds(context.HeroPerks);
+            AddChargedSlash(context.HeroPerks);
+            WriteChargedSlash(context.HeroPerks[ChargedSlashPerkId], AssetDatabase.LoadAssetAtPath<HeroAbilityDefinition>($"{AbilityFolder}/Ability_Shockwave.asset"));
+            AddDash(context.HeroPerks);
+            WriteDash(context.HeroPerks[LevelSpecs.AshenDashPerkId], context.Hero);
             AssignHeroPerks(context);
         }
 

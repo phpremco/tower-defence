@@ -12,5 +12,11 @@ namespace Game.Balance
         /// <summary>The wave number (from 1) the teaser walks in on.</summary>
         public int Wave;
         public int Count = 1;
+
+        /// <summary>
+        /// C2-L2: the level's nest the teaser comes up out of, counted from 1 in the level's nests; 0 walks in through
+        /// the main gate (or flies the north route), as every teaser before Kiln Run does.
+        /// </summary>
+        public int Nest;
     }
 }

@@ -29,6 +29,12 @@ namespace Game.Hero
                     // The repair is done by hand at the gate, so the hero must stand at a post that has one, and a wreck or
                     // an unhurt gate would take the money and the cooldown for nothing.
                     return standing && guarded != null && guarded.CanRestore;
+                case HeroAbilityKind.ChargedSlash:
+                    // Never used by a tap: it is charged by holding a button and released (Commander.ReleaseCharge, Slash).
+                    return false;
+                case HeroAbilityKind.Dash:
+                    // Never used by a tap either: it rides on the order to fly to a post (Commander.MoveTo).
+                    return false;
                 default:
                     return true;
             }
@@ -59,6 +65,28 @@ namespace Game.Hero
                     guarded?.Restore(ability.Fraction);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Releases a Charged Slash (C2-F5b): one blow at the damage of its charge on every target of its layers within its
+        /// reach and in the arc before the hero. The buffer is the caller's, reused between calls.
+        /// </summary>
+        /// <returns>How many targets the blow struck.</returns>
+        public static int Slash(HeroAbilityDefinition ability, Vector3 position, Vector3 facing, float share, TargetRegistry targets, List<ITargetable> buffer)
+        {
+            targets.FindInRadius(position, ability.Radius, ability.Targets, buffer);
+            float damage = ChargedSlash.DamageAt(ability, share);
+            int struck = 0;
+            for (int i = 0; i < buffer.Count; i++)
+            {
+                if (ChargedSlash.InArc(position, facing, buffer[i].Position, ability.ArcDegrees))
+                {
+                    Hits.Deal(buffer[i], damage, ability.Profile);
+                    struck++;
+                }
+            }
+
+            return struck;
         }
     }
 }

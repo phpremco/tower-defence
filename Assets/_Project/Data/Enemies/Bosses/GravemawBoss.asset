@@ -185,6 +185,8 @@ MonoBehaviour:
     _ramClearance: 0.5
     _minLedge: 0.75
     _gateWeightDamage: 18
+    _gateDamageShare: 0.5
+    _walkersFollowOverGates: 0
     _maxTilt: 22
   _dive:
     _pools: 21
@@ -257,7 +259,7 @@ MonoBehaviour:
           Count: 3
     _spacing: 0.25
   _raid:
-    _barShare: 0.2
+    _barShare: 0.15
     _alarmSeconds: 4
   _scene:
     _stops:

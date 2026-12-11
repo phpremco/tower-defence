@@ -108,7 +108,8 @@ namespace Game.UI
                 }
 
                 int pressed = slot;
-                Button button = CreateAction(HeroAbilityHud.IconFor(state.Definition), state.Definition.Tint, () => _context.HeroAbilityRequested.Raise(pressed), out Text label);
+                Button button = CreateAction(HeroAbilityHud.IconFor(state.Definition), state.Definition.Tint, HeroAbilityHud.ClickFor(_hero, pressed, _context), out Text label);
+                HeroAbilityHud.AddHold(button, _hero, pressed, _context);
                 _abilities.Add(new HeroAbilityButton(slot, state, button, label));
             }
 

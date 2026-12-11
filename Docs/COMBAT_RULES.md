@@ -25,7 +25,7 @@ number of its own.
 | **Bullet** | 0.2 | 0.2 | Gun Turret, base turret, gate gun, Spencer's blaster, attack drone | Light fire only chips armour; a gun not made for the sky lands a fifth up there. |
 | **Beam** | **0.1** | 0.2 | Laser, Cryo, Cryo Beam | A beam glances off plates, and a pulse this small barely marks them; it spreads out on the way up. |
 | **Arc** | 0.2 | 0.4 | Tesla, Storm Rifle | Lightning runs over plates instead of through them, and thins out on its way up. |
-| **Blade** | 0.5 | cannot reach | Spencer's energy sword | A blade cuts armour at half. |
+| **Blade** | 0.5 | cannot reach | Spencer's energy sword, his Charged Slash | A blade cuts armour at half. |
 | **Burn** | 0.5 | cannot reach | Lava ball | Fire heats armour at half. |
 | **Ram** | 0.5 | cannot reach | Ground drone | A ram dents armour at half. |
 
@@ -49,6 +49,7 @@ one; every other damage type on every other family lands as its row above says.
 | Damage type | Family | Factor | Creatures | Why |
 | --- | --- | --- | --- | --- |
 | **Beam** | **Energy** | **1.5** | Wisp, Core Wisp | A beam feeds straight into an energy body and overloads it. |
+| **Burn** | **Fire** | **0.5** | Slagstrider, Kilnstrider | A body that walks through lava hardly burns: the Lava Ball and every other burn deal half (round C2-F2). |
 
 - The factor multiplies the hit **before** the air share and the armour share, on the creature that is hit
   (`Hits.Deal`, `DamageProfile.Against(layer, family)`). Beam on an energy creature's armour is 1.5 x 0.1.
@@ -99,6 +100,19 @@ The only place a weapon may differ from its damage type. Each has a reason; the 
 | --- | --- | --- | --- |
 | Flak Turret | armour | 0.5 (its type says 1) | Its airburst is fragments, not a shell: it is the air specialist and no anti-armour gun (Remco 2026-11-15). No armoured flyer exists today. |
 
+#### Chill against a family (round C2-F2)
+
+A second named table, for the **slow** a weapon lays on a creature and not for its damage (`CombatRules.Chill`,
+generator source `ProjectGenerator.ChillRules`, read through `Hits.Chill` and `DamageProfile.ChillOn`). It lists only
+pairs that differ from the weapon's own slow.
+
+| Weapon | Family | Slow factor | Reason |
+| --- | --- | --- | --- |
+| Cryo, Cryo Beam | Fire | 0.7 x the weapon's own speed share (so a deeper slow) | Cold bites a fire body: the counter to a fast lava walker is the Cryo, since burn is halved on it. |
+
+The Cryo's damage on a fire body is unchanged; only its slow is deeper. Every projectile slow goes through `Hits.Chill`,
+so no weapon code names a family.
+
 The Railgun is not an exception: piercing is its own damage type with its own row.
 
 ## Structures: who can hurt a tower, and from how far (round 88b)
@@ -141,6 +155,10 @@ data, hold on every level.
    bosses live longer, not because each blow is heavier.
    **Round 88g:** Psycho 0.7 -> 0.8 (Remco, after winning Shard Ridge Psycho "quite easily": "towers take a very little
    more damage"): a Psycho bite on a gun is 1.4 x 0.8 = 1.12 of Hard's.
+   **Round FB1 (2026-12-09):** Medium 1 -> 1.3 (Remco: on Medium the guns barely suffered). Only guns and base turrets;
+   gates, the base and Spencer take what they took. A Medium bite on a gun is 0.45 x 1.3 = 0.585, above Easy's 0.45 and
+   below Hard's 1 (`Round88fTests.MediumsGunBite_LiesAboveEasys_AndBelowHards_AndPsychoSoftensItsOwn`). The factor's
+   range is 0.1 to 2; the numbers live in `BalanceSheet` (`MediumTowerFactor`, `PsychoTowerFactor`).
 5. **A gun's health grows with its stars (round 88g).** Every in-level upgrade of a gun the player builds adds
    `BalanceSheet.GunHealthPerStar` (0.2) of the health it is built with, in whole points, written into
    `TowerLevel.HealthBonus` of every gun asset: x1 / x1.2 / x1.4 at one, two and three stars (Gun Turret 150 / 180 / 210,
@@ -154,6 +172,34 @@ data, hold on every level.
    (`Tower.RepairFocus`, `IRepairFocus`), then standing guns and gates, then the base, then a base turret to raise
    (`RepairDispatcher.Rank`). Within a rank: need over flight time, one claim per structure, finish before switching.
    A job another drone holds does not count in the order for the next drone, so it takes the next thing down the list.
+7. **No welding under fire (round FB1).** A repair drone does not mend a structure until
+   `DroneDefinition.RepairPauseSeconds` (3.5 s, `BalanceSheet.RepairPauseSeconds`) after the last blow that took health
+   from it (`IStruck.SecondsSinceStruck` on `Tower` and `BaseStructure`: guns, gates, the base and its turrets, on every
+   difficulty). A blow during a weld stops the weld and starts the pause again. The crew's order with it
+   (`RepairDispatcher.Assign` with the pause): quiet work comes first in the order of rule 6; a drone whose job comes
+   under fire leaves it for quiet work elsewhere and comes back by the same order; with nothing quiet it flies to (or
+   stays at) the best job under fire and waits there with its lamp on (`DroneActivity.Holding`, the status chip reads
+   "Waiting"), so the weld starts the moment the pause is over. A quiet job is still finished before switching, and one
+   claim per structure holds. What it means in play: a gun inside a boss's volleys (a bolt every 3 s) or a gate that is
+   being bitten gets no drone repair until the attacker is dead or gone, so its bar visibly falls; the paid repair in
+   the structure's menu is not held back. Known and accepted: two structures struck in turn can make a drone fly
+   between them without welding. The balance model keeps `RepairPerSecond x RepairDroneBusyShare`; the busy share is a
+   measured number (a waiting drone is not busy) and is lower in fact than its stamp until the calibration is re-run.
+   Tests: `RoundFB1RepairPauseTests` (EditMode), `RoundFB1RepairPausePlayTests` (a real Cannon and a real drone).
+
+**A boss on a gate (round FB1, look only).** The Gravemaw's `Gate_Straddle_Loop` is a rear-up-and-maul: hind legs on the
+ground, chest over the beam, the spades slam the crowns on weight frame 22 and the jaws clamp on frame 70; no fore-aft
+haul. The clip keeps its 96 frames and its weight frames, so every blow and its damage are what they were
+(`RoundB12GateTests`, `BossGateCrossingTests`); the gate's sag rests at 0.15 and peaks at 0.73. Every blow of any boss
+on a gate (`ContinentBossBrain.GateBlow`) now also throws sparks and chips from the gate's crown
+(`VfxLibrary.GateBlow`, asset `Vfx_GateBlow`). Sources: `Tools/Blender/gravemaw_gate.py`, `rekey_gravemaw_gate.py`;
+never rebuild the Gravemaw with `build_gravemaw_mech.py` alone (it drops the Exposed clips) and do not use
+`BlenderArtBuilder.RebuildOnly` for it (it reorders the clips): `BlenderArtBuilder.RefreshClipFacts` rewrites the facts
+of the named clips only (`Tools/PlayTest/Scripts/ApplyRoundFB1.cs`, `ApplyRoundFB1.GateClips`). Before a
+re-keyed clip goes to Unity, `Tools/Blender/check_clip_flips.py` gives the largest turn of any bone between two frames of
+the exported FBX (what `CreatureArtTests.Gravemaw_PathClips_NeverFlipAVisibleBone` bars at 60 degrees): the first re-key's
+dismount dropped a foot from a crown to the ground in one frame (73 degrees), mended with longer swings and
+`gate_kit.plan_steps(low_arc=True)`.
 
 In code: `ReachRule`, `EnemyDefinition.StructureReach`, `Enemy.TryAttackStructure`, `BossAbilityDefinition.StructureReach`;
 generator `ProjectGenerator.Round88b.cs`; tests `Round88bThreatTests`. The balance model has no term for tower wear: the
@@ -176,6 +222,173 @@ on Hard, 105 % on Psycho; held in reach (at a gate) she costs each of those thre
 The lab's assumptions are in the report's head (first gate holds, ordinary creatures cover half their pass alive, a
 nearest-only bite is shared by two guns, a volley's three bolts by six). As played, the probe's records carry the wear
 since round 88b (Docs/COMMANDS.md, "Round 88b").
+
+### The hidden window (round C2-F2)
+
+A creature may carry a `HiddenWindowSpec` on its definition (`EnemyDefinition.Hidden`): seconds in the open, a warning,
+seconds hidden, the blast share and a stagger so a pack does not dive as one. The component is `HiddenWindow`
+(logic, clock in `HiddenWindowClock`) with `HiddenWindowView` (burrow and emerge clips, the wake) beside it; the
+spawner adds both only when the spec hides.
+
+- **Open -> Warned -> Hidden -> Open.** While hidden the creature is concealed (`Enemy.SetConcealed`): no gun, drone or
+  hero can pick it, and a splash that lands in its area deals the **blast share** (0.5 today). It keeps walking.
+- **It never hides while it works.** A creature that is besieging, striking or directed by a boss stays up
+  (`HiddenWindow.ForceUp`), so a hidden creature can never bite a gate unseen.
+- **Telegraph.** The warning plays the dig-in clip; a wake of churned earth and pale clods follows the hidden creature;
+  the emerge clip and a burst mark the return. The Low profile keeps 0.55 of the wake's particles.
+- **Price.** The ledger prices the fire a hidden creature does not take: lost share = hidden share of its cycle x
+  (1 - blast share x `BalanceRules.HiddenSplashCredit` 0.3), capped at 0.8; health and armour count 1 / (1 - lost)
+  (`HiddenRule`, read in `WaveLoad` and `Threat`, so the reward follows). Siftjaw: hidden share 0.337, factor 1.40.
+- The window is meant for later camouflage and swimmers too: a new hider is a spec on its definition, no new code.
+
+### The Decoy Beacon: a lure (round C2-F4)
+
+A gadget of the bar (`PathObjectKind.Decoy`, asset `DecoyBeacon`), set down on a free build pad like a barrel
+(`PathObjectPlacement.Beside`). It is a thing with health that calls walkers; in code a `DecoyLure : ILure`, kept by
+the level's `StructureRegistry` in a list of its own (`AddLure`, `FindLure`), **not** among the structures.
+
+- **Who follows:** every walker that can bite (`EnemyDefinition.FollowsLures`: not a flyer, not a boss, gate bite above
+  zero). **Bosses and flyers ignore it**: a boss that stopped for a 60-coin gadget would make every finale a matter of
+  beacons, and a flyer has no gate bite to spend on it. Minions a boss summons are ordinary walkers and do follow.
+- **What a follower does:** inside the beacon's radius (2.6 cells, measured from the beacon to the creature) it leaves
+  the road, walks to the bite distance (0.8) on the side it came from, fanned out so a pack stands around it, and bites
+  with **its gate bite at its gate tempo** (`BlockadeDamage`, `AttackInterval`, the difficulty's structure-damage
+  factor; the same `Attacked` event, so the same bite clip and sound). A gate comes first: a creature already held by
+  a gate stays at the gate.
+- **When the beacon is gone** (eaten or timed out) every follower walks back to the point where it left the road and
+  goes on. Its road travelled does not change while it is away, so the guns rank it as before. A second beacon that
+  reaches that point draws it again.
+- **Hidden creatures come up.** A lured creature counts as held (`HiddenWindow`: besieging, striking, directed or
+  **lured**), so a dug-in Siftjaw surfaces within one step of hearing the beacon and never dives while it bites.
+- **What cannot touch it:** it is no structure, so no repair drone mends it, Spencer's Field Repair skips it, no flyer
+  strikes it, no boss volley or shell aims at it, and it bars no road (`BlocksGround` false). Only bites hurt it.
+- **Numbers (data, `DecoyBeacon.asset`):** cost 60, radius 2.6, bite distance 0.8, health 300, lifetime 20 s, **one
+  standing at a time**, the next 30 s after the last was set down (`PathObjectStock`: `MaxActive`, `Cooldown`; the
+  cooldown runs from placement, so an eaten beacon does not come back sooner). The bar's card shows the countdown and
+  the placement line says why a beacon is refused. It pulses every 1.6 s (`Vfx_DecoyPulse`) and ends with
+  `Vfx_DecoyBreak` and the tower-break sound when it is eaten; timing out is silent.
+- **Price on paper (`DecoyRule`):** a stall. Hold seconds = health / the queue's bite per second
+  (`WaveLoad.GateStrike`), at most the lifetime; a gun that reaches the beacon's cell gets
+  1 + hold x `GateWindowShare` (0.5) / (its seconds on the wave) on its stream fire, nothing on a boss or on flyers.
+  That it also brings diggers up is not priced (the model errs on the cheap side). `PlanStep.Decoy` ("decoy") is the
+  plan step; the input hash takes a decoy's health and nothing new for any other gadget.
+- **Look:** the thumper of round 18 (`Gadget_Decoy`, `Tools/Blender/build_gadgets3.py`: tripod, hammer, turning lure
+  head; clips Deploy, Idle, Pulse), worn through `BlenderColonyCatalog.PathObjects[Beacon]` at 1.5 times its built
+  size; every call plays the Pulse clip (role Fire). The view adds what is light: a yellow lamp that breathes, dims
+  with health and flares on a bite, and the painted ring of its reach. A procedural mast stands in when no model is
+  imported.
+- **Way in:** reward of C2_12, on the bar from C2_13 (`LevelSpecs.AshenDecoyId`, `AshenDecoyRewardLevel`,
+  `AshenDecoyDebutLevel`; level 13's story rows and both dialogues exist already). No level sells it before batch C2-L3.
+
+### Lava walkers and burning trails (round C2-F2)
+
+`EnemyDefinition.WadesLava` lets a creature cross lava cells unharmed; `BurnTrailSeconds` and `BurnTrailWidth` give it
+a short burning trail, a view only (`BurnTrailView`, reusing `LavaTrailView` at a share of its width). The trail lifts
+while the creature is concealed or stands in lava.
+
+### Charged Slash (round C2-F5b)
+
+Ashen Reach's blade perk (`Perk_ChargedSlash`, slot Blade; plan C2: the reward of C2_09, debut C2_10). It takes no slot of
+its own: `Ability_Shockwave.Held` names `Ability_ChargedSlash`, so with the perk a **tap** of the Shockwave's button
+(F, the left trigger or a click) is still the Shockwave, and a **hold** past 0.3 s charges the blade; letting go swings it.
+Without the perk the button only taps.
+
+- **The blow:** Blade damage (0.5 on armour, never the sky) to every ground creature within 2.6 of Spencer and inside a
+  160 degree arc around his facing. 150 at full charge (1.2 s of charge); a blow let go at once deals 35 % of it, rising
+  evenly (`ChargedSlash.DamageAt`). Cooldown 15 s of its own; the Shockwave keeps its own readiness. No money.
+- **The charge** grows with game time while he stands at his post; going down, walking or taking off ends it for nothing
+  and the blow stays ready. A held press while the blow cools down gives the Shockwave once the hold time passes.
+- **Not priced yet:** the ledger and the bots do not use it (like the Shockwave's own share, an open balance item).
+
+### Dash (round C2-F5c)
+
+Ashen Reach's ability perk (`Perk_Dash`, slot Ability; plan C2: the reward of C2_14, debut C2_15, hooks
+`LevelSpecs.AshenDash*`; no level grants it yet). It takes no button: the hero names `Ability_Dash` (kind `Dash`) in
+`HeroDefinition.Dash`, and with the perk **the next jetpack flight to another post is a dash** whenever the Dash is ready.
+Every way of ordering a move uses it alike: the move key (H, the pad's X), the quick bar's button, a click on a post and a
+gate's "Move Spencer here".
+
+- **The dash:** the flight at 3x the jetpack's speed (13 -> 39 m/s) and without the 0.4 s take-off on the spot
+  (`HeroDefinition.DashSeconds`). Across 30 m: 2.7 s -> 0.8 s. The arc and the landing are the ordinary flight's.
+- **Cooldown 12 s**, from the moment he leaves. While it cools every flight is ordinary; the first order once it is ready
+  dashes. A new order during a dash turns it in the air for nothing more. A walk to a lane of the same gate never spends it.
+- **No invulnerability of its own:** every flight already keeps him out of every creature's reach (no guard share, no
+  hazard, no target), so the dash's gain is time back at a gate, not safety.
+- **HUD:** the quick bar's move button reads "Dash: Next post" when ready and "Dash in 8s" while it cools. The gate
+  menu's order is unchanged (its column is too narrow for more words at the readable size).
+- **Why these numbers:** 3x makes a cross-map hop land before a gate's fight is lost, yet still reads as a flight (the
+  landing clip has time to play). 12 s allows one rescue per burst and the way back, not a hero everywhere at once.
+- **Not priced:** the ledger prices Spencer standing at his post and has no term for his time in flight, so the Dash changes
+  no number there (the Charged Slash's open pricing is a separate item). The bots move him through the same order, so a bot
+  run of a level that grants the perk gets the dash for free.
+
+### The split centre base (round C2-F1)
+
+A map may put its base in the middle with a road reaching it from each side (`ForwardDefenceSpec.SplitBase`,
+`BaseEdge.CentreSplit`, helper `SplitBase`). Nothing new is stored on the level: the game reads the split from the
+roads (`BaseFronts`): a ground path that ends on `SplitBase.FacingEnd` (the main road's last cell plus `SplitBase.Gap`
+= 2 rungs along its last step, shifted across by the road width) walking against the main road is a second door.
+
+- **The base stands on the free rung between the two road ends** (`LevelVisualBuilder.BasePosition`, and the
+  `BaseStructure` in `LevelBootstrapper`). Walkers of each road stop at `Enemy.BlockadeStopDistance` before it, on
+  their own side, and besiege it there; nobody walks through the base to the other door.
+- **One front per road.** The roads share no cell, so `LevelShape` gives no trunk (every lane `TrunkShare` 0) and
+  the ledger holds one front per road (`LevelGeometry.Fronts`, `FrontLedger`); the two fronts never merge.
+- **A door each.** The hero has a post at every door (`hero.post_base_back` for the far one), the base's second
+  turret takes the mirror of its mount on the back, and each door carries a light and a glow pool.
+- **Layout rules** (`LayoutChecks.CheckSplit`): main road enters at the west edge, the far road at the east edge; the
+  longest road to the base is 74 to `MaxRoadLength` cells and every road at least `SplitRoadShare` (0.8) of it; the
+  base within `CentreBaseWindow` of the middle; a second line and emergency spots per approach, each held to its own
+  road's kill zone. Opt-in only: every map without `SplitBase` is generated, checked and read as before.
+- **Open simplification:** the ledger's base siege (`Leak`) still pools the walkers that reach the base, as on any map.
+
+### The Cinder Matriarch's bar and her raid (round C2-F9)
+
+Ashen Reach's continent boss, written before her first fight (plan C2, F9). Hooks for batch C2-L5:
+`LevelSpecs.AshenFinaleWaves` (56), `LevelSpecs.AshenFinaleRaidWave` (28), `LevelSpecs.AshenFinaleBoss` (the last
+wave's `FinaleBossHealth`).
+
+- **The bar rule, in the Gravemaw's form.** Bar = (body + armour) x the profile's `HealthMultiplier` x the level's
+  `EnemyHealthScale` x the profile's boss share x her own multiplier on that difficulty. Her book bar is 10900 + 5450 =
+  16350 (armour a third of it, the boss armour rule of section 2); the Gravemaw's is 23895 + 15930 = 39825. Both finales
+  stand at the same place on the boss formula (`WaveFormula.BossBar` reads a level's place in its continent, and Ashen
+  Reach runs on Crystal Plains' curve), so **her bar on each difficulty is the Gravemaw's current bar on it** (ruling 236:
+  Medium twice its old human bar). Her multiplier is the Gravemaw's (`DrillFinaleBoss`) x 39825 / 16350:
+
+  | | Easy | Medium | Hard | Psycho |
+  | --- | --- | --- | --- | --- |
+  | multiplier | 1.827 | 1.949 | 2.436 | 3.654 |
+  | bar | 16249 | 31860 | 57248 | 123208 |
+
+  Level 20 must keep `EnemyHealthScale` 1, or her multipliers are divided by it. Her raid takes the same bar. Nothing
+  moves these before Remco has played her; a C2 scale of its own (balance round) moves them with it.
+- **Her raid** (port of the Gravemaw's, rulings 196-207): the alarm, then she rises out of the largest lava pool in one
+  held scene that ends with her roar; from there everything is live. She leaves when her share of the bar is gone
+  (damage only, ruling 205): **0.12 on Easy and Medium** (Medium: 3823 of 31860, the Gravemaw's 0.15 is 4779), 0.15 on
+  Hard and Psycho (`BossRaidPower.BarShareOn`). Driven off she walks to the nearest lava bank within 12 cells and dives
+  in; with no way there she leaps (`ContinentBossBrain.LeapTo`, a low arc over whatever is in the way) to where her dive's
+  own travel ends in lava within 4 cells (`HuntPower.LeapCells`) and goes down head first (round C2-F9b: never on dry
+  ground beside the pool); only with no lava that near does she sink where she stands; no kill, no bounty, and what she left with is her fight's bar. A raider still up when
+  her own wave starts is that wave's boss (ruling 207). The HUD shows a **drive-off meter** under every raiding boss's
+  bar ("DRIVE IT OFF 40%", the Gravemaw's too; round C2-F9b: the words on their own line under a slim meter, at the size of the boss's name, readable at 720p).
+- **Answerable hunts (ruling 179).** She hunts a cold tower (one that slows) only when at least one standing ground gun
+  that chills nothing stands within 4.5 cells of it, and only within 14 cells of her (`HuntPower`); otherwise she keeps
+  to her road and the base. On a gate or the base she still looks out for such a tower every half second and steps
+  off to hunt it (a gate Spencer keeps repairing would otherwise hold her for good), but only for one she has room to
+  strike (round C2-F9b). A tower she found no room or no way to strike is left alone for 12 s, then looked at again from
+  where she stands then (it was for the whole fight before). She lays eggs at the nearest lava bank only in her fight (never in a raid), below half
+  her bar, 2 clutches 30 s apart (unchanged); no gun need cover the bank, because what hatches walks the road into the guns.
+- **Her body.** Family Fire: the Lava Ball (burn) does half, the Cryo's chill bites x0.7 as on every fire creature.
+  A gate takes half her blows (0.5, as the Gravemaw after ruling 211) and walkers do not follow her over a gate.
+- **Slows hold a directed walk.** A boss's hunt or its way back to the road is walked at `Enemy.DirectedSpeed`: its own
+  speed under the slow on it, the slow's clock running while it walks. A Cryo holds her off the road as on it.
+- **Back on the road beside a gate (round C2-F9b).** A boss that rejoins its road within a gate's hold (1.4 units of its
+  middle) without the gate lying ahead of it no longer stands there for good: a gate still on its way (further along the
+  road than where it stands) is squared up to along the road and crossed; one it is already past is walked round and left
+  behind. It rejoins only a road that is open on this wave (S5 road windows, maps with more roads). This stopped her
+  hunt in the test fields (rounds C2-F9 reds): she rose, joined the road at the arena's corner gate and never moved.
+- **Held rise is data.** `BossSceneTiming.HeldRise` makes a pool rise one held scene ending with the roar (her alone;
+  the Gravemaw's break-out is its own scene, every other pool boss keeps the game's clock).
 
 ## 2. Creature traits
 

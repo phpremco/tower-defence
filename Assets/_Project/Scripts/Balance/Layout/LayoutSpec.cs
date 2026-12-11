@@ -46,6 +46,12 @@ namespace Game.Balance
         public TerrainShare[] Terrain = new TerrainShare[0];
         public NestCount[] Nests = new NestCount[0];
 
+        /// <summary>
+        /// C2-F6: field entrances that break open mid-level at authored cells (on plain ground, off the road), in the
+        /// spec's own coordinates like every authored cell; a flipped map mirrors them. Empty on every level without one.
+        /// </summary>
+        public LayoutSinkhole[] Sinkholes = new LayoutSinkhole[0];
+
         /// <summary>Most ground fronts the level may ask the player to hold (the continent's tempo; Introduction is 2).</summary>
         public int MaxFronts = 2;
 

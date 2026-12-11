@@ -55,6 +55,9 @@ namespace Game.Drones
         [Header("Repair")]
         [SerializeField] [Min(0f)] private float _repairPerSecond = 8f;
 
+        [Tooltip("Round FB1: seconds after the last blow on a structure before a repair drone welds it (again). The drone takes quiet work first and otherwise waits over its job, so damage stays visible while something is being mauled. Zero: no pause.")]
+        [SerializeField] [Min(0f)] private float _repairPauseSeconds;
+
         [Header("Harvest")]
         /// <summary>Seconds spent at a resource node, and the money one trip brings home.</summary>
         [SerializeField] [Min(0.5f)] private float _harvestSeconds = 4f;
@@ -101,6 +104,9 @@ namespace Game.Drones
         public int EnergyCost => _energyCost;
         public int MaxActive => _maxActive;
         public float RepairPerSecond => _repairPerSecond;
+
+        /// <summary>Seconds a struck structure is left alone by this drone's welder after its last blow (round FB1).</summary>
+        public float RepairPauseSeconds => _repairPauseSeconds;
         public float HarvestSeconds => _harvestSeconds;
         public int HarvestValue => _harvestValue;
         public float Damage => _damage;

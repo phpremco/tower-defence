@@ -106,6 +106,11 @@ namespace Game.Editor
             { "Stinger", "Stinger" },
             { "Bulwark", "Bulwark" },
             { "Lichenhide", "Lichenhide" },
+            // C2-F2: the fire walker and the digger of Ashen Reach, and the level bosses that wear their models at size.
+            { "Slagstrider", "Slagstrider" },
+            { "Siftjaw", "Siftjaw" },
+            { "Kilnstrider", "Slagstrider" },
+            { "Sandreaver", "Siftjaw" },
             { "Oozer", "Oozer" },
             { "Emberbat", "Bat" },
             { "Mossbat", "Bat_Moss" },

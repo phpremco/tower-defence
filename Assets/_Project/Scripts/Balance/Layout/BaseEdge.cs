@@ -13,5 +13,11 @@ namespace Game.Balance
 
         /// <summary>The base in the middle of the map, roads from both edges that share its last approach (level 16; ForwardDefenceSpec.CentreBase).</summary>
         Centre = 2,
+
+        /// <summary>
+        /// C2-F1, the split centre base (<see cref="ForwardDefenceSpec.SplitBase"/>): the base in the middle of the map and
+        /// every road reaching it from its own side, with no shared approach (<see cref="SplitBase"/>), so it has a front per road.
+        /// </summary>
+        CentreSplit = 3,
     }
 }

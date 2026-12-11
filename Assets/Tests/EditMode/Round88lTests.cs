@@ -65,6 +65,22 @@ namespace Game.Tests
         // The road cells from where the last road joins (or, on a one-road map, the start of the approach) to the base.
         private static List<Cell> Stretch(RoadLayout layout, ForwardDefenceSpec forward)
         {
+            // Ruling 244 (batch C2-L4): a split map's second road ends at the base's far side, off the main road; its
+            // stretch is the last approach cells of each road, as for a join inside the base ring below.
+            if (layout.IsSplitBase)
+            {
+                int cells = RoadGenerator.ApproachCells(layout, forward);
+                var both = new List<Cell>();
+                foreach (Cell[] road in layout.Approaches)
+                {
+                    List<Cell> each = LayoutGeometry.Walk(road);
+                    int start = System.Math.Max(0, each.Count - 1 - cells);
+                    both.AddRange(each.GetRange(start, each.Count - start));
+                }
+
+                return both;
+            }
+
             List<Cell> walk = LayoutGeometry.Walk(layout.Road);
             int from = walk.Count - 1 - RoadGenerator.ApproachCells(layout, forward);
             if (layout.SecondRoad != null)

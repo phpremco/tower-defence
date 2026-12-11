@@ -14,5 +14,8 @@ namespace Game.Drones
 
         /// <summary>Knocked out: at home, or limping there, until its battery is full again.</summary>
         Charging,
+
+        /// <summary>Over a repair job that was struck a moment ago, waiting for the blows to stop (round FB1).</summary>
+        Holding,
     }
 }

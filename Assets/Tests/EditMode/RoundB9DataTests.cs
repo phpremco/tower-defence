@@ -39,15 +39,16 @@ namespace Game.Tests
 
         [Test]
         // TEST FIX (ruling 205): the bar is x2.5 of the bar before round B9, not x3.5.
-        public void TheMediumBar_IsTwoAndAHalfTimesTheOld_AndFortyPerCentOfItIsArmour()
+        // TEST FIX (ruling 236): Medium x2 of that bar (31860), not x2.5.
+        public void TheMediumBar_IsTwiceTheOld_AndFortyPerCentOfItIsArmour()
         {
             EnemyDefinition gravemaw = Gravemaw;
             float book = gravemaw.MaxHealth + gravemaw.Armor;
             Assert.AreEqual(39825f, book, 0.5f, "the book sum is the finale stage's, as before");
             Assert.AreEqual(0.4f, gravemaw.Armor / book, 1e-3f);
             float bar = book * Finale("Medium") * Profile("Medium").BossHealthShare;
-            Assert.AreEqual(39825f, bar, 1f);
-            Assert.AreEqual(2.5f, bar / 15930f, 1e-3f);
+            Assert.AreEqual(31860f, bar, 1f);
+            Assert.AreEqual(2f, bar / 15930f, 1e-3f);
             Assert.AreEqual(6965, gravemaw.Reward, "its reward as before");
         }
 
@@ -55,9 +56,11 @@ namespace Game.Tests
         public void TheOtherDifficulties_KeepTheirRatioToMedium()
         {
             float[] before = { 0.3f, 0.4f, 0.4f, 0.6f };
+            // TEST FIX (ruling 236): Medium x2, the others x2.5 as ruling 205 set them.
+            float[] factor = { 2.5f, 2f, 2.5f, 2.5f };
             for (int i = 0; i < Difficulties.Length; i++)
             {
-                Assert.AreEqual(before[i] * 2.5f, Finale(Difficulties[i]), Eps, Difficulties[i]);
+                Assert.AreEqual(before[i] * factor[i], Finale(Difficulties[i]), Eps, Difficulties[i]);
                 Assert.AreEqual(LevelSpecs.DrillFinaleBoss[i], Finale(Difficulties[i]), Eps, Difficulties[i] + ": the spec");
             }
         }
@@ -78,9 +81,10 @@ namespace Game.Tests
         {
             BurrowPower power = Gravemaw.Boss.Burrow;
             // TEST FIX (ruling 206): the same points on the x2.5 bar of ruling 205 (39825 x 0.042).
+            // TEST FIX (ruling 236): the share stays, so on the Medium bar of 31860 a window takes 31860 x 0.042.
             Assert.AreEqual(0.042f, power.WindowBreakShare, Eps);
             float bar = (Gravemaw.MaxHealth + Gravemaw.Armor) * Finale("Medium");
-            Assert.AreEqual(1673f, bar * power.WindowBreakShare, 1f, "about the 1593 points a window took on the old bar");
+            Assert.AreEqual(1338f, bar * power.WindowBreakShare, 1f, "the window share of the Medium bar");
             Assert.AreEqual(4f, power.MinAhead, Eps, "as before");
             CollectionAssert.AreEqual(new[] { 0.75f, 0.5f, 0.25f }, power.Thresholds);
         }

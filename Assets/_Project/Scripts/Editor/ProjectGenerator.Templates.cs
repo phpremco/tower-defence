@@ -50,7 +50,13 @@ namespace Game.Editor
             }
         }
 
-        private static string LevelAssetPath(CampaignLevelSpec spec) => $"{DataRoot}/Levels/Level_{spec.Key}.asset";
+        private static string LevelAssetPath(CampaignLevelSpec spec) => $"{_levelFolder ?? DataRoot + "/Levels"}/Level_{spec.Key}.asset";
+
+        // C2-F1: the folder a level outside the campaign is made in (the split-base proof map's); null for every campaign level.
+        private static string _levelFolder;
+
+        // C2-F1: a level on no map node (the split-base proof map) sells the drones of the campaign level it is read after.
+        private static string _dronesFrom;
 
         /// <summary>
         /// Round 88h: a level this run created starts on the estimate read from its map and script
@@ -72,18 +78,38 @@ namespace Game.Editor
         {
             VisualTheme theme = BuildTheme(spec);
 
+            bool created = AssetDatabase.LoadAssetAtPath<LevelDefinition>(LevelAssetPath(spec)) == null;
             var level = LoadOrCreate<LevelDefinition>(LevelAssetPath(spec));
             WriteLevelBasics(level, spec, continent, theme, context);
+            if (created)
+            {
+                WriteSpawnOrigins(level);
+            }
+
             ConfigureLevelExtras(level, forSale, new CombineRecipe[0]);
-            ConfigureLevelDrones(level, spec.Key, context);
+            ConfigureLevelDrones(level, _dronesFrom ?? spec.Key, context);
 
             WriteBestLayout(level, spec, context.Blockade, context.Difficulties);
             return level;
         }
 
+        /// <summary>The spawn origins every campaign level shares (the "Origin art" step builds them), or null before it ran.</summary>
+        public static SpawnOriginDefinition SharedSpawnOrigins() => AssetDatabase.LoadAssetAtPath<SpawnOriginDefinition>(BlenderOriginBuilder.DefinitionPath);
+
+        // C2-F0, the nest fault: the game uses a level's written nests only through its spawn origins, which the "Origin
+        // art" step alone handed out, so levels made by ApplyCampaignLevels went without (Crystal Plains 7-20). A new level
+        // gets them here, before its layout is checked, so the validator's spawn checks see them too. A level that exists
+        // keeps its reference: Crystal Plains 7-20 stay as their waves were tuned until their own ruling.
+        private static void WriteSpawnOrigins(LevelDefinition level)
+        {
+            var so = new SerializedObject(level);
+            so.FindProperty("_spawnOrigins").objectReferenceValue = SharedSpawnOrigins();
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static VisualTheme BuildTheme(CampaignLevelSpec spec)
         {
-            var theme = LoadOrCreate<VisualTheme>($"{DataRoot}/Levels/Theme_{spec.Key}.asset");
+            var theme = LoadOrCreate<VisualTheme>($"{_levelFolder ?? DataRoot + "/Levels"}/Theme_{spec.Key}.asset");
             Palette palette = ContinentPalette(spec.Tint);
             // S5: a level's own look rides on top of its tint (LookSpec); null wears the tint alone.
             ApplyLook(ref palette, spec.Look);
@@ -507,7 +533,10 @@ namespace Game.Editor
             HashSet<Vector2Int> road = RoadCells(size, paths, layout.RoadWidth, plazas);
 
             TerrainPatch[] terrain = layout.Terrain.Select(p => new TerrainPatch { Cell = Vector(p.Cell), Kind = (TerrainKind)p.Kind }).ToArray();
-            ElementNest[] nests = layout.Nests.Select(n => new ElementNest { Cell = Vector(n.Cell), Element = (Element)Enum.Parse(typeof(Element), n.Element) }).ToArray();
+            // C2-F6: the sinkholes follow the nests, as nests that open late (numbered after the ordinary ones).
+            ElementNest[] nests = layout.Nests.Select(n => new ElementNest { Cell = Vector(n.Cell), Element = (Element)Enum.Parse(typeof(Element), n.Element) })
+                .Concat(layout.Sinkholes.Select(s => new ElementNest { Cell = Vector(s.Cell), Element = (Element)Enum.Parse(typeof(Element), s.Element), OpensAtWave = s.OpensAtWave }))
+                .ToArray();
             Vector2Int[] gates = Vectors(layout.Gates);
 
             // Gates and nests reserve their cells, so no rock or mining node lands on one.
@@ -539,7 +568,7 @@ namespace Game.Editor
             // the nest moved to the patch's next cell (Kestrel Drop's quicksand nest at (1,5) came out at (1,6)).
             int authoredNests = spec.Layout.Forward?.Nests?.Length ?? 0;
             Vector2Int[] authored = Vectors(layout.Terraces).Concat(Vectors(layout.Plateaus)).Concat(Vectors(layout.Liquids))
-                .Concat(NestCells(nests).Take(authoredNests)).ToArray();
+                .Concat(NestCells(nests).Take(authoredNests)).Concat(layout.Sinkholes.Select(s => Vector(s.Cell))).ToArray();
             TerrainPatch[] kept = WriteTerrain(so.FindProperty("_terrain"), terrain, road, gates, authored);
             Vector2Int[] blocked = ScatterBlocked(size, road, terrain, reserved, seed, BlockedFraction);
             Vector2Int[] cleared = ClearedCells(blocked, layout, kept).Concat(Shores(size, road, layout, kept, blocked))
@@ -583,10 +612,14 @@ namespace Game.Editor
         }
 
         private static Vector2Int SpecCell(Cell cell, RoadLayout layout) =>
-            new Vector2Int(layout.BaseEdge != BaseEdge.East ? layout.Width - 1 - cell.X : cell.X, cell.Y);
+            new Vector2Int(Mirrored(layout) ? layout.Width - 1 - cell.X : cell.X, cell.Y);
 
         private static Vector2 SpecRock(float[] rock, RoadLayout layout) =>
-            new Vector2(layout.BaseEdge != BaseEdge.East ? layout.Width - 1 - rock[0] : rock[0], rock[1]);
+            new Vector2(Mirrored(layout) ? layout.Width - 1 - rock[0] : rock[0], rock[1]);
+
+        // A spec's cells are mirrored on every map whose base is not in the east, as they always were; C2-F1: not on a
+        // split centre base, which is never flipped (its cells stand where the spec writes them).
+        private static bool Mirrored(RoadLayout layout) => layout.BaseEdge != BaseEdge.East && layout.BaseEdge != BaseEdge.CentreSplit;
 
         // The cells of the field under the burrow rocks.
         private static IEnumerable<Vector2Int> RockGround(Vector2[] rocks, Vector2Int size)
@@ -626,7 +659,7 @@ namespace Game.Editor
         // A landmark is written unmirrored, as the map is: a flipped map stands it on the mirrored cell.
         private static Vector2Int LandmarkCell(LandmarkSpec landmark, RoadLayout layout)
         {
-            bool flipped = layout.BaseEdge != BaseEdge.East;
+            bool flipped = Mirrored(layout);
             return new Vector2Int(flipped ? layout.Width - 1 - landmark.Cell.X : landmark.Cell.X, landmark.Cell.Y);
         }
 

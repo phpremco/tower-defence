@@ -53,6 +53,7 @@ namespace Game.Tests
         [TearDown]
         public void ResetOverride()
         {
+            ContinentBossLift.Restore();
             BalanceProbeTests.Override = null;
             Time.captureDeltaTime = 0f;
             Time.timeScale = 1f;
@@ -120,6 +121,7 @@ namespace Game.Tests
         private static IEnumerator Play(CampaignCatalog catalog, int node, int difficulty, string policy, int seed, LevelDefinition level, ProbeStrategy strategy, float multiple, List<BalanceProbeTests.ProbeResult> results)
         {
             LevelDefinition scaled = HeadroomProbeTests.Scaled(level, multiple);
+            ContinentBossLift lift = ContinentBossLift.For(level, catalog.Difficulties[difficulty], multiple);
             BalanceProbeTests.Override = new BalanceProbeTests.ProbeOverride
             {
                 Level = scaled,
@@ -131,6 +133,7 @@ namespace Game.Tests
             int before = results.Count;
             yield return BalanceProbeTests.Probe(new List<(int, int)> { (node, difficulty) }, strategy, results, seed);
             BalanceProbeTests.Override = null;
+            lift?.Dispose();
             Object.Destroy(scaled);
             Assert.AreEqual(before + 1, results.Count, "the probe recorded no run");
         }

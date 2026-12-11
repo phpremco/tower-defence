@@ -136,7 +136,7 @@ namespace Game.Tests
         // ---------------------------------------------------------------- the real start
 
         /// <param name="briefing">False: the bots' and tools' start, without a focus director (and without intros).</param>
-        /// <param name="seen">The Gravemaw was met before: its meeting is a bark (a repeat), not the beat.</param>
+        /// <param name="seen">The boss (the Gravemaw unless another is named) was met before: its meeting is a bark (a repeat), not the beat.</param>
         /// <param name="level">Another level (another boss's arena) instead of level 20, with that boss's arena waves.</param>
         /// <param name="intros">The boss intros and barks without the briefing (a live start that still has Spencer's words).</param>
         /// <param name="before">Waves that come before the boss's own (round B9b: the wave a raid comes on).</param>
@@ -160,7 +160,8 @@ namespace Game.Tests
             Services.Get<ProgressService>().UnlockTower(AssetDatabase.LoadAssetAtPath<TowerDefinition>(SkyGunPath).Id);
             if (seen)
             {
-                Services.Get<ProgressService>().MarkEnemySeen(GravemawDefinition.name);
+                // Round C2-F9: the boss of the fight, so another boss's meeting is a bark as well.
+                Services.Get<ProgressService>().MarkEnemySeen((boss != null ? boss : GravemawDefinition).name);
             }
 
             // A second start in one case keeps the provider of the first (the real one) to give back.

@@ -1,0 +1,37 @@
+{
+  "asset": "Ash_Decor_Vent",
+  "continent": "AshenReach",
+  "game_tris": 1100,
+  "source_tris": 67420,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 65,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.591,
+    "world_per_uv": 1.4428815086917532
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 12.0,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 20.6,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.801,
+    0.682,
+    0.39
+  ]
+}

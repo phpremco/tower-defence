@@ -771,7 +771,15 @@ namespace Game.Balance
 
         public float WeakPointCancelRateFor(int difficulty) => WeakPointCancelRate.Length == 0 ? 0f : WeakPointCancelRate[System.Math.Max(0, System.Math.Min(difficulty, WeakPointCancelRate.Length - 1))];
 
-        // ---- Regrowth and the film (S5 3.3, 3.4, 3.10) ---------------------------------------------------------------
+        // ---- Hidden creatures (C2) ------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Share of a defence's fire the ledger takes for blasts that land on a hidden creature anyway (a shell aimed
+        /// at its neighbour, a path object it walks through), read by <see cref="HiddenRule"/> with the creature's own
+        /// blast share. A first value: batch L2 sets it where the model and a played level with Siftjaws agree.
+        /// </summary>
+        public float HiddenSplashCredit = 0.3f;
+
 
         /// <summary>
         /// How much of a regrower's regrowth the ledger counts: the share of the seconds it walks out of every gun's reach

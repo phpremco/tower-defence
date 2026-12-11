@@ -204,7 +204,7 @@ namespace Game.Balance
         {
             var random = new Random(Seed(script.Key, difficulty, number - 1));
             float budget = script.BudgetOf(number, difficulty);
-            var wave = new WaveSpec { HealthMultiplier = health };
+            var wave = new WaveSpec { HealthMultiplier = health, Number = number };
             List<GroupSpec> result = wave.Groups;
             BossSpec boss = BossOn(script, difficulty, number);
             if (boss != null)
@@ -349,6 +349,8 @@ namespace Game.Balance
                     Interval = TeaserInterval,
                     Delay = TeaserDelaySeconds,
                     Path = enemy.Flies ? NorthAirRoute : Road,
+                    Source = teaser.Nest > 0 ? NestSource : 0,
+                    Nest = teaser.Nest,
                 });
             }
         }

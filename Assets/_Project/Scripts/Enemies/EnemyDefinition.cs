@@ -31,6 +31,18 @@ namespace Game.Enemies
         [Tooltip("Seconds without a hit before the regrowth starts.")]
         [SerializeField] [Min(0f)] private float _regrowDelay;
 
+        [Header("Hidden window (C2): it goes out of every gun's aim for a set time")]
+        [Tooltip("Open, telegraph and hidden seconds, the share of a blast that still reaches it, and the stagger inside a pack. All zero: it never hides. Any hidden time makes it a Hidden creature in the balance ledger (lost fire time).")]
+        [SerializeField] private HiddenWindowSpec _hidden;
+
+        [Header("Fire walker (C2)")]
+        [Tooltip("Seconds its burning trail glows behind it. A view only: the trail hurts nothing. Zero: no trail.")]
+        [SerializeField] [Min(0f)] private float _burnTrailSeconds;
+        [Tooltip("Width of its burning trail as a share of the Cinder Matriarch's lava trail.")]
+        [SerializeField] [Range(0.1f, 1f)] private float _burnTrailWidth = 0.35f;
+        [Tooltip("Lava neither stops nor hurts it: a level may lead its way through lava cells, and it lays no trail there (the lava is its trail).")]
+        [SerializeField] private bool _wadesLava;
+
         [Header("Attack")]
         [SerializeField] private AttackStyle _attackStyle;
         [SerializeField] [Min(0f)] private float _attackDamage;
@@ -143,6 +155,18 @@ namespace Game.Enemies
 
         /// <summary>Seconds without a hit before its regrowth starts.</summary>
         public float RegrowDelay => _regrowDelay;
+
+        /// <summary>Its hidden window (open, telegraph, hidden); <see cref="HiddenWindowSpec.Hides"/> is false for most.</summary>
+        public HiddenWindowSpec Hidden => _hidden;
+
+        /// <summary>Seconds its burning trail glows behind it (a view, it hurts nothing); zero for most.</summary>
+        public float BurnTrailSeconds => _burnTrailSeconds;
+
+        /// <summary>Width of the burning trail as a share of the Cinder Matriarch's.</summary>
+        public float BurnTrailWidth => _burnTrailWidth;
+
+        /// <summary>True for a creature lava neither stops nor hurts.</summary>
+        public bool WadesLava => _wadesLava;
 
         /// <summary>The rule table this creature reads (its reach, and what a film is worth on it).</summary>
         public CombatRules Rules => _rules;
@@ -285,6 +309,12 @@ namespace Game.Enemies
         /// <summary>Bosses announce themselves and fall with more weight. Audio and effects read this, logic does not.</summary>
         public bool IsBoss => _isBoss;
 
+        /// <summary>
+        /// True for a creature a Decoy Beacon draws off the road (C2-F4): whatever walks and bites. A flyer passes over
+        /// it, a boss is too set on the base to be fooled, and a creature without a bite would only stand there.
+        /// </summary>
+        public bool FollowsLures => !_flies && !_isBoss && _blockadeDamage > 0f;
+
         /// <summary>The special powers of a boss; empty for ordinary enemies.</summary>
         public BossAbilityDefinition[] Abilities => _abilities;
 
@@ -402,6 +432,16 @@ namespace Game.Enemies
             if (_regrowPerSecond <= 0f && _regrowDelay > 0f)
             {
                 Debug.LogWarning($"EnemyDefinition '{name}' has a regrowth delay but regrows nothing.", this);
+            }
+
+            if (!_hidden.Hides && (_hidden.OpenSeconds > 0f || _hidden.WarnSeconds > 0f))
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' has a hidden window that never hides: set its hidden seconds.", this);
+            }
+
+            if (_hidden.Hides && _hidden.OpenSeconds <= 0f)
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' hides but is never in the open: no gun could ever aim at it.", this);
             }
 
             if (_rollSeconds > 0f && _walkSeconds <= 0f)

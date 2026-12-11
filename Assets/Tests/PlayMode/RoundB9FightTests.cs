@@ -484,7 +484,11 @@ namespace Game.Tests
             _f.Boss.Health.TakeDamage(Lethal);
             Assert.IsFalse(_f.Boss.IsAlive, "this must kill it");
             int money = _f.Context.Wallet.Money;
-            yield return _b.WaitGameSeconds(0.5f);
+            // TEST FIX (red in round B12, rB12/results/holddiag.txt): since ruling 211 a gate it lies on holds the walkers, so
+            // Spencer at gate 1 had killed the wave's own creatures; with the boss dead and its pack fled nothing walked, the
+            // level was won in that frame and the game clock stood still. The half second is waited out unless the win comes first.
+            float fledBy = Time.time + 0.5f;
+            yield return _f.SkippingLinesUntil(() => Time.time >= fledBy || _f.Context.Outcome == LevelOutcome.Won, "half a game second or the win");
             Assert.AreEqual(0, support.Alive, "its support still walks");
             Assert.AreEqual(walking, support.Fled, "not every one of them fled");
             Assert.AreEqual(walking, fled.Count, "the field was not told of each");

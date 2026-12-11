@@ -191,9 +191,11 @@ namespace Game.Boot
                 }
             }
 
-            // The base stands on the field as a blocking structure, so the enemies that reach it besiege it.
+            // The base stands on the field as a blocking structure, so the enemies that reach it besiege it. C2-F1: a split
+            // centre base stands on the rung between its two road ends (BaseFronts), so the walkers of both roads reach it.
             Vector2Int[] mainRoad = level.MainRoad;
-            var baseStructure = new BaseStructure(level.Road.CentreOf(mainRoad[mainRoad.Length - 1]), baseHealth);
+            Vector3 basePosition = BaseFronts.IsSplit(level) ? LevelVisualBuilder.BasePosition(level) : level.Road.CentreOf(mainRoad[mainRoad.Length - 1]);
+            var baseStructure = new BaseStructure(basePosition, baseHealth);
             structures.Add(baseStructure);
             context.Base = baseStructure;
             Services.Register(context);

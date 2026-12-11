@@ -1,0 +1,357 @@
+Smelter's Hollow (Level_C2_18) on Psycho: strategy search, 1500 strategies sampled, 23 hold on paper, base 1200, cap 1.40. calibration 2026-11-28 14:09 (factors of 2026-11-15 21:53 kept), seeds 1,2,3, step 0.2, inputs 92f06edb (STALE, data now dd7563c4)
+A strategy is a way of playing, not a timeline: which spots each tower takes first, which tower answers which threat, when an upgrade beats a
+new gun, when mines, the slow field and the drones come in. The adaptive bot plays it wave by wave; on paper the same rules give the build
+order shown. The paper verdict is a pre-screen (the siege model); the replay over the seeds is the judge. Cells are (x,y) on the level grid.
+
+Best spots per tower (first is best):
+  Gun Turret     (13,8) cover 3.5 gate; (19,22) cover 6.0/4.0 air gate; (22,11) cover 3.5 gate; (13,9) cover 3.5 gate; (19,25) cover 3.5/3.0 air gate; (25,11) cover 3.5/0.5 air gate;
+  Cannon         (14,10) cover 3.5 gate; (21,22) cover 6.0/4.0 air gate; (22,11) cover 3.5 gate; (17,10) cover 3.5 gate; (21,25) cover 3.5/3.0 air gate; (25,11) cover 3.5/0.5 air gate;
+  Laser Turret   (14,7) cover 5.5/2.5 air gate; (18,25) cover 4.5/3.5 air gate; (25,10) cover 4.5/2.5 air gate; (14,8) cover 4.5/1.0 air gate; (19,25) cover 4.5/3.5 air gate; (25,9) cover 5.5/4.0 air gate;
+  Flak Turret    (37,10) cover 10.0/6.0 air door; (5,0) cover 3.0/5.5 air; (5,1) cover 4.0/5.5 air; (5,25) cover 5.5/5.5 air; (6,1) cover 4.5/5.5 air; (6,25) cover 5.5/5.5 air;
+  Tesla          (14,10) cover 3.5 gate; (21,25) cover 3.5/2.0 air gate; (25,11) cover 3.5 gate; (14,11) cover 3.5 gate; (22,25) cover 3.5/1.5 air gate; (25,10) cover 3.5/1.0 air gate;
+  Railgun        (13,6) cover 8.0/5.0 air gate; (17,21) cover 11.0/5.5 air gate; (26,9) cover 8.5/5.5 air gate; (13,7) cover 8.0/4.5 air gate; (17,22) cover 10.5/6.0 air gate; (26,10) cover 8.5/5.0 air gate;
+  Acid Sprayer   (14,8) cover 3.5 gate; (19,25) cover 3.5/2.0 air gate; (25,11) cover 3.5 gate; (14,9) cover 3.5 gate; (20,25) cover 3.5/2.0 air gate; (25,10) cover 3.5/1.0 air gate;
+  Cryo           (13,8) cover 3.5 gate; (19,22) cover 6.0/3.5 air gate; (22,11) cover 3.5 gate; (13,9) cover 3.5 gate; (19,25) cover 3.5/3.0 air gate; (25,11) cover 3.5 gate;
+
+Obvious plans on paper:
+  mono PulseRifle    falls w7, margin 0.02 (leaks from wave 5)
+  mono Cryo          falls w2, margin 0.00 (leaks from wave 1)
+  mono Cannon        falls w6, margin 0.00 (leaks from wave 6)
+  mono AcidSprayer   falls w6, margin 0.00 (leaks from wave 6)
+  mono Laser         falls w6, margin 0.00 (leaks from wave 6)
+  mono Tesla         falls w6, margin 0.00 (leaks from wave 6)
+  mono Railgun       falls w6, margin 0.06 (leaks from wave 1)
+  naive              falls w1, margin 0.00 (leaks from wave 1)
+
+The creative reference on paper: falls w31, margin 0.22
+  from wave  1: build Cannon at (14,10); build Tesla at (21,25); build Cannon at (21,22); build Gun Turret at (19,22); build Cannon at (39,14); upgrade the tower at (19,22); build Gun Turret at (13,8); upgrade the tower at (19,22)
+  from wave  2: build Flak Turret at (37,10); upgrade the tower at (13,8); upgrade the tower at (13,8); upgrade the tower at (14,10); upgrade the tower at (39,14); upgrade the tower at (14,10); upgrade the tower at (21,22); upgrade the tower at (39,14)
+  from wave  3: upgrade the tower at (21,22)
+  from wave  4: buy the HarvestDrone; build Flak Turret at (5,0)
+  from wave  5: upgrade the tower at (37,10); upgrade the tower at (5,0); upgrade the tower at (21,25); upgrade the tower at (21,25); upgrade the tower at (37,10); upgrade the tower at (5,0)
+  from wave  8: buy the AttackDrone
+  from wave 16: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 17: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 19: buy the RepairDrone
+  from wave 20: repair the gates when they would fall or it is cheaper than a gun
+  from wave 21: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 22: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 23: build Flak Turret at (5,1); lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11); upgrade the tower at (5,1); upgrade the tower at (5,1)
+  from wave 24: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10)
+  from wave 25: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 26: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 27: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 28: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 29: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 30: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 31: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 32: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 33: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 34: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 35: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 36: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 37: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 38: repair the gates when they would fall or it is cheaper than a gun
+  from wave 39: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 40: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 41: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 42: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 43: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 44: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 45: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 46: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 47: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 48: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+
+Distinct winning strategies (20; different spots, mixes or timing):
+
+Level_C2_18_3_strategy1: 3* base 1200, margin 0.27, mean cover 1.45, coins left 2528, gate repairs 12 (3815 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: Cannon; plated: Railgun; air: Gun Turret; boss: Acid Sprayer.
+  Builds only: Laser Turret, Cannon, Flak Turret, Cryo.
+  Gun Turret spots, best first: (13,8) (19,22) (22,11).
+  Cannon spots, best first: (22,11) (14,10) (21,22).
+  Laser Turret spots, best first: (14,7) (18,25) (25,10).
+  Flak Turret spots, best first: (5,0) (5,25) (37,10).
+  Tesla spots, best first: (14,10) (21,25) (25,11).
+  Railgun spots, best first: (13,6) (17,21) (26,9).
+  Acid Sprayer spots, best first: (14,8) (19,25) (25,11).
+  Cryo spots, best first: (13,8) (19,22) (22,11).
+  Upgrades: 2 guns down first, then an upgrade is worth 1.27x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.20) or the slow pays by the damage rule.
+  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.50.
+  Repair drone: once a gun or gate has lost 10 % of its health.
+  Attack drone: once 8 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: the weakest ground gun may go for a sky gun the preview asks for (Psycho).
+  The build order the paper took:
+  from wave  1: build Cannon at (22,11); build Cannon at (21,22); upgrade the tower at (21,22); upgrade the tower at (21,22); build Cannon at (39,14); build Cannon at (21,25); upgrade the tower at (39,14); upgrade the tower at (39,14)
+  from wave  2: build Flak Turret at (5,0); lay a SlowField on the road at (15,11); build Cannon at (14,10); upgrade the tower at (14,10); build Cannon at (17,10); upgrade the tower at (17,10); upgrade the tower at (21,25); upgrade the tower at (14,10)
+  from wave  3: upgrade the tower at (17,10); upgrade the tower at (22,11); upgrade the tower at (22,11)
+  from wave  4: buy the HarvestDrone; build Flak Turret at (5,25)
+  from wave  5: upgrade the tower at (5,0); upgrade the tower at (5,0); upgrade the tower at (21,25)
+  from wave  6: upgrade the tower at (5,25)
+  from wave  7: upgrade the tower at (5,25)
+  from wave  8: buy the AttackDrone
+  from wave 16: lay a SlowField on the road at (15,11)
+  from wave 17: lay a SlowField on the road at (15,11)
+  from wave 21: buy the RepairDrone; lay a SlowField on the road at (15,11)
+  from wave 22: lay a SlowField on the road at (15,11)
+  from wave 23: build Flak Turret at (37,10); build Flak Turret at (5,1); upgrade the tower at (37,10); upgrade the tower at (37,10); upgrade the tower at (5,1); upgrade the tower at (5,1)
+  from wave 25: lay a SlowField on the road at (15,11)
+  from wave 26: lay a SlowField on the road at (15,11)
+  from wave 27: lay a SlowField on the road at (15,11)
+  from wave 28: lay a SlowField on the road at (15,11)
+  from wave 29: lay a SlowField on the road at (15,11)
+  from wave 30: lay a SlowField on the road at (15,11)
+  from wave 31: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 32: lay a SlowField on the road at (15,11)
+  from wave 33: lay a SlowField on the road at (15,11)
+  from wave 34: lay a SlowField on the road at (15,11)
+  from wave 35: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 36: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 37: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 38: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 39: lay a SlowField on the road at (15,11)
+  from wave 40: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 41: lay a SlowField on the road at (15,11)
+  from wave 42: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 43: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 44: lay a SlowField on the road at (15,11)
+  from wave 45: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 46: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 47: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 48: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  waves: w1 0.70  w2 0.42  w3 0.40  w4 0.38  w5 0.32  w6 0.28  w7 0.37  w8 0.55  w9 0.34  w10 0.73  w11 0.29  w12 0.52  w13 0.74  w14 0.51  w15 0.77  w16 0.36  w17 0.63  w18 0.56  w19 0.69  w20 0.74 (-59 base)  w21 0.53  w22 0.63  w23 0.70  w24B 0.61  w25 0.48  w26 0.85  w27 0.54  w28 0.58  w29 0.71  w30 1.72  w31 1.11  w32 1.45  w33 0.52  w34 2.54  w35 2.49  w36 2.67  w37 2.65 (-480 base)  w38 2.13  w39 1.74  w40 0.83  w41 3.12  w42 3.55  w43 0.91  w44 3.57  w45 5.29  w46 2.41  w47 3.24  w48B 1.69  
+
+Level_C2_18_3_strategy2: 3* base 1144, margin 0.21, mean cover 1.44, coins left 2652, gate repairs 13 (3366 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: whatever the ledger rates best; boss: whatever the ledger rates best.
+  Builds only: Laser Turret, Cannon, Flak Turret, Tesla.
+  Gun Turret spots, best first: (13,8) (13,9) (22,11).
+  Cannon spots, best first: (22,11) (21,22) (17,10).
+  Laser Turret spots, best first: (18,25) (25,10) (19,25).
+  Flak Turret spots, best first: (5,0) (37,10) (5,25).
+  Tesla spots, best first: (14,10) (21,25) (25,11).
+  Railgun spots, best first: (13,6) (17,21) (26,9).
+  Acid Sprayer spots, best first: (14,8) (25,11) (19,25).
+  Cryo spots, best first: (13,8) (19,22) (22,11).
+  Upgrades: 4 guns down first, then an upgrade is worth 1.40x its value per coin against a new gun.
+  Mines: before every boss wave, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 60 % of the level, once the guns hold the waves at hand with cover 1.50.
+  Repair drone: once a gun or gate has lost 25 % of its health.
+  Attack drone: once 12 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: the weakest ground gun may go for a sky gun the preview asks for (Psycho).
+  The build order the paper took:
+  from wave  1: build Cannon at (22,11); build Tesla at (21,25); build Cannon at (21,22); build Cannon at (17,10); upgrade the tower at (21,22); build Cannon at (39,14); upgrade the tower at (39,14); upgrade the tower at (17,10)
+  from wave  2: build Flak Turret at (5,0); build Tesla at (14,10); upgrade the tower at (14,10); upgrade the tower at (21,25); upgrade the tower at (14,10); upgrade the tower at (21,22); upgrade the tower at (39,14); upgrade the tower at (21,25)
+  from wave  3: upgrade the tower at (17,10); upgrade the tower at (22,11); upgrade the tower at (22,11)
+  from wave  4: buy the HarvestDrone; build Flak Turret at (37,10)
+  from wave  5: upgrade the tower at (37,10); upgrade the tower at (5,0); upgrade the tower at (37,10)
+  from wave  6: upgrade the tower at (5,0)
+  from wave  8: buy the AttackDrone
+  from wave 16: lay a SlowField on the road at (15,11)
+  from wave 17: lay a SlowField on the road at (15,11)
+  from wave 21: buy the RepairDrone
+  from wave 23: build Flak Turret at (5,25); lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); upgrade the tower at (5,25); upgrade the tower at (5,25)
+  from wave 24: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10)
+  from wave 25: lay a SlowField on the road at (15,11)
+  from wave 26: lay a SlowField on the road at (15,11)
+  from wave 27: lay a SlowField on the road at (15,11)
+  from wave 28: lay a SlowField on the road at (15,11)
+  from wave 29: lay a SlowField on the road at (15,11)
+  from wave 30: lay a SlowField on the road at (15,11)
+  from wave 31: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 32: lay a SlowField on the road at (15,11)
+  from wave 33: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 34: lay a SlowField on the road at (15,11)
+  from wave 35: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 36: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 37: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 38: repair the gates when they would fall or it is cheaper than a gun
+  from wave 39: lay a SlowField on the road at (15,11)
+  from wave 40: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 41: lay a SlowField on the road at (15,11)
+  from wave 42: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 43: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 44: lay a SlowField on the road at (15,11)
+  from wave 45: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 46: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 47: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  from wave 48: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); lay a SlowField on the road at (15,11)
+  waves: w1 0.54  w2 0.22  w3 0.28  w4 0.39  w5 0.32  w6 0.29  w7 0.38  w8 0.41  w9 0.34  w10 0.51  w11 0.43  w12 0.53  w13 0.51  w14 0.50  w15 0.59  w16 0.47  w17 0.72  w18 0.68  w19 0.90  w20 0.97 (-1 base)  w21 0.70  w22 0.72  w23 0.89  w24B 0.77  w25 0.62  w26 0.85  w27 0.67  w28 0.48  w29 0.96  w30 2.13  w31 1.10  w32 1.71  w33 0.43  w34 2.94  w35 3.38  w36 3.30  w37 2.82 (-480 base)  w38 3.88 (-60 base)  w39 2.04  w40 0.72  w41 4.26  w42 4.22  w43 0.90  w44 4.48  w45 6.65  w46 3.10  w47 3.80  w48B 1.85  
+
+Level_C2_18_3_strategy3: 3* base 1144, margin 0.21, mean cover 1.48, coins left 773, gate repairs 15 (4969 coins)
+  Towers per threat: swarm: Tesla; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: whatever the ledger rates best; boss: Acid Sprayer.
+  Builds only: Laser Turret, Tesla, Cannon, Flak Turret.
+  Gun Turret spots, best first: (13,8) (19,22) (22,11).
+  Cannon spots, best first: (22,11) (14,10) (21,25).
+  Laser Turret spots, best first: (18,25) (14,7) (25,10).
+  Flak Turret spots, best first: (37,10) (6,25) (5,0).
+  Tesla spots, best first: (14,10) (14,11) (21,25).
+  Railgun spots, best first: (17,21) (13,6) (13,7).
+  Acid Sprayer spots, best first: (14,8) (19,25) (20,25).
+  Cryo spots, best first: (19,22) (13,8) (13,9).
+  Upgrades: 4 guns down first, then an upgrade is worth 1.43x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 50 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 25 % of its health.
+  Attack drone: never.
+  Gate upgrades: the defence gate's gun and health, weighed at 0.80x against a tower step.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: the weakest ground gun may go for a sky gun the preview asks for (Psycho).
+  The build order the paper took:
+  from wave  1: build Cannon at (22,11); build Tesla at (21,25); build Cannon at (21,22); build Tesla at (14,10); upgrade the tower at (21,25); upgrade the tower at (21,22); upgrade the defence gate; build Cannon at (39,14)
+  from wave  2: build Flak Turret at (37,10); upgrade the tower at (14,10); upgrade the tower at (14,10); upgrade the defence gate; upgrade the tower at (39,14); build Tesla at (14,11); upgrade the tower at (21,25); upgrade the tower at (14,11)
+  from wave  3: upgrade the tower at (14,11); upgrade the tower at (39,14); upgrade the tower at (21,22); upgrade the tower at (22,11); upgrade the tower at (22,11)
+  from wave  4: buy the HarvestDrone; build Flak Turret at (6,25)
+  from wave  5: upgrade the tower at (37,10)
+  from wave  6: upgrade the tower at (6,25)
+  from wave  7: upgrade the tower at (37,10)
+  from wave  8: upgrade the tower at (6,25)
+  from wave 16: lay a SlowField on the road at (15,11)
+  from wave 17: lay a SlowField on the road at (15,11)
+  from wave 22: lay a SlowField on the road at (15,11)
+  from wave 23: build Flak Turret at (5,0); lay a SlowField on the road at (15,11); upgrade the tower at (5,0); upgrade the tower at (5,0)
+  from wave 25: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 26: lay a SlowField on the road at (15,11)
+  from wave 27: lay a SlowField on the road at (15,11)
+  from wave 28: lay a SlowField on the road at (15,11)
+  from wave 29: lay a SlowField on the road at (15,11)
+  from wave 30: buy the RepairDrone; repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 31: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 32: lay a SlowField on the road at (15,11)
+  from wave 33: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 34: lay a SlowField on the road at (15,11)
+  from wave 35: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 36: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 37: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 38: repair the gates when they would fall or it is cheaper than a gun
+  from wave 39: lay a SlowField on the road at (15,11)
+  from wave 40: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 41: lay a SlowField on the road at (15,11)
+  from wave 42: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 43: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 44: lay a SlowField on the road at (15,11)
+  from wave 45: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 46: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 47: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 48: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  waves: w1 0.38  w2 0.26  w3 0.20  w4 0.38  w5 0.32  w6 0.29  w7 0.38  w8 0.32  w9 0.34  w10 0.50  w11 0.43  w12 0.53  w13 0.37  w14 0.50  w15 0.58  w16 0.47  w17 0.85  w18 0.84  w19 0.90  w20 0.97 (-5 base)  w21 0.69  w22 0.42  w23 0.85  w24B 0.80  w25 0.62  w26 0.83  w27 0.87  w28 0.48  w29 1.48  w30 2.16  w31 1.09  w32 1.69  w33 0.43  w34 3.54  w35 3.39  w36 3.30  w37 3.04 (-480 base)  w38 4.55 (-60 base)  w39 2.52  w40 0.73  w41 4.24  w42 5.46  w43 0.91  w44 4.47  w45 6.66  w46 4.52  w47 4.79  w48B 2.03  
+
+Level_C2_18_3_strategy4: 2* base 711, margin 0.21, mean cover 1.45, coins left 2480, gate repairs 14 (3869 coins)
+  Towers per threat: swarm: Cryo; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: Acid Sprayer; boss: whatever the ledger rates best.
+  Builds only: Laser Turret, Tesla, Cannon, Flak Turret.
+  Gun Turret spots, best first: (13,8) (19,22) (22,11).
+  Cannon spots, best first: (21,22) (17,10) (14,10).
+  Laser Turret spots, best first: (14,7) (14,8) (25,10).
+  Flak Turret spots, best first: (37,10) (5,0) (5,1).
+  Tesla spots, best first: (14,10) (21,25) (25,11).
+  Railgun spots, best first: (13,6) (13,7) (26,9).
+  Acid Sprayer spots, best first: (25,11) (19,25) (14,9).
+  Cryo spots, best first: (13,8) (22,11) (19,22).
+  Upgrades: 2 guns down first, then an upgrade is worth 1.13x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 60 % of the level, once the guns hold the waves at hand with cover 1.50.
+  Repair drone: once a gun or gate has lost 10 % of its health.
+  Attack drone: never.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: the weakest ground gun may go for a sky gun the preview asks for (Psycho).
+  The build order the paper took:
+  from wave  1: build Cannon at (21,22); build Tesla at (21,25); build Cannon at (17,10); upgrade the tower at (21,22); build Cannon at (39,14); upgrade the tower at (39,14); upgrade the tower at (17,10); upgrade the tower at (21,25)
+  from wave  2: build Flak Turret at (37,10); build Tesla at (14,10); upgrade the tower at (14,10); upgrade the tower at (14,10); upgrade the tower at (21,22); upgrade the tower at (39,14); build Cannon at (25,11); upgrade the tower at (21,25)
+  from wave  3: upgrade the tower at (17,10); upgrade the tower at (25,11); upgrade the tower at (25,11)
+  from wave  4: buy the HarvestDrone; build Flak Turret at (5,0)
+  from wave  5: upgrade the tower at (37,10); upgrade the tower at (5,0); upgrade the tower at (37,10)
+  from wave  6: upgrade the tower at (5,0)
+  from wave 16: lay a SlowField on the road at (15,11)
+  from wave 17: lay a SlowField on the road at (15,11)
+  from wave 20: buy the RepairDrone
+  from wave 23: build Flak Turret at (5,1); upgrade the tower at (5,1); upgrade the tower at (5,1)
+  from wave 25: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 26: lay a SlowField on the road at (15,11)
+  from wave 27: lay a SlowField on the road at (15,11)
+  from wave 28: lay a SlowField on the road at (15,11)
+  from wave 29: lay a SlowField on the road at (15,11)
+  from wave 30: lay a SlowField on the road at (15,11)
+  from wave 31: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 32: lay a SlowField on the road at (15,11)
+  from wave 33: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 34: lay a SlowField on the road at (15,11)
+  from wave 35: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 36: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 37: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 38: repair the gates when they would fall or it is cheaper than a gun
+  from wave 39: lay a SlowField on the road at (15,11)
+  from wave 40: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 41: lay a SlowField on the road at (15,11)
+  from wave 42: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 43: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 44: lay a SlowField on the road at (15,11)
+  from wave 45: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 46: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 47: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 48: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  waves: w1 0.49  w2 0.22  w3 0.27  w4 0.38  w5 0.32  w6 0.29  w7 0.38  w8 0.40  w9 0.34  w10 0.51  w11 0.43  w12 0.53  w13 0.50  w14 0.49  w15 0.60  w16 0.47  w17 0.71  w18 0.67  w19 0.90  w20 0.97 (-1 base)  w21 0.70  w22 0.72  w23 0.91  w24B 0.81 (-528 base)  w25 0.63  w26 0.83  w27 0.68 (-4 base)  w28 0.48  w29 0.94  w30 2.11  w31 1.09  w32 1.72 (-181 base)  w33 0.43  w34 2.91 (-6 base)  w35 3.39  w36 3.31  w37 2.80 (-480 base)  w38 3.84 (-90 base)  w39 2.03  w40 0.73  w41 4.27  w42 4.18 (-8 base)  w43 0.90  w44 4.49  w45 6.66 (-25 base)  w46 3.07  w47 3.79 (-93 base)  w48B 1.85  
+
+Level_C2_18_3_strategy5: 2* base 877, margin 0.17, mean cover 1.18, coins left 250, gate repairs 17 (5677 coins)
+  Towers per threat: swarm: Railgun; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: whatever the ledger rates best; boss: Railgun.
+  Builds only: Laser Turret, Cannon, Flak Turret, Railgun.
+  Gun Turret spots, best first: (19,22) (13,8) (13,9).
+  Cannon spots, best first: (22,11) (14,10) (21,22).
+  Laser Turret spots, best first: (14,7) (18,25) (25,10).
+  Flak Turret spots, best first: (37,10) (5,0) (5,1).
+  Tesla spots, best first: (14,10) (21,25) (25,11).
+  Railgun spots, best first: (13,6) (17,21) (13,7).
+  Acid Sprayer spots, best first: (14,8) (19,25) (25,11).
+  Cryo spots, best first: (13,8) (19,22) (13,9).
+  Upgrades: 3 guns down first, then an upgrade is worth 1.21x its value per coin against a new gun.
+  Mines: before every boss wave, never for crowds.
+  Slow field: never.
+  Harvester: in the first 60 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 5 % of its health.
+  Attack drone: once 12 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: the weakest ground gun may go for a sky gun the preview asks for (Psycho).
+  The build order the paper took:
+  from wave  1: build Cannon at (22,11); build Cannon at (21,22); build Cannon at (21,25); upgrade the tower at (21,22); upgrade the tower at (21,22); build Cannon at (39,14); upgrade the tower at (39,14); build Railgun at (17,21)
+  from wave  2: build Flak Turret at (37,10); build Cannon at (14,10); upgrade the tower at (14,10); upgrade the tower at (14,10); upgrade the tower at (22,11); upgrade the tower at (39,14); upgrade the tower at (22,11)
+  from wave  4: buy the HarvestDrone; build Flak Turret at (5,0); upgrade the tower at (17,21); upgrade the tower at (17,21)
+  from wave  5: upgrade the tower at (37,10); upgrade the tower at (21,25); upgrade the tower at (5,0)
+  from wave  6: upgrade the tower at (21,25)
+  from wave  7: buy the RepairDrone; upgrade the tower at (37,10)
+  from wave  8: upgrade the tower at (5,0)
+  from wave 11: buy the AttackDrone
+  from wave 22: repair the gates when they would fall or it is cheaper than a gun
+  from wave 23: build Flak Turret at (5,1); lay a Mine on the road at (15,11); lay a Mine on the road at (15,10); upgrade the tower at (5,1); upgrade the tower at (5,1)
+  from wave 24: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10)
+  from wave 27: repair the gates when they would fall or it is cheaper than a gun
+  from wave 28: repair the gates when they would fall or it is cheaper than a gun
+  from wave 31: repair the gates when they would fall or it is cheaper than a gun
+  from wave 32: repair the gates when they would fall or it is cheaper than a gun
+  from wave 33: repair the gates when they would fall or it is cheaper than a gun
+  from wave 35: repair the gates when they would fall or it is cheaper than a gun
+  from wave 36: repair the gates when they would fall or it is cheaper than a gun
+  from wave 37: repair the gates when they would fall or it is cheaper than a gun
+  from wave 38: repair the gates when they would fall or it is cheaper than a gun
+  from wave 40: repair the gates when they would fall or it is cheaper than a gun
+  from wave 42: repair the gates when they would fall or it is cheaper than a gun
+  from wave 43: repair the gates when they would fall or it is cheaper than a gun
+  from wave 44: repair the gates when they would fall or it is cheaper than a gun
+  from wave 45: repair the gates when they would fall or it is cheaper than a gun
+  from wave 46: repair the gates when they would fall or it is cheaper than a gun
+  from wave 47: lay a Mine on the road at (15,11); lay a Mine on the road at (15,10)
+  from wave 48: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,10)
+  waves: w1 0.69  w2 0.46  w3 0.58  w4 0.57  w5 0.39  w6 0.26  w7 0.34  w8 0.78  w9 0.51  w10 0.64  w11 0.24  w12 0.78  w13 1.03  w14 0.73  w15 0.69  w16 0.33  w17 1.47  w18 0.84  w19 0.62  w20 0.66  w21 0.47  w22 1.34  w23 1.00  w24B 0.70 (-66 base)  w25 0.43  w26 1.95  w27 1.30  w28 1.16  w29 1.67  w30 1.57  w31 2.58  w32 1.35 (-128 base)  w33 1.02  w34 5.78  w35 2.18  w36 2.48  w37 6.25 (-480 base)  w38 4.90 (-50 base)  w39 4.01  w40 0.75  w41 2.74  w42 8.36  w43 2.08  w44 3.26  w45 4.82 (-4 base)  w46 5.56  w47 7.25 (-33 base)  w48B 2.64  

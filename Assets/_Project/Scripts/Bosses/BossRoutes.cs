@@ -501,9 +501,12 @@ namespace Game.Bosses
         {
             var sorted = new List<(float Distance, Vector2Int Cell)>();
             GridMap grid = field.Grid;
+            // Round C2-F9b: on a map with more roads, a road sealed on this wave (S5) is no road to go back to.
+            RouteSchedule open = field.Context.Routes;
+            bool windows = open != null && open.Any;
             foreach (Vector2Int cell in field.Level.Road.Cells)
             {
-                if (!field.Climb.IsFootprint(cell))
+                if (!field.Climb.IsFootprint(cell) && (!windows || open.IsOpen(field.Level.Road.PathOf(cell))))
                 {
                     sorted.Add(((grid.CellToWorld(cell) - from).sqrMagnitude, cell));
                 }

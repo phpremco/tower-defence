@@ -1,0 +1,37 @@
+{
+  "asset": "Ash_Landmark_EmberFan",
+  "continent": "AshenReach",
+  "game_tris": 2598,
+  "source_tris": 275688,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 358,
+    "folded_fallback_faces": 2,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.402,
+    "world_per_uv": 9.849623331036033
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 82.1,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 140.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.373,
+    4.302,
+    1.974
+  ]
+}

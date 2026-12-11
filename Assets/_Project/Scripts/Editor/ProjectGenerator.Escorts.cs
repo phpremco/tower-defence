@@ -45,6 +45,9 @@ namespace Game.Editor
             new EscortSpec("CrystalWarlord", "ShardGuard", "ShardRunner", 12f, 7f, new Color(0.5f, 1f, 1f)),
             new EscortSpec("SkySovereign", "RayWing", "Skyray", 10f, 6f, new Color(0.5f, 1f, 1f)),
             new EscortSpec("RollerKing", "RollerPack", "Roller", 10f, 6f, new Color(1f, 0.7f, 0.3f)),
+            // C2-F2: the two level bosses of Ashen Reach call their own kind.
+            new EscortSpec(KilnstriderId, "StriderPack", SlagstriderId, 10f, 6f, new Color(1f, 0.42f, 0.1f)),
+            new EscortSpec(SandreaverId, "SiftPack", SiftjawId, 12f, 7f, new Color(1f, 0.78f, 0.42f)),
         };
 
         /// <summary>
@@ -74,11 +77,17 @@ namespace Game.Editor
             return $"escort powers on {powers} level bosses, escort worth on {difficulties} difficulties";
         }
 
-        private static int ApplyEscortAbilities()
+        private static int ApplyEscortAbilities(string onlyBoss = null)
         {
             int done = 0;
             foreach (EscortSpec spec in EscortSpecs)
             {
+                // A round that adds one boss writes that boss's escort and leaves every other boss's data alone.
+                if (onlyBoss != null && spec.Boss != onlyBoss)
+                {
+                    continue;
+                }
+
                 var boss = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{DataRoot}/Enemies/{spec.Boss}.asset");
                 var minion = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{DataRoot}/Enemies/{spec.Minion}.asset");
                 if (boss == null || minion == null)

@@ -98,6 +98,9 @@ namespace Game.Balance
             /// <summary>True when the walker joins the road behind the defence gate: its whole walk is approach and it never meets the gate's queue.</summary>
             public bool PassesGate;
 
+            /// <summary>Batch C2-L2: the sinkhole front that holds the walker (it came up out of one of its sinkholes), or -1: the front of its road.</summary>
+            public int Front = -1;
+
             public float Count => Group.Count * Share;
         }
 
@@ -176,7 +179,7 @@ namespace Game.Balance
                     if (result.FrontStream != null && killIndex < 0 && !walker.PassesGate && !group.Flies)
                     {
                         float alive = walker.Count * (group.Total - dealt) * walker.Scale;
-                        int front = geometry.FrontOfPath(walker.Route.PathIndex);
+                        int front = walker.Front >= 0 ? walker.Front : geometry.FrontOfPath(walker.Route.PathIndex);
                         result.FrontStream[front] += group.IsBoss ? 0f : alive;
                         result.FrontSingle[front] += group.IsBoss ? alive : 0f;
                     }
@@ -430,7 +433,21 @@ namespace Game.Balance
                     bool authored = group.Nest > 0 && group.Nest <= nests.Count;
                     if (authored)
                     {
-                        Add(walkers, group, route, JoinIndex(route, nests[group.Nest - 1]), 1f, geometry.DefenceGate.HasValue);
+                        AddFromNest(walkers, group, route, geometry, group.Nest, JoinIndex(route, nests[group.Nest - 1]), 1f);
+                        streamTotal += !group.IsBoss ? group.Count * group.Total : 0f;
+                        continue;
+                    }
+
+                    // Batch C2-L2, a map with sinkholes: the group walks from the nests the game draws it from (its
+                    // element's, open on this wave), not from every nest.
+                    List<int> drawn = FrontLedger.Drawn(geometry, group, load.Number);
+                    if (drawn != null)
+                    {
+                        foreach (int nest in drawn)
+                        {
+                            AddFromNest(walkers, group, route, geometry, nest, JoinIndex(route, nests[nest - 1]), 1f / drawn.Count);
+                        }
+
                         streamTotal += !group.IsBoss ? group.Count * group.Total : 0f;
                         continue;
                     }
@@ -483,6 +500,22 @@ namespace Game.Balance
             bool passes = !group.Flies && hasGate && (route.GateIndex < 0 || start > route.GateIndex);
             int approachEnd = !group.Flies && route.GateIndex >= 0 && !passes ? route.GateIndex : route.Cells.Count - 1;
             walkers.Add(new Walker { Group = group, Route = route, Start = start, ApproachEnd = approachEnd, Share = share, PassesGate = passes });
+        }
+
+        // Batch C2-L2: a walker out of a nest. Out of a sinkhole with a front of its own it is that front's: its approach
+        // ends at the front's gate (the first gate still ahead of it) and it fights there, where before it counted as
+        // past the defence gate and met no queue at all. Out of any other nest it is placed as before.
+        private static void AddFromNest(List<Walker> walkers, WaveGroup group, LevelGeometry.Route route, LevelGeometry geometry, int nest, int start, float share)
+        {
+            int front = geometry.FrontOfNest(nest);
+            int gate = front > 0 ? LayoutGeometry.Nearest(route.Cells, geometry.Fronts[front].Gate, out _) : -1;
+            if (front <= 0 || group.Flies || gate < start)
+            {
+                Add(walkers, group, route, start, share, geometry.DefenceGate.HasValue);
+                return;
+            }
+
+            walkers.Add(new Walker { Group = group, Route = route, Start = start, ApproachEnd = gate, Share = share, Front = front });
         }
 
         private static int JoinIndex(LevelGeometry.Route route, float remaining) =>

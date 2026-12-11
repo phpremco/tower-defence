@@ -219,7 +219,7 @@ namespace Game.Editor
             return asset;
         }
 
-        private static DroneDefinition CreateDrone(string id, string displayName, string role, string summary, DroneKind kind, float speed, float health, int cost, int maxActive, Color color, float repair = 0f, float harvestSeconds = 4f, int harvestValue = 0, float damage = 0f, float fireInterval = 0.5f, float range = 3f, CreatureSkin.Kind skin = CreatureSkin.Kind.Plate, Color accent = default)
+        private static DroneDefinition CreateDrone(string id, string displayName, string role, string summary, DroneKind kind, float speed, float health, int cost, int maxActive, Color color, float repair = 0f, float harvestSeconds = 4f, int harvestValue = 0, float damage = 0f, float fireInterval = 0.5f, float range = 3f, CreatureSkin.Kind skin = CreatureSkin.Kind.Plate, Color accent = default, float repairPause = 0f)
         {
             var asset = LoadOrCreate<DroneDefinition>($"{DataRoot}/Drones/{id}.asset");
             var so = new SerializedObject(asset);
@@ -233,6 +233,7 @@ namespace Game.Editor
             so.FindProperty("_energyCost").intValue = DroneEnergyPriceOf(kind);
             so.FindProperty("_maxActive").intValue = maxActive;
             so.FindProperty("_repairPerSecond").floatValue = repair;
+            so.FindProperty("_repairPauseSeconds").floatValue = repairPause;
             so.FindProperty("_harvestSeconds").floatValue = harvestSeconds;
             so.FindProperty("_harvestValue").intValue = harvestValue;
             so.FindProperty("_damage").floatValue = damage;
@@ -341,6 +342,8 @@ namespace Game.Editor
             MarkBurning(context.LavaBall);
             context.Barrel = CreatePathObject("ExplosiveBarrel", "Barrel", PathObjectKind.Mine, PathObjectPlacement.Beside, TargetLayers.Ground, 50, 2f, 1.1f, 200f, 1f, 0f, 0f, new Color(0.9f, 0.5f, 0.1f), PathObjectEffect.Blast, "Stands beside the road. When the enemy passes close it bursts, and the blast reaches far across the road.");
             context.GroundDrone = CreateRat();
+            // Its looks come with the Vfx step, which runs later; CreateDecoyBeacon names them once they exist.
+            context.Decoy = CreateDecoyBeacon();
         }
 
         // Round 60 (Remco: "not clear which drone does what"): what each drone's card says while it is focused or pointed at.
@@ -354,7 +357,7 @@ namespace Game.Editor
         private static void GenerateDrones(GeneratorContext context)
         {
             // The repair drone's price follows the investment rule (BalanceSheet.RepairDronePrice, round 22d) when the level data exists.
-            context.RepairDrone = CreateDrone("RepairDrone", "Repair drone", "Repair", RepairDroneSummary, DroneKind.Repair, 3.5f, 40f, BalanceSheet.RepairDronePriceFromData(8f, 120), 3, new Color(0.4f, 0.9f, 1f), repair: 8f, skin: CreatureSkin.Kind.Plate, accent: new Color(1f, 0.22f, 0.28f));
+            context.RepairDrone = CreateDrone("RepairDrone", "Repair drone", "Repair", RepairDroneSummary, DroneKind.Repair, 3.5f, 40f, BalanceSheet.RepairDronePriceFromData(8f, 120), 3, new Color(0.4f, 0.9f, 1f), repair: 8f, skin: CreatureSkin.Kind.Plate, accent: new Color(1f, 0.22f, 0.28f), repairPause: BalanceSheet.RepairPauseSeconds);
             context.HarvestDrone = CreateDrone("HarvestDrone", "Harvest drone", "Harvest", HarvestDroneSummary, DroneKind.Harvest, 4f, 30f, 150, 2, new Color(1f, 0.85f, 0.3f), harvestSeconds: 4f, harvestValue: Game.Balance.BalanceRules.Default.HarvestLoad, skin: CreatureSkin.Kind.Alloy, accent: new Color(1f, 0.75f, 0.1f));
             // Azure like the model's tail glow (curator decision 2026-11-04: our colours follow the models).
             context.AttackDrone = CreateDrone("AttackDrone", "Attack drone", "Attack", AttackDroneSummary, DroneKind.Attack, 4.5f, 35f, 180, 3, new Color(0.3f, 0.7f, 1f), damage: 6f, fireInterval: 0.5f, range: 3f, skin: CreatureSkin.Kind.Plate, accent: new Color(0.92f, 0.95f, 1f));

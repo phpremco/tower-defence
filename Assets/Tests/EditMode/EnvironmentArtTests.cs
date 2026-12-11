@@ -45,6 +45,12 @@ namespace Game.Tests
 
                 foreach (EnvironmentPieceKind kind in Required)
                 {
+                    // Ruling 220: a later continent's set leaves some kinds out by design (LeftOutOnLaterContinents).
+                    if (set.Prefix.Length > 0 && System.Array.IndexOf(LeftOutOnLaterContinents, kind) >= 0)
+                    {
+                        continue;
+                    }
+
                     EnvironmentMesh piece = set.Piece(kind);
                     Assert.IsNotNull(piece, $"{set.name}: no {kind}");
                     Assert.AreEqual(EnvironmentShaders.Lit, piece.MaterialFor(false).shader.name, $"{set.name}: {kind} has the wrong shader");
@@ -301,6 +307,14 @@ namespace Game.Tests
                 // S5 M2: a level may wear its own variant of the continent's set (the look's ground layers): same prefix.
                 EnvironmentSet worn = level.Theme.Environment;
                 bool variant = worn.name == "Environment_" + level.name.Substring("Level_".Length);
+                // Ruling 220: Ashen Reach's levels wear their own variant of the Ashen set.
+                if (level.name.StartsWith("Level_C2_"))
+                {
+                    Assert.IsTrue(variant, $"{level.name}: wears {worn.name}, not its own variant");
+                    Assert.AreEqual("Ash_", worn.Prefix, $"{level.name}: the Ashen Reach pieces");
+                    continue;
+                }
+
                 Assert.IsTrue(worn.name == "CrystalPlains" || variant, $"{level.name}: a continent-1 level wears another continent ({worn.name})");
                 Assert.AreEqual(string.Empty, worn.Prefix, $"{level.name}: the Crystal Plains pieces");
             }

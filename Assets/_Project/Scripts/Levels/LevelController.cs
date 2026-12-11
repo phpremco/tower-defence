@@ -218,10 +218,10 @@ namespace Game.Levels
             var assignments = new NestAssignment[waves.Length];
             for (int w = 0; w < waves.Length; w++)
             {
-                assignments[w] = NestAssignment.Draw(waves[w], context.Difficulty, context.Level.Nests, _random);
+                assignments[w] = NestAssignment.Draw(waves[w], context.Difficulty, context.Level.Nests, _random, w + 1);
             }
 
-            return new OriginDirector(context.Level.Nests.Length, assignments, definition.Timing);
+            return new OriginDirector(context.Level.Nests.Length, assignments, definition.Timing, context.Level.Nests);
         }
 
         private void StartNextWave()

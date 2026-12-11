@@ -182,6 +182,7 @@ drone.state.idle = Idle
 drone.state.flying = Flying
 drone.state.working = Working
 drone.state.charging = Charging
+drone.state.holding = Waiting
 
 # Story viewer (developer)
 story.page_cutscenes = Cutscenes

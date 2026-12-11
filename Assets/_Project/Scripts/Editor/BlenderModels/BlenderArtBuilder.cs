@@ -149,6 +149,54 @@ namespace Game.Editor
             return assigned;
         }
 
+        /// <summary>
+        /// Round FB1: only the facts the model's report gives its travel clips (end offset, anchor, cue, moments and the
+        /// per-frame gate burden) again, for the clips of the named roles of one row, after those clips were keyed again in
+        /// Blender. No sync and no rebuild: the clip list, its order and every other field stay as they are stored.
+        /// Returns how many clips were written.
+        /// </summary>
+        public static int RefreshClipFacts(string id, params ModelClipRole[] roles)
+        {
+            BlenderArtEntry entry = null;
+            foreach (BlenderArtEntry candidate in BlenderArtCatalog.Creatures)
+            {
+                entry = candidate.Id == id ? candidate : entry;
+            }
+
+            var art = AssetDatabase.LoadAssetAtPath<ModelArtDefinition>($"{ArtDataFolder}/{id}.asset");
+            if (entry == null || art == null)
+            {
+                return 0;
+            }
+
+            Dictionary<string, BlenderTravelClips.Facts> travel = BlenderTravelClips.Read($"{AssetFolder(entry.Asset)}/{entry.Asset}_report.json");
+            var so = new SerializedObject(art);
+            SerializedProperty clips = so.FindProperty("_clips");
+            int written = 0;
+            for (int i = 0; i < clips.arraySize; i++)
+            {
+                SerializedProperty element = clips.GetArrayElementAtIndex(i);
+                var clip = element.FindPropertyRelative("_clip").objectReferenceValue as AnimationClip;
+                var role = (ModelClipRole)element.FindPropertyRelative("_role").intValue;
+                if (clip == null || System.Array.IndexOf(roles, role) < 0 || !travel.TryGetValue(clip.name, out BlenderTravelClips.Facts facts))
+                {
+                    continue;
+                }
+
+                element.FindPropertyRelative("_endOffset").vector2Value = facts.EndOffset;
+                element.FindPropertyRelative("_anchorForward").floatValue = facts.Anchor;
+                element.FindPropertyRelative("_cueSeconds").floatValue = facts.CueFrame / FramesPerSecond;
+                WriteFloats(element.FindPropertyRelative("_momentSeconds"), facts.MomentFrames, 1f / FramesPerSecond);
+                WriteFloats(element.FindPropertyRelative("_burden"), facts.Burden, 1f);
+                written++;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(art);
+            AssetDatabase.SaveAssets();
+            return written;
+        }
+
         /// <summary>Round 58: only the bar heights again (the cycles' bar and each clip's lift) for the named rows, no rebuild.</summary>
         public static int RemeasureBars(params string[] ids)
         {

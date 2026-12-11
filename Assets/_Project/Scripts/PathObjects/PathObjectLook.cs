@@ -12,5 +12,8 @@ namespace Game.PathObjects
 
         /// <summary>The Chrono Field: an emitter with counter-rotating rings and motes that drift up in slow motion.</summary>
         Chrono = 7,
+
+        /// <summary>The Decoy Beacon: a mast on a tripod with a lamp that pulses.</summary>
+        Beacon = 8,
     }
 }

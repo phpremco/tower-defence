@@ -8,12 +8,25 @@ namespace Game.Levels
     /// spores, following the <see cref="OriginDirector"/>. Closed shows bare ground; Marked breathes (a burrow's cracks
     /// pulse); the opening rumbles up to the burst, where the effect library's earth burst plays and the camera kicks
     /// once; open it idles and swells as each creature comes out, and it stays open between waves. View only.
+    /// A sinkhole (C2-F6) shows bare ground until its warning; then its cracks pulse brighter and faster with every
+    /// wave its opening comes nearer, and its first burst throws a wider cloud of sand.
     /// </summary>
     public sealed class SpawnOriginView : MonoBehaviour
     {
         private const string GlowSocket = "Glow";
         private const string DustSocket = "Dust";
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
+        // A sinkhole's warning: its cracks' glow from the first warning wave to the last, the pulse that quickens with it,
+        // and its opening burst as a multiple of an ordinary origin's.
+        private const float WarnGlowFloor = 2f;
+        private const float WarnGlowPeak = 6f;
+        private const float WarnPulseQuickening = 1.5f;
+        // Its light, as a share of the way from the closed origin's light to the open one's: the cracks light the ground
+        // around them more with every wave of the warning, so the spot reads from across the field.
+        private const float WarnLightFloor = 0.4f;
+        private const float WarnLightPeak = 1f;
+        private const float SinkholeBurstScale = 1.7f;
 
         private ArtModel _model;
         private SpawnOriginArt _art;
@@ -116,6 +129,11 @@ namespace Game.Levels
                 case OriginSignal.Emerged:
                     _model.Player?.PlayOnce(_spawnClip);
                     break;
+                case OriginSignal.Warned:
+                    // The glow climbs from where it is to the new wave's level.
+                    _glowFrom = _glow;
+                    _stateTime = 0f;
+                    break;
             }
         }
 
@@ -152,6 +170,8 @@ namespace Game.Levels
                     break;
             }
 
+            // A sinkhole is bare ground until its warning: nothing of it shows.
+            _model.SetActive(state != OriginState.Closed || !IsSinkhole);
             bool open = state == OriginState.Opening || state == OriginState.Open;
             if (_spores != null)
             {
@@ -179,7 +199,8 @@ namespace Game.Levels
             }
 
             Vector3 at = _dust.position;
-            _context.Projectiles.PlayBurst(at, _definition.BurstRadius, _definition.BurstVfx, _tint);
+            float scale = IsSinkhole ? SinkholeBurstScale : 1f;
+            _context.Projectiles.PlayBurst(at, _definition.BurstRadius * scale, _definition.BurstVfx, _tint);
         }
 
         private void Update()
@@ -191,13 +212,18 @@ namespace Game.Levels
             _model.Material.SetColor(EmissionColorId, _fullGlow * _glow);
             Vector2 light = _definition.LightIntensity;
             _light.enabled = _state != OriginState.Closed;
-            _light.intensity = Mathf.Lerp(light.x, light.y, OpenShare());
+            _light.intensity = Mathf.Lerp(light.x, light.y, Mathf.Max(OpenShare(), WarnLight()));
         }
+
+        private bool IsSinkhole => _director != null && _director.IsSinkhole(_index);
+
+        private float WarnLight() =>
+            _state == OriginState.Marked && IsSinkhole ? Mathf.Lerp(WarnLightFloor, WarnLightPeak, _director.Nearness(_index)) : 0f;
 
         // A burrow's cracks show only the glow: dark when closed, a slow pulse when marked. A vent's glow stays on.
         private float GlowNow()
         {
-            float marked = _art.GlowMarks ? Pulse() : 1f;
+            float marked = _art.GlowMarks ? MarkedGlow() : 1f;
             float closed = _art.GlowMarks ? 0f : 1f;
             float ramp = Mathf.Clamp01(_stateTime / _definition.OpenGlowSeconds);
             switch (_state)
@@ -209,10 +235,17 @@ namespace Game.Levels
             }
         }
 
-        private float Pulse()
+        // An ordinary origin breathes; a sinkhole's breath grows with the nearness of its opening.
+        private float MarkedGlow()
+        {
+            float near = IsSinkhole ? _director.Nearness(_index) : -1f;
+            return near < 0f ? Pulse(1f) : Pulse(1f + near * WarnPulseQuickening) * Mathf.Lerp(WarnGlowFloor, WarnGlowPeak, near);
+        }
+
+        private float Pulse(float quickening)
         {
             Vector2 range = _definition.MarkedGlow;
-            float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / _definition.MarkedPulseSeconds);
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f * quickening / _definition.MarkedPulseSeconds);
             return Mathf.Lerp(range.x, range.y, wave);
         }
 

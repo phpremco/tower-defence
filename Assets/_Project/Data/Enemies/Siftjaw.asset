@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5705f7eb7bd9a474a8a4063f5375706f, type: 3}
+  m_Name: Siftjaw
+  m_EditorClassIdentifier: Game.Enemies::Game.Enemies.EnemyDefinition
+  _displayName: data.enemy.Siftjaw.displayName
+  _layer: 1
+  _flies: 0
+  _maxHealth: 140
+  _armor: 0
+  _speed: 1
+  _reward: 11
+  _baseDamage: 2
+  _element: 0
+  _family: 0
+  _regrowPerSecond: 0
+  _regrowDelay: 0
+  _hidden:
+    OpenSeconds: 5
+    WarnSeconds: 0.9
+    HiddenSeconds: 3
+    BlastShare: 0.5
+    Stagger: 0.6
+  _burnTrailSeconds: 0
+  _burnTrailWidth: 0.35
+  _wadesLava: 0
+  _attackStyle: 0
+  _attackDamage: 0
+  _blockadeDamage: 9
+  _attackRange: 2.2
+  _attackInterval: 1.1
+  _gateStrikes: 0
+  _gunStrikes: 0
+  _gunDamage: 0
+  _gunStrikeInterval: 0
+  _strikeWindUp: 0
+  _baseSiegeInterval: 0
+  _strikeRest: 0
+  _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
+  _turnRate: 60
+  _bankDegrees: 28
+  _walkSeconds: 0
+  _rollSeconds: 0
+  _rollSpeedMultiplier: 2.5
+  _trailSeconds: 0
+  _trailHaste: 1.4
+  _trailDamagePerSecond: 0
+  _slimeImmune: 0
+  _hitCooldown: 0
+  _rageSeconds: 0
+  _rageSpeedMultiplier: 1.5
+  _rageRadius: 3
+  _isBoss: 0
+  _abilities: []
+  _boss: {fileID: 0}
+  _conditionHealFactor: -1
+  _color: {r: 0.78, g: 0.64, b: 0.42, a: 1}
+  _eyeColor: {r: 1, g: 0.8, b: 0.35, a: 1}
+  _accentColor: {r: 1, g: 0.7, b: 0.3, a: 1}
+  _strikeColor: {r: 1, g: 0.78, b: 0.42, a: 1}
+  _strikeStyle: 0
+  _strikeTheme: 8
+  _bloodColor: {r: 0.8, g: 0.6, b: 0.2, a: 1}
+  _scale: 0.75
+  _bodyHalfWidth: 0
+  _groundBody: 0
+  _shape: 8
+  _deathStyle: 0
+  _art: {fileID: 11400000, guid: ab101bccfce53504fad90fc20afd58c7, type: 2}
+  _voice: {fileID: 11400000, guid: 6d308a9a529fa55409922e736bc35992, type: 2}
+  _description: data.enemy.Siftjaw.description

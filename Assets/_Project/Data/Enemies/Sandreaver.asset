@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5705f7eb7bd9a474a8a4063f5375706f, type: 3}
+  m_Name: Sandreaver
+  m_EditorClassIdentifier: Game.Enemies::Game.Enemies.EnemyDefinition
+  _displayName: data.enemy.Sandreaver.displayName
+  _layer: 1
+  _flies: 0
+  _maxHealth: 1500
+  _armor: 750
+  _speed: 0.7
+  _reward: 313
+  _baseDamage: 12
+  _element: 0
+  _family: 0
+  _regrowPerSecond: 0
+  _regrowDelay: 0
+  _hidden:
+    OpenSeconds: 8
+    WarnSeconds: 1.4
+    HiddenSeconds: 3
+    BlastShare: 0.5
+    Stagger: 0
+  _burnTrailSeconds: 0
+  _burnTrailWidth: 0.35
+  _wadesLava: 0
+  _attackStyle: 6
+  _attackDamage: 12
+  _blockadeDamage: 70
+  _attackRange: 2.2
+  _attackInterval: 1.2
+  _gateStrikes: 0
+  _gunStrikes: 1
+  _gunDamage: 0
+  _gunStrikeInterval: 0
+  _strikeWindUp: 0
+  _baseSiegeInterval: 0
+  _strikeRest: 4
+  _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
+  _turnRate: 60
+  _bankDegrees: 28
+  _walkSeconds: 0
+  _rollSeconds: 0
+  _rollSpeedMultiplier: 2.5
+  _trailSeconds: 0
+  _trailHaste: 1.4
+  _trailDamagePerSecond: 0
+  _slimeImmune: 0
+  _hitCooldown: 0
+  _rageSeconds: 0
+  _rageSpeedMultiplier: 1.5
+  _rageRadius: 3
+  _isBoss: 1
+  _abilities:
+  - {fileID: 11400000, guid: 34da2b9d34e0afe4bbb7a4a9289db1a2, type: 2}
+  - {fileID: 11400000, guid: 871cbc944f7f3854b8c18f41153d1460, type: 2}
+  _boss: {fileID: 0}
+  _conditionHealFactor: -1
+  _color: {r: 0.78, g: 0.64, b: 0.42, a: 1}
+  _eyeColor: {r: 1, g: 0.8, b: 0.35, a: 1}
+  _accentColor: {r: 1, g: 0.7, b: 0.3, a: 1}
+  _strikeColor: {r: 1, g: 0.78, b: 0.42, a: 1}
+  _strikeStyle: 1
+  _strikeTheme: 8
+  _bloodColor: {r: 0.8, g: 0.6, b: 0.2, a: 1}
+  _scale: 1.5
+  _bodyHalfWidth: 1.3
+  _groundBody: 0
+  _shape: 38
+  _deathStyle: 0
+  _art: {fileID: 11400000, guid: ab101bccfce53504fad90fc20afd58c7, type: 2}
+  _voice: {fileID: 11400000, guid: 08cba97539d590d4990ef74c681a4bb8, type: 2}
+  _description: data.enemy.Sandreaver.description

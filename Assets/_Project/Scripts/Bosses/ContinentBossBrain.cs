@@ -34,16 +34,32 @@ namespace Game.Bosses
         private const float MaxSlopeTilt = 0.6f;
         private const float BreakoutBurstRadius = 1.8f;
         private const int MaxReplans = 4;
+        // A gate or the base lies ahead when it is within this cosine of the way it walks.
+        private const float AheadDot = 0.5f;
+        // Its state on the short walk off the road round a gate it stands beside (PastOrOver): not on its road yet.
+        private const string RoundGate = "Walking";
+        // A leap (LeapTo): at least this long, this many times its stride, an arc this share of its length and no higher.
+        private const float MinLeapSeconds = 0.45f;
+        private const float LeapSpeedUp = 4f;
+        private const float LeapHeightShare = 0.35f;
+        private const float MaxLeapHeight = 1.4f;
+        private const float LeapDustShare = 0.6f;
+        // Cells between two samples of its road when it looks for the way on past a gate.
+        private const float PastGateStep = 0.25f;
 
         // Gate crossings (README round 33): a gate it lies on keeps at least this burden so the walkers keep their bridge; a
         // blow on a gate raises dust this wide and kicks the camera at this share of its impact kick.
         private const float StandingBurden = 0.05f;
         private const float GateDustRadius = 1.1f;
+        // Round FB1: a blow also throws sparks and chips off the gate's top (VfxLibrary.GateBlow), this high over its foot.
+        private const float GateTopHeight = 1.2f;
+        private const float GateSparkRadius = 0.6f;
         private const float GateBlowKick = 0.45f;
         private const float MinClipSeconds = 0.1f;
         private const float MaxFootprintReach = 4f;
         private const string Battering = "Battering";
         private static readonly Color GateDust = new Color(0.62f, 0.6f, 0.56f);
+        private static readonly Color GateSparks = new Color(1f, 0.74f, 0.32f);
 
         // Where it comes out of a pool: the bank nearest the road weighs this much more than the far side of the pool.
         private const float RoadPull = 4f;
@@ -73,6 +89,8 @@ namespace Game.Bosses
         private static readonly Color Bubbles = new Color(0.85f, 0.9f, 1f, 0.7f);
 
         private readonly List<Vector3> _route = new List<Vector3>(64);
+        // The road it last joined, from where it joined it (round C2-F9b: the way on past a gate it rejoined beside).
+        private Vector3[] _joined = System.Array.Empty<Vector3>();
         private readonly DamageTally<Tower> _tally = new DamageTally<Tower>();
         private readonly BossRecord _record = new BossRecord();
         private BossField _field;
@@ -111,6 +129,15 @@ namespace Game.Bosses
         public event System.Action<ContinentBossBrain> RaidLeft;
 
         internal void LeaveRaid() => RaidLeft?.Invoke(this);
+
+        /// <summary>
+        /// Round C2-F9: how far the player is towards driving it off its raid (0 to 1, the boss bar's raid meter), or a
+        /// negative number when it is not on a raid.
+        /// </summary>
+        public float RaidProgress => IsRaid && _signature is IRaidingSignature raiding ? raiding.RaidProgress : -1f;
+
+        /// <summary>The share of the bar it came up with that ends its raid on the level's difficulty (its data).</summary>
+        internal float RaidShare => _boss.Raid.BarShareOn(_field.Context.Difficulty != null ? _field.Context.Difficulty.name : string.Empty);
 
         /// <summary>Raised in the frame it starts the clip that brings it up out of the ground, for views only.</summary>
         public event System.Action<ContinentBossBrain, BossRise> Rising;
@@ -319,6 +346,12 @@ namespace Game.Bosses
                     continue;
                 }
 
+                if (HeldBeside(out Tower beside))
+                {
+                    yield return PastOrOver(beside);
+                    continue;
+                }
+
                 IStructure ledge = StructureAhead();
                 if (ledge != null)
                 {
@@ -499,8 +532,10 @@ namespace Game.Bosses
 
         internal void JoinRoad()
         {
-            Vector3[] road = OffRoadRoute.Build(_field.Level, transform.position, out float progress);
+            // Round C2-F9b: the nearest road open on this wave, as the walk back chose (BossRoutes.WalkToRoad).
+            Vector3[] road = OffRoadRoute.Build(_field.Level, transform.position, out float progress, _field.Context.Routes);
             road[0] = transform.position;
+            _joined = road;
             _enemy.Reroute(road, progress);
             State = "Road";
         }
@@ -551,7 +586,8 @@ namespace Game.Bosses
                         yield break;
                     }
 
-                    float step = Mathf.Min(distance, _enemy.GroundSpeed * Time.deltaTime);
+                    // Round C2-F9: a slow holds it off the road too (the Cryo against the Cinder Matriarch's hunt).
+                    float step = Mathf.Min(distance, _enemy.DirectedSpeed(Time.deltaTime) * Time.deltaTime);
                     Vector3 next = position + dir * step;
                     BodyGround body = BodyGround.Under(_field, next, dir, BodyHalfWidth);
                     float follow = 1f - Mathf.Exp(-Time.deltaTime / HeightSmoothing);
@@ -678,7 +714,7 @@ namespace Game.Bosses
         /// <summary>
         /// A gate (or the base) in front: it climbs onto it, weighs it down and strikes it from above until it falls (or
         /// its mechanic calls it away; off a gate that holds only when the mechanic may pass it, S5 M7b-3), then climbs down
-        /// the far side. Walkers follow it over the gate while it stands there.
+        /// the far side. Walkers follow it over the gate while it stands there, if its data lets them (ClimbPower).
         /// A boss with its own gate crossing (Gate_Mount, Gate_Straddle_Loop, Gate_Dismount) plays that on a gate; the base
         /// and a boss without them use the rock climb.
         /// </summary>
@@ -708,11 +744,11 @@ namespace Game.Bosses
             Straddle();
             OnStructure = true;
             var tower = structure as Tower;
-            tower?.SetBurden(1f);
+            tower?.SetBurden(1f, _boss.Climb.WalkersFollowOverGates);
             EnemyDefinition kind = _enemy.Definition;
             float blowEvery = kind.AttackInterval;
             float sinceBlow = 0f;
-            float multiplier = _field.Context.Difficulty.StructureDamageMultiplier;
+            float multiplier = _field.Context.Difficulty.StructureDamageMultiplier * GateShare(structure);
             Vector3 behind = top + dir * (FootprintReach(BossGeometry.Flat3(top), dir) + _field.Grid.CellSize);
             while (Alive && structure.IsAlive && !(_signature.WantsOffStructure && (structure.IsBase || _signature.TryLeaveGate(OnGround(behind)))))
             {
@@ -792,7 +828,7 @@ namespace Game.Bosses
             _view.PlayScripted(ModelClipRole.GateMount, mount.Rate, true);
             BossClip dismount = BossClip.Of(_view, ModelClipRole.GateDismount, rate);
             Vector3 land = OnGround(centre + dir * dismount.Forward);
-            float blow = _enemy.Definition.BlockadeDamage * _field.Context.Difficulty.StructureDamageMultiplier;
+            float blow = _enemy.Definition.BlockadeDamage * _field.Context.Difficulty.StructureDamageMultiplier * GateShare(gate);
             yield return PressGate(gate, mount, blow);
             if (Alive)
             {
@@ -831,7 +867,7 @@ namespace Game.Bosses
             {
                 elapsed += Time.deltaTime;
                 float at = elapsed * clip.Rate;
-                gate.SetBurden(gate.IsAlive && source != null ? source.BurdenAt(at) : 0f);
+                gate.SetBurden(gate.IsAlive && source != null ? source.BurdenAt(at) : 0f, _boss.Climb.WalkersFollowOverGates);
                 for (; next < moments.Length && at >= moments[next]; next++)
                 {
                     GateBlow(gate, blow);
@@ -842,7 +878,7 @@ namespace Game.Bosses
         }
 
         // Draped over the gate in its straddle loop at rate 1, so the blows fall on the authored weight frames: the beam sags
-        // with the loop's burden (never quite 0 while it lies there, so the walkers keep their bridge), its weight wears the
+        // with the loop's burden (never quite 0 while it lies there, so the walkers keep their bridge if it gives one), its weight wears the
         // gate down and each weight frame strikes it. A blow carries the creature's damage per attack interval, so the gate
         // falls as fast as it did under the old timed blows. It leaves when the gate falls, or at the end of a loop once its
         // mechanic calls it away and may take it past a gate that holds (the dismount starts in the loop's first pose).
@@ -853,7 +889,7 @@ namespace Game.Bosses
             float length = Mathf.Max(MinClipSeconds, loop.Length);
             float[] moments = loop.MomentSeconds;
             EnemyDefinition kind = _enemy.Definition;
-            float multiplier = _field.Context.Difficulty.StructureDamageMultiplier;
+            float multiplier = _field.Context.Difficulty.StructureDamageMultiplier * GateShare(gate);
             float interval = Mathf.Max(MinClipSeconds, kind.AttackInterval);
             float blow = moments.Length > 0 ? kind.BlockadeDamage * multiplier * (length / moments.Length) / interval : kind.BlockadeDamage * multiplier;
             float sinceBlow = 0f;
@@ -870,7 +906,7 @@ namespace Game.Bosses
                     at -= length;
                 }
 
-                gate.SetBurden(Mathf.Max(StandingBurden, loop.BurdenAt(at)));
+                gate.SetBurden(Mathf.Max(StandingBurden, loop.BurdenAt(at)), _boss.Climb.WalkersFollowOverGates);
                 gate.TakeDamage(_boss.Climb.GateWeightDamage * multiplier * dt);
                 for (int i = 0; i < moments.Length; i++)
                 {
@@ -902,7 +938,10 @@ namespace Game.Bosses
             }
         }
 
-        // One heavy push on a gate: the hit, dust at the beam and a short kick.
+        // What a gate takes of its weight and blows (its data); the base takes them in full.
+        private float GateShare(IStructure structure) => structure.IsBase ? 1f : _boss.Climb.GateDamageShare;
+
+        // One heavy blow on a gate: the hit, sparks and chips off its top, dust at its foot and a short kick.
         private void GateBlow(IStructure gate, float damage)
         {
             if (!gate.IsAlive)
@@ -913,6 +952,8 @@ namespace Game.Bosses
             gate.TakeDamage(damage);
             _field.Context.StructureHit.Raise(gate.Position);
             Impact(gate.Position, GateDustRadius, GateDust, false);
+            ProjectilePool projectiles = _field.Context.Projectiles;
+            projectiles.PlayBurst(gate.Position + Vector3.up * GateTopHeight, GateSparkRadius, projectiles.Vfx.GateBlow, GateSparks);
             _field.Context.BossImpact.Raise(_boss.ImpactKick * GateBlowKick);
         }
 
@@ -934,6 +975,91 @@ namespace Game.Bosses
             return up.Exists ? Ahead(up.Anchor) : null;
         }
 
+        private bool LiesAhead(Vector3 at) => Vector3.Dot(BossGeometry.Flat(at - transform.position), _enemy.Heading) > AheadDot;
+
+        // Round C2-F9b: back on the road right at a gate's line (a rejoin beside its middle, out of a pool or a hunt) the walk
+        // holds it there, though the gate does not lie ahead of it, and it would stand there for good.
+        private bool HeldBeside(out Tower gate)
+        {
+            gate = null;
+            if (!_boss.Climb.ClimbsGates || _enemy.IsDirected)
+            {
+                return false;
+            }
+
+            gate = _field.Context.Structures.FindBlocker(transform.position, Enemy.BlockadeStopDistance) as Tower;
+            return gate != null && gate.IsAlive && gate.Definition.BlocksGroundEnemies && !LiesAhead(gate.Position);
+        }
+
+        // A gate still on its way (further along its road than where it stands) is squared up to and crossed along the
+        // road; one it is already past is left behind: it walks on along its road, round the gate, and joins it again.
+        private IEnumerator PastOrOver(Tower gate)
+        {
+            _enemy.SetDirected(true);
+            RoadCorridor road = _field.Level.Road;
+            Vector2Int gateCell = _field.Grid.WorldToCell(gate.Position);
+            Vector3 centre = new Vector3(gate.Position.x, 0f, gate.Position.z);
+            Vector3 along = road.DirectionAt(gateCell);
+            bool onWay = OffRoadRoute.TryProgress(road, gateCell, out int gatePath, out float gateAt)
+                && OffRoadRoute.TryProgress(road, _field.Grid.WorldToCell(transform.position), out int ownPath, out float ownAt)
+                && gatePath == ownPath && gateAt >= ownAt;
+            if (onWay)
+            {
+                BossClip up = HasGateCrossing
+                    ? BossClip.Of(_view, ModelClipRole.GateMount, _boss.Climb.GateCrossRate)
+                    : BossClip.Of(_view, ModelClipRole.ClimbUp, _boss.Climb.ClipRate);
+                Vector3 start = centre - along * up.Anchor;
+                yield return WalkTo(_field.Grid.WorldToCell(start), false, null, _ => { }, RoundGate);
+                if (!Alive)
+                {
+                    yield break;
+                }
+
+                _enemy.Place(OnGround(start), along);
+                if (gate.IsAlive)
+                {
+                    yield return _signature.AtStructure(gate) ?? ClimbStructure(gate);
+                    yield break;
+                }
+            }
+            else
+            {
+                yield return WalkTo(_field.Grid.WorldToCell(PastGate(centre)), false, null, _ => { }, RoundGate);
+            }
+
+            if (Alive)
+            {
+                JoinRoad();
+            }
+        }
+
+        // The first point of its road, after it came nearest the gate, out of the gate's hold.
+        private Vector3 PastGate(Vector3 centre)
+        {
+            float clear = Enemy.BlockadeStopDistance + _field.Grid.CellSize;
+            float nearest = float.PositiveInfinity;
+            bool passed = false;
+            for (int i = 1; i < _joined.Length; i++)
+            {
+                Vector3 a = _joined[i - 1];
+                Vector3 b = _joined[i];
+                int samples = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / (_field.Grid.CellSize * PastGateStep)));
+                for (int s = 1; s <= samples; s++)
+                {
+                    Vector3 at = Vector3.Lerp(a, b, s / (float)samples);
+                    float distance = BossGeometry.FlatDistance(at, centre);
+                    passed |= distance > nearest;
+                    nearest = Mathf.Min(nearest, distance);
+                    if (passed && distance >= clear)
+                    {
+                        return at;
+                    }
+                }
+            }
+
+            return _joined.Length > 0 ? _joined[_joined.Length - 1] : transform.position;
+        }
+
         // The nearest living gate or the base straight ahead within the given reach, or null. Only real structures count: the
         // hero holding the road at a gate post also blocks walkers, but a boss never climbs onto (or rams) the hero.
         private IStructure Ahead(float reach)
@@ -952,7 +1078,7 @@ namespace Game.Bosses
                 Vector3 to = candidate.Position - transform.position;
                 to.y = 0f;
                 float sqr = to.sqrMagnitude;
-                if (sqr <= bestSqr && Vector3.Dot(BossGeometry.Flat(to), _enemy.Heading) > 0.5f)
+                if (sqr <= bestSqr && LiesAhead(candidate.Position))
                 {
                     best = candidate;
                     bestSqr = sqr;
@@ -993,7 +1119,7 @@ namespace Game.Bosses
             if (Alive && gate.IsAlive)
             {
                 float blows = Mathf.Max(1f, ram.Seconds / Mathf.Max(MinClipSeconds, kind.AttackInterval));
-                GateBlow(gate, kind.BlockadeDamage * _field.Context.Difficulty.StructureDamageMultiplier * blows);
+                GateBlow(gate, kind.BlockadeDamage * _field.Context.Difficulty.StructureDamageMultiplier * GateShare(gate) * blows);
                 _record.Rams++;
             }
 
@@ -1284,6 +1410,66 @@ namespace Game.Bosses
             }
         }
 
+        /// <summary>
+        /// Round C2-F9: it goes down head first along <paramref name="heading"/> (into the pool before it, or the ground melting
+        /// into that liquid where there is none) and stays hidden: a raider's way off the field. Nothing is told; the caller
+        /// leaves the raid when it is under.
+        /// </summary>
+        /// <summary>How far its dive clip carries its body forward before it is under (zero without the clip).</summary>
+        internal float DiveTravel => BossClip.Of(_view, ModelClipRole.DiveIn, _boss.MechanicClipRate).Forward;
+
+        /// <summary>
+        /// Round C2-F9b: a short leap over whatever stands between it and a point (a gate, a tower, a ridge beside a pool):
+        /// a low arc at a few times its stride, landing facing the given way. Used where no walk finds room for its body.
+        /// </summary>
+        internal IEnumerator LeapTo(Vector3 to, Vector3 facing)
+        {
+            State = "Leaping";
+            _enemy.SetDirected(true);
+            Vector3 from = transform.position;
+            Vector3 target = OnGround(to);
+            float distance = BossGeometry.FlatDistance(from, target);
+            float seconds = Mathf.Max(MinLeapSeconds, distance / Mathf.Max(0.01f, _enemy.GroundSpeed * LeapSpeedUp));
+            float height = Mathf.Min(MaxLeapHeight, distance * LeapHeightShare);
+            Vector3 dir = BossGeometry.Flat(target - from);
+            float elapsed = 0f;
+            while (elapsed < seconds && Alive)
+            {
+                elapsed = Mathf.Min(seconds, elapsed + Time.deltaTime);
+                float t = elapsed / seconds;
+                Vector3 at = Vector3.Lerp(from, target, t);
+                at.y += height * 4f * t * (1f - t);
+                _enemy.Place(at, Vector3.Slerp(dir, facing, t));
+                BreakDecorNear(Time.deltaTime);
+                yield return null;
+            }
+
+            if (Alive)
+            {
+                _enemy.Place(target, facing);
+                Impact(target, BreakoutBurstRadius * LeapDustShare, StoneDust, false);
+            }
+        }
+
+        internal IEnumerator SinkAway(Vector3 heading, TerrainKind kind)
+        {
+            State = "Diving";
+            _enemy.SetDirected(true);
+            BossClip into = BossClip.Of(_view, ModelClipRole.DiveIn, _boss.MechanicClipRate);
+            _enemy.Place(transform.position, heading);
+            if (into.Exists)
+            {
+                _view.PlayScripted(ModelClipRole.DiveIn, into.Rate, true);
+                yield return Wait(into.Moment);
+            }
+
+            Impact(transform.position + heading * (into.Forward * 0.5f), BreakoutBurstRadius, SplashOf(kind), false);
+            _enemy.SetConcealed(true, 0f);
+            _record.WentUnder++;
+            yield return Wait(into.Seconds - into.Moment);
+            _view.SetHidden(true);
+        }
+
         // Hidden under the surface from one point to another, the wake following it wherever there is liquid above it.
         private IEnumerator Swim(Vector3 from, Vector3 to, float seconds)
         {
@@ -1292,7 +1478,8 @@ namespace Game.Bosses
             float elapsed = 0f;
             while (elapsed < seconds && Alive)
             {
-                float dt = Time.deltaTime;
+                // The scene's clock inside a held entrance, the game's otherwise.
+                float dt = Dt;
                 elapsed = Mathf.Min(seconds, elapsed + dt);
                 Vector3 at = Vector3.Lerp(from, to, seconds > 0f ? elapsed / seconds : 1f);
                 _enemy.Place(at, BossGeometry.Flat(to - from));
@@ -1363,10 +1550,21 @@ namespace Game.Bosses
             _wake.SetKind(kind, WakeSize);
             _enemy.Place(from, heading);
             _wake.Show(true, from);
+            // Round C2-F9 (ruling 196): for a boss whose data asks it, one held scene per appearance, from the churning surface
+            // to its roar on the bank, where a focus director shows it; on the scene's clock, so nothing of it is skipped while
+            // the camera glides there.
+            bool held = _boss.Scene.HeldRise;
+            if (held)
+            {
+                // One frame on, so whoever heard of her spawning listens before the scene is raised.
+                yield return null;
+                BeginScene(true);
+            }
+
             float stirred = 0f;
             while (stirred < StirSeconds && Alive)
             {
-                stirred += Time.deltaTime;
+                stirred += Dt;
                 _field.Context.BossRumble = Mathf.Clamp01(stirred / StirSeconds);
                 yield return null;
             }
@@ -1378,7 +1576,24 @@ namespace Game.Bosses
             _field.Context.BossRumble = 0f;
             yield return BurstOut(to, heading, kind);
             _field.Context.BossImpact.Raise(_boss.ImpactKick);
-            yield return Roar();
+            if (!held)
+            {
+                yield return Roar();
+                rose(Alive);
+                yield break;
+            }
+
+            bool leaving = false;
+            yield return Roar(left =>
+            {
+                // The camera starts home one glide before the roar ends, as at the Gravemaw's entrance (S5 P2, PLAN q4).
+                if (!leaving && left <= FocusDirector.GlideSeconds)
+                {
+                    leaving = true;
+                    LeaveScene();
+                }
+            });
+            EndScene();
             rose(Alive);
         }
 

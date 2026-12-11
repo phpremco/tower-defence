@@ -73,4 +73,19 @@ namespace Game.Levels
         public int ToWave { get; }
         public UnityEngine.Vector2Int[] Cells { get; }
     }
+
+    /// <summary>Stand-in for Game.Levels.BossRaidSpot (ruling 196, round B9b): a level spec's raid wave and its road.</summary>
+    public struct BossRaidSpot
+    {
+        public int Wave;
+        public int PathIndex;
+
+        public BossRaidSpot(int wave, int pathIndex)
+        {
+            Wave = wave;
+            PathIndex = pathIndex;
+        }
+
+        public bool Exists => Wave > 0;
+    }
 }

@@ -29,6 +29,9 @@ namespace Game.Core
         [Header("Named exceptions (the only place a weapon differs from its type)")]
         [SerializeField] private CombatException[] _exceptions = new CombatException[0];
 
+        [Header("Named chill exceptions (C2): a weapon whose slow bites one creature family harder")]
+        [SerializeField] private ChillRule[] _chill = new ChillRule[0];
+
         [Header("Structures: how far an attack style reaches off the road (only the styles that reach past the body)")]
         [SerializeField] private ReachRule[] _reach = new ReachRule[0];
 
@@ -86,6 +89,9 @@ namespace Game.Core
         public DamageRule[] Damage => _damage;
         public FamilyRule[] Families => _families;
         public CombatException[] Exceptions => _exceptions;
+
+        /// <summary>The named chill exceptions (C2): the only weapons whose slow differs per creature family.</summary>
+        public ChillRule[] Chill => _chill;
         public RoleScenario[] Scenarios => _scenarios;
         public RoleDuel[] Duels => _duels;
         public float SwarmHealth => _swarmHealth;
@@ -190,7 +196,33 @@ namespace Game.Core
                 }
             }
 
-            return new DamageProfile(armour, air, FamilyFactors(type), rule.BypassesArmour);
+            return new DamageProfile(armour, air, FamilyFactors(type), rule.BypassesArmour, ChillFactors(weapon));
+        }
+
+        // The weapon's chill factor per family by the family's number, or null for a weapon without a chill exception.
+        private float[] ChillFactors(string weapon)
+        {
+            float[] factors = null;
+            for (int i = 0; i < _chill.Length; i++)
+            {
+                if (_chill[i].Family == CreatureFamily.None || !string.Equals(_chill[i].Weapon, weapon, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (factors == null)
+                {
+                    factors = new float[FamilyCount];
+                    for (int f = 0; f < factors.Length; f++)
+                    {
+                        factors[f] = 1f;
+                    }
+                }
+
+                factors[(int)_chill[i].Family] = _chill[i].Factor;
+            }
+
+            return factors;
         }
 
         // The type's factor per family by the family's number, or null when the table has no entry for the type: read
@@ -325,6 +357,14 @@ namespace Game.Core
                 if (string.IsNullOrWhiteSpace(_families[i].Reason) || _families[i].Family == CreatureFamily.None)
                 {
                     Debug.LogWarning($"CombatRules '{name}': the family entry for {_families[i].Type} on {_families[i].Family} needs a reason and a family other than None.", this);
+                }
+            }
+
+            for (int i = 0; i < _chill.Length; i++)
+            {
+                if (string.IsNullOrWhiteSpace(_chill[i].Weapon) || string.IsNullOrWhiteSpace(_chill[i].Reason) || _chill[i].Family == CreatureFamily.None || _chill[i].Factor <= 0f)
+                {
+                    Debug.LogWarning($"CombatRules '{name}': chill exception {i} needs a weapon, a family other than None, a factor above zero and a reason.", this);
                 }
             }
 

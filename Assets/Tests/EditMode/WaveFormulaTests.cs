@@ -272,6 +272,8 @@ namespace Game.Tests
         /// <summary>
         /// The last boss of a level never has a smaller bar than the last boss of the level before it on the same
         /// difficulty. A flying boss is compared as the walking boss it stands for (its bar over FlyingBossShare).
+        /// The ladder runs within a continent: the boss formula starts again at a continent's first level
+        /// (<c>ContinentIndexOf</c>), so Ashen Reach's first boss is not held to Crystal Plains' last rung (C2-F0).
         /// </summary>
         [Test]
         public void TheLastBoss_GrowsWithTheLevel()
@@ -279,8 +281,16 @@ namespace Game.Tests
             var failures = new List<string>();
             var before = new Dictionary<int, (float Bar, string Text)>();
             int compared = 0;
+            int continent = -1;
             foreach (StoredCell cell in Cells())
             {
+                int own = cell.Model.Levels[cell.Index].Continent;
+                if (own != continent)
+                {
+                    before.Clear();
+                    continent = own;
+                }
+
                 Boss last = null;
                 foreach (Boss boss in cell.Bosses())
                 {

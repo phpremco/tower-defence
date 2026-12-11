@@ -42,6 +42,13 @@ namespace Game.Platform
         /// <summary>A hero ability button with its slot: 0 is the first (F, left trigger), 1 the second (G, right trigger).</summary>
         event Action<int> HeroAbilityPressed;
 
+        /// <summary>
+        /// C2-F5b: true while the slot's ability button is held down (the key or the trigger past its press point), read from
+        /// the same action as <see cref="HeroAbilityPressed"/>: a held press charges the slot's Charged Slash. A provider
+        /// without a hold (a test's fake) reports every press as let go at once, which reads as a tap.
+        /// </summary>
+        bool HeroAbilityHeld(int slot) => false;
+
         /// <summary>The Codex button (Y, C): a scan hint opens its creature in the Codex. Nothing else listens yet.</summary>
         event Action CodexPressed;
 

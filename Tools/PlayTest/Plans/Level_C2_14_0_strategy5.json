@@ -1,0 +1,199 @@
+{
+    "Level": "Level_C2_14",
+    "Difficulty": 0,
+    "Name": "Level_C2_14_0_strategy5",
+    "Family": "searched",
+    "Spots": [
+        {
+            "Tower": "PulseRifle",
+            "X": [
+                17,
+                20,
+                23,
+                17,
+                21,
+                23,
+                39
+            ],
+            "Y": [
+                15,
+                2,
+                22,
+                14,
+                2,
+                25,
+                11
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                25,
+                18,
+                17,
+                22,
+                22,
+                25,
+                39
+            ],
+            "Y": [
+                22,
+                15,
+                15,
+                3,
+                2,
+                25,
+                11
+            ]
+        },
+        {
+            "Tower": "Laser",
+            "X": [
+                17,
+                19,
+                20,
+                23,
+                16,
+                22,
+                39
+            ],
+            "Y": [
+                14,
+                2,
+                2,
+                25,
+                14,
+                25,
+                14
+            ]
+        },
+        {
+            "Tower": "Rocket",
+            "X": [
+                38,
+                39,
+                37,
+                38,
+                38,
+                39
+            ],
+            "Y": [
+                14,
+                14,
+                14,
+                11,
+                15,
+                11
+            ]
+        },
+        {
+            "Tower": "Tesla",
+            "X": [
+                18,
+                22,
+                25,
+                18,
+                23,
+                26,
+                39
+            ],
+            "Y": [
+                14,
+                2,
+                25,
+                15,
+                2,
+                25,
+                14
+            ]
+        },
+        {
+            "Tower": "Railgun",
+            "X": [
+                15,
+                18,
+                21,
+                16,
+                18,
+                21,
+                38
+            ],
+            "Y": [
+                14,
+                2,
+                21,
+                14,
+                3,
+                22,
+                11
+            ]
+        },
+        {
+            "Tower": "AcidSprayer",
+            "X": [
+                17,
+                20,
+                23,
+                18,
+                21,
+                24,
+                39
+            ],
+            "Y": [
+                14,
+                2,
+                25,
+                14,
+                2,
+                25,
+                14
+            ]
+        },
+        {
+            "Tower": "Cryo",
+            "X": [
+                17,
+                20,
+                17,
+                23,
+                21,
+                23,
+                39
+            ],
+            "Y": [
+                15,
+                2,
+                14,
+                22,
+                2,
+                25,
+                11
+            ]
+        }
+    ],
+    "Weights": [
+        {
+            "Threat": "plated",
+            "Tower": "Tesla",
+            "Weight": 1.5374664068222046
+        }
+    ],
+    "Types": [
+        "PulseRifle",
+        "Cannon",
+        "Rocket",
+        "Laser"
+    ],
+    "ReadsFamilies": true,
+    "UpgradeBias": 1.350000023841858,
+    "TowersBeforeUpgrades": 4,
+    "MineCoverBelow": 1.0,
+    "MineOnBoss": true,
+    "FieldCoverBelow": 0.0,
+    "HarvesterCover": 1.0,
+    "HarvesterShare": 0.6000000238418579,
+    "RepairDroneWear": 0.05000000074505806,
+    "AttackDroneAfterTowers": 8,
+    "GateUpgradeBias": 0.0,
+    "AllowSell": false
+}

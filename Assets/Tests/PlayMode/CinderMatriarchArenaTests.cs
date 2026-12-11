@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Game.Bosses;
 using Game.Enemies;
 using Game.Levels;
@@ -54,6 +55,8 @@ namespace Game.Tests
                     boss = brain != null ? brain.GetComponent<Enemy>() : null;
                 }
 
+                // TEST FIX (ruling 249, as ruling 247): the arena's road is short; the base must outlast her fight to death.
+                context.BaseHealth.Heal(context.BaseHealth.Max);
                 if (boss != null && boss.IsAlive)
                 {
                     rose |= brain.State == "Bursting";
@@ -99,6 +102,8 @@ namespace Game.Tests
             Assert.IsTrue(trailed, "she left no lava trail");
             Assert.Greater(record.EggsLaid, 0, "she laid no eggs below half her health");
             Assert.IsEmpty(harness.Overlaps, string.Join("\n", harness.Overlaps));
+            // TEST FIX (ruling 249c): her rise's [Boss] line is an info log the probes read, not a problem.
+            LogAssert.Expect(LogType.Log, new Regex(@"^\[Boss\] .* rises from the .* pool"));
             LogAssert.NoUnexpectedReceived();
         }
     }

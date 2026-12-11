@@ -448,6 +448,9 @@ namespace Game.Platform
 
         private void OnHeroPost(InputAction.CallbackContext _) => HeroPostPressed?.Invoke();
 
+        public bool HeroAbilityHeld(int slot) =>
+            slot == 0 ? _heroAbility1.IsPressed() : slot == 1 && _heroAbility2.IsPressed();
+
         private void OnHeroAbility1(InputAction.CallbackContext _) => HeroAbilityPressed?.Invoke(0);
 
         private void OnHeroAbility2(InputAction.CallbackContext _) => HeroAbilityPressed?.Invoke(1);

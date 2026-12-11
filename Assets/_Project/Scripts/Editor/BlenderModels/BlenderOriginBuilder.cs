@@ -17,7 +17,7 @@ namespace Game.Editor
     public static class BlenderOriginBuilder
     {
         public const string DataFolder = BlenderArtBuilder.ArtDataFolder + "/Origins";
-        private const string DefinitionPath = DataFolder + "/SpawnOrigins_CrystalPlains.asset";
+        public const string DefinitionPath = DataFolder + "/SpawnOrigins_CrystalPlains.asset";
         private const string LevelFolder = "Assets/_Project/Data/Levels";
         private const string PreviewPrefix = "__preview__";
         private const float OriginEmission = 2f;

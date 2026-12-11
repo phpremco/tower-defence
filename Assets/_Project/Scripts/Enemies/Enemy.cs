@@ -72,6 +72,17 @@ namespace Game.Enemies
         private bool _warded;
         private float _bridgeLift;
 
+        // C2-F4, the Decoy Beacon: the lure it is drawn to, where it left its road for it, and whether it is off the
+        // road still (on its way to the lure, biting it, or walking back once the lure is gone).
+        private ILure _lure;
+        private Vector3 _lureAnchor;
+        private bool _offRoad;
+
+        // The walkers a lure draws stand in a fan on the road's side of it, each at its own place (told apart by the pace
+        // each already has), so a pack does not pile up on one spot.
+        private const float LureFanDegrees = 140f;
+        private const float LureFanSpread = 53f;
+
         // A walker passing a gate a boss stands on climbs over it within this distance of the gate's middle.
         private const float BridgeReach = 1.6f;
 
@@ -147,6 +158,13 @@ namespace Game.Enemies
         /// <summary>Raised after Initialize, so a view can rebind to the new Health.</summary>
         public event Action<Enemy> Initialized;
 
+        /// <summary>
+        /// Raised at the end of every <see cref="Step"/> the creature is still on the field for, with its time step: the parts
+        /// that run on the creature's own clock (its hidden window) step here, so whoever steps a creature by hand (a probe, a
+        /// test) steps them too, in the same order as a frame does.
+        /// </summary>
+        public event Action<float> Stepped;
+
         public event Action<Enemy> Killed;
 
         public event Action<Enemy> ReachedEnd;
@@ -172,6 +190,9 @@ namespace Game.Enemies
 
         /// <summary>True while the creature stands at a gate or the base and hits it (round 88r, for views).</summary>
         public bool IsBesieging => _siegeTarget != null;
+
+        /// <summary>True while a lure holds the creature: it walks up to it or bites it. A hidden one cannot stay hidden then.</summary>
+        public bool IsLured => _lure != null;
 
         /// <summary>Round 88p: a braced blow has just landed on this gun. For views only (the gun's flinch).</summary>
         public event Action<IStructure> GunStruck;
@@ -294,6 +315,8 @@ namespace Game.Enemies
             _attackCooldown = 0f;
             _heldBlocker = null;
             _heldSeconds = 0f;
+            _lure = null;
+            _offRoad = false;
             CombatRules rules = definition.Rules;
             _afflictions.Reset(
                 definition.RegrowPerSecond,
@@ -455,6 +478,9 @@ namespace Game.Enemies
             _travelled = progress;
             _directed = false;
             ReturnsTo = null;
+            // A new way starts where it stands: whatever drew it off its old road is behind it.
+            _lure = null;
+            _offRoad = false;
             _toGoal = RouteLength(route);
             // S5 P2: a new way ends a stop at a gun, so a blow braced for before a dive never lands from where it comes up.
             if (_gunTarget != null || _strikeRecovery > 0f)
@@ -470,6 +496,13 @@ namespace Game.Enemies
             }
         }
 
+
+        /// <summary>
+        /// Round C2-F9: the speed of a walk the creature does not lead itself (a boss's hunt or its way back to the road):
+        /// its own speed under the slow on it, whose clock runs while it walks, as on the road. A Cryo holds a boss off the
+        /// road as much as on it.
+        /// </summary>
+        public float DirectedSpeed(float deltaTime) => GroundSpeed * _afflictions.ConsumeSlow(deltaTime);
 
         public void ApplySlow(float speedFactor, float seconds)
         {
@@ -555,16 +588,19 @@ namespace Game.Enemies
             // A film and regrowth run on whatever it does: held at a gate, striking a gun or moved by a boss mechanic.
             // The slow does not: it keeps the clock it always had and runs down only while the creature walks (CurrentSpeedFactor).
             _afflictions.Tick(deltaTime, Health, this);
-            if (!_active || _directed)
+            if (_active && !_directed)
             {
-                return;
+                _siegedThisStep = false;
+                Advance(deltaTime);
+                if (!_siegedThisStep)
+                {
+                    _siegeTarget = null;
+                }
             }
 
-            _siegedThisStep = false;
-            Advance(deltaTime);
-            if (!_siegedThisStep)
+            if (_active)
             {
-                _siegeTarget = null;
+                Stepped?.Invoke(deltaTime);
             }
         }
 
@@ -573,6 +609,16 @@ namespace Game.Enemies
             if (IsHeldByBlockade(deltaTime))
             {
                 // Nothing rolls through a gate: a roller unrolls to bite and starts a fresh walk afterwards.
+                if (_rolling)
+                {
+                    SetRolling(false);
+                }
+
+                return;
+            }
+
+            if (IsDrawnOffRoad(deltaTime))
+            {
                 if (_rolling)
                 {
                     SetRolling(false);
@@ -730,6 +776,113 @@ namespace Game.Enemies
 
             Besiege(blocker, struck);
             return true;
+        }
+
+        // C2-F4: a walker within a lure's radius leaves the road, walks up to the lure and bites it as it would a gate
+        // (the same bite, at the same tempo), for as long as the lure lives. Then it walks back to where it left the road
+        // and goes on; another lure that reaches that point draws it again. The road it has covered does not change
+        // while it is off it, so the guns rank it as they did.
+        private bool IsDrawnOffRoad(float deltaTime)
+        {
+            if (_lure != null && !_lure.IsAlive)
+            {
+                _lure = null;
+            }
+
+            if (_lure == null)
+            {
+                if (!_offRoad && !_definition.FollowsLures)
+                {
+                    return false;
+                }
+
+                _lure = _structures.FindLure(_offRoad ? _lureAnchor : transform.position);
+                if (_lure == null)
+                {
+                    return _offRoad && !WalkBackToRoad(deltaTime);
+                }
+
+                if (!_offRoad)
+                {
+                    LeaveRoad();
+                }
+            }
+
+            if (!StepTowards(LureStand(), deltaTime))
+            {
+                return true;
+            }
+
+            Heading = Flat(_lure.Position - transform.position);
+            _attackCooldown -= deltaTime;
+            bool struck = _attackCooldown <= 0f;
+            if (struck)
+            {
+                _lure.TakeDamage(_definition.BlockadeDamage * _structureDamageMultiplier);
+                Attacked?.Invoke(_lure.Position);
+                _attackCooldown = Cadence.Idle(Cadence.Rearm(_attackCooldown, _definition.AttackInterval));
+            }
+
+            Besiege(_lure, struck);
+            return true;
+        }
+
+        private void LeaveRoad()
+        {
+            // The climb over a bridged gate belongs to the road it leaves.
+            transform.position -= Vector3.up * _bridgeLift;
+            _bridgeLift = 0f;
+            _lureAnchor = transform.position;
+            _offRoad = true;
+        }
+
+        // Where this creature stands to bite: at the lure's bite distance, on the side it came from, turned by its own
+        // share of the fan.
+        private Vector3 LureStand()
+        {
+            Vector3 lure = _lure.Position;
+            Vector3 side = _lureAnchor - lure;
+            side.y = 0f;
+            side = side.sqrMagnitude > 0.0001f ? side.normalized : -Heading;
+            float share = _speedMultiplier * LureFanSpread;
+            float turn = (share - Mathf.Floor(share) - 0.5f) * LureFanDegrees;
+            Vector3 stand = lure + Quaternion.AngleAxis(turn, Vector3.up) * side * _lure.BiteDistance;
+            stand.y = transform.position.y;
+            return stand;
+        }
+
+        // True once it is back where it left the road.
+        private bool WalkBackToRoad(float deltaTime)
+        {
+            if (StepTowards(_lureAnchor, deltaTime))
+            {
+                _offRoad = false;
+            }
+
+            return !_offRoad;
+        }
+
+        // Walks off the road towards a point at its own speed (slows and hastes count); true when it stands there.
+        private bool StepTowards(Vector3 point, float deltaTime)
+        {
+            Vector3 toPoint = point - transform.position;
+            toPoint.y = 0f;
+            float distance = toPoint.magnitude;
+            if (distance <= ArrivalDistance)
+            {
+                return true;
+            }
+
+            float step = GroundSpeed * CurrentSpeedFactor(deltaTime) * deltaTime;
+            Heading = Flat(toPoint);
+            if (distance <= step + ArrivalDistance)
+            {
+                transform.position += toPoint;
+                return true;
+            }
+
+            transform.position += toPoint / distance * step;
+            return false;
         }
 
         // A flyer with strikes left hovers over a gate it reaches and hits it a few times before flying on.

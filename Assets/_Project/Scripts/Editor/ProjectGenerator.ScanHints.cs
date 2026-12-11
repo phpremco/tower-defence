@@ -90,6 +90,11 @@ namespace Game.Editor
                     Say(voss, "And there are the fire bats. They nest in the vent itself."),
                     Say(voss, "Air only. A Flak Turret near the vent catches them as they rise.")),
                 ScanOn("FireLarva", "Dlg_L17_Larva"),
+                // C2-F2: the fire walker (teaser on Kiln Run) and the digger of Ashen Reach.
+                SlagstriderScan(voss),
+                SiftjawScan(voss),
+                // C2-F3 (ruling 221): the slug, before any Ashen Reach level sends it.
+                OozerScan(voss),
             };
 
             var story = AssetDatabase.LoadAssetAtPath<StoryDefinition>(StoryAssetPath);
@@ -171,6 +176,9 @@ namespace Game.Editor
             ("Dlg_L14_Stinger", "Stingers sting every turret they pass. The Railgun's slug ignores their plate."),
             ("Dlg_Scan_Dustbat", "Dustbats rise out of sand nests and spit at turrets. A Flak Turret beside the nest takes them as they rise."),
             ("Dlg_L15_Regrow", "Lichenhides regrow while they walk. Finish them inside one kill zone, or coat them with the Acid Sprayer."),
+            (SlagstriderScanId, SlagstriderTip),
+            (SiftjawScanId, SiftjawTip),
+            (OozerScanId, OozerTip),
             ("Dlg_L17_Larva", "Fire Larvae come in long files, nose to tail. A Laser Turret keeps up; a Lava Ball rolls through the whole file."),
             ("Dlg_Scan_Emberbat", "Emberbats rise out of lava vents and spit at turrets. A Flak Turret near the vent catches them as they rise."),
             (GateUpgradeTipId, "A gate under attack can be upgraded during the level: it gets tougher and grows a turret of its own."),

@@ -297,7 +297,7 @@ def rot_about(p, centre, axis, angle):
 # ---------------------------------------------------------------------------------------------------------------
 
 def plan_steps(frames, keys, hip, natural, candidates, reach, stride=0.45, swing=8, lift=0.22, forced=None,
-               tuck=None, gap=3, start=None, hold=0, bias=None, release=0):
+               tuck=None, gap=3, start=None, hold=0, bias=None, release=0, low_arc=False):
     """Per-frame feet for legs whose body motion is already known.
 
     hip(key, f) -> Vector; natural(key, f) -> Vector (where the foot would rest on flat ground, carried by the body);
@@ -308,7 +308,9 @@ def plan_steps(frames, keys, hip, natural, candidates, reach, stride=0.45, swing
     over-stretched. `start`: the planted feet at frame 0 (the previous clip's last pose); `hold`: no voluntary step
     before this frame; `bias` {key: frames}: a leg waits that long before a voluntary step (breaks the mirror
     symmetry of left and right); `release` (opt-in, round 19): a foot that lets go eases from where it stood to the
-    tuck over that many frames (0: it is there at once, a one-frame flip of the leg). Returns ({key: [(point, planted)]
+    tuck over that many frames (0: it is there at once, a one-frame flip of the leg); `low_arc` (opt-in, round FB1): a
+    swinging foot arcs `lift` over the straight line between its two holds instead of over the higher one (a step
+    down from a crown to the ground fell 0.4 m in its last frame, a 70 degree turn of the leg). Returns ({key: [(point, planted)]
     * (frames + 1)}, step log)."""
     side_of = lambda k: k[0] if isinstance(k, tuple) else k  # noqa: E731
 
@@ -388,7 +390,7 @@ def plan_steps(frames, keys, hip, natural, candidates, reach, stride=0.45, swing
                 e = (1 - math.cos(math.pi * s)) * 0.5
                 p = p0.lerp(p1, e)
                 base = p0.z + (p1.z - p0.z) * e
-                p.z = base + (max(p0.z, p1.z) - base + lift) * math.sin(math.pi * s)
+                p.z = base + (lift if low_arc else max(p0.z, p1.z) - base + lift) * math.sin(math.pi * s)
                 out[k].append((p, False))
             elif cur[k] is None:
                 out[k].append((hanging(k, f), False))
@@ -427,10 +429,11 @@ def monotone_samples(points, step=0.05):
     return out
 
 
-def previews_and_check(boss, name, clips, planted, out, tier="G2", ortho=9.0, distance=12.0):
+def previews_and_check(boss, name, clips, planted, out, tier="G2", ortho=9.0, distance=12.0, strips=None):
     """Side and 44-degree game-camera strips of a boss's gate clips with the real gate (model units, sagged in sync)
     and the contact check. clips: [(clip, gate_forward, sag_fn, camera centre forward, planted key)];
-    planted: {key: {marker: [planted per frame]}}. Returns {clip: worst facts} for the report."""
+    planted: {key: {marker: [planted per frame]}}; strips: {clip: [frames]} to show instead of eight evenly spread
+    ones. Returns {clip: worst facts} for the report."""
     if boss.lod_arm:
         boss.lod_arm.hide_render = boss.lod_mesh.hide_render = True
     if not any(o.name.startswith("Ground") and o.type == "MESH" for o in bpy.data.objects):
@@ -440,10 +443,10 @@ def previews_and_check(boss, name, clips, planted, out, tier="G2", ortho=9.0, di
     checks = {}
     for clip, gf, sag, centre, key in clips:
         act, n = boss.new[clip], boss.frames[clip]
-        frames = [int(round(n * i / 7)) for i in range(8)]
+        frames = (strips or {}).get(clip) or [int(round(n * i / 7)) for i in range(8)]
         for view in ("side", "game"):
             gate_strip(name, boss.arm, act, out, clip, frames, roots, gf, sag, view=view, target=(0, -centre, 0.8),
-                       distance=distance, ortho=ortho, samples=16)
+                       distance=distance, ortho=ortho, samples=16, columns=4 if len(frames) <= 8 else 6)
         pl = planted.get(key, {})
         worst = {"mesh_into_gate": [0.0], "feet": {}}
         for f in range(0, n + 1, 4):

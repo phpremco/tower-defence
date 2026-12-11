@@ -11,6 +11,8 @@ namespace Game.Balance
     {
         public static float Of(EnemyStats enemy, BalanceRules rules) =>
             (enemy.Health + enemy.Armor * rules.ArmorThreatShare) / rules.HealthPerThreat
+            // C2: a creature that hides costs the defence the fire it loses on it, and pays for that as well.
+            * (enemy.HiddenShare > 0f ? HiddenRule.HealthFactor(enemy, rules) : 1f)
             * (enemy.Flies ? rules.AirThreatFactor : 1f)
             * (1f + enemy.BaseDamage * rules.BaseDamageThreat + enemy.AttackDamage * rules.AttackDamageThreat);
 

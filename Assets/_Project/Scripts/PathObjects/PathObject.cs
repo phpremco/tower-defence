@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Game.PathObjects
 {
     /// <summary>
-    /// Runs one placed path object: waits and explodes (mine), slows (slow field) or rolls along the road (roller).
+    /// Runs one placed path object: waits and explodes (mine), slows (slow field), rolls along the road (roller) or
+    /// calls walkers to bite it (decoy).
     /// Has no knowledge of how it looks.
     /// </summary>
     public sealed class PathObject : MonoBehaviour
@@ -30,6 +31,19 @@ namespace Game.PathObjects
 
         // Road still ahead of a roller; measured on its first step, when it stands where it was placed.
         private float _toGoal = -1f;
+
+        // A decoy's lure in the level's registry, and the seconds since its last pulse.
+        private StructureRegistry _structures;
+        private float _sincePulse;
+
+        /// <summary>What the creatures bite of a decoy; null for every other kind.</summary>
+        public DecoyLure Lure { get; private set; }
+
+        /// <summary>Raised with position and radius every time a decoy's call pulses: only to be shown.</summary>
+        public event Action<Vector3, float> Pulsed;
+
+        /// <summary>Raised with its position once when a decoy is bitten to pieces (not when its time runs out).</summary>
+        public event Action<Vector3> Destroyed;
 
         public PathObjectDefinition Definition => _definition;
 
@@ -78,9 +92,19 @@ namespace Game.PathObjects
 
         /// <param name="road">Waypoints of the road a roller follows. Ignored by other kinds.</param>
         /// <param name="nextWaypoint">Index of the waypoint a roller heads for first.</param>
-        public void Initialize(PathObjectDefinition definition, TargetRegistry targets, Vector3[] road, int nextWaypoint)
+        /// <param name="structures">Where a decoy puts its lure. Ignored by other kinds.</param>
+        public void Initialize(PathObjectDefinition definition, TargetRegistry targets, Vector3[] road, int nextWaypoint, StructureRegistry structures = null)
         {
             _definition = definition;
+            if (definition.Kind == PathObjectKind.Decoy && structures != null)
+            {
+                _structures = structures;
+                Lure = new DecoyLure(transform.position, definition);
+                structures.AddLure(Lure);
+                // The first pulse leaves with the first step: the call is seen the moment it stands.
+                _sincePulse = definition.PulseSeconds;
+            }
+
             _targets = targets;
             _road = road;
             _nextWaypoint = nextWaypoint;
@@ -116,6 +140,38 @@ namespace Game.PathObjects
                 case PathObjectKind.Roller:
                     UpdateRoller(deltaTime);
                     break;
+                case PathObjectKind.Decoy:
+                    UpdateDecoy(deltaTime);
+                    break;
+            }
+        }
+
+        // The creatures do the work (Enemy reads the lure from the registry); the decoy only notices it has been eaten
+        // and shows its call.
+        private void UpdateDecoy(float deltaTime)
+        {
+            if (Lure == null)
+            {
+                return;
+            }
+
+            if (!Lure.IsAlive)
+            {
+                Destroyed?.Invoke(transform.position);
+                Finish();
+                return;
+            }
+
+            if (_definition.PulseSeconds <= 0f)
+            {
+                return;
+            }
+
+            _sincePulse += deltaTime;
+            if (_sincePulse >= _definition.PulseSeconds)
+            {
+                _sincePulse = 0f;
+                Pulsed?.Invoke(transform.position, _definition.Radius);
             }
         }
 
@@ -252,7 +308,21 @@ namespace Game.PathObjects
         private void Finish()
         {
             _finished = true;
+            ReleaseLure();
             Finished?.Invoke(this);
+        }
+
+        // A decoy taken off the field any other way (the level ends) lets its walkers go too.
+        private void OnDestroy() => ReleaseLure();
+
+        private void ReleaseLure()
+        {
+            if (Lure != null && _structures != null)
+            {
+                Lure.Retire();
+                _structures.RemoveLure(Lure);
+                _structures = null;
+            }
         }
     }
 }

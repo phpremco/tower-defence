@@ -1,0 +1,250 @@
+Quota Ridge (Level_C2_11) on Easy: strategy search, 1500 strategies sampled, 573 hold on paper, base 800, cap 1.04. calibration 2026-11-28 14:09 (factors of 2026-11-15 21:53 kept), seeds 1,2,3, step 0.2, inputs 92f06edb (STALE, data now f808440f)
+A strategy is a way of playing, not a timeline: which spots each tower takes first, which tower answers which threat, when an upgrade beats a
+new gun, when mines, the slow field and the drones come in. The adaptive bot plays it wave by wave; on paper the same rules give the build
+order shown. The paper verdict is a pre-screen (the siege model); the replay over the seeds is the judge. Cells are (x,y) on the level grid.
+
+Best spots per tower (first is best):
+  Gun Turret     (11,18) cover 11.0 gate; (12,18) cover 11.0 gate; (6,5) cover 11.0; (7,5) cover 11.0; (7,6) cover 11.0; (11,21) cover 8.0/3.5 air gate;
+  Cannon         (12,18) cover 11.0 gate; (11,18) cover 11.0 gate; (11,21) cover 8.0/3.5 air gate; (11,22) cover 7.0/3.5 air gate; (13,18) cover 8.0 gate; (10,21) cover 7.0/3.5 air gate;
+  Laser Turret   (12,18) cover 12.0 gate; (11,18) cover 11.0 gate; (13,18) cover 10.0 gate; (6,4) cover 12.0/1.5 air; (6,5) cover 12.0; (7,6) cover 12.0;
+  Flak Turret    (38,13) cover 11.0/8.0 air door; (38,16) cover 11.0/8.0 air door; (39,13) cover 10.0/7.5 air door; (39,16) cover 10.0/7.5 air door; (38,12) cover 9.0/6.0 air door; (8,0) cover 8.0/5.5 air;
+  Tesla          (11,18) cover 9.0 gate; (11,21) cover 7.0/2.5 air gate; (12,18) cover 8.0 gate; (10,21) cover 7.0/2.5 air gate; (6,4) cover 9.0; (7,4) cover 9.0;
+  Railgun        (12,18) cover 16.0/3.5 air gate; (11,18) cover 15.0/3.5 air gate; (14,18) cover 21.0/3.5 air gate; (13,18) cover 17.0/3.5 air gate; (5,5) cover 16.0/3.0 air; (6,5) cover 16.0/3.5 air;
+  Acid Sprayer   (11,18) cover 9.0 gate; (12,18) cover 8.0 gate; (10,21) cover 7.0/2.5 air gate; (11,21) cover 7.0/2.5 air gate; (6,4) cover 9.0; (7,4) cover 9.0;
+  Cryo           (11,18) cover 11.0 gate; (12,18) cover 11.0 gate; (6,5) cover 11.0; (7,5) cover 11.0; (7,6) cover 11.0; (11,21) cover 8.0/3.5 air gate;
+
+Obvious plans on paper:
+  mono PulseRifle    falls w10, margin 0.20 (leaks from wave 10)
+  mono Cryo          falls w10, margin 0.01 (leaks from wave 10)
+  mono Cannon        falls w10, margin 0.00 (leaks from wave 10)
+  mono AcidSprayer   falls w10, margin 0.00 (leaks from wave 10)
+  mono Laser         falls w10, margin 0.00 (leaks from wave 10)
+  mono Tesla         falls w10, margin 0.00 (leaks from wave 10)
+  mono Railgun       falls w10, margin 0.28 (leaks from wave 10)
+  naive              falls w10, margin 0.23 (leaks from wave 16)
+
+The creative reference on paper: falls w34, margin 1.61
+  from wave  1: build Cannon at (12,18); build Flak Turret at (38,13); build Tesla at (11,18); build Tesla at (11,21); build Gun Turret at (6,5); upgrade the tower at (6,5)
+  from wave  5: buy the HarvestDrone
+  from wave  6: upgrade the tower at (11,18)
+  from wave  9: upgrade the tower at (38,13)
+  from wave 10: buy the AttackDrone
+  from wave 11: upgrade the tower at (11,18)
+  from wave 13: upgrade the tower at (12,18)
+  from wave 14: upgrade the tower at (11,21)
+  from wave 17: upgrade the tower at (11,21)
+  from wave 18: upgrade the tower at (12,18)
+  from wave 20: build Tesla at (10,21)
+  from wave 21: upgrade the tower at (38,13); upgrade the tower at (10,21)
+  from wave 22: upgrade the tower at (10,21)
+  from wave 24: build Tesla at (6,4)
+  from wave 25: upgrade the tower at (6,4)
+  from wave 26: upgrade the tower at (6,4); build Cannon at (11,22)
+  from wave 28: upgrade the tower at (11,22)
+  from wave 29: upgrade the tower at (11,22)
+  from wave 30: upgrade the tower at (6,5)
+  from wave 33: lay a Mine on the road at (13,20); lay a Mine on the road at (12,20)
+  from wave 34: lay a Mine on the road at (13,20); lay a Mine on the road at (12,20)
+
+Distinct winning strategies (25; different spots, mixes or timing):
+
+Level_C2_11_0_strategy1: 3* base 800, margin 1.06, mean cover 2.79, coins left 1580, gate repairs 0 (0 coins)
+  Towers per threat: swarm: Tesla; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: whatever the ledger rates best; boss: Railgun.
+  Builds only: Gun Turret, Cannon, Flak Turret, Acid Sprayer.
+  Gun Turret spots, best first: (6,5) (11,18) (7,6).
+  Cannon spots, best first: (11,18) (12,18) (13,18).
+  Laser Turret spots, best first: (12,18) (11,18) (13,18).
+  Flak Turret spots, best first: (38,13) (38,16) (39,13).
+  Tesla spots, best first: (11,21) (10,21) (11,18).
+  Railgun spots, best first: (12,18) (11,18) (14,18).
+  Acid Sprayer spots, best first: (11,18) (12,18) (10,21).
+  Cryo spots, best first: (11,18) (12,18) (6,5).
+  Upgrades: 4 guns down first, then an upgrade is worth 1.25x its value per coin against a new gun.
+  Mines: not for bosses, and before a crowd wave when the guns would not hold it (cover under 1.30).
+  Slow field: never.
+  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 25 % of its health.
+  Attack drone: once 12 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (11,18); build Flak Turret at (38,13); build Gun Turret at (6,5); build Gun Turret at (7,6); build Gun Turret at (12,18); upgrade the tower at (12,18); upgrade the tower at (12,18); upgrade the tower at (7,6)
+  from wave  2: upgrade the tower at (7,6)
+  from wave  4: upgrade the tower at (6,5)
+  from wave  5: buy the HarvestDrone
+  from wave  6: upgrade the tower at (6,5)
+  from wave  8: build Gun Turret at (21,8)
+  from wave 10: buy the AttackDrone; upgrade the tower at (38,13)
+  from wave 12: upgrade the tower at (11,18)
+  from wave 14: build Acid Sprayer at (10,21)
+  from wave 15: upgrade the tower at (10,21)
+  from wave 16: upgrade the tower at (10,21)
+  from wave 18: upgrade the tower at (11,18)
+  from wave 20: build Acid Sprayer at (11,21); upgrade the tower at (11,21)
+  from wave 21: upgrade the tower at (38,13)
+  from wave 22: upgrade the tower at (11,21); upgrade the tower at (21,8)
+  from wave 23: upgrade the tower at (21,8)
+  waves: w1 0.11  w2 0.08  w3 0.16  w4 0.13  w5 0.29  w6 0.13  w7 0.19  w8 0.23  w9 0.25  w10 0.23  w11 0.41  w12 0.39  w13 0.30  w14 0.39  w15 0.42  w16 0.42  w17 0.40  w18 0.42  w19 0.40  w20 0.26  w21 0.38  w22 0.33  w23 0.34  w24 0.42  w25 0.80  w26 0.50  w27 0.46  w28 0.75  w29 0.51  w30 0.61  w31 0.99  w32 0.32  w33 0.56  w34B 0.82  
+
+Level_C2_11_0_strategy2: 3* base 800, margin 1.00, mean cover 2.79, coins left 1573, gate repairs 0 (0 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: Laser Turret; plated: whatever the ledger rates best; air: Cannon; boss: whatever the ledger rates best.
+  Builds only: Gun Turret, Cannon, Flak Turret, Acid Sprayer.
+  Gun Turret spots, best first: (12,18) (11,18) (11,21).
+  Cannon spots, best first: (12,18) (11,18) (11,21).
+  Laser Turret spots, best first: (11,18) (13,18) (7,6).
+  Flak Turret spots, best first: (38,16) (38,13) (39,13).
+  Tesla spots, best first: (11,18) (11,21) (10,21).
+  Railgun spots, best first: (12,18) (11,18) (14,18).
+  Acid Sprayer spots, best first: (11,18) (12,18) (10,21).
+  Cryo spots, best first: (12,18) (11,18) (6,5).
+  Upgrades: 3 guns down first, then an upgrade is worth 0.61x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 60 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 10 % of its health.
+  Attack drone: once 6 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (12,18); build Flak Turret at (38,16); build Gun Turret at (11,18); upgrade the tower at (11,18); build Gun Turret at (11,21); upgrade the tower at (11,18); upgrade the tower at (11,21); build Gun Turret at (6,5)
+  from wave  2: upgrade the tower at (11,21)
+  from wave  4: upgrade the tower at (6,5)
+  from wave  5: buy the HarvestDrone
+  from wave  6: upgrade the tower at (6,5)
+  from wave  8: build Gun Turret at (38,13)
+  from wave 10: buy the AttackDrone; upgrade the tower at (38,16)
+  from wave 12: upgrade the tower at (12,18)
+  from wave 14: build Acid Sprayer at (10,21)
+  from wave 15: upgrade the tower at (10,21)
+  from wave 17: upgrade the tower at (10,21)
+  from wave 18: build Acid Sprayer at (6,4); upgrade the tower at (6,4)
+  from wave 20: upgrade the tower at (12,18)
+  from wave 21: upgrade the tower at (38,16)
+  from wave 22: upgrade the tower at (6,4); upgrade the tower at (38,13)
+  from wave 23: upgrade the tower at (38,13)
+  waves: w1 0.11  w2 0.07  w3 0.14  w4 0.12  w5 0.27  w6 0.12  w7 0.17  w8 0.21  w9 0.23  w10 0.22  w11 0.38  w12 0.37  w13 0.28  w14 0.37  w15 0.40  w16 0.42  w17 0.39  w18 0.42  w19 0.40  w20 0.26  w21 0.40  w22 0.32  w23 0.37  w24 0.44  w25 0.82  w26 0.55  w27 0.48  w28 0.80  w29 0.55  w30 0.64  w31 1.04  w32 0.32  w33 0.59  w34B 0.92  
+
+Level_C2_11_0_strategy3: 3* base 800, margin 0.98, mean cover 2.81, coins left 1551, gate repairs 0 (0 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: Laser Turret; plated: Cryo; air: whatever the ledger rates best; boss: Tesla.
+  Builds only: Gun Turret, Cannon, Flak Turret, Cryo.
+  Gun Turret spots, best first: (12,18) (11,18) (7,6).
+  Cannon spots, best first: (12,18) (11,18) (13,18).
+  Laser Turret spots, best first: (12,18) (11,18) (13,18).
+  Flak Turret spots, best first: (38,16) (38,13) (8,0).
+  Tesla spots, best first: (11,18) (11,21) (12,18).
+  Railgun spots, best first: (12,18) (11,18) (14,18).
+  Acid Sprayer spots, best first: (11,18) (12,18) (10,21).
+  Cryo spots, best first: (7,5) (12,18) (6,5).
+  Upgrades: 4 guns down first, then an upgrade is worth 0.67x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 50 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 50 % of its health.
+  Attack drone: once 8 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (12,18); build Flak Turret at (38,16); build Gun Turret at (11,18); build Gun Turret at (7,6); upgrade the tower at (11,18); upgrade the tower at (11,18); build Gun Turret at (6,5); build Gun Turret at (21,8)
+  from wave  2: build Gun Turret at (11,21)
+  from wave  3: upgrade the tower at (11,21)
+  from wave  5: buy the HarvestDrone; upgrade the tower at (7,6)
+  from wave  8: upgrade the tower at (11,21)
+  from wave 10: buy the AttackDrone; upgrade the tower at (38,16)
+  from wave 12: upgrade the tower at (12,18)
+  from wave 14: build Cannon at (13,18)
+  from wave 15: upgrade the tower at (13,18)
+  from wave 16: upgrade the tower at (6,5)
+  from wave 18: upgrade the tower at (12,18)
+  from wave 20: upgrade the tower at (13,18)
+  from wave 21: upgrade the tower at (38,16); upgrade the tower at (7,6)
+  from wave 22: upgrade the tower at (21,8); upgrade the tower at (6,5)
+  from wave 24: upgrade the tower at (21,8)
+  waves: w1 0.11  w2 0.08  w3 0.15  w4 0.13  w5 0.28  w6 0.13  w7 0.20  w8 0.22  w9 0.24  w10 0.22  w11 0.38  w12 0.37  w13 0.29  w14 0.38  w15 0.35  w16 0.37  w17 0.38  w18 0.41  w19 0.42  w20 0.25  w21 0.42  w22 0.32  w23 0.35  w24 0.42  w25 0.76  w26 0.59  w27 0.49  w28 0.77  w29 0.54  w30 0.66  w31 1.02  w32 0.28  w33 0.68  w34B 1.02  
+
+Level_C2_11_0_strategy4: 3* base 800, margin 0.92, mean cover 2.74, coins left 1547, gate repairs 0 (0 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: Laser Turret; plated: whatever the ledger rates best; air: whatever the ledger rates best; boss: Railgun.
+  Builds only: Gun Turret, Cannon, Flak Turret, Acid Sprayer.
+  Gun Turret spots, best first: (11,18) (12,18) (6,5).
+  Cannon spots, best first: (12,18) (11,18) (11,21).
+  Laser Turret spots, best first: (11,18) (12,18) (13,18).
+  Flak Turret spots, best first: (38,13) (38,16) (39,13).
+  Tesla spots, best first: (11,18) (11,21) (12,18).
+  Railgun spots, best first: (12,18) (11,18) (14,18).
+  Acid Sprayer spots, best first: (12,18) (11,18) (11,21).
+  Cryo spots, best first: (12,18) (11,18) (7,5).
+  Upgrades: 3 guns down first, then an upgrade is worth 1.42x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: never.
+  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: never.
+  Attack drone: once 8 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (12,18); build Flak Turret at (38,13); build Gun Turret at (11,18); upgrade the tower at (11,18); upgrade the tower at (11,18); build Gun Turret at (6,5); upgrade the tower at (6,5); upgrade the tower at (6,5)
+  from wave  2: build Gun Turret at (7,5)
+  from wave  4: upgrade the tower at (7,5)
+  from wave  5: buy the HarvestDrone
+  from wave  6: upgrade the tower at (7,5)
+  from wave  8: build Gun Turret at (7,6)
+  from wave 10: buy the AttackDrone; upgrade the tower at (38,13)
+  from wave 12: upgrade the tower at (12,18)
+  from wave 13: upgrade the tower at (7,6)
+  from wave 14: build Cannon at (11,21)
+  from wave 16: upgrade the tower at (11,21)
+  from wave 17: upgrade the tower at (7,6)
+  from wave 19: upgrade the tower at (12,18)
+  from wave 21: upgrade the tower at (38,13); upgrade the tower at (11,21)
+  from wave 22: build Gun Turret at (21,8); upgrade the tower at (21,8)
+  from wave 24: upgrade the tower at (21,8)
+  waves: w1 0.11  w2 0.08  w3 0.16  w4 0.13  w5 0.29  w6 0.13  w7 0.19  w8 0.24  w9 0.25  w10 0.23  w11 0.41  w12 0.39  w13 0.29  w14 0.39  w15 0.43  w16 0.38  w17 0.38  w18 0.46  w19 0.41  w20 0.26  w21 0.44  w22 0.33  w23 0.36  w24 0.43  w25 0.77  w26 0.61  w27 0.51  w28 0.79  w29 0.55  w30 0.67  w31 1.04  w32 0.29  w33 0.69  w34B 1.09  
+
+Level_C2_11_0_strategy5: 3* base 800, margin 0.97, mean cover 2.73, coins left 1407, gate repairs 0 (0 coins)
+  Towers per threat: swarm: Gun Turret; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: Railgun; boss: Acid Sprayer.
+  Builds only: Gun Turret, Cannon, Flak Turret, Railgun.
+  Gun Turret spots, best first: (11,18) (12,18) (6,5).
+  Cannon spots, best first: (12,18) (11,18) (11,21).
+  Laser Turret spots, best first: (12,18) (11,18) (13,18).
+  Flak Turret spots, best first: (38,16) (39,13) (38,13).
+  Tesla spots, best first: (11,21) (11,18) (6,4).
+  Railgun spots, best first: (12,18) (11,18) (14,18).
+  Acid Sprayer spots, best first: (11,18) (12,18) (10,21).
+  Cryo spots, best first: (11,18) (12,18) (6,5).
+  Upgrades: 4 guns down first, then an upgrade is worth 1.59x its value per coin against a new gun.
+  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.00).
+  Slow field: never.
+  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 25 % of its health.
+  Attack drone: once 8 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (12,18); build Flak Turret at (38,16); build Gun Turret at (11,18); build Gun Turret at (6,5); upgrade the tower at (11,18); upgrade the tower at (11,18); upgrade the tower at (6,5); upgrade the tower at (6,5)
+  from wave  2: build Gun Turret at (7,5)
+  from wave  4: upgrade the tower at (7,5)
+  from wave  5: buy the HarvestDrone
+  from wave  6: upgrade the tower at (7,5)
+  from wave  8: build Gun Turret at (7,6)
+  from wave 10: buy the AttackDrone; upgrade the tower at (38,16)
+  from wave 12: upgrade the tower at (12,18)
+  from wave 13: upgrade the tower at (7,6)
+  from wave 14: upgrade the tower at (7,6)
+  from wave 15: build Cannon at (11,21)
+  from wave 17: upgrade the tower at (11,21)
+  from wave 19: upgrade the tower at (12,18)
+  from wave 21: upgrade the tower at (38,16); upgrade the tower at (11,21)
+  from wave 22: build Gun Turret at (21,8); upgrade the tower at (21,8)
+  from wave 24: upgrade the tower at (21,8)
+  from wave 33: lay a Mine on the road at (13,20); lay a Mine on the road at (12,20)
+  from wave 34: lay a Mine on the road at (13,20); lay a Mine on the road at (12,20)
+  waves: w1 0.11  w2 0.08  w3 0.16  w4 0.13  w5 0.29  w6 0.13  w7 0.19  w8 0.24  w9 0.25  w10 0.23  w11 0.41  w12 0.39  w13 0.29  w14 0.42  w15 0.41  w16 0.47  w17 0.38  w18 0.46  w19 0.41  w20 0.26  w21 0.44  w22 0.33  w23 0.36  w24 0.43  w25 0.77  w26 0.61  w27 0.51  w28 0.79  w29 0.55  w30 0.67  w31 1.04  w32 0.29  w33 0.63  w34B 1.03  

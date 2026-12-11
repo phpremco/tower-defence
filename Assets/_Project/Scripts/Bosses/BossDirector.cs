@@ -27,6 +27,7 @@ namespace Game.Bosses
         private BossRiseScenes _scenes;
         private BossSupport _support;
         private BossRaid _raid;
+        private Transform _burnTrails;
 
         public void Initialize(LevelContext context, EnemySpawner spawner, ProgressService progress, WaveDefinition[] waves = null)
         {
@@ -201,6 +202,11 @@ namespace Game.Bosses
         private void OnSpawned(Enemy enemy)
         {
             EnemyDefinition definition = enemy.Definition;
+            if (definition.BurnTrailSeconds > 0f)
+            {
+                BurnTrailView.Attach(enemy, BurnTrails(), InLava);
+            }
+
             // Read before it is marked: the boss intro plays the full beat only for a first meeting.
             bool firstMeeting = _progress == null || !_progress.HasSeenEnemy(definition.name);
             if (definition.IsBoss && !_context.Practice)
@@ -262,13 +268,13 @@ namespace Game.Bosses
         // boss: its raid clock is gone, its packs start, its bar stays. One that is already diving away is not kept.
         private bool KeepRaider(Enemy raider)
         {
-            if (!raider.TryGetComponent(out ContinentBossBrain brain) || !brain.IsRaid || !(brain.Signature is BurrowSignature burrow) || burrow.LeavingRaid)
+            if (!raider.TryGetComponent(out ContinentBossBrain brain) || !brain.IsRaid || !(brain.Signature is IRaidingSignature raiding) || raiding.LeavingRaid)
             {
                 return false;
             }
 
             _raid.KeepForItsFight(brain);
-            burrow.EndRaid();
+            raiding.EndRaid();
             _support.Follow(brain);
             return true;
         }
@@ -277,6 +283,20 @@ namespace Game.Bosses
         private void OnSurfaceWarned(Vector3 at, float seconds) => _context.BossSurfaceWarned.Raise(new SurfaceWarning(at, seconds));
 
         private void OnSurfaced(Vector3 at) => _context.BossSurfaced.Raise(at);
+
+        // The burning trails of the fire walkers lie on the field, not under the creatures that lay them.
+        private Transform BurnTrails()
+        {
+            if (_burnTrails == null)
+            {
+                _burnTrails = new GameObject("BurnTrails").transform;
+                _burnTrails.SetParent(transform, false);
+            }
+
+            return _burnTrails;
+        }
+
+        private bool InLava(Vector3 at) => _context.Level.Terrain.KindAt(_context.Level.Grid.WorldToCell(at)) == TerrainKind.Lava;
 
         private BossField Field()
         {

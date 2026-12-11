@@ -12,6 +12,7 @@ namespace Game.UI
         private static readonly Color BlastColor = new Color(1f, 0.6f, 0.3f);
         private static readonly Color RollColor = new Color(1f, 0.45f, 0.25f);
         private static readonly Color PatrolColor = new Color(0.5f, 0.95f, 1f);
+        private static readonly Color LureColor = new Color(1f, 0.9f, 0.45f);
 
         public static void For(PathObjectEffect effect, out IconType icon, out Color colour)
         {
@@ -33,6 +34,10 @@ namespace Game.UI
                     icon = IconType.Patrol;
                     colour = PatrolColor;
                     break;
+                case PathObjectEffect.Lure:
+                    icon = IconType.Beacon;
+                    colour = LureColor;
+                    break;
                 default:
                     icon = IconType.Trap;
                     colour = TrapColor;
@@ -49,6 +54,7 @@ namespace Game.UI
                 case PathObjectEffect.Blast: return Loc.Get("gadget.effect.blast");
                 case PathObjectEffect.Roll: return Loc.Get("gadget.effect.roll");
                 case PathObjectEffect.Patrol: return Loc.Get("gadget.effect.patrol");
+                case PathObjectEffect.Lure: return Loc.Get("gadget.effect.lure");
                 default: return Loc.Get("gadget.effect.trap");
             }
         }

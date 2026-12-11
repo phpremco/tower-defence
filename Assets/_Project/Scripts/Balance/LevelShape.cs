@@ -118,6 +118,7 @@ namespace Game.Balance
 
             // The trunk is the part of the main road every lane walks: from the first cell any other lane shares with it.
             int trunkStart = 0;
+            bool apart = false;
             var expanded = new List<List<Cell>> { main };
             for (int r = 1; r < roads.Count; r++)
             {
@@ -128,6 +129,17 @@ namespace Game.Balance
                 {
                     trunkStart = Math.Max(trunkStart, main.FindIndex(c => Same(c, cells[join])));
                 }
+                else
+                {
+                    apart |= SplitBase.EndsAtBaseApart(main, roads[0].Waypoints, cells, roads[r].Waypoints);
+                }
+            }
+
+            // C2-F1: a road that reaches the base on its own side (a split centre base) shares nothing with the main road,
+            // so no lane walks a trunk and no gate holds more than its own road: one front per road.
+            if (apart)
+            {
+                trunkStart = main.Count;
             }
 
             for (int r = 0; r < roads.Count; r++)

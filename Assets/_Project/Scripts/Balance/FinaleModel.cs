@@ -50,6 +50,16 @@ namespace Game.Balance
 
         /// <summary>Share of the boss fight its mechanic silences.</summary>
         public float MechanicShare;
+
+        /// <summary>
+        /// Share of the defence's fire on the boss that its hiding loses (C2-F3, <see cref="HiddenRule.LostFireShare"/>); 0 for
+        /// a boss that never hides. The ledger already prices it as health (<see cref="WaveLoad"/>), so the pressures above
+        /// carry it; this names it beside the mechanic, as the fire the boss takes away from its own fight.
+        /// </summary>
+        public float HiddenLoss;
+
+        /// <summary>Share of the boss fight in which the defence lands nothing on it: its mechanic and its hiding together.</summary>
+        public float FireLost => Math.Min(1f, MechanicShare + HiddenLoss);
         public int ResearchEarned;
         public int Towers;
 
@@ -103,8 +113,10 @@ namespace Game.Balance
             }
 
             int levels = real.Rules.LevelsPerContinent;
-            CampaignLevel last = real.Levels[real.Levels.Count - 1];
-            LevelFacts standIn = real.Facts[real.Facts.Count - 1];
+            // Ruling 220: the last real level of continent 0, not of the campaign (Ashen Reach has levels of its own).
+            int lastReal = Math.Min(real.Levels.Count, levels) - 1;
+            CampaignLevel last = real.Levels[lastReal];
+            LevelFacts standIn = real.Facts[lastReal];
             for (int i = 0; i < levels; i++)
             {
                 if (i < real.Levels.Count)
@@ -193,6 +205,7 @@ namespace Game.Balance
                 Cap = rules.HeroCapFor(difficulty),
                 Money = hero[finale].Money,
                 MechanicShare = heroLoads[finale].BossMechanicShare,
+                HiddenLoss = BossHiddenLoss(waves[finale], rules),
                 ResearchEarned = player.ResearchEarned,
                 Towers = input.Towers.Count,
             };
@@ -205,6 +218,22 @@ namespace Game.Balance
             line.TooHard = line.BossAlone > line.Cap * (1f + rules.BeatableTolerance);
             line.TooEasy = line.BossAlone < line.PlainHero;
             return line;
+        }
+
+        /// <summary>The largest share of fire a boss of the wave loses while it hides (HiddenRule, with the rules' splash credit).</summary>
+        public static float BossHiddenLoss(WaveSpec wave, BalanceRules rules)
+        {
+            float lost = 0f;
+            foreach (GroupSpec group in wave.Groups)
+            {
+                EnemyStats enemy = group.Enemy;
+                if (enemy != null && enemy.IsBoss && enemy.HiddenShare > 0f)
+                {
+                    lost = Math.Max(lost, HiddenRule.LostFireShare(enemy.HiddenShare, enemy.HiddenBlastShare, rules.HiddenSplashCredit));
+                }
+            }
+
+            return lost;
         }
 
         /// <summary>The wave multiplier a continent boss is fought at: its arena's waves at the data (BossArenaDefinition).</summary>

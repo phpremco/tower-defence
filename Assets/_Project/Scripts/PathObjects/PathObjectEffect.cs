@@ -21,5 +21,7 @@ namespace Game.PathObjects
         /// <summary>Drives the road and fights what it meets.</summary>
         Patrol,
 
+        /// <summary>Calls walkers off the road to bite it instead of the gates.</summary>
+        Lure,
     }
 }

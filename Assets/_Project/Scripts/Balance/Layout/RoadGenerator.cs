@@ -100,6 +100,7 @@ namespace Game.Balance
             AddAirRoutes(layout, random);
             PlaceGates(layout, spec, random);
             var field = new Field(layout);
+            PlaceSinkholes(layout, spec, field);
             PlaceNests(layout, spec, random, field);
             PlaceTerrain(layout, spec, random, field);
             return layout;
@@ -278,6 +279,23 @@ namespace Game.Balance
             }
 
             layout.Road = forward.Road;
+            if (forward.SplitBase)
+            {
+                if (forward.Flip || forward.CentreBase || forward.SecondRoad.Length < 2)
+                {
+                    layout.Problem = "a map with a split centre base has a second road, is not flipped and is no centre-base map";
+                    return layout;
+                }
+
+                layout.BaseEdge = BaseEdge.CentreSplit;
+                if (!MeetAtBase(layout, forward))
+                {
+                    Cell end = SplitBase.FacingEnd(forward.Road[forward.Road.Length - 1], SplitBase.LastStep(forward.Road), layout.RoadWidth);
+                    layout.Problem = $"the second road ends at {forward.SecondRoad[forward.SecondRoad.Length - 1]}, not at the base from its own side (it must end at {end}, walking against the main road)";
+                    return layout;
+                }
+            }
+
             if (forward.CentreBase)
             {
                 if (forward.Flip || forward.ThirdRoad.Length > 0 || forward.SecondRoad.Length < 2)
@@ -289,7 +307,7 @@ namespace Game.Balance
                 layout.BaseEdge = BaseEdge.Centre;
             }
 
-            if (forward.SecondRoad.Length > 1 && !JoinAuthored(layout, spec))
+            if (!forward.SplitBase && forward.SecondRoad.Length > 1 && !JoinAuthored(layout, spec))
             {
                 layout.Problem = $"the second road ends at {forward.SecondRoad[forward.SecondRoad.Length - 1]}, which is not on the main road's last leg";
                 return layout;
@@ -315,6 +333,7 @@ namespace Game.Balance
             }
 
             var field = new Field(layout);
+            PlaceSinkholes(layout, spec, field);
             PlaceAuthoredNests(layout, spec, random, field);
             CloseApproach(layout, forward, field);
             FloodBetweenIslands(layout, forward, field);
@@ -594,6 +613,17 @@ namespace Game.Balance
         }
 
         // Before the approach is closed, so a nest's pond may lie in the ground that closes round it.
+        // C2-F6: the sinkholes stand where the spec puts them, and their cells stay plain ground (no terrain, no nest):
+        // a sinkhole breaks open in the field. Draws nothing from the seed, so a map without one is laid as before.
+        private static void PlaceSinkholes(RoadLayout layout, LayoutSpec spec, Field field)
+        {
+            foreach (LayoutSinkhole sinkhole in spec.Sinkholes)
+            {
+                layout.Sinkholes.Add(sinkhole);
+                field.Reserve(sinkhole.Cell);
+            }
+        }
+
         private static void PlaceAuthoredNests(RoadLayout layout, LayoutSpec spec, LayoutRandom random, Field field)
         {
             int index = 0;
@@ -636,6 +666,18 @@ namespace Game.Balance
                 AddPlaza(layout, junction);
             }
 
+            return true;
+        }
+
+        // C2-F1: the second road of a split map ends at the base from its own side and joins no road; no junction, no plaza.
+        private static bool MeetAtBase(RoadLayout layout, ForwardDefenceSpec forward)
+        {
+            if (!SplitBase.EndsFacing(layout.Road, forward.SecondRoad, layout.RoadWidth))
+            {
+                return false;
+            }
+
+            layout.SecondRoad = forward.SecondRoad;
             return true;
         }
 
@@ -785,21 +827,27 @@ namespace Game.Balance
             }
         }
 
-        // The cells right beside the road, in pairs across it, walking back from the base.
+        // The cells right beside the road, in pairs across it, walking back from the base. C2-F1: on every road that
+        // reaches the base on its own side (the main road alone on any map but a split one), the spec's count each.
         private static void PickEmergencySpots(RoadLayout layout, ForwardDefenceSpec forward, Field field)
         {
-            List<Cell> walk = LayoutGeometry.Walk(layout.Road);
-            Cell right = LayoutGeometry.RightOf(LayoutGeometry.Step(walk[walk.Count - 2], walk[walk.Count - 1]));
-            for (int back = forward.EmergencyBack; layout.EmergencySpots.Count < forward.EmergencySpots && back < walk.Count; back++)
+            foreach (Cell[] approach in layout.Approaches)
             {
-                Cell on = walk[walk.Count - 1 - back];
-                var left = new Cell(on.X - right.X, on.Y - right.Y);
-                var beyond = new Cell(on.X + right.X * layout.RoadWidth, on.Y + right.Y * layout.RoadWidth);
-                foreach (Cell spot in new[] { left, beyond })
+                List<Cell> walk = LayoutGeometry.Walk(approach);
+                Cell right = LayoutGeometry.RightOf(LayoutGeometry.Step(walk[walk.Count - 2], walk[walk.Count - 1]));
+                int placed = 0;
+                for (int back = forward.EmergencyBack; placed < forward.EmergencySpots && back < walk.Count; back++)
                 {
-                    if (field.Inside(spot) && field.RoadDistance(spot) == 1 && layout.EmergencySpots.Count < forward.EmergencySpots)
+                    Cell on = walk[walk.Count - 1 - back];
+                    var left = new Cell(on.X - right.X, on.Y - right.Y);
+                    var beyond = new Cell(on.X + right.X * layout.RoadWidth, on.Y + right.Y * layout.RoadWidth);
+                    foreach (Cell spot in new[] { left, beyond })
                     {
-                        layout.EmergencySpots.Add(spot);
+                        if (field.Inside(spot) && field.RoadDistance(spot) == 1 && placed < forward.EmergencySpots)
+                        {
+                            layout.EmergencySpots.Add(spot);
+                            placed++;
+                        }
                     }
                 }
             }
@@ -810,7 +858,7 @@ namespace Game.Balance
             int middle = layout.Width / 2;
             layout.NorthAir = new[] { new Cell(0, layout.Height - 1), new Cell(middle + random.Range(-AirJitter, AirJitter), layout.Height - 2), layout.Base };
             layout.SouthAir = new[] { new Cell(SouthAirStart(layout), 0), new Cell(middle + random.Range(-AirJitter, AirJitter), 1), layout.Base };
-            if (layout.BaseEdge == BaseEdge.Centre)
+            if (layout.BaseEdge == BaseEdge.Centre || layout.BaseEdge == BaseEdge.CentreSplit)
             {
                 // A base in the middle is raided from two opposite corners: the south route starts in the south-east.
                 layout.SouthAir[0] = new Cell(layout.Width - 1, 0);

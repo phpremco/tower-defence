@@ -9,7 +9,8 @@ namespace Game.Hero
     /// What the hero's abilities and reloads look like: the shockwave from the effect library (rings, glow, refraction,
     /// sparks, shards and dust; without the library's art a plain dust ring under the hero view's ring), a welding beam from
     /// the hero to the gate with green sparks for a repair, and a short glint at the gun when it reloads (yellow when a perk
-    /// makes it fast). Listens to the commander's events only.
+    /// makes it fast), and a ring of sparks in the Dash's colour where a dash leaves the ground (C2-F5c). Listens to the
+    /// commander's events only.
     /// </summary>
     public sealed class HeroAbilityView : MonoBehaviour
     {
@@ -33,6 +34,10 @@ namespace Game.Hero
         private const int MendSparkCount = 14;
         private static readonly Color ReloadColor = new Color(0.35f, 0.95f, 1f);
         private static readonly Color FastReloadColor = new Color(1f, 0.9f, 0.35f);
+        // The Dash's burst: sparks blown flat out of the jets where he leaves, quicker and wider than the reload's glint.
+        private const int DashSparkCount = 28;
+        private const float DashSparkSpeed = 4.5f;
+        private const float DashSparkHeight = 0.3f;
 
         private Commander _hero;
         private ParticleSystem _dust;
@@ -40,12 +45,14 @@ namespace Game.Hero
         private ShockwaveVfxDefinition _shockwaveVfx;
         private ParticleSystem _weld;
         private ParticleSystem _glint;
+        private ParticleSystem _dashBurst;
         private LineRenderer _beam;
         private BeamFlare _source;
         private BeamFlare _impact;
         private Transform _fist;
         private bool _fistSearched;
         private float _beamLeft;
+        private int _dashSparks;
         private float _nextWeld;
         private Color _beamColor;
 
@@ -66,6 +73,9 @@ namespace Game.Hero
 
             _weld = ParticleKit.Create(transform.parent, "WeldSparks", Vector3.zero, WeldColor * 2f, 0.2f, 0.45f, 0.02f, 0.05f, 1f, 2.5f, 1.5f, Scaled(60, particleScale), 0.1f);
             _glint = ParticleKit.Create(transform, "ReloadGlint", new Vector3(0f, GlintHeight, 0f), ReloadColor * 2f, 0.15f, 0.3f, 0.03f, 0.07f, 0.4f, 1.2f, 0f, Scaled(20, particleScale), 0.08f);
+            // Under the level, not the hero: the burst stays where he left while he is already far away.
+            _dashBurst = ParticleKit.Create(transform.parent, "DashBurst", Vector3.zero, ReloadColor * 2f, 0.25f, 0.5f, 0.08f, 0.15f, 0f, 0f, 0f, Scaled(DashSparkCount * 2, particleScale), 0.1f);
+            _dashSparks = Scaled(DashSparkCount, particleScale);
 
             var beamGo = new GameObject("RepairBeam");
             beamGo.transform.SetParent(transform, false);
@@ -81,6 +91,7 @@ namespace Game.Hero
             _hero.AbilityUsed += OnAbilityUsed;
             _hero.Reloading += OnReloading;
             _hero.StructureMended += OnStructureMended;
+            _hero.Dashed += OnDashed;
         }
 
         private static int Scaled(int count, float scale) => Mathf.Max(1, Mathf.RoundToInt(count * scale));
@@ -92,6 +103,7 @@ namespace Game.Hero
                 _hero.AbilityUsed -= OnAbilityUsed;
                 _hero.Reloading -= OnReloading;
                 _hero.StructureMended -= OnStructureMended;
+                _hero.Dashed -= OnDashed;
             }
 
             if (_weld != null)
@@ -102,6 +114,11 @@ namespace Game.Hero
             if (_shockwave != null)
             {
                 Destroy(_shockwave.gameObject);
+            }
+
+            if (_dashBurst != null)
+            {
+                Destroy(_dashBurst.gameObject);
             }
         }
 
@@ -135,6 +152,15 @@ namespace Game.Hero
         {
             _weld.transform.position = gun + Vector3.up * BeamHeight;
             _weld.Emit(MendSparkCount);
+        }
+
+        // The jets kick a flat ring of sparks in the Dash's colour off the ground he leaves.
+        private void OnDashed(HeroAbilityDefinition dash, Vector3 from, Vector3 to)
+        {
+            ParticleSystem.MainModule main = _dashBurst.main;
+            main.startColor = Color.Lerp(dash.Tint, Color.white, 0.3f) * 2f;
+            _dashBurst.transform.position = from + Vector3.up * DashSparkHeight;
+            EmitRing(_dashBurst, _dashSparks, DashSparkSpeed);
         }
 
         // The dust leaves the hero outwards along the ground, so the ring reads as a blast and not a puff.

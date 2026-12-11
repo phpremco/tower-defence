@@ -24,7 +24,15 @@ namespace Game.Levels
         }
 
         /// <summary>Draws the nest of every nest spawn of the wave from the level's nests of the creature's element.</summary>
-        public static NestAssignment Draw(WaveDefinition wave, DifficultyProfile difficulty, IReadOnlyList<ElementNest> nests, System.Random random)
+        public static NestAssignment Draw(WaveDefinition wave, DifficultyProfile difficulty, IReadOnlyList<ElementNest> nests, System.Random random) =>
+            Draw(wave, difficulty, nests, random, int.MaxValue);
+
+        /// <summary>
+        /// As above for the wave with this number (1-based): a sinkhole that has not opened by then is no candidate, and a
+        /// group written for it falls back on the draw (the validator refuses such a wave). Without a sinkhole the draw is
+        /// the same as the one above, number for number.
+        /// </summary>
+        public static NestAssignment Draw(WaveDefinition wave, DifficultyProfile difficulty, IReadOnlyList<ElementNest> nests, System.Random random, int waveNumber)
         {
             var result = new int[wave.Groups.Count][];
             var candidates = new List<int>(nests.Count);
@@ -38,14 +46,14 @@ namespace Game.Levels
                 {
                     for (int n = 0; n < nests.Count; n++)
                     {
-                        if (nests[n].Element == group.Enemy.Element)
+                        if (nests[n].Element == group.Enemy.Element && nests[n].OpenOn(waveNumber))
                         {
                             candidates.Add(n);
                         }
                     }
                 }
 
-                int authored = group.Source == SpawnSource.Nest ? Authored(group, nests) : None;
+                int authored = group.Source == SpawnSource.Nest ? Authored(group, nests, waveNumber) : None;
                 for (int k = 0; k < total; k++)
                 {
                     result[g][k] = authored != None ? authored : candidates.Count == 0 ? None : candidates[random.Next(candidates.Count)];
@@ -57,8 +65,10 @@ namespace Game.Levels
 
         // The group's authored nest when it may send the creature; the validator reports an authored nest that may not,
         // and the game falls back on the draw.
-        private static int Authored(SpawnGroup group, IReadOnlyList<ElementNest> nests) =>
-            group.Nest > 0 && group.Nest <= nests.Count && group.Enemy != null && MaySend(nests[group.Nest - 1].Element, group.Enemy) ? group.Nest - 1 : None;
+        private static int Authored(SpawnGroup group, IReadOnlyList<ElementNest> nests, int waveNumber) =>
+            group.Nest > 0 && group.Nest <= nests.Count && group.Enemy != null && MaySend(nests[group.Nest - 1].Element, group.Enemy) && nests[group.Nest - 1].OpenOn(waveNumber)
+                ? group.Nest - 1
+                : None;
 
         /// <summary>
         /// Whether a nest of an element may send a creature when the level names that nest for it: a creature of the

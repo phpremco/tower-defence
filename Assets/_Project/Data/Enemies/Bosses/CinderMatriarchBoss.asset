@@ -35,13 +35,42 @@ MonoBehaviour:
     _crackMinion: {fileID: 0}
     _minionsPerCrack: 0
     _returnToRoadShare: 0.08
+    _entranceRoadCells: 3
     _returnSpeedFactor: 2.5
+    _minAhead: 6
+    _maxAhead: 22
+    _exposedSeconds: 2.5
+    _windowBreakShare: 0.04
+    _breakSteps: 4
+    _lastSurfacesPastGates: 1
+    _lastTelegraphSeconds: 6
+    _spotBesideRoad: 3
+    _spotThrowReach: 4
+    _gateClearance: 3
+    _ontoRoadSeconds: 0.9
+    _ontoRoadSpeed: 3
+    _lanes:
+      _staySeconds: 40
+      _minStaySeconds: 15
+      _maxGainCells: 6
+      _maxLossCells: 0
+      _answerReach: 4.5
+      _minGuns: 1
+      _gateReach: 8
+      _gateWorth: 2
+      _warnSeconds: 3.5
+      _travelFactor: 1.5
     _expectedHiddenSeconds: 6
   _hunt:
     _cooldownSeconds: 14
     _heatLineSeconds: 1.5
     _huntPace: 1.25
     _diveGain: 4
+    _answerReach: 4.5
+    _minGuns: 1
+    _huntReach: 14
+    _leaveWalkCells: 12
+    _leapCells: 4
     _rebuildSeconds: 12
     _trailSeconds: 6
     _trailSpacing: 0.6
@@ -157,6 +186,8 @@ MonoBehaviour:
     _ramClearance: 0.5
     _minLedge: 0.75
     _gateWeightDamage: 18
+    _gateDamageShare: 1
+    _walkersFollowOverGates: 1
     _maxTilt: 22
   _dive:
     _pools: 2
@@ -173,6 +204,34 @@ MonoBehaviour:
   _mechanicClipRate: 1.4
   _resultHoldSeconds: 0
   _difficultyHealth: []
+  _conditionHealFactor: -1
+  _support:
+    _rows: []
+    _spacing: 0.25
+  _raid:
+    _barShare: 0.15
+    _barShareOn:
+    - Difficulty: Easy
+      Share: 0.12
+    - Difficulty: Medium
+      Share: 0.12
+    _alarmSeconds: 4
+  _scene:
+    _stops: []
+    _maxTravel: 0.06
+    _full:
+      _heaveSeconds: 0.5
+      _riseRate: 0.8
+      _standSeconds: 1.2
+    _repeat:
+      _heaveSeconds: 0.2
+      _riseRate: 1
+      _standSeconds: 0.5
+    _heldRise: 1
+    _cameoSinkSeconds: 0.9
+    _cameoRestSeconds: 0.3
+    _cameoEmergeShare: 0.35
+    _cameoRoar: {x: 0.4, y: 1.6}
   _signatureText: data.boss.CinderMatriarchBoss.signatureText
   _telegraphText: data.boss.CinderMatriarchBoss.telegraphText
   _counterText: data.boss.CinderMatriarchBoss.counterText

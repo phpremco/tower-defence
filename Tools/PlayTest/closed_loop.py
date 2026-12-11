@@ -41,8 +41,35 @@ import boss_share  # noqa: E402
 TUNING = "Tools/PlayTest/wave_tuning.txt"
 RULES = "Assets/_Project/Scripts/Balance/BalanceRules.cs"
 DIFFS = ["Easy", "Medium", "Hard", "Psycho"]
-LEVELS = {"Level_C1_01": "Landing Site", "Level_C1_02": "Glass Meadows", "Level_C1_03": "Shard Ridge", "Level_C1_04": "Fault Line",
-          "Level_C1_05": "Quartz Flats", "Level_C1_06": "Crysium Vein"}
+LEVEL_FOLDER = "Assets/_Project/Data/Levels"
+TEXTS = "Assets/_Project/Resources/Localization/en.data.txt"
+
+
+def campaign_levels():
+    """Every campaign level on disk by asset name, in campaign order (node n is the n-th: C1_01 is 0, C2_01 is 20),
+    with its English name; a level the table does not name goes by its key. Round C2-L2: the list was the six levels of
+    the first batch, so --levels 20 and up ended in an IndexError."""
+    names = {}
+    try:
+        for line in open(TEXTS, encoding="utf-8"):
+            found = re.match(r"data\.level\.(Level_C\d+_\d+)\.displayName = (.+)", line.rstrip())
+            if found:
+                names[found.group(1)] = found.group(2)
+    except FileNotFoundError:
+        pass
+    levels = {}
+    try:
+        files = sorted(os.listdir(LEVEL_FOLDER))
+    except FileNotFoundError:
+        files = []
+    for name in files:
+        found = re.fullmatch(r"(Level_C\d+_\d+)\.asset", name)
+        if found:
+            levels[found.group(1)] = names.get(found.group(1), found.group(1).replace("Level_", ""))
+    return levels
+
+
+LEVELS = campaign_levels()
 
 # ---- Frozen 2026-11-20 (closed_loop_thresholds.txt is the one place they are written) ---------------------------------
 FROZEN = boss_share.thresholds()
@@ -157,7 +184,13 @@ def main():
     wins, played = load(paths)
     most_step = float(option("--step", "1.6"))
     nodes = option("--levels", "")
-    levels = sorted(LEVELS) if not nodes else [sorted(LEVELS)[int(n)] for n in nodes.split(",")]
+    order = sorted(LEVELS)
+    unknown = [n for n in nodes.split(",") if nodes and not (n.isdigit() and int(n) < len(order))]
+    if unknown:
+        sys.exit(f"--levels: no campaign node {', '.join(unknown)} (the campaign has nodes 0 to {len(order) - 1})")
+    # Without --levels: every level the records hold, so a measurement of five levels is not printed as thirty.
+    measured = {key[0] for key in played}
+    levels = [level for level in order if level in measured] if not nodes else [order[int(n)] for n in nodes.split(",")]
     scalars = read_scalars()
     proposed = dict(scalars)
     within = LADDER_STEP ** ACCEPT_WITHIN_STEPS * ROUNDING

@@ -435,6 +435,9 @@ namespace Game.Levels
         /// <summary>Path objects the level sells, in the order of the bar.</summary>
         public IReadOnlyList<PathObjectDefinition> AvailablePathObjects { get; private set; }
 
+        /// <summary>The supply of the street weapons that have a limit or a cooldown (the Decoy Beacon); the others are always in stock.</summary>
+        public PathObjectStock Stock { get; } = new PathObjectStock();
+
         /// <summary>Narrows the street weapons on offer to the loadout the player chose for this level.</summary>
         public void SetLoadout(IReadOnlyList<PathObjectDefinition> loadout) => AvailablePathObjects = loadout;
 
@@ -446,6 +449,12 @@ namespace Game.Levels
 
         /// <summary>Asks to use the hero ability in a slot; the hero controller checks the gates and takes the price.</summary>
         public GameEvent<int> HeroAbilityRequested { get; } = new GameEvent<int>();
+
+        /// <summary>
+        /// C2-F5b: the ability slot whose HUD button the pointer holds down now, or -1. The HUD sets it while a mouse
+        /// button is down on a button that can charge (Charged Slash), so the mouse can hold it like the key or trigger.
+        /// </summary>
+        public int HeroAbilityPointerHeld { get; set; } = -1;
 
         /// <summary>Asks to send the hero to a post by index; the hero controller checks the gates, as for the abilities.</summary>
         public GameEvent<int> HeroPostRequested { get; } = new GameEvent<int>();

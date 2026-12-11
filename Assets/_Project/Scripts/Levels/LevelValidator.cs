@@ -43,7 +43,34 @@ namespace Game.Levels
             CheckBossRaid(level, errors);
             CheckRoutes(level, errors);
             CheckBurrowLandings(level, errors);
+            CheckContinentBossScale(level, errors);
             return errors.Count == 0;
+        }
+
+        // Round C2-F9b: a continent boss's bar is written as its own multipliers per difficulty (Docs/COMBAT_RULES.md, the
+        // Gravemaw's and the Cinder Matriarch's bars), which assume the level's enemy health scale of 1. A level that sends one
+        // (a finale, Matriarch's Caldera among them) and scales its creatures would scale her bar with them unseen.
+        private static void CheckContinentBossScale(LevelDefinition level, List<string> errors)
+        {
+            if (Mathf.Approximately(level.EnemyHealthScale, 1f))
+            {
+                return;
+            }
+
+            foreach (DifficultyWaves set in level.DifficultyWaves)
+            {
+                foreach (WaveDefinition wave in set.Waves)
+                {
+                    foreach (SpawnGroup group in wave.Groups)
+                    {
+                        if (group.Enemy != null && group.Enemy.Boss != null)
+                        {
+                            errors.Add($"Level sends the continent boss {group.Enemy.name} with an enemy health scale of {level.EnemyHealthScale}: keep it 1, its bar is its own multipliers.");
+                            return;
+                        }
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -459,11 +486,11 @@ namespace Game.Levels
                 }
             }
 
-            Vector2Int end = main[main.Length - 1];
+            // C2-F1: a split centre base has a doorstep on each of its roads.
             float doorstep = (BaseDoorstepCells + 0.5f) * level.CellSize;
             foreach (Vector2Int cell in level.Road.Cells)
             {
-                if (Under(cell) && Vector3.Distance(level.Road.CentreOf(cell), level.Road.CentreOf(end)) > doorstep)
+                if (Under(cell) && !BaseFronts.NearAnyDoorstep(level, cell, doorstep))
                 {
                     errors.Add($"The road cell {cell} runs under the base beyond its doorstep.");
                 }
@@ -627,11 +654,13 @@ namespace Game.Levels
                 return;
             }
 
+            // C2-F1: or, on a split centre base, at the base from its own side (BaseFronts).
             Vector2Int baseCell = main[main.Length - 1];
+            List<int> approaches = BaseFronts.ApproachPaths(level);
             for (int p = 0; p < level.Paths.Length; p++)
             {
                 EnemyPath path = level.Paths[p];
-                if (!path.Flying && path.Waypoints != null && path.Waypoints.Length > 0 && path.Waypoints[path.Waypoints.Length - 1] != baseCell)
+                if (!path.Flying && path.Waypoints != null && path.Waypoints.Length > 0 && path.Waypoints[path.Waypoints.Length - 1] != baseCell && !approaches.Contains(p))
                 {
                     errors.Add($"Road path {p} '{path.Name}' does not end at the base {baseCell}.");
                 }
@@ -735,7 +764,7 @@ namespace Game.Levels
                     string wave = $"{set.Difficulty.name} {i + 1}";
                     foreach (SpawnGroup group in set.Waves[i].Groups)
                     {
-                        CheckGroup(level, wave, group, set.Difficulty, errors);
+                        CheckGroup(level, wave, i + 1, group, set.Difficulty, errors);
                     }
 
                     if (!WaveBounty.IsValid(set.Waves[i].BountyShare))
@@ -748,7 +777,7 @@ namespace Game.Levels
             }
         }
 
-        private static void CheckGroup(LevelDefinition level, string wave, SpawnGroup group, DifficultyProfile difficulty, List<string> errors)
+        private static void CheckGroup(LevelDefinition level, string wave, int waveNumber, SpawnGroup group, DifficultyProfile difficulty, List<string> errors)
         {
             if (group.Enemy == null)
             {
@@ -785,7 +814,7 @@ namespace Game.Levels
 
             if (group.Source == SpawnSource.Nest)
             {
-                CheckNestGroup(level, wave, group, difficulty, errors);
+                CheckNestGroup(level, wave, waveNumber, group, difficulty, errors);
                 return;
             }
 
@@ -809,9 +838,16 @@ namespace Game.Levels
         public const int SmallNestGroup = 2;
 
         // A nest spawn needs a creature with an element and a nest of that element to come out of; an authored nest must be
-        // one of those, and a small group of walkers with a choice of nests must have one.
-        private static void CheckNestGroup(LevelDefinition level, string wave, SpawnGroup group, DifficultyProfile difficulty, List<string> errors)
+        // one of those, and a small group of walkers with a choice of nests must have one. A sinkhole (C2-F6) counts only
+        // from the wave it opens on.
+        private static void CheckNestGroup(LevelDefinition level, string wave, int waveNumber, SpawnGroup group, DifficultyProfile difficulty, List<string> errors)
         {
+            if (group.Nest > 0 && group.Nest <= level.Nests.Length && !level.Nests[group.Nest - 1].OpenOn(waveNumber))
+            {
+                errors.Add($"Wave '{wave}' sends {group.Enemy.name} out of nest {group.Nest}, a sinkhole that opens only at wave {level.Nests[group.Nest - 1].OpensAtWave}.");
+                return;
+            }
+
             // S5 round A: a walker without an element may come out of the nest the level names for it, and of no other.
             if (group.Enemy.Element == Element.None)
             {
@@ -825,14 +861,19 @@ namespace Game.Levels
             }
 
             int candidates = 0;
+            int shut = 0;
             foreach (ElementNest nest in level.Nests)
             {
-                candidates += nest.Element == group.Enemy.Element ? 1 : 0;
+                bool own = nest.Element == group.Enemy.Element;
+                candidates += own && nest.OpenOn(waveNumber) ? 1 : 0;
+                shut += own && !nest.OpenOn(waveNumber) ? 1 : 0;
             }
 
             if (candidates == 0)
             {
-                errors.Add($"Wave '{wave}' sends {group.Enemy.name} out of a {group.Enemy.Element} nest, but the level has none.");
+                errors.Add(shut > 0
+                    ? $"Wave '{wave}' sends {group.Enemy.name} out of a {group.Enemy.Element} nest, but the level's only ones are sinkholes that open later."
+                    : $"Wave '{wave}' sends {group.Enemy.name} out of a {group.Enemy.Element} nest, but the level has none.");
                 return;
             }
 
@@ -991,12 +1032,77 @@ namespace Game.Levels
                 TerrainKind kind = level.Terrain.KindAt(nest.Cell);
                 TerrainKind wanted = NestTerrain(nest.Element);
                 bool liquidNest = TerrainMap.IsLiquid(wanted);
-                if (liquidNest ? kind != wanted : TerrainMap.IsLiquid(kind))
+                if (nest.IsSinkhole)
+                {
+                    CheckSinkhole(level, nest, kind, errors);
+                }
+                else if (liquidNest ? kind != wanted : TerrainMap.IsLiquid(kind))
                 {
                     errors.Add($"{nest.Element} nest at {nest.Cell} sits in {kind}, not in {wanted}.");
                 }
 
-                CheckNestDistance(level, nest, errors);
+                if (nest.IsSinkhole)
+                {
+                    CheckSinkholeJoin(level, nest, errors);
+                }
+                else
+                {
+                    CheckNestDistance(level, nest, errors);
+                }
+            }
+        }
+
+        // C2-F6: a sinkhole may open behind a gate by design (it is a front of its own), so the nests' rule of joining the
+        // road early does not hold for it; a gate must still stand between where its creatures join the road and the base.
+        // Measured as the walk left to the base, which every road shares.
+        private static void CheckSinkholeJoin(LevelDefinition level, ElementNest nest, List<string> errors)
+        {
+            float left = WalkToBase(level, level.Grid.CellToWorld(nest.Cell));
+            float lastGate = float.PositiveInfinity;
+            foreach (BlockadeSpot gate in level.Blockades)
+            {
+                lastGate = Mathf.Min(lastGate, WalkToBase(level, level.Grid.CellToWorld(gate.Cell)));
+            }
+
+            if (left <= lastGate)
+            {
+                errors.Add($"The {nest.Element} sinkhole at {nest.Cell} joins the road behind its last gate: no gate holds what comes out of it.");
+            }
+        }
+
+        // The way along the road from where a creature at this point joins it to the base.
+        private static float WalkToBase(LevelDefinition level, Vector3 start)
+        {
+            Vector3[] route = OffRoadRoute.Build(level, start, out _);
+            float left = 0f;
+            for (int i = 2; i < route.Length; i++)
+            {
+                left += Vector3.Distance(route[i - 1], route[i]);
+            }
+
+            return left;
+        }
+
+        // C2-F6: a sinkhole breaks open in the field, so it lies on plain level ground whatever its element, and it opens
+        // after a quiet wave and its whole warning, within the waves of every difficulty.
+        private static void CheckSinkhole(LevelDefinition level, ElementNest nest, TerrainKind kind, List<string> errors)
+        {
+            if (kind != TerrainKind.Ground)
+            {
+                errors.Add($"The {nest.Element} sinkhole at {nest.Cell} sits in {kind}: a sinkhole breaks open in plain ground.");
+            }
+
+            if (nest.OpensAtWave < ElementNest.FirstSinkholeWave)
+            {
+                errors.Add($"The {nest.Element} sinkhole at {nest.Cell} opens at wave {nest.OpensAtWave}: its warning needs it to open at wave {ElementNest.FirstSinkholeWave} or later.");
+            }
+
+            foreach (DifficultyWaves set in level.DifficultyWaves)
+            {
+                if (set.Difficulty != null && set.Waves != null && nest.OpensAtWave > set.Waves.Length)
+                {
+                    errors.Add($"The {nest.Element} sinkhole at {nest.Cell} opens at wave {nest.OpensAtWave}, after the last wave of {set.Difficulty.name} ({set.Waves.Length}).");
+                }
             }
         }
 

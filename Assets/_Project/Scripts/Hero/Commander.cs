@@ -11,8 +11,8 @@ namespace Game.Hero
     /// and takes a share of the hits on a guarded blockade. When its health runs out it is down for a while and then
     /// stands up again. Its ability buttons come from data (<see cref="HeroAbilityDefinition"/>), its gun reloads after a
     /// magazine, and unlocked perks shorten that. It walks between the lanes of one gate and flies to another gate with
-    /// its jetpack (<see cref="HeroFlight"/>), out of every creature's reach until it touches down. Has no knowledge of how
-    /// it looks.
+    /// its jetpack (<see cref="HeroFlight"/>), out of every creature's reach until it touches down; a ready Dash (C2-F5c)
+    /// makes such a flight fast and without its take-off. Has no knowledge of how it looks.
     /// </summary>
     public sealed class Commander : MonoBehaviour, IDamageGuard
     {
@@ -32,8 +32,19 @@ namespace Game.Hero
         // The most creatures one cut can go through, whatever a perk asks.
         private const int MaxSlashTargets = 8;
         private readonly ITargetable[] _slashed = new ITargetable[MaxSlashTargets];
+
+        // The most creatures one pistol shot can pass through, whatever a perk asks, and the creatures in its reach.
+        private const int MaxShotTargets = 8;
+        private readonly ITargetable[] _pierced = new ITargetable[MaxShotTargets];
+        private readonly List<ITargetable> _inReach = new List<ITargetable>(32);
         private HeroGear _gear;
         private HeroAbilityState[] _abilities = new HeroAbilityState[0];
+
+        // C2-F5b: per slot, the ability a held press of its button charges once its perk is owned (null: the slot only taps),
+        // the slot charging now (-1: none) and the seconds it has charged.
+        private HeroAbilityState[] _held = new HeroAbilityState[0];
+        private int _chargeSlot = -1;
+        private float _chargeSeconds;
 
         // The level's structures, for an ability that mends the guns around him (Field Repair); null in a fixture without them.
         private StructureRegistry _structures;
@@ -41,6 +52,10 @@ namespace Game.Hero
         private int _shotsFired;
         private float _reloadRemaining;
         private HeroFlight _flight;
+
+        // C2-F5c: the Dash's readiness (null without it or its perk), and whether the flight under way is a dash.
+        private HeroAbilityState _dash;
+        private bool _dashing;
         private float _sinceHurt = float.PositiveInfinity;
         private HeroWeaponDefinition _drawn;
         private float _drawRemaining;
@@ -60,6 +75,12 @@ namespace Game.Hero
 
         /// <summary>True once the pack has lifted him off the ground on a flight.</summary>
         public bool IsAirborne => _flight != null && _flight.IsAirborne;
+
+        /// <summary>C2-F5c: true while the flight under way is a dash (fast, without a take-off).</summary>
+        public bool IsDashing => _flight != null && _dashing;
+
+        /// <summary>C2-F5c: the Dash and its cooldown, or null when the hero has none or its perk is not owned.</summary>
+        public HeroAbilityState Dash => _dash;
 
         /// <summary>Seconds until the flight touches down at its post (the take-off included), or zero when not flying.</summary>
         public float FlightSecondsToTouchdown => _flight != null ? _flight.SecondsToTouchdown : 0f;
@@ -139,6 +160,18 @@ namespace Game.Hero
         /// <summary>Raised with the slot, the ability and the hero's position whenever an ability is used.</summary>
         public event Action<int, HeroAbilityDefinition, Vector3> AbilityUsed;
 
+        /// <summary>C2-F5c: a flight left as a dash, with the Dash, where he took off and the stand of the post he dashes to.</summary>
+        public event Action<HeroAbilityDefinition, Vector3, Vector3> Dashed;
+
+        /// <summary>C2-F5b: the blade starts to charge with this ability (Charged Slash).</summary>
+        public event Action<HeroAbilityDefinition> ChargeStarted;
+
+        /// <summary>C2-F5b: the charged blow fell, with its ability, the share of the full charge and how many creatures it struck.</summary>
+        public event Action<HeroAbilityDefinition, float, int> ChargeReleased;
+
+        /// <summary>C2-F5b: a charge ended without a blow (he went down, walked or took off).</summary>
+        public event Action ChargeCancelled;
+
         /// <summary>
         /// Raised once per gun a Field Repair mended, with where the hero stands and where the gun is: one weld beam each
         /// for the view. The gate he guards is not among them (its own view shows the repair, as for the gate repair).
@@ -190,6 +223,9 @@ namespace Game.Hero
             _gear = modifiers.HeroGear;
             _perks = HeroPerkModifiers.From(unlockedPerks);
             _abilities = BuildAbilities(definition.Abilities, unlockedPerks);
+            _held = BuildHeld(_abilities, unlockedPerks);
+            _dash = BuildDash(definition.Dash, unlockedPerks);
+            _dashing = false;
             Health = new Health(definition.MaxHealth * modifiers.HeroHealthMultiplier);
             _sinceHurt = float.PositiveInfinity;
             Health.Died += OnDied;
@@ -212,6 +248,27 @@ namespace Game.Hero
             }
 
             return states;
+        }
+
+        // The held ability of every open slot whose ability lists one, once its own perk is owned.
+        private static HeroAbilityState[] BuildHeld(HeroAbilityState[] slots, IReadOnlyCollection<HeroPerkDefinition> perks)
+        {
+            var held = new HeroAbilityState[slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                HeroAbilityDefinition ability = slots[i] != null ? slots[i].Definition.Held : null;
+                bool open = ability != null && (ability.RequiresPerk == null || Contains(perks, ability.RequiresPerk));
+                held[i] = open ? new HeroAbilityState(ability) : null;
+            }
+
+            return held;
+        }
+
+        // The Dash once its perk is owned; it takes no button slot, so the HUD and the input keep their places.
+        private static HeroAbilityState BuildDash(HeroAbilityDefinition dash, IReadOnlyCollection<HeroPerkDefinition> perks)
+        {
+            bool open = dash != null && dash.Kind == HeroAbilityKind.Dash && (dash.RequiresPerk == null || Contains(perks, dash.RequiresPerk));
+            return open ? new HeroAbilityState(dash) : null;
         }
 
         /// <summary>
@@ -286,14 +343,108 @@ namespace Game.Hero
             {
                 // Walking from here; a flight that had not left the ground yet is called off.
                 _flight = null;
+                _dashing = false;
                 return;
             }
 
-            _flight = new HeroFlight(transform.position, stand, _definition.FlightSpeed, _definition.TakeoffSeconds, _definition.FlightHeight, airborne);
+            // A new order during a dash turns the dash in the air and costs nothing more; any other flight ordered while the
+            // Dash is ready is a dash, and starts its cooldown.
+            bool turning = IsDashing;
+            bool dash = turning || (_dash != null && _dash.Ready);
+            float speed = _definition.FlightSpeed * (dash ? _dash.Definition.SpeedMultiplier : 1f);
+            float takeoff = dash ? 0f : _definition.TakeoffSeconds;
+            Vector3 from = transform.position;
+            _flight = new HeroFlight(from, stand, speed, takeoff, _definition.FlightHeight, airborne);
+            _dashing = dash;
+            if (dash && !turning)
+            {
+                _dash.Begin();
+                Dashed?.Invoke(_dash.Definition, from, stand);
+            }
         }
 
         /// <summary>The ability in a slot, or null for an empty or locked slot.</summary>
         public HeroAbilityState AbilityAt(int slot) => slot >= 0 && slot < _abilities.Length ? _abilities[slot] : null;
+
+        /// <summary>C2-F5b: the ability a held press of a slot's button charges, or null when the slot only taps.</summary>
+        public HeroAbilityState HeldAt(int slot) => slot >= 0 && slot < _held.Length ? _held[slot] : null;
+
+        /// <summary>True while the blade charges.</summary>
+        public bool IsCharging => _chargeSlot >= 0;
+
+        /// <summary>How far the charge has come, from zero to one; zero when nothing charges.</summary>
+        public float ChargeShare => IsCharging ? ChargedSlash.Share(_held[_chargeSlot].Definition, _chargeSeconds) : 0f;
+
+        /// <summary>The ability charging now, or null.</summary>
+        public HeroAbilityDefinition ChargingAbility => IsCharging ? _held[_chargeSlot].Definition : null;
+
+        /// <summary>True when a held press of the slot's button could start a charge now: he stands at his post and the blow is ready.</summary>
+        public bool CanCharge(int slot)
+        {
+            HeroAbilityState held = HeldAt(slot);
+            return held != null && held.Ready && !IsCharging && !IsDown && !IsFlying && !IsWalking;
+        }
+
+        /// <summary>Starts charging the slot's held ability when it can; the charge then grows with the game's time.</summary>
+        public bool BeginCharge(int slot)
+        {
+            if (!CanCharge(slot))
+            {
+                return false;
+            }
+
+            _chargeSlot = slot;
+            _chargeSeconds = 0f;
+            ChargeStarted?.Invoke(_held[slot].Definition);
+            return true;
+        }
+
+        /// <summary>Lets the charged blow fall at the charge it has; false when nothing was charging.</summary>
+        public bool ReleaseCharge()
+        {
+            if (!IsCharging)
+            {
+                return false;
+            }
+
+            HeroAbilityState state = _held[_chargeSlot];
+            float share = ChargeShare;
+            int struck = HeroAbilityEffects.Slash(state.Definition, transform.position, Facing, share, _targets, _buffer);
+            _chargeSlot = -1;
+            state.Begin();
+            ChargeReleased?.Invoke(state.Definition, share, struck);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Ends a charge without a blow; the ability keeps its readiness.</summary>
+        public void CancelCharge()
+        {
+            if (!IsCharging)
+            {
+                return;
+            }
+
+            _chargeSlot = -1;
+            ChargeCancelled?.Invoke();
+        }
+
+        // A charge grows while he stands at his post; going down, walking or taking off spends it for nothing.
+        private void TickCharge(float seconds)
+        {
+            if (!IsCharging)
+            {
+                return;
+            }
+
+            if (IsDown || IsFlying || IsWalking)
+            {
+                CancelCharge();
+                return;
+            }
+
+            _chargeSeconds += seconds;
+        }
 
         /// <summary>True when the ability in the slot could be used right now, apart from what it costs.</summary>
         public bool CanUse(int slot)
@@ -351,6 +502,7 @@ namespace Game.Hero
         private void Update()
         {
             TickCooldowns(Time.deltaTime);
+            TickCharge(Time.deltaTime);
 
             if (IsDown)
             {
@@ -414,6 +566,16 @@ namespace Game.Hero
                 {
                     shownChanged = true;
                 }
+
+                if (_held[i] != null && _held[i].Tick(seconds))
+                {
+                    shownChanged = true;
+                }
+            }
+
+            if (_dash != null && _dash.Tick(seconds))
+            {
+                shownChanged = true;
             }
 
             if (_reloadRemaining > 0f)
@@ -459,6 +621,7 @@ namespace Game.Hero
             }
 
             _flight = null;
+            _dashing = false;
             transform.position = _posts[_postIndex].Stand;
             Facing = _posts[_postIndex].Facing;
             Arrive();
@@ -526,9 +689,15 @@ namespace Game.Hero
             }
 
             // Without a tower as source his blow counts as a blast, as it did before: it still reaches a hidden boss in part.
+            // The line of fire is taken before the hit: a creature it kills may leave the field at once.
+            Vector3 aim = target.Position;
             Hits.Deal(target, weapon.Damage * _damageMultiplier, weapon.Profile);
             Struck?.Invoke(target.Position, weapon);
-            if (!ranged)
+            if (ranged)
+            {
+                PierceOthers(weapon, target, aim);
+            }
+            else
             {
                 SlashOthers(weapon, target);
             }
@@ -570,6 +739,59 @@ namespace Game.Hero
 
             System.Array.Clear(_slashed, 0, bodies);
             Slashed?.Invoke(bodies);
+        }
+
+        // Crysium Rounds: the shot goes on through the creatures behind the one it was aimed at, the nearest behind first,
+        // each at the perk's share of the pistol. Only what the gun could aim at counts: a hidden creature is not hit. The
+        // list and the array are reused, so a shot allocates nothing.
+        private void PierceOthers(HeroWeaponDefinition gun, ITargetable first, Vector3 aim)
+        {
+            int wanted = Mathf.Min(_perks.RangedTargets, _pierced.Length);
+            if (wanted <= 1)
+            {
+                return;
+            }
+
+            _targets.FindInRadius(transform.position, gun.Reach, gun.Targets, _inReach);
+            _pierced[0] = first;
+            int bodies = 1;
+            float damage = gun.Damage * _damageMultiplier * _perks.RangedExtraShare;
+            while (bodies < wanted)
+            {
+                ITargetable next = NearestBehind(aim, bodies);
+                if (next == null)
+                {
+                    break;
+                }
+
+                Hits.Deal(next, damage, gun.Profile);
+                _pierced[bodies++] = next;
+            }
+
+            System.Array.Clear(_pierced, 0, bodies);
+            _inReach.Clear();
+        }
+
+        private ITargetable NearestBehind(Vector3 aim, int passed)
+        {
+            ITargetable nearest = null;
+            float nearestBeyond = float.PositiveInfinity;
+            for (int i = 0; i < _inReach.Count; i++)
+            {
+                ITargetable candidate = _inReach[i];
+                if (!candidate.IsAlive || _targets.IsConcealed(candidate) || System.Array.IndexOf(_pierced, candidate, 0, passed) >= 0)
+                {
+                    continue;
+                }
+
+                if (PiercingShot.Behind(transform.position, aim, candidate.Position, _perks.PierceHalfWidth, out float beyond) && beyond < nearestBeyond)
+                {
+                    nearest = candidate;
+                    nearestBeyond = beyond;
+                }
+            }
+
+            return nearest;
         }
 
         // A weapon fires only once it is in hand: the first strike of an engagement (or with the other weapon) starts the
@@ -621,6 +843,7 @@ namespace Game.Hero
                 position.y = _posts[_postIndex].Stand.y;
                 transform.position = position;
                 _flight = null;
+                _dashing = false;
             }
 
             IsDown = true;

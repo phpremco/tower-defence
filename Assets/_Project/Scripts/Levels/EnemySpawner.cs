@@ -337,7 +337,7 @@ namespace Game.Levels
         }
 
         // Out of the given nest (drawn ahead, so its origin opens in time) or one of the level's nests of the creature's
-        // element at random, then for the nearest road. A flyer still dives at the gate nearest its way when it strikes gates.
+        // element at random (a sinkhole only from its wave on, C2-F6), then for the nearest road. A flyer still dives at the gate nearest its way when it strikes gates.
         private void SpawnFromNest(EnemyDefinition definition, int index)
         {
             ElementNest[] nests = _context.Level.Nests;
@@ -346,7 +346,7 @@ namespace Game.Levels
                 _nestBuffer.Clear();
                 for (int i = 0; i < nests.Length; i++)
                 {
-                    if (nests[i].Element == definition.Element)
+                    if (nests[i].Element == definition.Element && nests[i].OpenOn(_wave))
                     {
                         _nestBuffer.Add(i);
                     }
@@ -761,6 +761,13 @@ namespace Game.Levels
             go.transform.SetParent(_parent, false);
             var enemy = go.AddComponent<Enemy>();
             go.AddComponent<EnemyView>().Initialize(_deathEffects);
+            if (definition.Hidden.Hides)
+            {
+                // After the view: the window's view plays its clips on it.
+                go.AddComponent<HiddenWindow>();
+                go.AddComponent<HiddenWindowView>();
+            }
+
             if (definition.Abilities.Length > 0)
             {
                 var abilities = go.AddComponent<BossAbilities>();

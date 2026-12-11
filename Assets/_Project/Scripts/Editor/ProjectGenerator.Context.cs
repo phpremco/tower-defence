@@ -55,6 +55,7 @@ namespace Game.Editor
             public PathObjectDefinition LavaBall { get; set; }
             public PathObjectDefinition Barrel { get; set; }
             public PathObjectDefinition GroundDrone { get; set; }
+            public PathObjectDefinition Decoy { get; set; }
 
             public DroneDefinition RepairDrone { get; set; }
             public DroneDefinition HarvestDrone { get; set; }
@@ -71,7 +72,7 @@ namespace Game.Editor
 
             public DroneDefinition[] Drones => new[] { RepairDrone, HarvestDrone, AttackDrone };
 
-            public PathObjectDefinition[] PathObjects => new[] { SlowField, Mine, LavaBall, Barrel, GroundDrone };
+            public PathObjectDefinition[] PathObjects => new[] { SlowField, Mine, LavaBall, Barrel, GroundDrone, Decoy };
         }
 
         /// <summary>A generated campaign level, the spec it came from and where it sits: continent and index within it.</summary>

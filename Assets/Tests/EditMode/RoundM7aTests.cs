@@ -142,7 +142,7 @@ namespace Game.Tests
                 }
             }
 
-            Assert.AreEqual(2, found, "Ember Shelf's crust and Kestrel Drop's span");
+            Assert.AreEqual(3, found, "Ember Shelf's crust, Kestrel Drop's span and the Obsidian Steps' glass (batch C2-L3)");
         }
 
         // ------------------------------------------------------------ the picture never moves the game

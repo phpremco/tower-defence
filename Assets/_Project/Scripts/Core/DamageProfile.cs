@@ -14,6 +14,9 @@ namespace Game.Core
         // Indexed by CreatureFamily; null while the damage type has no family row, so most weapons carry nothing.
         private readonly float[] _families;
 
+        // Indexed by CreatureFamily; null for every weapon without a chill exception.
+        private readonly float[] _chill;
+
         public DamageProfile(float armour, float air)
             : this(armour, air, null)
         {
@@ -27,11 +30,18 @@ namespace Game.Core
 
         /// <param name="bypassesArmour">True for a damage type whose hits go through an armour pool onto the body (the rule table's BypassesArmour).</param>
         public DamageProfile(float armour, float air, float[] families, bool bypassesArmour)
+            : this(armour, air, families, bypassesArmour, null)
+        {
+        }
+
+        /// <param name="chill">What the weapon's slow is multiplied by per <see cref="CreatureFamily"/> (the rules' named chill exceptions), or null for one on every family.</param>
+        public DamageProfile(float armour, float air, float[] families, bool bypassesArmour, float[] chill)
         {
             Armour = armour;
             Air = air;
             _families = families;
             BypassesArmour = bypassesArmour;
+            _chill = chill;
         }
 
         /// <summary>
@@ -57,6 +67,17 @@ namespace Game.Core
         {
             int index = (int)family;
             return _families != null && index >= 0 && index < _families.Length ? _families[index] : 1f;
+        }
+
+        /// <summary>
+        /// The speed factor this weapon's slow leaves a creature of this family (C2: cold bites fire): the weapon's own
+        /// factor times its chill exception for the family, so a lower number is a deeper chill. A weapon that does not
+        /// slow (a factor of one or more) slows nothing, whatever the table says.
+        /// </summary>
+        public float ChillOn(CreatureFamily family, float speedFactor)
+        {
+            int index = (int)family;
+            return speedFactor < 1f && _chill != null && index >= 0 && index < _chill.Length ? speedFactor * _chill[index] : speedFactor;
         }
 
         /// <summary>

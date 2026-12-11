@@ -186,6 +186,71 @@ namespace Game.Editor
             return landmarks.Count;
         }
 
+        /// <summary>
+        /// Syncs the exports of the named decoration kinds, builds their meshes and writes them into the decoration list
+        /// of the continent's set and of every level variant copied from it, in the row's order; every other kind keeps
+        /// the entry the continent's set holds, so its meshes and materials (some shared with Crystal Plains) are not
+        /// rebuilt. C2-F8a: Ashen Reach's ash pillar, glass blades and vents. Returns how many kinds were rebuilt.
+        /// </summary>
+        public static int RebuildDecor(string continentKey, params PropKind[] kinds)
+        {
+            BlenderEnvironmentCatalog.ContinentRow row = System.Array.Find(BlenderEnvironmentCatalog.Continents, r => r.Key == continentKey);
+            var own = AssetDatabase.LoadAssetAtPath<EnvironmentSet>($"{DataFolder}/{row.SetName}.asset");
+            var assets = new List<string>();
+            foreach (BlenderEnvironmentCatalog.DecorRow entry in row.Decor)
+            {
+                if (System.Array.IndexOf(kinds, entry.Kind) >= 0)
+                {
+                    assets.AddRange(entry.Assets);
+                }
+            }
+
+            BlenderSync.Sync(assets);
+            var decor = new List<EnvironmentDecor>();
+            int rebuilt = 0;
+            foreach (BlenderEnvironmentCatalog.DecorRow entry in row.Decor)
+            {
+                if (System.Array.IndexOf(kinds, entry.Kind) < 0)
+                {
+                    EnvironmentDecor kept = own.Decor(entry.Kind);
+                    if (kept != null)
+                    {
+                        decor.Add(kept);
+                    }
+
+                    continue;
+                }
+
+                List<EnvironmentMesh> variants = BuildMeshes(entry.Assets);
+                if (variants.Count == 0)
+                {
+                    continue;
+                }
+
+                (DecorContact contact, DecorRemains remains) = BlenderEnvironmentCatalog.ContactOf(entry.Kind);
+                variants = variants.ConvertAll(variant => variant.WithContact(contact, remains));
+                decor.Add(new EnvironmentDecor(entry.Kind, variants.ToArray(), MatchingScale(entry.Kind, variants), entry.Glow));
+                rebuilt++;
+            }
+
+            foreach (string guid in AssetDatabase.FindAssets("t:EnvironmentSet"))
+            {
+                var set = AssetDatabase.LoadAssetAtPath<EnvironmentSet>(AssetDatabase.GUIDToAssetPath(guid));
+                if (set.name != row.SetName && !set.name.StartsWith($"Environment_{continentKey}_", System.StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var so = new SerializedObject(set);
+                WriteArray(so.FindProperty("_decor"), decor);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(set);
+            }
+
+            AssetDatabase.SaveAssets();
+            return rebuilt;
+        }
+
         private static EnvironmentSet Build(BlenderEnvironmentCatalog.ContinentRow row)
         {
             EnvironmentSet set = BlenderArtBuilder.LoadOrCreate<EnvironmentSet>($"{DataFolder}/{row.SetName}.asset");

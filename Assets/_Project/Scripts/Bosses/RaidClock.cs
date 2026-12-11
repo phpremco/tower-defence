@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace Game.Bosses
 {
     /// <summary>
@@ -27,6 +29,16 @@ namespace Game.Bosses
 
         /// <summary>The share of its full bar it has lost in this raid.</summary>
         public float Lost(float bar) => _startBar > bar ? _startBar - bar : 0f;
+
+        /// <summary>
+        /// Round C2-F9: how far the player is towards driving it off, 0 when it came up and 1 once its share is gone, so the
+        /// boss bar can show the way there and the leave is never a surprise at the last hit points.
+        /// </summary>
+        public float Progress(float bar)
+        {
+            float needed = _barShare * _startBar;
+            return needed > 0f ? Mathf.Clamp01(Lost(bar) / needed) : 1f;
+        }
 
         /// <summary>True when the raid is over: its share of the bar it came up with is gone.</summary>
         public bool IsOver(float bar) => Lost(bar) >= _barShare * _startBar - ShareRounding;

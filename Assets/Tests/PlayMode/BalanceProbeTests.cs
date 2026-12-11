@@ -1378,6 +1378,13 @@ namespace Game.Tests
                 }
             }
 
+            // C2-F4: the creative player sets a Decoy Beacon down when a pack is at the gate (the sensible one does it in
+            // SensibleAct). It is on no level's bar before C2_13, so every level before it plays as it did.
+            if (run.Strategy.Creative && PlaceDecoy(context, towers, run))
+            {
+                return;
+            }
+
             int current = Mathf.Clamp(context.WaveNumber - 1, 0, ledger.Count - 1);
             if (run.Strategy.Creative && Creative(context, towers, owned, ledger, current, run))
             {
@@ -1414,7 +1421,15 @@ namespace Game.Tests
                 return;
             }
 
-            int purse = context.Wallet.Money - reserve - splash;
+            // C2-F3, the Cryo's habit: fire walkers in sight get a cold tower where the guns are (ColdCounter).
+            TowerDefinition coldGun = ColdGun(context, owned);
+            int cold = coldGun != null && Game.Balance.ColdCounter.WantsAnother(run.FireInSight(context), StandingOf(towers, coldGun)) ? coldGun.BuildCost : 0;
+            if (cold > 0 && context.Wallet.CanAfford(reserve + splash + cold) && TryBuy(context, spots, towers, owned, t => t == coldGun, run))
+            {
+                return;
+            }
+
+            int purse = context.Wallet.Money - reserve - splash - cold;
             // A step a wave's kills away is worth waiting for while the ground holds, if it is clearly better per coin
             // (an air gun before a raid enters the waves at hand, a big upgrade) than what the purse buys now.
             int reach = groundHolds ? purse + ledger.Lines[current].KillMoney : purse;
@@ -1856,6 +1871,60 @@ namespace Game.Tests
             return cheapest;
         }
 
+        // C2-F3: the owned gun whose slow bites fire deeper than anything else (the Cryo): a Control tower whose chill on the
+        // Fire family goes below its own slow, by the one rule table. Null when none is owned.
+        private static TowerDefinition ColdGun(LevelContext context, List<string> owned)
+        {
+            TowerDefinition cold = null;
+            foreach (TowerDefinition tower in context.AllTowers)
+            {
+                bool chills = !tower.IsSupport && tower.SlowFactor > 0f && tower.SlowFactor < 1f && owned.Contains(tower.Id)
+                    && tower.Profile.ChillOn(CreatureFamily.Fire, tower.SlowFactor) < tower.SlowFactor;
+                if (chills && (cold == null || tower.BuildCost < cold.BuildCost))
+                {
+                    cold = tower;
+                }
+            }
+
+            return cold;
+        }
+
+        private static int StandingOf(List<Tower> towers, TowerDefinition kind)
+        {
+            int count = 0;
+            foreach (Tower tower in towers)
+            {
+                count += tower.IsAlive && tower.Definition == kind ? 1 : 0;
+            }
+
+            return count;
+        }
+
+        // The sensible player's Cryo (C2-F3, Game.Balance.ColdCounter): with fire walkers in sight and fewer cold towers than they ask
+        // for, it buys one at the best free spot, or keeps its purse for one as it does for any counter. False when the level
+        // sells no cold gun or no fire is in sight.
+        private static bool ColdForFire(LevelContext context, BuildSpots spots, List<Tower> towers, List<string> owned, BotRun run)
+        {
+            TowerDefinition cold = ColdGun(context, owned);
+            if (cold == null || !Game.Balance.ColdCounter.WantsAnother(run.FireInSight(context), StandingOf(towers, cold)) || !FreeSpot(context, spots.RankingFor(cold), towers, out _))
+            {
+                return false;
+            }
+
+            if (!context.Wallet.CanAfford(cold.BuildCost))
+            {
+                run.SaveForCounter(cold.BuildCost);
+                return true;
+            }
+
+            if (TryBuy(context, spots, towers, owned, t => t == cold, run))
+            {
+                run.Purchases++;
+            }
+
+            return true;
+        }
+
         // The splash gun's price while no splash gun stands and a crowd wave (CrowdSplashTargets) is still to come, from the
         // wave whose income covers it before the crowd; 0 otherwise.
         private static int SplashReserve(TowerDefinition gun, List<Tower> towers, LedgerView ledger, int current)
@@ -2201,6 +2270,89 @@ namespace Game.Tests
             return false;
         }
 
+        // C2-F4, the bot's one rule for the Decoy Beacon: once a wave, as soon as a pack (DecoyCrowd walkers, or one digger)
+        // is within the call of a free pad beside one of its ground guns, on the one of those pads the standing guns cover
+        // best. The beacon's own supply (one at a time, its cooldown) is the game's, asked the way the HUD asks it.
+        private const int DecoyCrowd = 4;
+
+        // Pads this many cells from a gun are tried: where a gun stands, the road and more pads are near.
+        private const int DecoyPadReach = 2;
+
+        private static readonly List<Vector2Int> DecoyPads = new List<Vector2Int>();
+
+        private static bool PlaceDecoy(LevelContext context, List<Tower> towers, BotRun run)
+        {
+            PathObjectDefinition decoy = PathObjectOf(context, PathObjectKind.Decoy);
+            if (decoy == null || run.DecoyWave == context.WaveNumber || !context.Stock.CanPlace(decoy) || !context.Wallet.CanAfford(decoy.Cost))
+            {
+                return false;
+            }
+
+            DecoyPads.Clear();
+            foreach (Tower tower in towers)
+            {
+                if (tower.IsWrecked || (tower.Definition.Targets & TargetLayers.Ground) == 0)
+                {
+                    continue;
+                }
+
+                Vector2Int at = context.Level.Grid.WorldToCell(tower.Position);
+                for (int x = -DecoyPadReach; x <= DecoyPadReach; x++)
+                {
+                    for (int y = -DecoyPadReach; y <= DecoyPadReach; y++)
+                    {
+                        Vector2Int pad = at + new Vector2Int(x, y);
+                        if (context.Level.Grid.Contains(pad) && !DecoyPads.Contains(pad) && TowerAt(context, towers, pad) == null
+                            && PackNear(context, context.Level.Grid.CellToWorld(pad), decoy.Radius))
+                        {
+                            DecoyPads.Add(pad);
+                        }
+                    }
+                }
+            }
+
+            // The placement itself refuses a cell that is no free pad (road, rock, a closed pad): the next best is tried.
+            DecoyPads.Sort((a, b) => CoverDps(context, towers, b).CompareTo(CoverDps(context, towers, a)));
+            foreach (Vector2Int pad in DecoyPads)
+            {
+                if (Place(context, decoy, pad, run))
+                {
+                    run.DecoyWave = context.WaveNumber;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // True when a pack worth a beacon is within reach of a point: enough walkers the beacon would draw, or a digger.
+        private static bool PackNear(LevelContext context, Vector3 point, float reach)
+        {
+            int walkers = 0;
+            for (int i = 0; i < context.Targets.Count; i++)
+            {
+                if (!(context.Targets[i] is Enemy enemy) || !enemy.IsAlive || !enemy.Definition.FollowsLures || enemy.IsBesieging)
+                {
+                    continue;
+                }
+
+                Vector3 offset = enemy.Position - point;
+                offset.y = 0f;
+                if (offset.magnitude > reach)
+                {
+                    continue;
+                }
+
+                walkers++;
+                if (enemy.Definition.Hidden.Hides || walkers >= DecoyCrowd)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         // One slow field a wave on the road just past the defence gate while creatures are on the field: leakers stay in
         // the second line's reach longer.
         private static bool PlaceField(LevelContext context, List<Tower> towers, LedgerView ledger, int current, int keep, BotRun run)
@@ -2446,16 +2598,20 @@ namespace Game.Tests
                 return false;
             }
 
-            if (item.Kind == PathObjectKind.Mine)
+            switch (item.Kind)
             {
-                run.Mines++;
+                case PathObjectKind.Mine:
+                    run.Mines++;
+                    run.Note(Game.Balance.PlanStep.Mine, item.name, cell);
+                    break;
+                case PathObjectKind.Decoy:
+                    run.Note(Game.Balance.PlanStep.Decoy, item.name, cell);
+                    break;
+                default:
+                    run.Fields++;
+                    run.Note(Game.Balance.PlanStep.Field, item.name, cell);
+                    break;
             }
-            else
-            {
-                run.Fields++;
-            }
-
-            run.Note(item.Kind == PathObjectKind.Mine ? Game.Balance.PlanStep.Mine : Game.Balance.PlanStep.Field, item.name, cell);
 
             return true;
         }
@@ -2714,6 +2870,12 @@ namespace Game.Tests
                 return;
             }
 
+            // C2-F4: a Decoy Beacon when a pack is at the gate and the bar has one (no level's bar before C2_13).
+            if (PlaceDecoy(context, towers, run))
+            {
+                return;
+            }
+
             run.NoteSeen(run.LivingTraits() | run.PreviewTraits(context));
             EnemyTraits met = run.SeenTraits;
             foreach (EnemyTraits trait in CounterTraits)
@@ -2773,7 +2935,7 @@ namespace Game.Tests
                 return;
             }
 
-            if (OpenForRoster(context, spots, towers, owned, run) || MainGunAct(context, spots, towers, owned, run))
+            if (ColdForFire(context, spots, towers, owned, run) || OpenForRoster(context, spots, towers, owned, run) || MainGunAct(context, spots, towers, owned, run))
             {
                 return;
             }

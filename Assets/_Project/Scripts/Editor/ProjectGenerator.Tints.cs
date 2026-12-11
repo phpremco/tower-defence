@@ -187,6 +187,124 @@ namespace Game.Editor
                     p.AmbientRate = 12f;
                 }
             },
+
+            // Ashen Reach (C2-F8a): the continent's four looks. Smoke-grey night over pale ash, pale dunes, cinder and
+            // black glass; ember is the accent, never the ground, so the continent does not read as Crystal Plains' lava
+            // shelf (C1_17, C1_18). The ground layers (LevelSpecs.AshenLook) carry most of the value; the tints set the
+            // light, the painting's neutral, the props and the air.
+            {
+                "Ash", (ref Palette p) =>
+                {
+                    p.Background = new Color(0.05f, 0.04f, 0.035f);
+                    p.Ground = new Color(0.34f, 0.32f, 0.3f);
+                    p.Rock = new Color(0.22f, 0.2f, 0.19f);
+                    p.Accent = new Color(1f, 0.56f, 0.24f);
+                    p.Rift = new Color(1f, 0.5f, 0.2f);
+                    p.Sand = new Color(0.55f, 0.5f, 0.44f);
+                    p.Light = new Color(0.98f, 0.95f, 0.92f);
+                    p.LightIntensity = 1.3f;
+                    p.SunPitch = 46f;
+                    p.SunYaw = -40f;
+                    p.Sky = new Color(0.33f, 0.31f, 0.3f);
+                    p.Rim = new Color(1f, 0.74f, 0.5f);
+                    p.Fog = new Color(0.1f, 0.09f, 0.085f);
+                    p.FogDensity = 0.008f;
+                    p.Bloom = 1.2f;
+                    p.Vein = 0.35f;
+                    p.Plant = new Color(0.3f, 0.27f, 0.25f);
+                    p.Contrast = 10f;
+                    p.Saturation = -8f;
+                    p.Props = new[] { PropKind.Column, PropKind.Snowdrift, PropKind.Rock, PropKind.Column, PropKind.Scree, PropKind.DeadTree };
+                    p.Ambience = AmbienceKind.Wind;
+                    p.AmbientRate = 16f;
+                    p.AmbientRise = -0.12f;
+                }
+            },
+            {
+                "Dune", (ref Palette p) =>
+                {
+                    p.Background = new Color(0.04f, 0.04f, 0.045f);
+                    p.Ground = new Color(0.4f, 0.37f, 0.33f);
+                    p.Rock = new Color(0.16f, 0.15f, 0.16f);
+                    p.Accent = new Color(1f, 0.82f, 0.55f);
+                    p.Rift = new Color(1f, 0.62f, 0.3f);
+                    p.Sand = new Color(0.62f, 0.57f, 0.5f);
+                    p.Light = new Color(0.95f, 0.96f, 1f);
+                    p.LightIntensity = 1.35f;
+                    p.SunPitch = 34f;
+                    p.SunYaw = -62f;
+                    p.Sky = new Color(0.4f, 0.4f, 0.44f);
+                    p.Rim = new Color(0.86f, 0.9f, 1f);
+                    p.Fog = new Color(0.1f, 0.095f, 0.09f);
+                    p.FogDensity = 0.009f;
+                    p.Bloom = 1.1f;
+                    p.Vein = 0.25f;
+                    p.Plant = new Color(0.34f, 0.31f, 0.28f);
+                    p.Contrast = 10f;
+                    p.Saturation = -8f;
+                    p.Props = new[] { PropKind.Snowdrift, PropKind.Crystal, PropKind.Spike, PropKind.Snowdrift, PropKind.Spire, PropKind.Spike };
+                    p.Ambience = AmbienceKind.Wind;
+                    p.AmbientRate = 22f;
+                    p.AmbientRise = 0.02f;
+                }
+            },
+            {
+                "Cinder", (ref Palette p) =>
+                {
+                    p.Background = new Color(0.045f, 0.03f, 0.03f);
+                    p.Ground = new Color(0.15f, 0.12f, 0.13f);
+                    p.GroundLift = 1.3f;
+                    p.Rock = new Color(0.22f, 0.18f, 0.19f);
+                    p.Accent = new Color(1f, 0.5f, 0.2f);
+                    p.Rift = new Color(1f, 0.48f, 0.18f);
+                    p.Sand = new Color(0.46f, 0.36f, 0.3f);
+                    p.Light = new Color(0.97f, 0.92f, 0.92f);
+                    p.LightIntensity = 1.45f;
+                    p.SunPitch = 40f;
+                    p.SunYaw = -28f;
+                    p.Sky = new Color(0.3f, 0.27f, 0.31f);
+                    p.Rim = new Color(1f, 0.66f, 0.42f);
+                    p.Fog = new Color(0.085f, 0.065f, 0.075f);
+                    p.FogDensity = 0.009f;
+                    p.Bloom = 1.35f;
+                    p.Vein = 0.5f;
+                    p.Plant = new Color(0.3f, 0.22f, 0.2f);
+                    p.Contrast = 10f;
+                    p.Saturation = -6f;
+                    p.Props = new[] { PropKind.Scree, PropKind.Rock, PropKind.Column, PropKind.Scree, PropKind.Boulder, PropKind.Frond };
+                    p.Ambience = AmbienceKind.Wind;
+                    p.AmbientRate = 18f;
+                    p.AmbientRise = 0.35f;
+                }
+            },
+            {
+                "Obsidian", (ref Palette p) =>
+                {
+                    p.Background = new Color(0.03f, 0.028f, 0.035f);
+                    p.Ground = new Color(0.1f, 0.095f, 0.11f);
+                    p.GroundLift = 1.6f;
+                    p.Rock = new Color(0.12f, 0.11f, 0.13f);
+                    p.Accent = new Color(1f, 0.62f, 0.28f);
+                    p.Rift = new Color(1f, 0.55f, 0.22f);
+                    p.Lava = new Color(1f, 0.5f, 0.16f);
+                    p.Light = new Color(0.92f, 0.93f, 1f);
+                    p.LightIntensity = 1.5f;
+                    p.SunPitch = 52f;
+                    p.SunYaw = -30f;
+                    p.Sky = new Color(0.34f, 0.33f, 0.4f);
+                    p.Rim = new Color(1f, 0.7f, 0.45f);
+                    p.Fog = new Color(0.09f, 0.085f, 0.1f);
+                    p.FogDensity = 0.009f;
+                    p.Bloom = 1.5f;
+                    p.Vein = 0.55f;
+                    p.Plant = new Color(0.22f, 0.21f, 0.24f);
+                    p.Contrast = 9f;
+                    p.Props = new[] { PropKind.Spike, PropKind.IceShard, PropKind.Rock, PropKind.Spike, PropKind.Scree, PropKind.Spire };
+                    p.Ambience = AmbienceKind.Lava;
+                    p.AmbientRate = 20f;
+                    p.AmbientRise = 0.6f;
+                }
+            },
         };
     }
 }

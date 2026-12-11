@@ -1,0 +1,37 @@
+{
+  "asset": "Ash_Landmark_Waystones",
+  "continent": "AshenReach",
+  "game_tris": 2592,
+  "source_tris": 412256,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 222,
+    "folded_fallback_faces": 2,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.563,
+    "world_per_uv": 10.257331025501205
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 85.5,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 146.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.63,
+    4.393,
+    5.031
+  ]
+}

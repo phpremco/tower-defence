@@ -66,6 +66,7 @@ namespace Game.Tests
         [TearDown]
         public void ResetOverride()
         {
+            ContinentBossLift.Restore();
             BalanceProbeTests.Override = null;
             Time.captureDeltaTime = 0f;
             Time.timeScale = 1f;
@@ -136,6 +137,7 @@ namespace Game.Tests
         private static IEnumerator Play(CampaignCatalog catalog, Unit unit, LevelDefinition level, ProbeStrategy strategy, float baseFactor, float multiple, string phase, List<BalanceProbeTests.ProbeResult> results, List<string> lines, Action<bool> verdict)
         {
             LevelDefinition scaled = Scaled(level, baseFactor * multiple);
+            ContinentBossLift lift = ContinentBossLift.For(level, catalog.Difficulties[unit.Difficulty], baseFactor * multiple);
             bool fresh = unit.Policy == "fresh";
             BalanceProbeTests.Override = new BalanceProbeTests.ProbeOverride
             {
@@ -149,6 +151,7 @@ namespace Game.Tests
             float started = Time.realtimeSinceStartup;
             yield return BalanceProbeTests.Probe(new List<(int, int)> { (unit.Node, unit.Difficulty) }, strategy, results, unit.Seed);
             BalanceProbeTests.Override = null;
+            lift?.Dispose();
             UnityEngine.Object.Destroy(scaled);
             Assert.AreEqual(before + 1, results.Count, "the probe recorded no run");
             BalanceProbeTests.ProbeResult result = results[results.Count - 1];
@@ -207,10 +210,17 @@ namespace Game.Tests
         }
 
         // A runtime copy of the level whose creatures carry the multiple; the asset is not touched and the copy keeps its name.
+        // Ruling 252: a level that sends a continent boss keeps its scale of 1 (LevelValidator); its multiple rides on the
+        // difficulty (ContinentBossLift), so its copy is a plain copy.
         internal static LevelDefinition Scaled(LevelDefinition level, float factor)
         {
             LevelDefinition copy = UnityEngine.Object.Instantiate(level);
             copy.name = level.name;
+            if (ContinentBossLift.SendsContinentBoss(level))
+            {
+                return copy;
+            }
+
 #if UNITY_EDITOR
             var serialized = new UnityEditor.SerializedObject(copy);
             UnityEditor.SerializedProperty scale = serialized.FindProperty(HealthScaleField);

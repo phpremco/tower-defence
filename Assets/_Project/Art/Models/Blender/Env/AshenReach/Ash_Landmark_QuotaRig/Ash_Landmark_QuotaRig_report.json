@@ -1,0 +1,37 @@
+{
+  "asset": "Ash_Landmark_QuotaRig",
+  "continent": "AshenReach",
+  "game_tris": 2600,
+  "source_tris": 335468,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 222,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.512,
+    "world_per_uv": 9.663756556107305
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 80.5,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 138.1,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.32,
+    3.144,
+    5.41
+  ]
+}

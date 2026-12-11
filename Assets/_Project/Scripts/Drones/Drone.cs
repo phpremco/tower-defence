@@ -29,6 +29,9 @@ namespace Game.Drones
 
         /// <summary>Holding position over prey and shooting.</summary>
         Fighting,
+
+        /// <summary>Over its repair job with the welder off: the structure was struck a moment ago (round FB1, the repair pause).</summary>
+        Holding,
     }
 
     /// <summary>
@@ -241,7 +244,7 @@ namespace Game.Drones
             if (_repairTarget == null || done || _retarget <= 0f)
             {
                 _retarget = RetargetSeconds;
-                _repairTarget = _world.Repairs.Assign(this, transform.position, _speed, _repairTarget);
+                _repairTarget = _world.Repairs.Assign(this, transform.position, _speed, _repairTarget, _definition.RepairPauseSeconds);
             }
 
             if (_repairTarget == null)
@@ -253,9 +256,15 @@ namespace Game.Drones
 
             if (FlyTo(Above(_repairTarget.Position)) <= WorkDistance)
             {
-                _repairTarget.Repair(_definition.RepairPerSecond * _modifiers.OutputMultiplier * _deltaTime);
+                // Round FB1: no weld on what was struck a moment ago. It keeps its light on the job and starts the moment the pause is over.
+                bool held = RepairDispatcher.UnderFire(_repairTarget, _definition.RepairPauseSeconds);
+                if (!held)
+                {
+                    _repairTarget.Repair(_definition.RepairPerSecond * _modifiers.OutputMultiplier * _deltaTime);
+                }
+
                 WorkPoint = _repairTarget.Position;
-                Activity = DroneActivity.Repairing;
+                Activity = held ? DroneActivity.Holding : DroneActivity.Repairing;
             }
             else
             {

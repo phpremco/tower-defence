@@ -50,6 +50,12 @@ namespace Game.Tests
             CampaignCatalog catalog = BalancePipelineTests.Catalog();
             foreach (int node in BalanceProbeTests.ExistingLevels(false))
             {
+                // A map site whose level is not built yet (a later continent's) has no plans to replay.
+                if (catalog.Nodes[node].Level == null)
+                {
+                    continue;
+                }
+
                 for (int difficulty = 0; difficulty < catalog.Difficulties.Count; difficulty++)
                 {
                     if (!BalanceProbeTests.WantedCell(node, difficulty))

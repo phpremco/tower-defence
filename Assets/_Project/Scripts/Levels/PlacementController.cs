@@ -16,6 +16,9 @@ namespace Game.Levels
     {
         private const float StickThreshold = 0.5f;
         public const int BaseTurretSides = 2;
+
+        // C2-F1: the turn that takes a front mount of the base to its mirror on the back.
+        private const float BackTurn = 180f;
         private const int BaseTurretSearchCells = 4;
         private const float StickRepeatSeconds = 0.16f;
         private const float PointerMovedPixels = 1f;
@@ -173,6 +176,8 @@ namespace Game.Levels
                 return;
             }
 
+            // A gadget's supply runs on game time: it stands still in a pause and during a focus moment, as the field does.
+            TickStock();
             // The mouse is tracked in every mode so a click away from an open menu lands on the cell under it.
             UpdatePointer();
             // The pointer going quiet (or waking) changes whether the marker belongs on screen.
@@ -189,6 +194,15 @@ namespace Game.Levels
         }
 
         private bool PointerActive => Time.unscaledTime - _lastPointerMove < PointerActiveSeconds;
+
+        // The HUD's cards and the status line hear of a cooldown once a second and when it ends, not every frame.
+        private void TickStock()
+        {
+            if (_context.Stock.Tick(Time.deltaTime))
+            {
+                Refresh();
+            }
+        }
 
         private void UpdateStick()
         {
@@ -644,9 +658,13 @@ namespace Game.Levels
         {
             Vector3 centre = LevelVisualBuilder.BasePosition(_context.Level);
             Quaternion facing = LevelVisualBuilder.BaseFacing(_context.Level);
+            // C2-F1: a split centre base has a door on each side; its second gun takes the mirror of its mount on the back,
+            // facing the other road, so each front has a gun of the base's own.
+            bool split = BaseFronts.IsSplit(_context.Level);
             for (int i = 0; i < count; i++)
             {
-                Vector3 mount = BaseArtDefinition.ToWorld(art.TurretMounts[i], centre, facing);
+                Quaternion side = split && i % 2 == 1 ? facing * Quaternion.Euler(0f, BackTurn, 0f) : facing;
+                Vector3 mount = BaseArtDefinition.ToWorld(art.TurretMounts[i], centre, side);
                 Vector2Int cell = _map.WorldToCell(mount);
                 if (!_map.Contains(cell) || _towers.ContainsKey(cell))
                 {
@@ -907,7 +925,8 @@ namespace Game.Levels
             PathObjectDefinition pathObject = _context.SelectedPathObject;
             bool cellFree = pathObject != null ? CanPlacePathObject(pathObject, _cursor) : CanBuildTower(_cursor);
             int price = pathObject != null ? pathObject.Cost : selected != null ? selected.BuildCost : 0;
-            bool valid = !hasTower && cellFree && (pathObject != null || selected != null) && _context.Wallet.CanAfford(price);
+            bool inStock = pathObject == null || _context.Stock.CanPlace(pathObject);
+            bool valid = !hasTower && cellFree && inStock && (pathObject != null || selected != null) && _context.Wallet.CanAfford(price);
 
             // No square under a mouse that is only looking around: the marker shows while placing, over a tower
             // that can be opened, or when a stick or the keys drive the cursor and it is the only thing to see.
@@ -1021,7 +1040,7 @@ namespace Game.Levels
 
         private void TryPlacePathObject(PathObjectDefinition definition)
         {
-            if (!CanPlacePathObject(definition, _cursor) || !_context.Wallet.TrySpend(definition.Cost))
+            if (!CanPlacePathObject(definition, _cursor) || !_context.Stock.CanPlace(definition) || !_context.Wallet.TrySpend(definition.Cost))
             {
                 return;
             }
@@ -1039,11 +1058,21 @@ namespace Game.Levels
             }
 
             var pathObject = go.AddComponent<PathObject>();
-            pathObject.Initialize(definition, _context.Targets, road, next);
+            pathObject.Initialize(definition, _context.Targets, road, next, _context.Structures);
             go.AddComponent<PathObjectView>().Initialize(pathObject);
 
             Vector2Int cell = _cursor;
             _pathObjectCells.Add(cell);
+            _context.Stock.Placed(definition);
+            // A decoy's call and its end are drawn from its data, as a mine's blast is.
+            pathObject.Pulsed += (position, radius) =>
+            {
+                if (definition.PulseVfx != null)
+                {
+                    _context.Projectiles.PlayBurst(position, radius, definition.PulseVfx, definition.Color);
+                }
+            };
+            pathObject.Destroyed += position => _context.Projectiles.PlayBurst(position, definition.TriggerRadius, definition.ImpactVfx != null ? definition.ImpactVfx : _context.Projectiles.Vfx.Death, definition.Color);
             pathObject.Triggered += (position, radius) =>
             {
                 _context.Projectiles.PlayBurst(position, radius, definition.ImpactVfx != null ? definition.ImpactVfx : _context.Projectiles.Vfx.Mine, definition.Color);
@@ -1052,6 +1081,7 @@ namespace Game.Levels
             pathObject.Finished += finished =>
             {
                 _pathObjectCells.Remove(cell);
+                _context.Stock.Finished(definition);
                 Destroy(finished.gameObject);
             };
 
@@ -1066,6 +1096,17 @@ namespace Game.Levels
             if (valid)
             {
                 return Loc.Format("placement.in_hand", definition.DisplayName, definition.Cost);
+            }
+
+            if (!_context.Stock.HasRoom(definition))
+            {
+                return Loc.Format("placement.gadget_standing", definition.DisplayName);
+            }
+
+            float wait = _context.Stock.CooldownLeft(definition);
+            if (wait > 0f)
+            {
+                return Loc.Format("placement.gadget_recharging", definition.DisplayName, Mathf.CeilToInt(wait));
             }
 
             return CanPlacePathObject(definition, _cursor) ? Loc.Get("placement.not_enough_money") : Loc.Get("placement.cannot_place");

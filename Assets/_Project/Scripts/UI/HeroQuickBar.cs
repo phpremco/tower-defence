@@ -102,7 +102,8 @@ namespace Game.UI
                 }
 
                 int pressed = slot;
-                Button button = Action(y, HeroAbilityHud.IconFor(state.Definition), state.Definition.Tint, () => _context.HeroAbilityRequested.Raise(pressed), out Text label);
+                Button button = Action(y, HeroAbilityHud.IconFor(state.Definition), state.Definition.Tint, HeroAbilityHud.ClickFor(_hero, pressed, _context), out Text label);
+                HeroAbilityHud.AddHold(button, _hero, pressed, _context);
                 _abilities.Add(new HeroAbilityButton(slot, state, button, label));
                 _abilityGlyphs.Add(AddBadge(button));
                 y -= IconSize + LabelHeight + RowGap;
@@ -214,7 +215,7 @@ namespace Game.UI
 
             // The key follows the device in use, so a pad player reads X where a keyboard player reads H.
             string postKey = _postGlyph.enabled || _input == null ? string.Empty : _input.PromptFor(GameAction.HeroPost);
-            _postLabel.text = UiKit.Keyed(postKey, Loc.Get("hero.next_post"));
+            _postLabel.text = UiKit.Keyed(postKey, HeroAbilityHud.PostOrder(_hero, Loc.Get("hero.next_post")));
             _postLabel.color = _hero.IsDown ? DimColor : TextColor;
         }
 

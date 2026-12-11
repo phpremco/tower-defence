@@ -12,7 +12,8 @@ namespace Game.Levels
     [Serializable]
     public sealed class RouteWindow
     {
-        private const int DefaultWarnWaves = 3;
+        /// <summary>Waves ahead of a change the field warns of it; a sinkhole (<see cref="ElementNest.OpensAtWave"/>) warns as long.</summary>
+        public const int DefaultWarnWaves = 3;
 
         /// <summary>The colour of a seal the level gives none: the generator writes it where a spec leaves the colour empty.</summary>
         public static readonly Color DefaultColor = new Color(1f, 0.48f, 0.12f);

@@ -185,6 +185,342 @@ seed 1. M8a, M8f, M8g and M8i used a driver that could hold drones back while a 
   rows, not only at the end.
 - **New tests make their own list of expected overlay reds.** A red that only an overlay causes still blocks storing.
 
+### Ashen Reach, first batch (C2-L1, levels C2_01 to C2_05, 2026-12-09)
+
+- **The boss formula starts again at a continent's border, the walkers do not.** On C2_01 to C2_05 nearly every last
+  boss stands on its floor (3x the toughest walker), not on its formula. `LastBossShare` there only lifts a rung to the
+  level or difficulty before it; shares of 1.6 to 2.5 are normal and say nothing about the boss.
+- **One Bulwark level sets the rung for every level after it.** A Bulwark's bar is 560, a Cragback's 220. With Bulwarks
+  on C2_03 and C2_04 (one road, wave factor 5.0 late) the Medium rungs were 7626 and 8403, and the island map after them
+  (two roads, factor 3.0, flying boss) was held to 8403 as a walking boss: a Sky Sovereign of 5047 that took 500 of 900
+  base from the sensible bot on its own. Fix: no Bulwark before the first split map (Cragback packs instead); rungs
+  3204 / 3217 / 5426 / 5632 / 5643 at the final scalars. **Before adding an armoured troop, check the next split map's
+  rung.**
+- **A split map has a lower wave factor (about 3.0 against 5.0 at the same phase),** so its floor is low and a
+  single-road level before it drags its boss up through the ladder. Order levels with that in mind.
+- **Hard is softer per creature than Medium** (toughest walker 638 against 971 on C2_01), so Hard's rung always needs
+  a share to reach Medium's. Compute it with the lab ladder (`BalanceLab ladder`, lab-only command in `rC2L1/lab`,
+  identical to the editor's `rM4c_boss_ladder.cs`) and `rC2L1/scripts/ladder_fix.py`: no Unity round needed.
+- **A one-road serpentine of 135 cells is bot-proof.** Glassdune Pass held x1.57 on Medium at scalar 2.6 while the
+  ledger read pressure 2.4 to 3.4 on its late waves: the ledger's window (27 s) is far shorter than the time guns
+  really have on such a road. Its scalar ended at 2.9 and still reads a step easy. Prefer fixing such a level by its
+  map (shorter road, less kill ground) over an outlier scalar.
+- **A leaning wave of 13 Skitters cannot be dealt in packs of 6** (6 + 7: the heavy front gets the smaller pack).
+  Packs of 8 on split maps, as on every C1 split level.
+- **An island map: liquid beside the road at a gate fails `DecorClearanceTests`** when its pool is under 12 cells wide
+  (measured by its bounds). Put an island on both sides of the road at each gate. **A landmark closes no island build
+  cell:** stand it in the liquid.
+- **First-guess scalars for Ashen Reach: 1.5 to 1.7 was too soft on one-road maps** (final 1.65 / 1.9 / 2.9 / 2.9 / 1.4).
+  The two split maps wanted 1.9 and 1.4; the one-road maps 2.9. C2_01 kept 1.65 on purpose (first level after C1_20).
+- **A ladder run is cheap on these lengths:** 11 multiples x 5 levels on Medium and Hard take 20 minutes on two clones
+  (24 to 31 waves). Play the ladder, not only x1: x1 said "won, base whole" for cells that broke even anywhere between
+  x1.18 and beyond x1.57.
+- **`closed_loop.py` only knows levels 1 to 6** (`LEVELS`); for other levels read the break-even by hand:
+  new scalar = old x break-even / target (Medium x1.32, Hard x0.95), then Hard's walker share for what is left.
+- **Any `ApplyCampaignLevels` run re-solves C1_18 to C1_20 differently from what is stored** (their waves were written
+  by M7b to B11). `ApplyRoundC2L1` puts every other level's wave file back byte for byte; a later import must do the same.
+
+### Fire and sand creatures, the hidden trait (C2-F2, 2026-12-09)
+
+- **A hidden creature is priced as extra health, not as a trait.** `HiddenRule`: lost fire = hidden share x
+  (1 - blast share x `HiddenSplashCredit`), factor 1 / (1 - lost) on health and armour in `WaveLoad` and on threat (so
+  the reward follows). Siftjaw (5 s open, 0.9 s warning, 3 s hidden, blast 0.5) reads as x1.40; the Sandreaver boss
+  (8 / 1.4 / 3) as x1.26. `HiddenSplashCredit` 0.3, blast share 0.5 and the Cryo-on-fire slow 0.7 are **first values,
+  not yet measured in a level**: batch L2 must measure them on C2_06 and C2_08.
+- **`KillPurse` and `FinaleModel` did not read the hidden factor yet** (fixed in C2-F3, below).
+- **The window stepped in its own `Update`** (C2-F3 moved it onto `Enemy.Step`, below).
+- **The input hash only gains its hidden term when a hider is in the level**, so every stored calibration stamp for
+  C1 and C2_01 to C2_05 stays valid.
+- **Burn is halved on the Fire family and the Lava Ball is burn**: a level with Slagstriders must not count the Lava
+  Ball as its crowd answer. The Cryo is the named counter (deeper slow). Only the new creatures are Fire; Fire Larva,
+  Emberbat and the Cinder Matriarch are not (changing them would move C1 numbers).
+- **A wake must be dark-on-light and light-on-dark at once.** Dust-coloured particles vanish on a sand road; a dark
+  smoke plume with pale clods reads on the road and still weakly on dark ground. Judge it in a still, not in code.
+- **Process:** an apply that takes longer than 5 s times out in `eval_file` but still completes; schedule it with
+  `EditorApplication.delayCall` and let it write a report file. A clock test must never assert on an exact float
+  boundary: tick until the phase is reached and assert the elapsed time within one step (ruling 222).
+
+### The Cryo back, and the hidden rule everywhere (C2-F3, 2026-12-09)
+
+- **A tower the continent grants later is planned, not on the roster.** The Cryo is `LevelSpecs.AshenPlanned` (its
+  upgrades tagged continent 1, so the research budget opens it from the first level and does not jump when it lands),
+  `LevelSpecs.AshenCryo` names the reward level (C2_06) and the debut (C2_07, with Voss's line), and
+  `FinalePlan` owns it from level 7. Budget by the round-66 rule: (1960 + 390) x 0.55 = **1293** (ruling 216).
+  C2_01 to C2_05 research payouts moved 8/9/9/9/9 -> 10/10/11/11/11; every stored C2 wave still equals the solve
+  (all-level solve diff: C2 0 differences; C1_18 to C1_20 are the known baseline reds).
+- **Check every stored wave against the solve with an all-level tool, not the frozen test.** Round62 and WaveFormula
+  stop at the first failing level (C1_18) and hide whatever a change does to later levels.
+- **`KillPurse` carries a hider's body at the hidden factor; `FinaleModel` reports `HiddenLoss` / `FireLost`** for a
+  hiding boss (`BossHiddenLoss`, the largest lost share of the finale wave's hiding bosses). `BossAlone` already
+  priced it through `WaveLoad`.
+- **The hidden window steps on `Enemy.Stepped`**, raised at the end of `Enemy.Step` while the creature is active, so
+  the deterministic probe that steps creatures by hand steps the window too, and nothing steps it twice.
+- **The bot's cold rule (`ColdCounter`): one cold gun per ten Fire walkers in sight** (living or in the preview). A
+  Control gun answers no trait, so the role-answer path never buys it; both the sensible and the ledger bot carry the
+  rule. Unmeasured until C2_07 exists (batch L2).
+- **A scan must not name a gun the player can't own at the first sighting.** The Slagstrider's first sighting is level
+  6's teaser, before the Cryo; its scan names the Laser and the Gun Turret, and the Cryo is named on its debut line.
+- **Siftjaw wake:** a pale lumpy earth mound (shared procedural mesh, same-colour clumps; darker clumps read as spots
+  on a cookie) reads on both the dark C2_01 road and the pale lava-level road, on High and Low; Low thins the dust,
+  never the mound.
+
+### Sinkholes and the Charged Slash (C2-F6, C2-F5b, 2026-12-09)
+
+- **A sinkhole is a nest that opens late** (`ElementNest.OpensAtWave` > 1; spec `LayoutSpec.Sinkholes`, cell, element and
+  wave). Shut and unseen until three waves before (the route window's `DefaultWarnWaves`), then marked with cracks that
+  glow and pulse harder each wave and the HUD's "Sinkhole opens in N waves"; on its wave the ground bursts (1.7x the
+  burst) and its creatures come up. The draw never sends a creature through it before it opens, and a group written for
+  it before then falls back on the draw.
+- **Layout rules (`LayoutChecks.CheckSinkholes`):** on plain ground, off the road, opens at wave 5 or later (a quiet first
+  wave plus the warning), at least `NestBaseClearance` (6) from the base, within 6 cells of the road, 3 cells from any
+  nest or other sinkhole, and it joins the main road **before its last gate**. The level validator holds the same:
+  plain ground, wave 5 or later, within every difficulty's waves, and a gate still ahead (the nests' 60 % rule does not
+  hold for a sinkhole: it may lie behind a gate by design).
+- **A sinkhole behind a gate is a front** (`FrontLedger.SinkholeFronts`): sinkholes behind the same gates share one,
+  held by the next gate down the road; one in front of every gate joins the road's own front. `CheckFronts` counts them
+  against `MaxFronts`, and the ledger's geometry gets them as fronts (`LevelGeometry.AddSinkholeFronts`); a group
+  written for a sinkhole loads its front (`FrontOfNest`). Known gaps: a drawn (unwritten) nest group still loads front 0,
+  and `RouteKill` credits sinkhole kills to front 0.
+- **Placed and priced in batch L2** (next section): two sinkholes on C2_09, the slash priced from C2_10 on. The bots
+  still never charge it.
+
+### Ashen Reach, second batch (C2-L2, levels C2_06 to C2_10, 2026-12-10)
+
+- **A pack keeps a new creature out of every small budget.** Slagstriders, Siftjaws and Cragbacks written with a pack
+  barely appeared before wave 20: the composer drops a troop whose pack does not fit the wave's share. A creature a
+  level introduces joins as singles (no `pack`), with a weight of 2.2 to 3.2; packs are for creatures cheap enough to
+  come by the dozen.
+- **A teaser from a nest is a nest group, so it obeys `MinSurpriseGroup` (3).** Two Slagstriders out of the lava read as
+  strays in `WaveGrammarTests`; a teaser is 3, then 4 (`TeaserFromNest`). A teaser must not fall on a swarm wave.
+- **Siftjaw has no element, so the draw never sends it through a nest.** Everything a sinkhole sends is written
+  (`Surprise(..., FromNest(...))`), 11 groups on Sinkhole Basin. With `LevelGeometry.SetNests` the ledger now loads a
+  drawn nest group on the front its sinkhole belongs to and `RouteKill.AddFromNest` walks it from there (both only on
+  maps with a sinkhole: every other level's ledger is byte-identical).
+- **Charged Slash is priced as hero damage** once its perk is granted: `HeroStats.SlashDps` (damage over hold + charge +
+  busy seconds, at the armour factor) times `BladeShare`. The input hash gains its "slash" term only then, so stamps of
+  levels before C2_10 stay valid.
+- **First-guess scalars were again far too soft: 1.5 to 1.8 held x1.57 with the base whole on four of five maps.**
+  Start a new Ashen level at 2.3 or more (final 2.36 / 2.3 / 2.0 / 3.22 / 2.45). When x1.57 still wins, play one coarse
+  ladder x1.8 to x3.3 first: it gave every break-even in ten minutes.
+- **The scalar is not linear at a boss cliff.** Kiln Run at 1.8 / 2.3 / 2.36 / 2.42 / 2.55 broke even at x1.68 / x1.48 /
+  x1.32 / x1.18 / x1.18; Sinkhole Basin at 2.95 / 3.12 / 3.22 / 3.3 at x1.48 / x1.48 / x1.28 / x1.18
+  (before its loose runners; with them 3.22, 3.3 and 3.45 all gave x1.48, so it stays a step easy at 3.22). Both lose on the
+  last wave: the boss's bar hangs on the ladder, not on the scalar, and the walkers only decide how many guns are left
+  for it. The rule of three overshoots there: near the target take half its step and measure again (one level, Medium
+  and Hard, seven multiples: 8 minutes with the apply).
+- **Hard at walkers 1.0 was a walk on one-road and sinkhole maps (base whole at x1.57) and a cliff on the lava split
+  map.** Final Hard walkers 1.35 / 0.9 / 1.7 / 1.6 / 1.1. On Hearthbreak the sensible bot leaves the lava road without
+  guns and loses the base to a Skitter swarm in waves 9 to 13 (won x1, lost x0.9 and x1.12: a noisy cliff, as on C2_05).
+- **A lava road and spans are view only.** Liquid keeps one plain cell off a road; the shoulder cells are `BareGround`
+  rects in the spec and `ApplySpanShoulders` / `ApplyCausewayWater` draw them as ravine or lava after the import. Guns
+  never stand there, the ledger does not know it.
+- **`closed_loop.py` reads the campaign's levels now** (any node, `--levels 25,26`), so the break-even need not be read
+  by hand for nodes 20 and up.
+- **Run the full EditMode list before the last ladder, not after it.** Four data rules only the full list reads cost a
+  second measuring round: (1) `FrontGround` copied from another level instead of read as built (`tools/killzone_l2.cs`
+  prints every road's kill zone; Hearthbreak 81 / 49, Sinkhole Basin 77 / 49, Crossroads 53 / 41 / 19), and the lean
+  follows it; (2) a nest three cells from a road corner makes a flyer's route turn on the spot (`Round65Tests`,
+  `tools/turns_l2.cs`): keep a nest's join five cells from the next turn; (3) a new creature used as a level's boss must
+  hurt a gun at the boss reach (4 cells): Kilnstrider and Sandreaver now strike as a Shockwave (4.5), like the Roller
+  King since round B; (4) a split map without loose runners cannot deal a leaning wave to its share when the packs are
+  whole (Sinkhole Basin Medium wave 8): every split map's roster keeps a loose Skitter stream. A loose stream at
+  weight 1.2 softened that level by more than a ladder step (x1.28 to past x1.57); at 0.6 by one.
+- **Never put `wave_tuning.txt` back with the files a test run rewrites.** The worker's "restore `Tools/PlayTest/*.txt`
+  after tests" step silently undid a scalar (Sinkhole Basin 3.45 back to 3.22) before the next apply. Restore the
+  test outputs by name (`balance_ledger.txt` and the lens files), and read the scalar file back before every apply.
+- **A reboot in the middle of a ladder costs only that ladder:** records are appended per run in the clone, the round
+  file gets its `batch|` line last. No `batch|` line, no result.
+
+### Ashen Reach, third batch (C2-L3, levels C2_11 to C2_15, 2026-12-10)
+
+- **Lint one more layout rule offline: the second line must stand by the last stretch.** `Round88lTests` wants 8
+  second-line cells and spots within 4 cells of the stretch to the base (from the second road's join when it joins
+  more than three cells out). Three of five specs failed it although LayoutLab said "fair": the second line sat
+  beside the second road, not beside the join. `lab/LayoutLab stretch <KEY>` (rC2L3) now prints the count before import.
+- **A one-road map with sinkhole fronts is a split map** (ruling 240): the ledger gives Dune Sea three fronts, so
+  `Round88jTests` counts sinkhole specs as split. **Authored air routes stay a two-road feature.** `NorthAirVia` /
+  `SouthAirVia` make the raids positional, which `Round88nTests` holds to a second road; Dune Sea flies the default
+  lanes. Dropping the vias alone moved its Medium break-even from x1.32 to x1.06 at the same scalar: flight lanes are
+  balance, re-measure after touching them.
+- **A relief crowd (`Crowd` share under 1) turns a nest troop into a stray.** Obsidian Steps' fissure bats became groups of 2
+  in the thinned waves 15 to 17. A nest troop on a level with a crowd stretch gets `pack: 3`.
+- **First scalars at 2.4 again were not the answer either way.** Final 1.8 / 2.07 / 2.4 / 1.51 / 2.1. The three-road
+  Twin Calderas lost the base at wave 13 on Medium at 2.4 (a front the bot leaves thin). The fissure level read x1.12 at
+  2.4 and past x1.57 at 2.07: one seed near a cliff is noise. The coarse ladder x0.8 to x2 on all ten cells took 17 minutes.
+- **A level whose losses are all on the last wave is tuned by its boss, not its scalar.** Quota Ridge lost every Medium
+  and Hard rung on wave 34 (the Pack Alpha, ladder share x1.45 Medium). At scalars 2.4 and 1.8 Medium still broke even
+  at about x1.18, base whole until the boss. Hard walkers 2.2 only make the Hard waves count. To move such a level,
+  move the boss rung (the ladder rule) or its guards, not the scalar.
+- **The beacon is not an overspend.** The bot sets 12 to 20 Decoy Beacons per Dune Sea run (about 1000 coins) on every
+  rung. The break-even was x1.32 with them, so no per-level cap was needed.
+- **Frozen "not yet" tests expire with the batch that delivers.** The beacon, the Dash, the batch-L2 creatures and the
+  route-line count all needed a ruling (239, 240). Name these in the round's plan and ask in one bundle before
+  the first test run.
+
+### The split centre base (C2-F1, 2026-12-10)
+
+- **Opt in with `ForwardDefenceSpec.SplitBase` and write the far road with `LevelSpecs.SplitBaseRoad(main, width, corners)`**:
+  it appends the end cell (`SplitBase.FacingEnd`), so a spec never writes it by hand. Main road from the west edge,
+  far road from the east edge, last legs facing each other across one free rung (the base). C2_16 and C2_19 use these hooks.
+- **Two fronts that never merge.** The ledger reads no trunk (both lanes `TrunkShare` 0), one front per road, each
+  road's first gate its defence gate. Gates, second line and emergency spots are asked per approach; a lean second line
+  on one side fails `LayoutChecks` even if the other side is rich.
+- **Length rule:** the longest road to the base 74 to `MaxRoadLength`, the other at least 80 % of it. A mirrored pair
+  (the same S turned half round the base) is the easy way to be fair at attempt 0; on an even map height shift the
+  design so the point mirror is exact, or one kill zone comes out larger than the other.
+- **Proof map `SplitProof`** (Assets/_Project/Data/TestLevels, no campaign node, waves composed as after C2_15,
+  `ProjectGenerator.ApplySplitProofLevel`): sensible bot on Medium won every rung x0.7, x1, x1.3, x1.7 with the base
+  whole (900/900), building on both sides each time (west 17-20 guns, east 12-15). Its waves (budget 14 to 220,
+  uncalibrated scalar) are a test load, not a tuned level: the edge lies above x1.7. Tune C2_16/C2_19 on their own ladders.
+- **No bot change was needed:** the sensible bot built on both sides on every rung as it is.
+
+### Remco's playtest of 2026-12-09 (round FB1)
+
+- **Medium guns take 1.3 of a blow** (`DifficultyProfile.TowerDamageFactor`, Easy and Hard 1, Psycho 0.8): a Medium bite
+  on a gun is 0.585 against Easy's 0.45 and Hard's 1. Gates, the base and Spencer keep Medium's 0.45.
+- **No welding under fire** (COMBAT_RULES, structures rule 7): a repair drone waits 3.5 s after the last blow on a
+  structure. Before it one drone mended 480 HP a minute against 6 to 19 HP a minute of gun wear, so no bar ever fell. A
+  gate that is being bitten and a gun inside a boss's volleys now get no drone repair until the attacker is dead. The
+  ledger's term is unchanged (`RepairPerSecond x RepairDroneBusyShare`, no input of the hash moved); the stamped busy
+  share is too high in fact (a waiting drone is not busy) until the calibration is run again.
+- **Glassdune Pass (C2_03) was too easy because one battery in the first U covers two legs and the first gate.** What
+  was tried, Medium, sensible bot, health ladder x1.12 a rung:
+  - Old map under the new rules: breaks even at x1.48 (as before FB1); no walker past the first gate.
+  - **The first gate further west is a cliff for the bot, not a lever**: at (17,7) or (19,7) (the west connector is too
+    short for a gate, so the asked share of 0.42 does not exist) the bot builds its park round the gate, loses the U's
+    double cover, and Medium breaks at x1.06 with the crowd of wave 20 eating the gate. Left where it was.
+  - **Walkers from the sand-sea nest are the lever.** They leave the nest at (5,14), reach the road at the west turn
+    (14,12) in 5 to 7 s and bite the second gate, past the battery (checked in Play Mode). They come out of the nest's
+    share of a wave (fewer Dustbats on those waves), in whole packs, so the weight moves the count in steps: weights
+    1.2 / 1 / 0.8 (Prowler, Skitter, Roller) gave packs on waves 15, 21, 26 and x1.18; 0.8 / 0.7 / 0.5 gave waves 21 and
+    26 and x1.32 to x1.48; **1 / 0.85 / 0.65 gives waves 16, 21, 26 and x1.32 on seeds 1 and 2, x1.18 on seed 3**, all
+    three seeds winning x1 with the base whole. The first gate now falls to the crowd of wave 20 and the second gate is
+    in use; the third is only reached when the level is being lost.
+  - Hard stays too easy for the bot (wins x1.25 with 856 of 1000); not asked, not changed.
+- **A nest group is only dealt on the nest's own waves** (about one wave in three), so "from wave 11" in a script means
+  "on the first nest wave after 11 the budget has room for a pack". Read the dealt waves (`rFB1/scripts/wavedump.py`)
+  before a ladder, not the script.
+- **One seed moves a rung.** The same map gave x1.18 and x1.32 on neighbouring seeds, and a lost x1.12 between a won x1
+  and a won x1.25 (the boss wave). Decide on two seeds at least.
+
+### The Decoy Beacon (C2-F4, 2026-12-10)
+
+- **What it is on paper: a small gate the player sets down where the guns are** (`DecoyRule`, rules in COMBAT_RULES
+  "The Decoy Beacon"). Hold = 300 health / the wave's `GateStrike`, at most 20 s; a gun reaching its cell gains
+  1 + hold x 0.5 / (wave span + its pass seconds) on stream fire only. On C2_01 Medium wave 1 one Gun Turret with a
+  beacon beside it reads pressure 0.40 against 0.43 without (hold 9.8 s of a 7.8 s span); on C2_09 the hold falls from
+  9 to 15 s in the first waves to about 2 s by wave 25 (a late queue bites 140 a second), so **late in a level a beacon
+  is a two-second stall and a digger-surfacer, not a gate**. Bosses and flyers pass it: zero against a boss wave's boss.
+- **First numbers and why:** 60 coins (above a Chrono Field 45 and a Barrel 50, under a Lava Ball 70); health 300 (a
+  pack of six Siftjaws or eight Prowlers bites about 50 a second: six seconds under the guns); lifetime 20 s so
+  stragglers do not keep one standing; radius 2.6 (across a wide road from a pad, two cells up and down it); one at a
+  time and 30 s between placements, so beacons cannot be chained into a gate that never falls. None of it is measured
+  against a level yet: C2_13 is the first level that sells it.
+- **The surfacing is not priced.** `HiddenRule` charges a Siftjaw 1.40 for its hidden time; a beacon hands that fire
+  back for as long as the pack bites. Expect Siftjaw-heavy levels to read harder on paper than they play with a beacon
+  (C2_13 is built on exactly that); tune C2_13 by play, not by the ledger alone.
+- **The bot's rule (`BalanceProbeTests.PlaceDecoy`, sensible and creative):** once a wave, when four walkers or one
+  digger are within the call of a free pad at most two cells from one of its ground guns, on the best-covered such pad,
+  if the purse holds its 60 coins. First tries that failed: pads beside the queue of the defence gate (the gate's road
+  index sits at the road's start on C2_09: one cell, never covered) and "only while the purse keeps the next gun" (the
+  bot spends down, so the purse test failed 679 of 804 times). On a copy of C2_09 Medium with the beacon on the bar
+  (seed 1) the sensible bot won with 15 beacons and 30 guns, base 857 of 900; without it, 42 guns and base 871. So
+  **the bot spends about a quarter of its gun money on beacons and plays about as well**: the rule is a usage rule, not
+  a good-play rule. A cap of beacons per level, or "only for diggers", is the first lever if C2_13 reads too hard.
+- **The paper bots (`PlanSearch`, `StrategyExecutor`) do not plan a beacon.** `PlanEvaluator` prices the step when a
+  plan holds one (kind "decoy"); nothing writes such a plan yet.
+- **`Bitten?.Invoke(health.TakeDamage(x))` does nothing without a listener** (the argument is never worked out). The
+  beacon took no damage in EditMode, where no view listens, and all of it in Play Mode. Work the value out first.
+- **Every path object must wear an imported model** (ColonyArtTests): a procedural look is red. The beacon's model
+  existed since round 18 in `ArtSource/Exports/Gadget_Decoy`; one catalogue line and
+  `BlenderColonyBuilder.RebuildGadget(PathObjectLook.Beacon)` (inside `ApplyRoundC2F4`) bind it. Look in
+  `ArtSource/Exports` before modelling anything.
+- **A dialogue written ahead of its level needs its row in `LevelSpecs.AshenStory` and its key in `AshenStoryKeys`**,
+  and a key needs a LevelStart row (AshenStoryTests, DeveloperModeTests): level 13's opening was written with the
+  beacon's first-use line for that reason, as level 7's was for the Cryo.
+
+### Ashen Reach, fourth batch (C2-L4, levels C2_16 to C2_19, 2026-12-11)
+
+- **The scalar has a floor on long levels.** Round 83 holds `scalar x 16 / min(waves, 36)` to 0.7..1.4, so a level of
+  36 waves or more needs a scalar of 1.575 to 3.15. Ember Delta sits at 1.6; the closed loop's proposal (1.357) is
+  below the floor, so a level that is still too hard there is tuned by its waves, not its scalar.
+- **On a split base the boss wave is lost by the walkers, not the boss.** Ash Ring and Black Glass Mesa lost Hard on
+  the last wave with the boss still at the guns of one side while the walkers of the other side reached the base.
+  Black Glass Mesa's Storm Matriarch (an air boss over two flight lanes) lost every Hard rung on wave 50; the Crystal
+  Warlord (ground) reads x1.06 and leaves Medium unchanged (x1.32). Split-base pooling stays as it is: tuned by data
+  (walkers, last-boss rung), no ledger change.
+- **A nest that lies behind the gates sends its troops straight to the base.** Ember Delta's lava pool lies between
+  the main road's middle legs, behind its gates: its larva swarms reached the base on every lost Medium rung. Swarms
+  come out of the fan (in front of the gates); the pool keeps only a small bat troop. Check where a nest lies against
+  the gate shares before giving it a swarm.
+- **A road that opens in the middle of a level needs two gates.** One gate on Ember Delta's north arm (opens at the
+  flood, wave 30) was too thin for the late waves.
+- **A nest troop on a short wave can break the breather.** The surprise shift (12 s or half the span) plus the troop
+  delay must leave no more than 16 s of silence (`WaveShape`); the delta's quick waves end their road spawns in 4 to
+  6 s, so the bat troop waits 3 s, not 8. `validate_l4` finds it before import.
+- **Ember Delta Medium stayed harder than its Hard** (both x0.95 at scalar 1.6). The trace shows creatures piling up at
+  the gates after the flood (128 alive at wave 40); smaller late swarms did not move it, and one rush fewer
+  (37 P) made it worse (<x0.9), so that was reverted. Open for the next pass: Hard's Roller King bounty (wave 24) is
+  one suspect (unproven) for Hard reading easier; a Medium-only lever (a Medium economy or a lighter post-flood road plan) is
+  the next thing to try.
+- **Process:** the PC reboots at about 01:29 every night; a ladder that had not written its last record is redone
+  (not a rerun for a pass), and stale `Temp/UnityLockfile` and pid files are removed in every clone first. A script
+  that greps for "is a Unity running" must not match the clone list (`l4_apply.sh` started no editor for one apply).
+
+### The Cinder Matriarch to the Gravemaw standard (C2-F9, 2026-12-11)
+
+- **Bar rule written before any fight** (COMBAT_RULES, "The Cinder Matriarch's bar and her raid"): her bar on each
+  difficulty is the Gravemaw's current bar (E 16249 / M 31860 / H 57248 / P 123208), because C2_20 stands at the same
+  place on the boss formula as C1_20. Multipliers `LevelSpecs.AshenFinaleBoss` = `DrillFinaleBoss` x 39825/16350.
+  Her book data (10900 + 5450) did not change, so `ContinentFinaleTests` and the finale probe's arena cells keep their meaning.
+- **Raid share 0.12 on Easy and Medium** (0.15 Hard/Psycho): rGM1 found Remco missing the Gravemaw's 15% by 21 points;
+  her Medium leave is 3823 HP. The HUD meter ("DRIVE IT OFF n%") now shows how near any raider is to leaving.
+- **Answerable (ruling 179):** no hunt of a Cryo unless a non-cold ground gun stands within 4.5 cells of it, and
+  only within 14 cells of her. Her eggs need no cover: the larvae walk the road into the guns.
+- **Not measured yet:** C2_20 does not exist (batch C2-L5); measure the finale on the level itself, then let Remco play
+  Medium before moving a number.
+- **C2-F9b:** a boss that rejoins its road beside a gate used to stand still for good (the Enemy's gate hold caught her,
+  the brain's "gate ahead" test did not): a hunt never started and a raid leave sank beside the gate. Check a boss's
+  first seconds on the road after any off-road act on a new map. `LevelValidator` now refuses a level that sends a
+  continent boss on an enemy health scale other than 1 (C2_20 must keep it). The stills tool must step a held scene one
+  frame per call: several `EditorApplication.Step` calls in one eval stall a boss coroutine (a tool artifact; real-time
+  play and the PlayMode tests are clean). Tests that place a tower "ahead" of a boss take the road's direction at its
+  cell, not its heading on one frame (a rejoin first steps onto the road's centre line; rulings 249/249b), and an arena
+  fight to the death holds the base (the arena's road is short; rulings 247/249).
+
+### Ashen Reach's finale (C2-L5, Matriarch's Caldera C2_20, 2026-12-11)
+
+- **The ladder works on finale levels again (ruling 252/252b).** Since C2-F9b a level that sends a continent boss must
+  keep its enemy health scale at 1, so the probes' level copy at x0.9..x1.57 was refused at boot (0 runs). The probes now
+  carry the multiple on the catalog's own DifficultyProfile in memory for one run (`ContinentBossLift`, by reflection, never
+  dirty, put back after the run and in TearDown); a profile COPY does not work, because waves, start money, boss rows and
+  raid powers look up their row by the profile's reference. `measure.py` md5s the four Difficulty assets on each clone
+  before and after; ladders run on the clones only.
+- **The bot does not drive off the Gravemaw's raid.** With the ladder back, C1_20 (untouched) loses every rung on Medium
+  and Hard on wave 30: the Gravemaw stands at 0.92-0.97 of the road for 130-175 s and breaks the base. Information for the
+  balance round (Remco replays C1_20 Medium); the bot is known to be weaker than him on long levels and does not focus a raider.
+- **Her raid on C2_20:** she rises from the 169-cell caldera (the largest pool, road share under 0.5), joins the main road
+  near its start (0.08) and walks both gate zones. Medium x1: 4172 of the 3823 needed by about 95 s (+349 HP), dives at
+  road 0.50 (half the road and about 90 s to spare, base untouched); the finale starts on the carried damage and she dies at road
+  0.45 after about 100 s. Hard x1: driven off only AT the base (0.97, about 200 s, 8604 of 8587, base 1100 to 545); x1.12
+  is lost on the raid. The second half of her road (pocket, up-leg, east legs) is nearly gun-free in the bot's builds:
+  3400-7500 of her damage comes from the first gate zone.
+- **Creatures that walk ahead of a raider take its shots.** Guns aim at the creature nearest its goal, so a loose Bulwark
+  file starting on the raid wave soaked the guns. Bulwarks moved from wave 28 to 31 (weight 1 to 0.7) and the Hard/Psycho
+  walkers 1.5/1.7 to 1.25/1.45: Hard went from lost on every rung to x1.06. Fewer Bulwarks still (0.45) made Medium WORSE
+  (less kill money); scalar 1.6 left Medium at x1.18 and dropped Hard to x0.95 (raid at the base again), so 1.8 stays.
+- **Coverage (ruling 179):** `cover_l5.cs` measures, per ground path and per lava bank, the gap to the nearest buildable
+  cell. The second road's last legs (36-40, 4-8) lay 6.4 cells from any build cell (sealed behind the forward gates); a
+  second-line rectangle (37,6)-(38,8) closed it. Second-line rectangles are corner PAIRS; an odd cell is ignored.
+- **A raid lean on Medium needs a wave whose ground can lean.** Round88nTests wants Medium's leaning air raids to ride
+  more walker threat than the even split; on C2_20 the early raid waves (8/16/22/31) gained nothing (packs walk whole).
+  Medium's fourth raid moved to 50 (Hard and Psycho keep the same raid sets and sums; `tools/raidlean_l5.cs` replays the
+  test in the editor for any AirWaves order in a minute). Medium's fourth at 46 cost a rung (x1.06); at 50 it holds x1.18.
+- **A continent boss with a new mechanic needs its reach rule in Round88bThreatTests** (ruling 254: the hunter's reach
+  and trail burn, beside the burrower's throw).
+- **Process:** a measuring ladder of a 56-wave level runs in 7 minutes per clone (seed 1, six rungs). The f1 apply after
+  reverting a trial reproduced the m3 assets byte for byte.
+
 ## 4. Process that saves time
 
 - **Bot games are cheap, regens are not.** Seven games on three clones take about 4 minutes; a regen of three
@@ -260,3 +596,23 @@ seed 1. M8a, M8f, M8g and M8i used a driver that could hold drones back while a 
 | 18 Molten Stair | base whole on 3 seeds (800/800, M6d's waves); Remco won, no verdict | a step easy (900/900, 3 seeds) | right (lost w28/40, walkers, seed 1) | Medium M7b-4; Hard M7c, M7c-2; Psycho M7c |
 | 19 Kestrel Drop | bot: right (426.5 / 638 / 398.6 of 800, 3 seeds); Remco, before the lift: fairly easy, fine for Medium | right so far (764/900, seed 1) | **too hard (lost w6, w6 and w5 of 50, 3 seeds)** | Medium M7b-5; Hard M7c; Psycho M7c, M7c-2 |
 | 20 Drillhead Prime | bot: too easy (800/800, 3 seeds; x1.5 still wins seed 1 with 756.8); Remco, before M7b: far too easy; new version not played yet | too easy for the bot (900/900, seed 1) | right over 3 seeds, near the edge at the boss (won 966.4, lost w60, won 966.4 of 1000); seed 1 alone is a step easy | Medium M7b-3, M7b-5, M7c, M7c-2; Hard M7b-5; Psycho M7c, M7c-2 |
+| C2_01 Ashfall Landing | step easy (breaks even x1.48; lost only at x1.57, on the boss wave) | too easy for the bot (base whole at x1.25, walkers 1.7) | right (lost w19/24) | C2-L1, seed 1 |
+| C2_02 Pumice Flats | right (x1.32) | step easy (x1.18) | right (lost w19/26) | C2-L1, seed 1 |
+| C2_03 Glassdune Pass | right (x1.32 on seeds 1 and 2, x1.18 on seed 3; 800/800 at x1 on all three) | too easy for the bot (856/1000 at x1.25) | not replayed (C2-L1: too easy, sensible won, 1138/1200) | Medium, Hard FB1; Psycho C2-L1 |
+| C2_04 Cinderwall | too easy for the bot (710/800 at x1.57) | right (x1.06) | right (lost w21/30) | C2-L1, seed 1 |
+| C2_05 Smoke Causeway | right (x1.32; base 243 to 693 of 900, the Sky Sovereign leaks) | right, noisy (594/1000 at x1, lost x1.12, won x1.25) | soft (sensible won, 730/1200) | C2-L1, seed 1 |
+| C2_06 Kiln Run | right (x1.32; whole base to x1.25, then lost on the boss wave) | right (x1.06; 1000/1000 at x1) | not measured | C2-L2, seed 1 |
+| C2_07 Hearthbreak | right (x1.32; 755/900 at x1.25) | right, noisy cliff (won x0.8 and x1, lost x0.9 w15: the lava road's swarm) | not measured | C2-L2, seed 1 |
+| C2_08 Shifting Sea | right (x1.32; 410/900 at x1.25) | right (x1.06; 1000/1000 at x1) | not measured | C2-L2, seed 1 |
+| C2_09 Sinkhole Basin | step easy (x1.48; 745/900 at x1.4, lost x1.57 w32) | right (x0.95; 960/1000 at x0.9, lost x1 w32) | not measured | C2-L2, seed 1 |
+| C2_10 Ashen Crossroads | right (x1.32; 820/900 at x1.25) | right, noisy (418/1100 at x0.9, lost x1 w29, won x1.12 with 84) | not measured | C2-L2, seed 1 |
+| C2_11 Quota Ridge | a step easy (x1.18; base whole until the last boss) | right, noisy (won x0.9, lost x1 and x1.12 on w34, won x1.25) | not measured | C2-L3, seed 1 |
+| C2_12 Furnace Wells | right (x1.32) | right, noisy (won x1, lost x1.12 w17, won x1.4) | not measured | C2-L3, seed 1 |
+| C2_13 Dune Sea | right (x1.32) | right (x0.95, lost x1 w34) | not measured | C2-L3, seed 1 |
+| C2_14 Twin Calderas | right (x1.32) | right (x1.06) | not measured | C2-L3, seed 1 |
+| C2_15 Obsidian Steps | right (x1.32) | right (x1.06) | not measured | C2-L3, seed 1 |
+| C2_16 Ash Ring | right (x1.32) | right (x0.95; lost x1 on the boss wave) | not measured | C2-L4, seed 1 |
+| C2_17 Ember Delta | **too hard (x0.95; lost w40 to w45 at x1)**, scalar at its floor | right (x0.95) | not measured | C2-L4, seed 1 |
+| C2_18 Smelter's Hollow | right (x1.32) | right (x0.95) | not measured | C2-L4, seed 1 |
+| C2_19 Black Glass Mesa | right (x1.32; Crystal Warlord) | right (x1.06) | not measured | C2-L4, seed 1 |
+| C2_20 Matriarch's Caldera | a step hard (x1.18; won x1.12 with 657/900, lost x1.25 w39), closed loop accepts x1.18; raid driven off at road 0.50 | right (x1.06; raid driven off only at the base on x1, lost x1.12 on it) | not measured | C2-L5, seed 1 |

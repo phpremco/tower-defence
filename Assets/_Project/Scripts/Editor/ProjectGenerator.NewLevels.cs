@@ -29,6 +29,12 @@ namespace Game.Editor
             GeneratorContext context = ContextFromAssets();
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(BalanceStages.CampaignPath);
             var made = new List<LevelDefinition>();
+            string refused = RefuseNewLevelsWithoutSpawnOrigins(keys);
+            if (refused != null)
+            {
+                return refused;
+            }
+
             foreach (string key in keys)
             {
                 if (!LevelSpecs.TryLocate(key, out int continent, out int index))
@@ -37,13 +43,13 @@ namespace Game.Editor
                 }
 
                 CampaignLevelSpec spec = LevelSpecs.Continents[continent][index];
-                EnsureTheme(spec, continent, index);
+                EnsureTheme(spec);
                 LevelDefinition level = BuildCampaignLevel(spec, continent, GadgetsForSale(spec, context), context);
                 BakeTerrain(level);
                 RememberBake(level);
                 PlaceOnMap(campaign, continent, index, level);
                 made.Add(level);
-                report.Append($"{level.name}: grid {level.GridSize.x}x{level.GridSize.y}, {level.Blockades.Length} gates, {level.Nests.Length} nests, {level.SecondLineCells.Length} second-line cells, {level.ClearedCells.Length} cleared, {level.MineCells.Length} ore nodes\n");
+                report.Append($"{level.name}: grid {level.GridSize.x}x{level.GridSize.y}, {level.Blockades.Length} gates, {level.Nests.Length} nests, {level.SecondLineCells.Length} second-line cells, {level.ClearedCells.Length} cleared, {level.MineCells.Length} ore nodes, spawn origins {(level.SpawnOrigins != null ? level.SpawnOrigins.name : "none")}\n");
             }
 
             AssetDatabase.SaveAssets();
@@ -51,6 +57,12 @@ namespace Game.Editor
             CreateCrystalDialogues11To14(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             CreateCrystalDialogues15To17(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             CreateCrystalDialogues18To20(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateAshenDialogues01To05(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateAshenCryoDebut(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateAshenDialogues06To10(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateAshenDialogues11To15(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"), Speaker("Nti"));
+            CreateAshenDialogues16To19(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"), Speaker("Nti"));
+            CreateAshenDialogue20(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             GenerateScanHints();
             foreach (LevelDefinition level in made)
             {
@@ -91,6 +103,7 @@ namespace Game.Editor
                 LavaBall = Gadget("LavaBall"),
                 Barrel = Gadget("ExplosiveBarrel"),
                 GroundDrone = Gadget("GroundDrone"),
+                Decoy = Gadget(LevelSpecs.AshenDecoyId),
                 RepairDrone = Drone("RepairDrone"),
                 HarvestDrone = Drone("HarvestDrone"),
                 AttackDrone = Drone("AttackDrone"),
@@ -156,9 +169,11 @@ namespace Game.Editor
             return forSale.ToArray();
         }
 
-        // A new level's theme starts as a copy of a sibling's: the environment set, the liquids, the mist and the sky
-        // are the continent's, and only the full generator's art steps hand those out. The spec's tint is written over it.
-        private static void EnsureTheme(CampaignLevelSpec spec, int continent, int index)
+        // A new level's theme starts as a copy of the nearest earlier level's: the environment set, the liquids, the mist
+        // and the sky are the continent's, and only the full generator's art steps hand those out. The spec's tint is
+        // written over it. A continent's first level (C2-F0) starts from the last theme of the continent before; its own
+        // look comes with the continent's look round.
+        private static void EnsureTheme(CampaignLevelSpec spec)
         {
             string path = $"{DataRoot}/Levels/Theme_{spec.Key}.asset";
             if (AssetDatabase.LoadAssetAtPath<VisualTheme>(path) != null)
@@ -166,22 +181,57 @@ namespace Game.Editor
                 return;
             }
 
-            CampaignLevelSpec[] siblings = LevelSpecs.Continents[continent];
-            for (int i = index - 1; i >= 0; i--)
+            var earlier = new List<CampaignLevelSpec>();
+            foreach (CampaignLevelSpec candidate in LevelSpecs.All)
             {
-                string sibling = $"{DataRoot}/Levels/Theme_{siblings[i].Key}.asset";
+                if (candidate.Key == spec.Key)
+                {
+                    break;
+                }
+
+                earlier.Add(candidate);
+            }
+
+            for (int i = earlier.Count - 1; i >= 0; i--)
+            {
+                string sibling = $"{DataRoot}/Levels/Theme_{earlier[i].Key}.asset";
                 if (AssetDatabase.LoadAssetAtPath<VisualTheme>(sibling) != null && AssetDatabase.CopyAsset(sibling, path))
                 {
                     return;
                 }
             }
 
-            throw new System.InvalidOperationException($"{spec.Key}: no earlier level of its continent has a theme to start from.");
+            throw new System.InvalidOperationException($"{spec.Key}: no earlier level has a theme to start from.");
         }
 
-        // The level takes its site among its continent's twenty; the site's name is the level's.
+        // C2-F0, the nest fault (playbook): without spawn origins the game ignores every nest a level's waves name. A level
+        // this import makes gets the shared origins (BuildCampaignLevel), so the import stops before anything is written
+        // when they are missing. Levels that exist keep what they have (Crystal Plains 7-20 have none: a known fault whose
+        // fix changes fights and waits for its own ruling, rM8/prep/nest_fault.md).
+        private static string RefuseNewLevelsWithoutSpawnOrigins(string[] keys)
+        {
+            if (SharedSpawnOrigins() != null)
+            {
+                return null;
+            }
+
+            foreach (string key in keys)
+            {
+                CampaignLevelSpec spec = LevelSpecs.ByKey(key);
+                if (spec != null && AssetDatabase.LoadAssetAtPath<LevelDefinition>(LevelAssetPath(spec)) == null)
+                {
+                    return $"{key} would be made without spawn origins ({BlenderOriginBuilder.DefinitionPath} is missing): its nests would be ignored";
+                }
+            }
+
+            return null;
+        }
+
+        // The level takes its site among its continent's twenty; the site's name is the level's. A continent's first
+        // imported level lays out its twenty sites first (C2-F0).
         private static void PlaceOnMap(CampaignCatalog campaign, int continent, int index, LevelDefinition level)
         {
+            AddContinentSites(campaign, continent);
             int node = campaign.FirstNode(continent) + index;
             var so = new SerializedObject(campaign);
             SerializedProperty element = so.FindProperty("_nodes").GetArrayElementAtIndex(node);

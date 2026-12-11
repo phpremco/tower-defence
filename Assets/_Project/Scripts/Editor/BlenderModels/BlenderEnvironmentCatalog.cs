@@ -119,6 +119,22 @@ namespace Game.Editor
         private static readonly Color CoreViolet = new Color(0.6f, 0.42f, 0.9f);
         private static readonly Color SealGold = new Color(1f, 0.78f, 0.35f);
 
+        /// <summary>C2-F8a: the tiling sets the Ashen Reach looks wear (LookSpec.GroundLayer, AltLayer, RoadLayer), kit names.
+        /// Declared before <see cref="Continents"/>, whose initialiser reads them (static fields initialise in text order).</summary>
+        public static readonly string[] AshenLevelLayers = { "AshPlain", "Dune", "Cinder", "Obsidian", "RoadSlate" };
+
+        /// <summary>C2-F8a and batches C2-L2 to C2-L4: the landmarks of Ashen Reach's levels 1 to 19 (build_env_ashen_marks.py), kit names in level order.</summary>
+        public static readonly string[] AshenLandmarks =
+        {
+            "Landmark_AshChimneys", "Landmark_PumiceArch", "Landmark_GlassWave", "Landmark_LarvaHive", "Landmark_ObsidianSpire",
+            "Landmark_KilnStacks", "Landmark_BrokenHearth", "Landmark_DuneSails", "Landmark_SinkRing", "Landmark_Waystones",
+            "Landmark_QuotaRig", "Landmark_FurnaceCrown", "Landmark_DuneRibs", "Landmark_CraterRim", "Landmark_GlassStair",
+            "Landmark_AshRing", "Landmark_EmberFan", "Landmark_Crucible", "Landmark_GlassMonolith", "Landmark_BroodSpire",
+        };
+
+        /// <summary>Batch C2-L2: the span pieces Kiln Run's two river crossings are laid from, shared with Crystal Plains (Kestrel Drop).</summary>
+        public static readonly string[] AshenSharedLandmarks = { "Env/Span_Intact", "Env/Span_Cracking", "Env/Span_Collapsed" };
+
         public static readonly ContinentRow[] Continents =
         {
             new ContinentRow
@@ -206,17 +222,20 @@ namespace Game.Editor
 
             // Round 17: continents 2-6, the same kit names under their prefix. No level uses them yet, so no theme points
             // at them (import stage 4b). Their element layer lies under the terrain each continent is about.
+            // C2-F8a (look kit 1): the ash pillar stands in for the columns, the black-glass blades for spikes and ice
+            // shards, the fumarole vent for scree (a low rise a boss climbs); the four looks' ground and road layers and
+            // the landmarks of levels 1 to 5.
             Round17("C2", "AshenReach", "AshenReach", "Ash_", "Sand", "Road", TerrainKind.Quicksand, new Color(1f, 0.6f, 0.3f), new[]
             {
                 Decor(PropKind.Rock, AshEmber, "Decor_LavaRock"), Decor(PropKind.Boulder, AshEmber, "Decor_LavaRock"),
-                Decor(PropKind.Crystal, AshEmber, "Decor_Fulgurite"), Decor(PropKind.Column, AshEmber, "Decor_Fulgurite"),
-                Decor(PropKind.Spike, AshEmber, "Decor_Fulgurite"), Decor(PropKind.Spire, AshEmber, "Decor_Fulgurite"),
-                Decor(PropKind.IceShard, AshEmber, "Decor_Fulgurite"), Decor(PropKind.GlowTree, AshEmber, "Flora_CharredTree"),
+                Decor(PropKind.Crystal, AshEmber, "Decor_Fulgurite"), Decor(PropKind.Column, AshEmber, "Decor_AshPillar"),
+                Decor(PropKind.Spike, AshEmber, "Decor_GlassShard"), Decor(PropKind.Spire, AshEmber, "Decor_Fulgurite"),
+                Decor(PropKind.IceShard, AshEmber, "Decor_GlassShard"), Decor(PropKind.GlowTree, AshEmber, "Flora_CharredTree"),
                 Decor(PropKind.DeadTree, AshEmber, "Flora_CharredTree"), Decor(PropKind.Tendril, AshEmber, "Flora_CharredTree"),
                 Decor(PropKind.Frond, AshBloom, "Flora_EmberBloom"), Decor(PropKind.Mushroom, AshBloom, "Flora_EmberBloom"),
-                Decor(PropKind.Reed, AshBloom, "Flora_EmberBloom"), Decor(PropKind.Scree, AshEmber, "Decor_AshDune"),
+                Decor(PropKind.Reed, AshBloom, "Flora_EmberBloom"), Decor(PropKind.Scree, AshEmber, "Decor_Vent"),
                 Decor(PropKind.Snowdrift, AshEmber, "Decor_AshDune"),
-            }, "Scatter_Cinders"),
+            }, "Scatter_Cinders", landmarks: AshenLandmarks, storyLandmarks: AshenSharedLandmarks, levelLayers: AshenLevelLayers),
             Round17("C3", "NorthernCrown", "NorthernCrown", "North_", "Snow", "Road", TerrainKind.Ice, new Color(0.7f, 0.9f, 1f), new[]
             {
                 Decor(PropKind.Rock, NorthIce, "Decor_RimeBoulder"), Decor(PropKind.Boulder, NorthIce, "Decor_RimeBoulder"),
@@ -271,7 +290,8 @@ namespace Game.Editor
         // end and plaza edge is the continuous straight (it ends flush), a plaza corner the inner corner stone. It has no
         // terrace, rift or silhouette pieces, so those are left out (raised ground and rifts keep the painted terrain).
         private static ContinentRow Round17(string key, string setName, string folder, string prefix, string element, string plaza,
-            TerrainKind elementTerrain, Color sparkle, DecorRow[] decor, string scatter, string vein = null, string[] landmarks = null, string[] storyLandmarks = null)
+            TerrainKind elementTerrain, Color sparkle, DecorRow[] decor, string scatter, string vein = null, string[] landmarks = null, string[] storyLandmarks = null,
+            string[] levelLayers = null)
         {
             string root = $"{BlenderSync.EnvironmentFolder}/{folder}";
             var pieces = new Dictionary<EnvironmentPieceKind, string>
@@ -339,6 +359,7 @@ namespace Game.Editor
             marks.AddRange(storyLandmarks ?? new string[0]);
 
             row.Landmarks = marks.ToArray();
+            row.LevelLayers = levelLayers ?? new string[0];
             return row;
         }
 

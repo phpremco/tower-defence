@@ -19,15 +19,24 @@ MonoBehaviour:
   _damage: 40
   _radius: 3.2
   _fraction: 0
+  _structureFraction: 0
   _targets: 3
   _damageType: 0
   _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
   _requiresPerk: {fileID: 0}
+  _upgradedBy: {fileID: 0}
+  _upgradedTo: {fileID: 0}
+  _held: {fileID: 11400000, guid: b6e229c6a7bc1d442bf94f6eb937eb9c, type: 2}
+  _holdSeconds: 0
+  _chargeSeconds: 0
+  _minChargeShare: 0
+  _arcDegrees: 0
   _icon: {fileID: 0}
   _tint: {r: 0.4, g: 0.8, b: 1, a: 1}
   _sound:
     _clips: []
     _gain: 1
     _pitch: 1
+    _impact: 0
   _impactVfx: {fileID: 0}
   _description: data.heroAbility.Ability_Shockwave.description

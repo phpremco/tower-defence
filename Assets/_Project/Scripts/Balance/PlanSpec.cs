@@ -13,6 +13,9 @@ namespace Game.Balance
         public const string Upgrade = "upgrade";
         public const string Mine = "mine";
         public const string Field = "field";
+
+        /// <summary>Set a Decoy Beacon beside the road (C2-F4); the cell is its build spot.</summary>
+        public const string Decoy = "decoy";
         public const string Drone = "drone";
         public const string Sell = "sell";
         public const string Repair = "repair";
@@ -148,7 +151,7 @@ namespace Game.Balance
             }
 
             differences += mixDiffers ? 1 : 0;
-            differences += TimingDiffers(other, PlanStep.Mine) || TimingDiffers(other, PlanStep.Field) || TimingDiffers(other, PlanStep.Drone) ? 1 : 0;
+            differences += TimingDiffers(other, PlanStep.Mine) || TimingDiffers(other, PlanStep.Field) || TimingDiffers(other, PlanStep.Decoy) || TimingDiffers(other, PlanStep.Drone) ? 1 : 0;
             return differences >= 2;
         }
 

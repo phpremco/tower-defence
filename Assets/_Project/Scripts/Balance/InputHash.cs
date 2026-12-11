@@ -19,6 +19,7 @@ namespace Game.Balance
         {
             var text = new StringBuilder();
             bool clings = false;
+            bool hides = false;
             foreach (KeyValuePair<string, TowerStats> pair in Sorted(model.Towers))
             {
                 TowerStats t = pair.Value;
@@ -59,6 +60,13 @@ namespace Game.Balance
                     clings = true;
                 }
 
+                // C2: only a creature that hides adds its window, so no stored hash moves.
+                if (e.HiddenShare > 0f)
+                {
+                    text.Append("h").Append(F(e.HiddenShare)).Append(F(e.HiddenBlastShare));
+                    hides = true;
+                }
+
                 // Only a boss with its own difficulty factors adds them, so every hash made before them stands.
                 if (e.DifficultyHealth != null)
                 {
@@ -87,6 +95,13 @@ namespace Game.Balance
                 if (perk.MeleeTargets > 1)
                 {
                     text.Append(perk.Id).Append(perk.MeleeTargets).Append(F(perk.ExtraTargetShare));
+                }
+
+                // Round C2-F1: a shot that passes through counts once a level grants it, so the hero listing the perk
+                // before its continent's levels exist moved no stored hash.
+                if (perk.RangedTargets > 1 && Granted(model, perk.Id))
+                {
+                    text.Append(perk.Id).Append('s').Append(perk.RangedTargets).Append(F(perk.RangedExtraShare));
                 }
             }
             foreach (LevelFacts facts in model.Facts)
@@ -133,6 +148,11 @@ namespace Game.Balance
                 foreach (GadgetStats g in facts.Gadgets)
                 {
                     text.Append(g.Id).Append(g.Kind).Append(g.Cost).Append(F(g.Damage)).Append(F(g.Radius)).Append(F(g.SlowFactor)).Append(F(g.Lifetime));
+                    // C2-F4: a decoy's health is its whole worth; written for a decoy only, so every level without one keeps its hash.
+                    if (g.Kind == GadgetKind.Decoy)
+                    {
+                        text.Append(F(g.Health));
+                    }
                 }
 
                 foreach (DroneStats d in facts.Drones)
@@ -159,10 +179,21 @@ namespace Game.Balance
                 text.Append("cling").Append(F(r.RegrowSpreadShare)).Append(F(r.RegrowHeldCells)).Append(F(r.ConditionPulseSeconds)).Append(F(r.ConditionedHealFactor)).Append(F(r.FilmUpgradeShare));
             }
 
+            if (hides)
+            {
+                text.Append("hidden").Append(F(r.HiddenSplashCredit));
+            }
+
             if (model.Hero != null && model.Hero.FieldRepair != null)
             {
                 FieldRepairStats burst = model.Hero.FieldRepair;
                 text.Append("fieldrepair").Append(burst.PerkId).Append(F(burst.Fraction)).Append(F(burst.Cooldown)).Append(burst.Cost);
+            }
+
+            // Batch C2-L2: the Charged Slash counts once a level grants it (the pattern of Crysium Rounds above).
+            if (model.Hero != null && model.Hero.SlashPerkId.Length > 0 && Granted(model, model.Hero.SlashPerkId))
+            {
+                text.Append("slash").Append(model.Hero.SlashPerkId).Append(F(model.Hero.SlashDamage)).Append(F(model.Hero.SlashPeriod)).Append(F(model.Hero.SlashBusySeconds)).Append(F(model.Hero.SlashArmourFactor));
             }
 
             text.Append(F(r.Utilisation)).Append(F(r.HumanUtilisation)).Append(F(r.MaxSplashTargets)).Append(F(r.HeroShare)).Append(F(r.GateWindowShare)).Append(F(r.MaxGateHoldSeconds)).Append(F(r.BossGateShare)).Append(F(r.EscortGateShare)).Append(F(r.AirHoverCover)).Append(F(r.GroundStrikeCover)).Append(F(r.CarriedShare)).Append(F(r.FrontEfficiency)).Append(string.Join(",", System.Array.ConvertAll(r.SplitFrontWalkers, F))).Append(string.Join(",", System.Array.ConvertAll(r.SplitFrontBoss, F))).Append(F(r.TrunkReference)).Append(r.AttackersPerGate).Append(F(r.BossWaveCap)).Append(r.ShockwaveCrowd).Append(F(r.ArmorThreatShare));
@@ -234,6 +265,9 @@ namespace Game.Balance
 
             return hash.ToString("x8", CultureInfo.InvariantCulture);
         }
+
+        // True when some level of the campaign grants the perk as its reward.
+        private static bool Granted(CampaignModel model, string perkId) => model.Levels.Exists(level => level.RewardHeroPerkId == perkId);
 
         private static string F(float value) => value.ToString("R", CultureInfo.InvariantCulture);
 

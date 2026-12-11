@@ -8,7 +8,8 @@ namespace Game.PathObjects
     /// Look of a path object: its imported (Blender) model when it has one (<see cref="PathObjectArtRig"/>), else a
     /// procedural model or a placeholder chosen by kind: a dark disc with a red light, a see-through field or a glowing
     /// ball. A slow field keeps its see-through reach; a lava ball also throws embers behind it and lights the road; a
-    /// roller with a gun (the R.A.T.) is drawn larger and gets a <see cref="RollerSignalView"/>.
+    /// roller with a gun (the R.A.T.) is drawn larger and gets a <see cref="RollerSignalView"/>; a decoy shows the reach of
+    /// its call on the ground, turns its head and burns a lamp that dims as it is eaten and flares at every bite.
     /// </summary>
     [RequireComponent(typeof(PathObject))]
     public sealed class PathObjectView : MonoBehaviour
@@ -46,10 +47,31 @@ namespace Game.PathObjects
         private const float ChronoMoteRate = 9f;
         private static readonly Color MineBase = new Color(0.12f, 0.13f, 0.16f);
 
+        // The beacon (C2-F4): its head turns once in three seconds, its lamp stands at the model's lamp and breathes;
+        // a lamp bitten down to nothing still glows at a third, and every bite flares it for a moment.
+        private const float BeaconScale = 1.15f;
+        private const float BeaconHeadHeight = 0.76f;
+        private const float BeaconHeadSpin = 120f;
+        private const float BeaconLampRange = 3.2f;
+        private const float BeaconLampIntensity = 2.6f;
+        private const float BeaconLampFloor = 0.35f;
+        private const float BeaconLampBreath = 0.35f;
+        private const float BeaconLampSpeed = 6f;
+        private const float BeaconBiteFlare = 1.5f;
+        private const float BeaconBiteSeconds = 0.25f;
+        private const float BeaconBiteJolt = 0.05f;
+        private const float BeaconJoltSpeed = 90f;
+
+        // At its built size (0.8 high) the beacon was lost beside the walkers that bite it.
+        private const float BeaconArtScale = 1.5f;
+
         // At its built size (0.37 high) the R.A.T. was lost between the creatures it drives into.
         private const float GunRollerScale = 1.6f;
 
         private Transform _light;
+        private Light _lamp;
+        private Transform _beaconModel;
+        private float _biteFlare;
         private bool _paintedField;
         private PathObject _object;
         private PathObjectArtRig _art;
@@ -98,12 +120,18 @@ namespace Game.PathObjects
             var model = new GameObject("Model");
             model.transform.SetParent(transform, false);
             model.AddComponent<MeshFilter>().sharedMesh = mesh;
-            model.AddComponent<MeshRenderer>().sharedMaterials = ModelPalette.Create(definition.Color);
+            Material[] materials = PathObjectModels.MaterialsFor(definition);
+            model.AddComponent<MeshRenderer>().sharedMaterials = materials;
 
             bool field = definition.Kind == PathObjectKind.SlowField;
             if (field)
             {
                 _light = BuildFieldDisc(definition);
+            }
+
+            if (definition.Look == PathObjectLook.Beacon)
+            {
+                BuildBeacon(definition, model.transform, materials);
             }
 
             if (definition.Look == PathObjectLook.Chrono)
@@ -123,7 +151,8 @@ namespace Game.PathObjects
         // reach on the ground and its rising motes, a lava ball's embers and glow.
         private void BuildArt(PathObjectDefinition definition)
         {
-            _art = new PathObjectArtRig(transform, definition, definition.HasGun ? GunRollerScale : 1f);
+            float scale = definition.HasGun ? GunRollerScale : definition.Look == PathObjectLook.Beacon ? BeaconArtScale : 1f;
+            _art = new PathObjectArtRig(transform, definition, scale);
             if (definition.HasGun)
             {
                 gameObject.AddComponent<RollerSignalView>().Initialize(_object, definition.Art.Height * GunRollerScale);
@@ -145,6 +174,64 @@ namespace Game.PathObjects
                 BuildEmbers(definition.Color);
                 BuildGlowLight(definition.Color);
             }
+
+            if (definition.Look == PathObjectLook.Beacon)
+            {
+                // The model brings its own turning head and hammer; every call it sends out is a hammer blow.
+                BuildBeaconLight(definition, _art.Holder, definition.Art.Height);
+                _object.Pulsed += OnPulsed;
+            }
+        }
+
+        // The procedural beacon (no model imported): a mast with a turning head.
+        private void BuildBeacon(PathObjectDefinition definition, Transform model, Material[] materials)
+        {
+            model.localScale = Vector3.one * BeaconScale;
+            var head = new GameObject("Head");
+            head.transform.SetParent(model, false);
+            head.transform.localPosition = new Vector3(0f, BeaconHeadHeight, 0f);
+            head.AddComponent<MeshFilter>().sharedMesh = StructureModelFactory.BeaconHead();
+            var renderer = head.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = materials;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            head.AddComponent<Spinner>().Initialize(BeaconHeadSpin);
+            BuildBeaconLight(definition, model, BeaconHeadHeight);
+        }
+
+        // The beacon's lamp, and the reach of its call on the ground (the painted field ring: ripples running outward
+        // read as a call).
+        private void BuildBeaconLight(PathObjectDefinition definition, Transform model, float height)
+        {
+            _beaconModel = model;
+            var lamp = new GameObject("Lamp");
+            lamp.transform.SetParent(model, false);
+            lamp.transform.localPosition = new Vector3(0f, height, 0f);
+            _lamp = lamp.AddComponent<Light>();
+            _lamp.type = LightType.Point;
+            _lamp.color = definition.Color;
+            _lamp.range = BeaconLampRange;
+            _lamp.shadows = LightShadows.None;
+
+            _light = BuildFieldDisc(definition);
+            if (_object.Lure != null)
+            {
+                _object.Lure.Bitten += OnBitten;
+            }
+        }
+
+        private void OnBitten(float damage) => _biteFlare = BeaconBiteSeconds;
+
+        private void OnPulsed(Vector3 position, float radius) => _art.Fire();
+
+        // The lamp breathes, burns lower the less health is left and flares when a bite lands; the mast jolts with it.
+        private void TickBeacon(float deltaTime)
+        {
+            _biteFlare = Mathf.Max(0f, _biteFlare - deltaTime);
+            float flare = _biteFlare / BeaconBiteSeconds;
+            float health = _object.Lure != null ? _object.Lure.HealthFraction : 1f;
+            float breath = 1f + BeaconLampBreath * Mathf.Sin(Time.time * BeaconLampSpeed);
+            _lamp.intensity = BeaconLampIntensity * Mathf.Lerp(BeaconLampFloor, 1f, health) * breath + BeaconBiteFlare * flare;
+            _beaconModel.localPosition = new Vector3(Mathf.Sin(Time.time * BeaconJoltSpeed) * BeaconBiteJolt * flare, 0f, 0f);
         }
 
         // Two glowing rings turning against each other over the field, and motes that rise in slow motion: time runs
@@ -263,6 +350,16 @@ namespace Game.PathObjects
                 _object.Fired -= OnFired;
             }
 
+            if (_object != null && _object.Lure != null)
+            {
+                _object.Lure.Bitten -= OnBitten;
+            }
+
+            if (_object != null && _art != null)
+            {
+                _object.Pulsed -= OnPulsed;
+            }
+
             _art?.Dispose();
         }
 
@@ -279,6 +376,11 @@ namespace Game.PathObjects
             }
 
             _art?.Tick(transform.position, Time.deltaTime);
+            if (_lamp != null)
+            {
+                TickBeacon(Time.deltaTime);
+            }
+
             if (_light == null)
             {
                 return;

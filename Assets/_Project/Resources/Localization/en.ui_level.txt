@@ -8,6 +8,8 @@ hud.wave_boss = Wave {0}/{1}  BOSS
 hud.wave_boss_alive = Wave {0}/{1}  <color=#{2}>! {3} still alive</color>
 hud.route_opens_in = <color=#{1}>Road breaks in {0} waves</color>
 hud.route_opens_next = <color=#{1}>Road breaks next wave</color>
+hud.sinkhole_opens_in = <color=#{1}>Sinkhole opens in {0} waves</color>
+hud.sinkhole_opens_next = <color=#{1}>Sinkhole opens next wave</color>
 hud.route_closes_in = <color=#{1}>Road falls in {0} waves</color>
 hud.route_closes_next = <color=#{1}>Road falls next wave</color>
 hud.first_wave_in = First wave in {0}s
@@ -23,6 +25,7 @@ hud.preview_count_brood = x{0}+
 hud.preview_hidden = No scan
 hud.hero_down = {0} down {1}:{2:00}
 hud.card_name_price = {0}\n{1}
+hud.card_recharging = {0} s
 hud.damage_tag = {0:0} DMG
 hud.gate_rebuild = Rebuild  {0}
 hud.gate_rebuild_price = {0}
@@ -77,6 +80,8 @@ placement.in_hand = {0} ({1})
 placement.scrapped_for = Scrapped for {0}
 placement.not_enough_money = Not enough money
 placement.cannot_place = Cannot place here
+placement.gadget_standing = {0}: one is standing already
+placement.gadget_recharging = {0}: ready in {1} s
 placement.cannot_build = Cannot build here
 placement.too_steep = Too steep: the slope of the high ground holds no tower
 placement.goes_on_road = This goes on the road
@@ -92,11 +97,13 @@ gadget.effect.blast = Area blast
 gadget.effect.roll = Rolls and burns
 gadget.effect.patrol = Patrols the road
 gadget.effect.trap = Trap
+gadget.effect.lure = Lures walkers
 
 # Hero (UI/HeroNaming.cs, HeroPanelView.cs, HeroQuickBar.cs, HeroAbilityHud.cs, Levels/HeroController.cs)
 hero.fallback_name = Commander
 hero.post_gate = Blockade {0}
 hero.post_base = Base
+hero.post_base_back = Base, back door
 hero.next_post = Next post
 hero.move_here = Move {0} here
 hero.down_timer = Down  {0}:{1:00}
@@ -106,6 +113,8 @@ hero.at_post = At {0}
 hero.state = {0}    HP {1} / {2}
 hero.ability_cooldown = {0} {1}s
 hero.ability_price = {0} {1}
+hero.dash_ready = Dash: {0}
+hero.dash_cooldown = Dash in {0}s
 
 # Boss (UI/BossHealthView.cs, BossMarkerView.cs, BossCutIn.cs)
 boss.phase_line = {0}  -  {1}
@@ -113,6 +122,8 @@ boss.ora_notice = ORA: {0}
 boss.marker = BOSS
 boss.marker.surfacing = SURFACING
 boss.cut_in_name = SPENCER
+boss.raid_meter = DRIVE IT OFF  {0}%
+boss.raid_driven_off = DRIVEN OFF
 
 # Dialogue box (UI/DialogueView.cs)
 dialogue.header_transmission = INCOMING TRANSMISSION   //   {0}

@@ -89,7 +89,8 @@ namespace Game.Balance
     /// it (an unaffordable step blocks the ones after it, as it would a player following the plan), and the standing towers
     /// meet the wave from their own spots (<see cref="LevelGeometry.CoverAt"/>): the time a gun gets is the route in its reach,
     /// and the gate's hold only when it reaches the queue. A mine takes its blast off the wave's stream once, a slow field
-    /// multiplies the guns that cover its cell for one wave, an attack drone fires everywhere, a sale refunds its share.
+    /// multiplies the guns that cover its cell for one wave, a decoy holds the walkers under the guns that reach it
+    /// (<see cref="DecoyRule"/>), an attack drone fires everywhere, a sale refunds its share.
     /// The same capacities, with the realised standing set of a probe run, are the analytic side of the calibration.
     /// </summary>
     public static class PlanEvaluator
@@ -180,6 +181,7 @@ namespace Game.Balance
 
                 var mines = new List<GadgetStats>();
                 var fields = new List<(GadgetStats Gadget, Cell Cell)>();
+                var decoys = new List<(GadgetStats Gadget, Cell Cell)>();
                 if (policy != null)
                 {
                     view.WaveIndex = i;
@@ -301,6 +303,9 @@ namespace Game.Balance
                         case PlanStep.Field:
                             fields.Add((Gadget(level, step.Item), step.Cell));
                             break;
+                        case PlanStep.Decoy:
+                            decoys.Add((Gadget(level, step.Item), step.Cell));
+                            break;
                         case PlanStep.Repair:
                             outcome.RepairSpent += price;
                             outcome.Repairs++;
@@ -340,7 +345,9 @@ namespace Game.Balance
                     SpotCover cover = CoverOf(level, tower.Cell, range);
                     Ledger.Option option = Ledger.Capacity(level, load, rules, tower.Tower, tower.Level, cover);
                     float slow = FieldGain(level, fields, tower.Cell, range, load);
-                    stream += option.Stream * slow;
+                    // A decoy holds the walkers only: a boss walks past it, so the gun's fire on a boss stays what it was.
+                    float held = DecoyGain(level, decoys, tower.Cell, range, cover, load, rules);
+                    stream += option.Stream * slow * held;
                     single += option.Single * slow;
                     air += option.Air;
                     Leak.AddTower(ref guards, level, load, rules, tower.Tower, tower.Level, cover, -1f, slow);
@@ -349,7 +356,7 @@ namespace Game.Balance
                         float[] weights = level.Geometry.FrontWeights(tower.Cell, range);
                         for (int f = 0; f < weights.Length; f++)
                         {
-                            frontStream[f] += option.Stream * slow * weights[f];
+                            frontStream[f] += option.Stream * slow * held * weights[f];
                             frontSingle[f] += option.Single * slow * weights[f];
                         }
                     }
@@ -516,6 +523,24 @@ namespace Game.Balance
             return gain;
         }
 
+        // A decoy on a cell the gun reaches holds the walkers there: the gun's seconds on the stream grow by the hold.
+        private static float DecoyGain(LevelInput level, List<(GadgetStats Gadget, Cell Cell)> decoys, Cell spot, float range, SpotCover cover, WaveLoad load, BalanceRules rules)
+        {
+            float gain = 1f;
+            foreach ((GadgetStats gadget, Cell cell) in decoys)
+            {
+                if (level.Geometry == null || !level.Geometry.Reaches(spot, range, cell))
+                {
+                    continue;
+                }
+
+                float gunSeconds = load.Span + cover.GroundPass / Math.Max(0.01f, load.GroundSpeed);
+                gain += DecoyRule.Gain(DecoyRule.HoldSeconds(gadget, load), gunSeconds, rules) - 1f;
+            }
+
+            return gain;
+        }
+
         // The price of a step now, -1 when it cannot be taken at all.
         private static int Price(LevelInput level, List<Standing> standing, PlanStep step, out int towerIndex)
         {
@@ -533,6 +558,7 @@ namespace Game.Balance
                     return sold != null ? -(int)Math.Round(sold.Spent * level.Towers[sold.Tower].SellRefund) : -1;
                 case PlanStep.Mine:
                 case PlanStep.Field:
+                case PlanStep.Decoy:
                     GadgetStats gadget = Gadget(level, step.Item);
                     return gadget != null ? gadget.Cost : -1;
                 default:

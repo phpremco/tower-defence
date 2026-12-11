@@ -116,6 +116,17 @@ namespace Game.Balance
         public bool CentreBase;
 
         /// <summary>
+        /// C2-F1 (levels C2_16 and C2_19): the split centre base (<see cref="BaseEdge.CentreSplit"/>). The main road enters
+        /// at the west edge and ends at the base in the middle of the map; the second road enters at the east edge and ends
+        /// at the base from the other side, on <see cref="Game.Balance.SplitBase.FacingEnd"/>: the roads share no cell, so
+        /// the base has a front per road (a turret side, a hero post and a pair of spots before it each). Each road has its
+        /// own approach, closed like any approach; the length rule counts the longest road and asks each other a share of
+        /// it (<see cref="LayoutChecks.SplitRoadShare"/>). A third road may join the main road's last leg as on any map.
+        /// Not mirrored and not with <see cref="CentreBase"/>.
+        /// </summary>
+        public bool SplitBase;
+
+        /// <summary>
         /// S5 draft (levels 12 to 20): liquid where the level writes it, each a rectangle of one element's liquid (an ice
         /// sheet, a lava channel, a ravine). A cell of it stays ground on the road and its shoulder, round a gate, on
         /// the second line and in the closed approach, so a rectangle may be drawn straight across a road: the road

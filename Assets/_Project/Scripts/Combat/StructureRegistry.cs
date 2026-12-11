@@ -8,6 +8,10 @@ namespace Game.Combat
     {
         private readonly List<IStructure> _structures = new List<IStructure>();
 
+        // C2-F4: what is set out to be bitten. Kept apart from the structures, so nothing that looks for a gun, a gate
+        // or something to repair ever finds a lure.
+        private readonly List<ILure> _lures = new List<ILure>();
+
         public void Add(IStructure structure) => _structures.Add(structure);
 
         public void Remove(IStructure structure) => _structures.Remove(structure);
@@ -17,6 +21,36 @@ namespace Game.Combat
         public IStructure this[int index] => _structures[index];
 
         public bool Contains(IStructure structure) => _structures.Contains(structure);
+
+        public void AddLure(ILure lure) => _lures.Add(lure);
+
+        public void RemoveLure(ILure lure) => _lures.Remove(lure);
+
+        /// <summary>Returns the nearest living lure whose radius reaches the point, or null.</summary>
+        public ILure FindLure(Vector3 origin)
+        {
+            ILure best = null;
+            float bestSqr = float.MaxValue;
+            for (int i = 0; i < _lures.Count; i++)
+            {
+                ILure candidate = _lures[i];
+                if (!candidate.IsAlive)
+                {
+                    continue;
+                }
+
+                float dx = candidate.Position.x - origin.x;
+                float dz = candidate.Position.z - origin.z;
+                float sqr = dx * dx + dz * dz;
+                if (sqr <= candidate.LureRadius * candidate.LureRadius && sqr < bestSqr)
+                {
+                    best = candidate;
+                    bestSqr = sqr;
+                }
+            }
+
+            return best;
+        }
 
         /// <summary>
         /// The share of every blow a gun beside the road takes (towers and base turrets; a gate, the base and the hero take

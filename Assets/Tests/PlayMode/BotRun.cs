@@ -73,6 +73,9 @@ namespace Game.Tests
         public int MinesWave = -1;
         public int MinesThisWave;
         public int FieldWave = -1;
+
+        /// <summary>The wave of the last Decoy Beacon set down (one a wave, C2-F4).</summary>
+        public int DecoyWave = -1;
         public int BurrowMined;
 
         /// <summary>Purchases of the obvious bots (towers and upgrades), for their round-robin rules.</summary>
@@ -246,6 +249,28 @@ namespace Game.Tests
         public Game.Core.EnemyTraits LivingTraits() =>
             (LivingCount(Game.Core.EnemyTraits.Armoured) > 0 ? Game.Core.EnemyTraits.Armoured : Game.Core.EnemyTraits.None)
             | (LivingCount(Game.Core.EnemyTraits.Airborne) > 0 ? Game.Core.EnemyTraits.Airborne : Game.Core.EnemyTraits.None);
+
+        /// <summary>
+        /// C2-F3: fire walkers in sight (the Cryo's habit, <see cref="ColdCounter"/>): the most of those alive on the field and
+        /// those the next wave's preview lists, as a player counts them.
+        /// </summary>
+        public int FireInSight(LevelContext context)
+        {
+            int living = 0;
+            foreach (Enemy enemy in _watched)
+            {
+                living += enemy != null && enemy.IsAlive && enemy.Definition.Family == Game.Core.CreatureFamily.Fire ? 1 : 0;
+            }
+
+            int shown = 0;
+            IReadOnlyList<WavePreviewEntry> preview = Preview(context);
+            for (int i = 0; i < preview.Count; i++)
+            {
+                shown += preview[i].Enemy != null && preview[i].Enemy.Family == Game.Core.CreatureFamily.Fire ? preview[i].Count : 0;
+            }
+
+            return Mathf.Max(living, shown);
+        }
 
         public int LivingCount(Game.Core.EnemyTraits trait)
         {

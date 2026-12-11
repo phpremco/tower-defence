@@ -1,0 +1,207 @@
+{
+    "Level": "Level_C2_13",
+    "Difficulty": 3,
+    "Name": "Level_C2_13_3_strategy1",
+    "Family": "searched",
+    "Spots": [
+        {
+            "Tower": "PulseRifle",
+            "X": [
+                20,
+                14,
+                25,
+                21,
+                14,
+                26,
+                38
+            ],
+            "Y": [
+                19,
+                18,
+                13,
+                19,
+                19,
+                13,
+                15
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                14,
+                20,
+                25,
+                14,
+                20,
+                26,
+                26,
+                38
+            ],
+            "Y": [
+                18,
+                22,
+                13,
+                19,
+                23,
+                13,
+                9,
+                15
+            ]
+        },
+        {
+            "Tower": "Laser",
+            "X": [
+                15,
+                20,
+                14,
+                20,
+                25,
+                25,
+                38,
+                21
+            ],
+            "Y": [
+                18,
+                18,
+                18,
+                19,
+                12,
+                13,
+                15,
+                18
+            ]
+        },
+        {
+            "Tower": "Rocket",
+            "X": [
+                38,
+                39,
+                38,
+                5,
+                5,
+                39
+            ],
+            "Y": [
+                18,
+                15,
+                15,
+                2,
+                1,
+                18
+            ]
+        },
+        {
+            "Tower": "Tesla",
+            "X": [
+                20,
+                25,
+                14,
+                14,
+                19,
+                25,
+                38,
+                25
+            ],
+            "Y": [
+                22,
+                9,
+                19,
+                18,
+                22,
+                12,
+                18,
+                13
+            ]
+        },
+        {
+            "Tower": "Railgun",
+            "X": [
+                15,
+                21,
+                26,
+                14,
+                22,
+                25,
+                38
+            ],
+            "Y": [
+                16,
+                18,
+                11,
+                16,
+                18,
+                11,
+                12
+            ]
+        },
+        {
+            "Tower": "AcidSprayer",
+            "X": [
+                20,
+                14,
+                14,
+                25,
+                19,
+                25,
+                38,
+                25
+            ],
+            "Y": [
+                22,
+                18,
+                19,
+                13,
+                22,
+                12,
+                18,
+                9
+            ]
+        },
+        {
+            "Tower": "Cryo",
+            "X": [
+                25,
+                14,
+                21,
+                26,
+                20,
+                14,
+                38
+            ],
+            "Y": [
+                13,
+                18,
+                19,
+                13,
+                19,
+                19,
+                15
+            ]
+        }
+    ],
+    "Weights": [
+        {
+            "Threat": "boss",
+            "Tower": "AcidSprayer",
+            "Weight": 1.325493574142456
+        }
+    ],
+    "Types": [
+        "Laser",
+        "Tesla",
+        "Cannon",
+        "Rocket"
+    ],
+    "ReadsFamilies": true,
+    "UpgradeBias": 1.649999976158142,
+    "TowersBeforeUpgrades": 2,
+    "MineCoverBelow": 0.0,
+    "MineOnBoss": false,
+    "FieldCoverBelow": 1.0,
+    "HarvesterCover": 1.2000000476837158,
+    "HarvesterShare": 0.4000000059604645,
+    "RepairDroneWear": 9.0,
+    "AttackDroneAfterTowers": 12,
+    "GateUpgradeBias": 0.0,
+    "AllowSell": true
+}

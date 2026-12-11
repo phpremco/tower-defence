@@ -162,7 +162,7 @@ namespace Game.Editor
             return bestiary;
         }
 
-        private static string WavesPath(LevelDefinition level) => $"{WavesFolder}/Waves_{Key(level)}.asset";
+        private static string WavesPath(LevelDefinition level) => $"{_levelFolder ?? WavesFolder}/Waves_{Key(level)}.asset";
 
         // Removes whatever else lies in the waves folder, such as the one-asset-per-wave files of the old format, so no
         // orphan survives a run; the folder itself goes too once nothing is left in it.

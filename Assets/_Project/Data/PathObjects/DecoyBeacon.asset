@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2863d1c450a864c43ab21ab187d5bc12, type: 3}
+  m_Name: DecoyBeacon
+  m_EditorClassIdentifier: Game.PathObjects::Game.PathObjects.PathObjectDefinition
+  _displayName: data.pathObject.DecoyBeacon.displayName
+  _kind: 3
+  _placement: 1
+  _targets: 1
+  _cost: 60
+  _radius: 2.6
+  _triggerRadius: 0.8
+  _damage: 0
+  _damageType: 0
+  _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
+  _slowFactor: 1
+  _burns: 0
+  _speed: 0
+  _lifetime: 20
+  _shotDamage: 0
+  _shotInterval: 0
+  _shotRange: 0
+  _shotDamageType: 1
+  _dropSeconds: 0
+  _paceRange: 0
+  _escortSeconds: 0
+  _parkSeconds: 0
+  _health: 300
+  _pulseSeconds: 1.6
+  _pulseVfx: {fileID: 11400000, guid: faddd59bcd9ab904c86c2ab29107b691, type: 2}
+  _maxActive: 1
+  _cooldown: 30
+  _color: {r: 1, g: 0.88, b: 0.35, a: 1}
+  _look: 8
+  _art: {fileID: 11400000, guid: efca42f0e0f25ac42b8d4c93a8128760, type: 2}
+  _effect: 5
+  _impactVfx: {fileID: 11400000, guid: 749266544ca10564ebf397b7252caccd, type: 2}
+  _description: data.pathObject.DecoyBeacon.description

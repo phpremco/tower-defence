@@ -20,6 +20,7 @@ MonoBehaviour:
   _walkWithin: 4
   _takeoffSeconds: 0.4
   _flightHeight: 2.5
+  _dash: {fileID: 11400000, guid: 17a5bbfc8fbc2e548b2dd48ce39954fd, type: 2}
   _weapon: {fileID: 11400000, guid: c827c2bc28773474a9c5051f025690b7, type: 2}
   _rangedWeapon: {fileID: 11400000, guid: 8a948feff967a3b49b14fb2e86f20d99, type: 2}
   _guardShare: 0.4
@@ -33,5 +34,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4924755077ca88e4ca26d1f55cbf6df4, type: 2}
   - {fileID: 11400000, guid: 946d6e5bab2a8f4489a42b2729f18a4a, type: 2}
   - {fileID: 11400000, guid: 29bdad593107ddb49ae75eb0207b8cab, type: 2}
+  - {fileID: 11400000, guid: f49daa81b7bed61448668d91cec91fe3, type: 2}
+  - {fileID: 11400000, guid: 6703fbfef6e5d404a8cc321b84b19e1b, type: 2}
+  - {fileID: 11400000, guid: 0ae8c473a33731e43893edf215eb0dfc, type: 2}
   _color: {r: 1, g: 0.85, b: 0.3, a: 1}
   _art: {fileID: 11400000, guid: 1a474b19c70ba1d43850e491a05fbb44, type: 2}

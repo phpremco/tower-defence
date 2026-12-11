@@ -85,6 +85,8 @@ namespace Game.Boot
         // Below this the game stands still (paused or held): a lead in game time is not turned into real time by dividing by it.
         private const float MinTimeScale = 0.05f;
         private const float RepairAbilityVolume = 0.9f;
+        // C2-F5c: the Dash's burst of the jetpack, as loud as a heavy gun: heard over a fight, never over the Shockwave.
+        private const float DashVolume = 0.6f;
         private const float HeroStepVolume = 0.12f;
         private const float HeroStepSpacing = 0.55f;
         private const float HeroDeathVolume = 1.4f;
@@ -283,6 +285,7 @@ namespace Game.Boot
             {
                 context.Hero.Struck += OnStruck;
                 context.Hero.AbilityUsed += OnAbilityUsed;
+                context.Hero.Dashed += OnDashed;
                 context.Hero.Downed += OnHeroDown;
                 context.Hero.Revived += OnHeroRevive;
                 _heroLast = context.Hero.transform.position;
@@ -391,6 +394,7 @@ namespace Game.Boot
             {
                 _context.Hero.Struck -= OnStruck;
                 _context.Hero.AbilityUsed -= OnAbilityUsed;
+                _context.Hero.Dashed -= OnDashed;
                 _context.Hero.Downed -= OnHeroDown;
                 _context.Hero.Revived -= OnHeroRevive;
             }
@@ -777,9 +781,11 @@ namespace Game.Boot
             Schedule(_cash, CashVolume, SfxKind.Priority, 0.35f);
         }
 
-        // A mine or barrel is a blast; cold is laid down; a roller rumbles until it is done.
+        // A mine or barrel is a blast; cold is laid down; a roller rumbles until it is done; a decoy bitten to pieces
+        // breaks as a gun does.
         private void OnPathObjectSpawned(PathObject pathObject)
         {
+            pathObject.Destroyed += position => Play(_towerBreak, TowerBreakVolume, SfxKind.Priority);
             switch (pathObject.Definition.Effect)
             {
                 case PathObjectEffect.Slow:
@@ -868,6 +874,10 @@ namespace Game.Boot
                 Play(_repair, RepairAbilityVolume, SfxKind.Priority);
             }
         }
+
+        // The Dash's own recording, or the rocket launch as the jetpack's burst.
+        private void OnDashed(HeroAbilityDefinition dash, Vector3 from, Vector3 to) =>
+            Play(dash.Sound.IsEmpty ? _rocket : AbilitySound(dash), DashVolume, SfxKind.Priority);
 
         private SoundFamily AbilitySound(HeroAbilityDefinition ability)
         {

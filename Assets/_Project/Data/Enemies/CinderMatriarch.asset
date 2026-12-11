@@ -21,7 +21,18 @@ MonoBehaviour:
   _reward: 2407
   _baseDamage: 25
   _element: 0
-  _family: 0
+  _family: 2
+  _regrowPerSecond: 0
+  _regrowDelay: 0
+  _hidden:
+    OpenSeconds: 0
+    WarnSeconds: 0
+    HiddenSeconds: 0
+    BlastShare: 0
+    Stagger: 0
+  _burnTrailSeconds: 0
+  _burnTrailWidth: 0.35
+  _wadesLava: 0
   _attackStyle: 4
   _attackDamage: 0
   _blockadeDamage: 110
@@ -53,6 +64,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 40893c0ff565ba044b59d1012237ee20, type: 2}
   - {fileID: 11400000, guid: 69376180b81976c4ba34c7e2cb92754d, type: 2}
   _boss: {fileID: 11400000, guid: 0b22b36fdbc1dae438a626eef6e3e0c5, type: 2}
+  _conditionHealFactor: -1
   _color: {r: 0.8, g: 0.25, b: 0.08, a: 1}
   _eyeColor: {r: 1, g: 0.6, b: 0.2, a: 1}
   _accentColor: {r: 1, g: 0.6, b: 0.2, a: 1}

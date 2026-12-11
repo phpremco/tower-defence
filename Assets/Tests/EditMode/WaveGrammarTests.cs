@@ -786,7 +786,8 @@ namespace Game.Tests
             var enemies = new Dictionary<string, EnemyStats>();
             // S5 M4b (2026-11-28): the creatures of levels 11 to 20 joined the list (a script that names a creature
             // the list lacks composes no group for it, and its written surprise reads as none).
-            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler", "Bulwark", "Stinger", "Lichenhide", "FireLarva" })
+            // Batch C2-L2: Ashen Reach's creatures of levels 6 to 10 joined the list.
+            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler", "Bulwark", "Stinger", "Lichenhide", "FireLarva", "Slagstrider", "Siftjaw" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 20f };
             }
@@ -796,7 +797,7 @@ namespace Game.Tests
                 enemies[id] = new EnemyStats { Id = id, Health = 40f, Flies = true, Layer = Layer.Air };
             }
 
-            foreach (string id in new[] { "BroodMother", "CoreWisp", "StormMatriarch", "PackAlpha", "RollerKing", "CrystalWarlord", "HiveQueen", "AcidEmpress", "SkySovereign", "Gravemaw" })
+            foreach (string id in new[] { "BroodMother", "CoreWisp", "StormMatriarch", "PackAlpha", "RollerKing", "CrystalWarlord", "HiveQueen", "AcidEmpress", "SkySovereign", "Gravemaw", "Kilnstrider", "Sandreaver" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 600f, IsBoss = true };
             }

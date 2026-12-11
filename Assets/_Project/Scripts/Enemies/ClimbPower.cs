@@ -28,6 +28,10 @@ namespace Game.Enemies
         [SerializeField] [Min(0.1f)] private float _minLedge = 0.75f;
         [Tooltip("Damage per second its weight does to a gate it stands on, on top of its own blows.")]
         [SerializeField] [Min(0f)] private float _gateWeightDamage = 18f;
+        [Tooltip("Share of its weight and of its blows that lands on a gate it climbs or rams. The base always takes them in full.")]
+        [SerializeField] [Range(0.05f, 1f)] private float _gateDamageShare = 1f;
+        [Tooltip("On: while it stands on a gate the walkers behind it climb over the gate's top. Off: the gate holds them until it falls.")]
+        [SerializeField] private bool _walkersFollowOverGates = true;
         [Tooltip("Most the body tilts to follow the surface, in degrees.")]
         [SerializeField] [Range(0f, 45f)] private float _maxTilt = 22f;
 
@@ -42,6 +46,8 @@ namespace Game.Enemies
         public float ClipRate => _clipRate;
         public float MinLedge => _minLedge;
         public float GateWeightDamage => _gateWeightDamage;
+        public float GateDamageShare => _gateDamageShare;
+        public bool WalkersFollowOverGates => _walkersFollowOverGates;
         public float MaxTilt => _maxTilt;
     }
 }

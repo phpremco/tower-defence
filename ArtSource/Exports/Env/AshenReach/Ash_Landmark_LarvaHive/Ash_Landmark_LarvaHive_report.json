@@ -1,0 +1,37 @@
+{
+  "asset": "Ash_Landmark_LarvaHive",
+  "continent": "AshenReach",
+  "game_tris": 2600,
+  "source_tris": 392668,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 190,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.473,
+    "world_per_uv": 10.671511005333826
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 88.9,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 152.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.54,
+    4.873,
+    2.962
+  ]
+}

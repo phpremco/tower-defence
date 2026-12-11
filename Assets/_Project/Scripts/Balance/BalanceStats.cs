@@ -37,6 +37,13 @@ namespace Game.Balance
         public int Family;
 
         /// <summary>
+        /// The element the creature is born from, as the number of its <c>Element</c> (0 = none): which nests a drawn
+        /// creature may come up from (Game.Levels.NestAssignment). Only a map with sinkholes reads it
+        /// (<see cref="LevelGeometry.KnowsNests"/>).
+        /// </summary>
+        public int Element;
+
+        /// <summary>
         /// Speed while the defence hits it, when that differs from the walk (0 = <see cref="Speed"/>): a pack that rages at
         /// every death around it crosses the towers' reach that much faster.
         /// </summary>
@@ -101,6 +108,14 @@ namespace Game.Balance
         /// one plate again (<see cref="WaveLoad"/>), and not at all under a film when the level sells the counter.
         /// </summary>
         public float ArmourRegrowPerSecond;
+
+        /// <summary>
+        /// Share of its walk it is hidden from every gun's aim (C2, EnemyDefinition.Hidden: hidden seconds over the
+        /// whole cycle), and the share of a blast that still reaches it then; zero for most. The ledger prices it as
+        /// lost fire time through <see cref="HiddenRule"/>.
+        /// </summary>
+        public float HiddenShare;
+        public float HiddenBlastShare;
 
         /// <summary>
         /// What its own healing is worth while a film is on it (EnemyDefinition / BossDefinition.ConditionHealFactor);
@@ -230,6 +245,35 @@ namespace Game.Balance
         public float PulseCooldown = 20f;
         public float PulseArmourFactor = 1f;
 
+        /// <summary>
+        /// The Charged Slash (C2-F5, priced in batch C2-L2): the perk that puts a charged cut on the held shockwave button,
+        /// the cut's damage, the seconds between two cuts (its cooldown, the hold and the charge) and how it works on
+        /// armour. An empty perk id is a hero without it.
+        /// </summary>
+        public string SlashPerkId = string.Empty;
+        public float SlashDamage;
+        public float SlashPeriod = 20f;
+        public float SlashArmourFactor = 1f;
+
+        /// <summary>Seconds of every period the blade is still while the cut is held and charged.</summary>
+        public float SlashBusySeconds;
+
+        /// <summary>True when the hero's data has the Charged Slash and its perk is among the owned ones.</summary>
+        public bool HasSlash(ICollection<string> ownedPerks) =>
+            SlashPerkId.Length > 0 && SlashPeriod > 0f && SlashDamage > 0f && ownedPerks != null && ownedPerks.Contains(SlashPerkId);
+
+        /// <summary>
+        /// The Charged Slash spread over its period, on this many creatures: the full charged cut, as a player who owns it
+        /// uses it at a gate (the crowd the pulse is counted on); like the pulse it takes no permanent hero boost. Zero
+        /// without the perk.
+        /// </summary>
+        public float SlashDps(ICollection<string> ownedPerks, float targets) =>
+            HasSlash(ownedPerks) && targets > 0f ? SlashDamage * targets / SlashPeriod : 0f;
+
+        /// <summary>The share of the time the blade swings: all of it without the Charged Slash, else what the hold and the charge leave.</summary>
+        public float BladeShare(ICollection<string> ownedPerks) =>
+            HasSlash(ownedPerks) ? System.Math.Max(0f, 1f - SlashBusySeconds / SlashPeriod) : 1f;
+
         /// <summary>Hit points a second he regains after the delay without a hit (HeroDefinition, round 24); zero never heals.</summary>
         public float RegenPerSecond;
         public float RegenDelaySeconds = 4f;
@@ -293,6 +337,26 @@ namespace Game.Balance
                 {
                     float others = System.Math.Max(0f, System.Math.Min(perk.MeleeTargets - 1, crowd - 1f));
                     bodies = System.Math.Max(bodies, 1f + others * perk.ExtraTargetShare);
+                }
+            }
+
+            return bodies;
+        }
+
+        /// <summary>
+        /// What one pistol shot is worth in single shots with the owned perks, in a crowd of this many creatures: one, plus
+        /// the share of every further creature a shot that passes through (Crysium Rounds) hits. As the blade, the crowd
+        /// at his gate stands in for the file behind the creature he aims at. One against a creature alone.
+        /// </summary>
+        public float GunBodies(ICollection<string> ownedPerks, float crowd)
+        {
+            float bodies = 1f;
+            foreach (HeroPerkStats perk in Perks)
+            {
+                if (ownedPerks != null && ownedPerks.Contains(perk.Id) && perk.RangedTargets > 1)
+                {
+                    float others = System.Math.Max(0f, System.Math.Min(perk.RangedTargets - 1, crowd - 1f));
+                    bodies = System.Math.Max(bodies, 1f + others * perk.RangedExtraShare);
                 }
             }
 
@@ -412,6 +476,9 @@ namespace Game.Balance
     public sealed class WaveSpec
     {
         public readonly List<GroupSpec> Groups = new List<GroupSpec>();
+
+        /// <summary>The wave's number in its level, from 1; 0 = not known (every sinkhole then counts as open).</summary>
+        public int Number;
         public float StartDelay = 8f;
         public float HealthMultiplier = 1f;
 
@@ -477,6 +544,9 @@ namespace Game.Balance
         Other = 0,
         Mine = 1,
         SlowField = 2,
+
+        /// <summary>The Decoy Beacon (C2-F4): a stall beside the road, priced by <see cref="DecoyRule"/>.</summary>
+        Decoy = 3,
     }
 
     /// <summary>A gadget the player lays on the road: its price and its one-wave effect.</summary>
@@ -493,6 +563,9 @@ namespace Game.Balance
 
         /// <summary>Seconds it stays on the road once laid (PathObjectDefinition.Lifetime); zero stays until it is used up.</summary>
         public float Lifetime;
+
+        /// <summary>Hit points of a decoy (PathObjectDefinition.Health); zero for every other gadget.</summary>
+        public float Health;
     }
 
     /// <summary>What a drone does, as far as the plan model is concerned.</summary>

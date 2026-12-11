@@ -56,7 +56,7 @@ namespace Game.UI
         }
 
         private readonly List<Chip> _chips = new List<Chip>();
-        private readonly string[] _words = new string[4];
+        private readonly string[] _words = new string[5];
         private LevelContext _context;
         private RectTransform _panel;
         private DroneDefinition[] _kinds;
@@ -90,6 +90,7 @@ namespace Game.UI
             _words[(int)DroneState.Flying] = Loc.Get("drone.state.flying");
             _words[(int)DroneState.Working] = Loc.Get("drone.state.working");
             _words[(int)DroneState.Charging] = Loc.Get("drone.state.charging");
+            _words[(int)DroneState.Holding] = Loc.Get("drone.state.holding");
 
             _panel = new GameObject("DroneStatus", typeof(RectTransform)).GetComponent<RectTransform>();
             _panel.SetParent(dronesPanel, false);
@@ -330,6 +331,7 @@ namespace Game.UI
                 case DroneState.Working:
                     return WorkingColour;
                 case DroneState.Flying:
+                case DroneState.Holding:
                     return FlyingColour;
                 case DroneState.Charging:
                     return ChargingColour;

@@ -1,0 +1,37 @@
+{
+  "asset": "Ash_Landmark_DuneSails",
+  "continent": "AshenReach",
+  "game_tris": 2600,
+  "source_tris": 406320,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 127,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.572,
+    "world_per_uv": 9.974530168261515
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 142.5,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 83.1,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.911,
+    3.48,
+    5.151
+  ]
+}

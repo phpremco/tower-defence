@@ -49,7 +49,7 @@ namespace Game.Editor
             SpeakerDefinition ora = CreateSpeaker("Ora", "ORA", OraColour, SpeakerFrame.Hologram, PortraitModel.Hologram);
             SpeakerDefinition voss = CreateSpeaker("Voss", "Dr. Elena Voss", VossColour, SpeakerFrame.Portrait, PortraitModel.Scientist);
             SpeakerDefinition mercer = CreateSpeaker("Mercer", "Spencer", MercerColour, SpeakerFrame.Portrait, PortraitModel.Hero);
-            CreateSpeaker("Nti", "Nova Terra Industries", NtiColour, SpeakerFrame.Transmission, PortraitModel.Emblem);
+            SpeakerDefinition nti = CreateSpeaker("Nti", "Nova Terra Industries", NtiColour, SpeakerFrame.Transmission, PortraitModel.Emblem);
             CreateSpeaker("Pioneer1", "Pioneer-1", PioneerColour, SpeakerFrame.Log, PortraitModel.Probe);
 
             CreateDialogue("Dlg_L01_Start",
@@ -73,6 +73,14 @@ namespace Game.Editor
             CreateCrystalDialogues11To14(ora, voss, mercer);
             CreateCrystalDialogues15To17(ora, voss, mercer);
             CreateCrystalDialogues18To20(ora, voss, mercer);
+            CreateAshenDialogues01To05(ora, voss, mercer);
+            CreateAshenCryoDebut(ora, voss, mercer);
+            CreateAshenDialogues06To10(ora, voss, mercer);
+            CreateAshenDecoyLines(ora, voss, mercer);
+            CreateAshenDashDebut(ora, voss, mercer);
+            CreateAshenDialogues11To15(ora, voss, mercer, nti);
+            CreateAshenDialogues16To19(ora, voss, mercer, nti);
+            CreateAshenDialogue20(ora, voss, mercer);
 
             foreach (SpecLevel level in context.CampaignLevels)
             {

@@ -21,7 +21,7 @@ namespace Game.Bosses
     /// scene that ends with its roar. On a raid (<see cref="ContinentBossBrain.IsRaid"/>, ruling 205) it fights as in its
     /// own wave, lane switches and all, until its share of the bar is gone: then it dives away and leaves the field alive.
     /// </summary>
-    public sealed class BurrowSignature : IBossSignature
+    public sealed class BurrowSignature : IBossSignature, IRaidingSignature
     {
         private const float EntranceCrackCells = 7f;
         private const float RevealLead = 2.5f;
@@ -201,7 +201,7 @@ namespace Game.Bosses
             _entranceRoad = null;
             _entered = false;
             _sceneTail = 0f;
-            _raid = _brain.IsRaid ? new RaidClock(Boss.Raid.BarShare, Enemy.Health.BarFraction) : null;
+            _raid = _brain.IsRaid ? new RaidClock(_brain.RaidShare, Enemy.Health.BarFraction) : null;
             LeavingRaid = false;
         }
 
@@ -641,6 +641,9 @@ namespace Game.Bosses
 
         /// <summary>Seconds it has been up in its raid, and the share of its bar it lost there; zero outside a raid (for tests and probes).</summary>
         public float RaidSecondsUp => _raid != null ? _raid.Up : 0f;
+
+        /// <summary>Round C2-F9: how far the player is towards driving it off, or -1 outside a raid (the boss bar shows it).</summary>
+        public float RaidProgress => _raid != null ? _raid.Progress(Enemy.Health.BarFraction) : -1f;
 
         // It dives where it stands, live, and is gone: the brain tells whoever runs the raid, who takes it off the field.
         private IEnumerator RaidLeave()

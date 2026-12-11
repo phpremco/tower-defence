@@ -262,7 +262,8 @@ namespace Game.Tests
         private static int StandInNode(CampaignCatalog catalog)
         {
             int node = -1;
-            for (int i = 0; i < catalog.Nodes.Count; i++)
+            // Ruling 220: Crystal Plains' last real level, not the campaign's last level.
+            for (int i = 0; i < catalog.Nodes.Count && i < BalanceRules.Default.LevelsPerContinent; i++)
             {
                 node = catalog.Nodes[i].Level != null ? i : node;
             }

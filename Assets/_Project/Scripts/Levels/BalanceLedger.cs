@@ -70,6 +70,8 @@ namespace Game.Levels
                 Armor = enemy.Armor,
                 RegrowPerSecond = enemy.RegrowPerSecond,
                 RegrowDelay = enemy.RegrowDelay,
+                HiddenShare = enemy.Hidden.HiddenShare,
+                HiddenBlastShare = enemy.Hidden.BlastShare,
                 ArmourRegrowPerSecond = enemy.IsBoss ? ArmourRegrowOf(enemy.Abilities) : 0f,
                 ConditionHealFactor = enemy.OwnConditionHealFactor,
                 Speed = enemy.AverageSpeed,
@@ -83,6 +85,7 @@ namespace Game.Levels
                 StrikeSeconds = enemy.StrikeSeconds,
                 IsBoss = enemy.IsBoss,
                 Family = (int)enemy.Family,
+                Element = (int)enemy.Element,
                 MechanicLossSeconds = enemy.Boss != null ? enemy.Boss.FirepowerLossSeconds() : 0f,
                 IsContinentBoss = enemy.Boss != null,
             };
@@ -385,6 +388,7 @@ namespace Game.Levels
 
             LevelGeometry geometry = LevelGeometry.Build(roads, flights, gates, defence, spots, level.CellSize);
             geometry.SetFronts(Fronts(shape, roads, gates));
+            AddSinkholeFronts(level, geometry);
             foreach (Cell spot in spots)
             {
                 float multiplier = TerrainBalance.RangeMultiplier(level, new Vector2Int(spot.X, spot.Y));
@@ -395,6 +399,36 @@ namespace Game.Levels
             }
 
             return geometry;
+        }
+
+        // C2-F6: a sinkhole that comes up behind a gate is a front of its own, held by the gates still ahead of it.
+        private static void AddSinkholeFronts(LevelDefinition level, LevelGeometry geometry)
+        {
+            var cells = new List<Cell>();
+            var numbers = new List<int>();
+            for (int i = 0; i < level.Nests.Length; i++)
+            {
+                if (level.Nests[i].IsSinkhole)
+                {
+                    cells.Add(new Cell(level.Nests[i].Cell.x, level.Nests[i].Cell.y));
+                    numbers.Add(i + 1);
+                }
+            }
+
+            if (cells.Count > 0)
+            {
+                geometry.AddSinkholeFronts(FrontLedger.SinkholeFronts(geometry.MainRoad, geometry.Gates, cells), numbers);
+                // Batch C2-L2: with sinkholes the nest a drawn creature comes up from decides its front.
+                var elements = new List<int>();
+                var opens = new List<int>();
+                foreach (ElementNest nest in level.Nests)
+                {
+                    elements.Add((int)nest.Element);
+                    opens.Add(nest.OpensAtWave);
+                }
+
+                geometry.SetNests(elements, opens);
+            }
         }
 
         // Round 88j: a map with no gate on the stretch its roads share and gates of its own on every road is held front by
@@ -452,16 +486,28 @@ namespace Game.Levels
                 gadgets.Add(new GadgetStats
                 {
                     Id = item.name,
-                    Kind = item.Kind == Game.PathObjects.PathObjectKind.Mine ? GadgetKind.Mine : item.Kind == Game.PathObjects.PathObjectKind.SlowField ? GadgetKind.SlowField : GadgetKind.Other,
+                    Kind = GadgetKindOf(item.Kind),
                     Cost = item.Cost,
                     Damage = item.Damage,
                     Radius = item.Radius,
                     SlowFactor = item.SlowFactor,
                     Lifetime = item.Lifetime,
+                    Health = item.Health,
                 });
             }
 
             return gadgets;
+        }
+
+        private static GadgetKind GadgetKindOf(Game.PathObjects.PathObjectKind kind)
+        {
+            switch (kind)
+            {
+                case Game.PathObjects.PathObjectKind.Mine: return GadgetKind.Mine;
+                case Game.PathObjects.PathObjectKind.SlowField: return GadgetKind.SlowField;
+                case Game.PathObjects.PathObjectKind.Decoy: return GadgetKind.Decoy;
+                default: return GadgetKind.Other;
+            }
         }
 
         /// <summary>Seconds the level's harvester, without upgrades, takes for one load: the base to the nearest node and back. Zero without ore or drone.</summary>
@@ -585,6 +631,13 @@ namespace Game.Levels
             return any ? shares : Array.Empty<float[]>();
         }
 
+        /// <summary>
+        /// C2-F1: a level that is on no map node joins the model after the catalog's levels, read as a campaign level is
+        /// (the split-base proof map, whose waves are composed as if it came after the last level of its continent).
+        /// </summary>
+        public static void AddLevel(CampaignModel model, LevelDefinition level, int continent, IReadOnlyList<DifficultyProfile> difficulties) =>
+            Add(model, level, continent, difficulties);
+
         private static void Add(CampaignModel model, LevelDefinition level, int continent, IReadOnlyList<DifficultyProfile> difficulties)
         {
             var raidStartMoney = new int[difficulties.Count];
@@ -690,13 +743,24 @@ namespace Game.Levels
                         model.Hero.PulseDamage = ability.Damage;
                         model.Hero.PulseCooldown = ability.Cooldown;
                         model.Hero.PulseArmourFactor = Hits.ArmourFactorOf(ability.Profile);
+                        // The Charged Slash (C2-F5) lies on the same button, held: priced once its perk is owned.
+                        Game.Hero.HeroAbilityDefinition slash = ability.Held;
+                        if (slash != null && slash.RequiresPerk != null && slash.Kind == Game.Hero.HeroAbilityKind.ChargedSlash)
+                        {
+                            float busy = slash.HoldSeconds + slash.ChargeSeconds;
+                            model.Hero.SlashPerkId = slash.RequiresPerk.Id;
+                            model.Hero.SlashDamage = slash.Damage;
+                            model.Hero.SlashPeriod = slash.Cooldown + busy;
+                            model.Hero.SlashBusySeconds = busy;
+                            model.Hero.SlashArmourFactor = Hits.ArmourFactorOf(slash.Profile);
+                        }
                     }
                 }
                 foreach (Game.Hero.HeroPerkDefinition perk in level.Hero.Perks)
                 {
                     if (perk != null)
                     {
-                        model.Hero.Perks.Add(new HeroPerkStats { Id = perk.Id, IntervalMultiplier = perk.RangedIntervalMultiplier, ReloadMultiplier = perk.ReloadMultiplier, MeleeTargets = perk.MeleeTargets, ExtraTargetShare = perk.ExtraTargetShare });
+                        model.Hero.Perks.Add(new HeroPerkStats { Id = perk.Id, IntervalMultiplier = perk.RangedIntervalMultiplier, ReloadMultiplier = perk.ReloadMultiplier, MeleeTargets = perk.MeleeTargets, ExtraTargetShare = perk.ExtraTargetShare, RangedTargets = perk.RangedTargets, RangedExtraShare = perk.RangedExtraShare });
                     }
                 }
             }
@@ -762,7 +826,9 @@ namespace Game.Levels
             var waves = new List<WaveSpec>();
             foreach (WaveDefinition wave in level.GetWaves(profile))
             {
-                waves.Add(Spec(wave, model.Enemies));
+                WaveSpec spec = Spec(wave, model.Enemies);
+                spec.Number = waves.Count + 1;
+                waves.Add(spec);
             }
 
             return Ledger.Evaluate(model.InputFor(levelIndex, difficulty), waves, model.Difficulties[difficulty], rules, loads);

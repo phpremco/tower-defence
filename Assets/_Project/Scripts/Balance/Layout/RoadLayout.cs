@@ -30,6 +30,9 @@ namespace Game.Balance
         public readonly List<LayoutPatch> Terrain = new List<LayoutPatch>();
         public readonly List<LayoutNest> Nests = new List<LayoutNest>();
 
+        /// <summary>C2-F6: the spec's sinkholes where the map has them (mirrored with a flipped map); empty on most maps.</summary>
+        public readonly List<LayoutSinkhole> Sinkholes = new List<LayoutSinkhole>();
+
         /// <summary>
         /// Round 88i: the ground of a closed approach, where no tower stands; empty on ordinary levels. The cells that are
         /// not liquid terrain are written as the level's cleared cells (open ground without a build pad).
@@ -94,6 +97,55 @@ namespace Game.Balance
                     if (road != null && road.Length > 0)
                     {
                         roads.Add(road);
+                    }
+                }
+
+                return roads;
+            }
+        }
+
+        /// <summary>C2-F1: true on a map with a split centre base (<see cref="BaseEdge.CentreSplit"/>).</summary>
+        public bool IsSplitBase => BaseEdge == BaseEdge.CentreSplit;
+
+        /// <summary>
+        /// C2-F1, roads as a list: every road as the creatures walk it to the base, the main road first and then the side
+        /// roads in order (each walked on along the main road where it joins it; a road that ends at the base on its own
+        /// side is its own walk).
+        /// </summary>
+        public List<Cell[]> RoadsToBase
+        {
+            get
+            {
+                var roads = new List<Cell[]> { Road };
+                foreach (Cell[] side in SideRoads)
+                {
+                    roads.Add(ToBase(side));
+                }
+
+                return roads;
+            }
+        }
+
+        /// <summary>
+        /// C2-F1: the roads that reach the base on a side of their own, as the creatures walk them: the main road, and on a
+        /// split map every side road that ends facing it (<see cref="SplitBase.EndsFacing"/>). One entry on every other map:
+        /// there the side roads join the main road and the base has one front.
+        /// </summary>
+        public List<Cell[]> Approaches
+        {
+            get
+            {
+                var roads = new List<Cell[]> { Road };
+                if (!IsSplitBase)
+                {
+                    return roads;
+                }
+
+                foreach (Cell[] side in SideRoads)
+                {
+                    if (SplitBase.EndsFacing(Road, side, RoadWidth))
+                    {
+                        roads.Add(side);
                     }
                 }
 

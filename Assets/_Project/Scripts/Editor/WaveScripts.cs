@@ -59,6 +59,9 @@ namespace Game.Editor
 
         public static TeaserSpec Teaser(string enemy, int wave, int count) => new TeaserSpec { Enemy = enemy, Wave = wave, Count = count };
 
+        /// <summary>A teaser that comes up out of one of the level's nests (counted from 1) instead of walking in at the gate.</summary>
+        public static TeaserSpec TeaserFromNest(string enemy, int wave, int count, int nest) => new TeaserSpec { Enemy = enemy, Wave = wave, Count = count, Nest = nest };
+
         /// <summary>A stretch of waves whose crowd is a share of the script's budget on a range of difficulties (S5 round C4).</summary>
         public static CrowdSpec Crowd(int fromWave, int toWave, int minDifficulty, int maxDifficulty, float share) =>
             new CrowdSpec { FromWave = fromWave, ToWave = toWave, MinDifficulty = minDifficulty, MaxDifficulty = maxDifficulty, Share = share };

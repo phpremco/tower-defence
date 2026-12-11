@@ -61,6 +61,10 @@ namespace Game.Levels
         private const float BasePoolRadius = 1.2f;
         private const float BasePoolBrightness = 0.18f;
         private const float BasePoolHeight = 0.05f;
+        private const float BaseDoorLightIntensity = 0.9f;
+        private const float BaseDoorLightRange = 2.5f;
+        private const float BaseDoorLightHeight = 0.6f;
+        private const float BaseDoorPoolRadius = 0.8f;
         private const string BaseCoreLight = "Light_Core";
         private const string BaseCommandLight = "Light_Command";
         private const float ResourceNodeTurn = 137f;
@@ -319,6 +323,7 @@ namespace Game.Levels
                 // The outpost stands a little past the end of the road, door towards it, so the hero post stays clear.
                 Vector3 baseCenter = BasePosition(level);
                 Quaternion facing = BaseFacing(level);
+                AddSplitDoors(level, theme.BaseColor, parent);
                 if (theme.BaseArt != null)
                 {
                     BuildBaseArt(theme, baseCenter, facing, parent);
@@ -356,6 +361,26 @@ namespace Game.Levels
             spores.position = view.Socket(GateSporeSocket).position;
         }
 
+        // C2-F1: a split centre base has a door on each side, where a road meets it; each door is lit alike, so the base
+        // shows a face to both roads. Every other base has the one door its own model draws.
+        private static void AddSplitDoors(LevelDefinition level, Color colour, Transform parent)
+        {
+            List<int> approaches = BaseFronts.ApproachPaths(level);
+            if (approaches.Count < 2)
+            {
+                return;
+            }
+
+            foreach (int path in approaches)
+            {
+                var door = new GameObject($"BaseDoor_{path}").transform;
+                door.SetParent(parent, false);
+                door.position = level.Road.CentreOf(BaseFronts.EndOf(level, path));
+                AddLight(door, colour, BaseDoorLightIntensity, BaseDoorLightRange, BaseDoorLightHeight);
+                GlowDecal.PlacePool(door, colour * BasePoolBrightness, BaseDoorPoolRadius, BasePoolHeight);
+            }
+        }
+
         // The imported base: built at its final size (no BaseScale), lit from its own light sockets.
         private static void BuildBaseArt(VisualTheme theme, Vector3 position, Quaternion facing, Transform parent)
         {
@@ -370,11 +395,20 @@ namespace Game.Levels
             root.gameObject.AddComponent<BaseView>();
         }
 
-        /// <summary>Where the base stands: a little past the end of the main road, so the hero post stays clear.</summary>
+        /// <summary>
+        /// Where the base stands: a little past the end of the main road, so the hero post stays clear. C2-F1: a split
+        /// centre base stands halfway between the ends of its two roads, on the rung between them (<see cref="BaseFronts"/>).
+        /// </summary>
         public static Vector3 BasePosition(LevelDefinition level)
         {
             Vector2Int[] road = level.MainRoad;
             Vector2Int baseCell = road[road.Length - 1];
+            List<int> approaches = BaseFronts.ApproachPaths(level);
+            if (approaches.Count > 1)
+            {
+                return (level.Road.CentreOf(baseCell) + level.Road.CentreOf(BaseFronts.EndOf(level, approaches[1]))) * 0.5f;
+            }
+
             return level.Road.CentreOf(baseCell) + level.Road.DirectionAt(baseCell) * (BaseSetBackCells * level.CellSize);
         }
 

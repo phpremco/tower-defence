@@ -46,6 +46,13 @@ MonoBehaviour:
     _gain: 0.29197872
     _pitch: 1
     _impact: 0.04
+  _roars:
+    _clips:
+    - {fileID: 8300000, guid: 53dbc57c04d456d4da939e2097598ac2, type: 3}
+    - {fileID: 8300000, guid: 7c02bc00573ed55488b063c18931b4d7, type: 3}
+    _gain: 0.316263
+    _pitch: 1
+    _impact: 0.089999996
   _attacks:
     _clips: []
     _gain: 1

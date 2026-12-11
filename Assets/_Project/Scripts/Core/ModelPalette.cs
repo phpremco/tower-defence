@@ -22,11 +22,14 @@ namespace Game.Core
         private const float AlloyTiling = 4f;
         private const float SeamGlow = 0.3f;
 
-        public static Material[] Create(Color glow)
+        public static Material[] Create(Color glow) => Create(glow, glow);
+
+        /// <summary>As <see cref="Create(Color)"/> with a hull tinted apart from what glows (the Decoy Beacon: a cool hull under a yellow lamp).</summary>
+        public static Material[] Create(Color hull, Color glow)
         {
             return new[]
             {
-                Skin(SurfaceMaterials.Create(Color.Lerp(new Color(0.3f, 0.34f, 0.43f), glow, 0.3f), 0f, 0.5f, 0.45f), CreatureSkin.Kind.Plate, glow * SeamGlow, PlateTiling),
+                Skin(SurfaceMaterials.Create(Color.Lerp(new Color(0.3f, 0.34f, 0.43f), hull, 0.3f), 0f, 0.5f, 0.45f), CreatureSkin.Kind.Plate, hull * SeamGlow, PlateTiling),
                 SurfaceMaterials.Create(glow, GlowEmission, 0.6f),
                 // The level builds a sky probe from its theme, so metal has something to reflect.
                 Skin(SurfaceMaterials.Create(new Color(0.8f, 0.84f, 0.92f), 0f, 0.65f, 0.6f), CreatureSkin.Kind.Alloy, Color.black, AlloyTiling),

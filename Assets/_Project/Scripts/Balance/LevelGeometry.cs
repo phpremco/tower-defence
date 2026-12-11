@@ -108,6 +108,9 @@ namespace Game.Balance
             public float Share = 1f;
 
             public readonly List<int> Paths = new List<int>();
+
+            /// <summary>C2-F6: the nests (numbered from 1) whose creatures this front holds: a sinkhole front's; empty on a road's.</summary>
+            public readonly List<int> Nests = new List<int>();
             internal readonly List<Sample> Ground = new List<Sample>();
             internal readonly List<(float X, float Y)> Queue = new List<(float X, float Y)>();
         }
@@ -120,6 +123,44 @@ namespace Game.Balance
 
         /// <summary>True when the defence has more than one front to hold.</summary>
         public bool SplitFronts => Fronts.Count > 1;
+
+        // Batch C2-L2: the element and the opening wave of every nest, in the level's order; empty on a map without sinkholes.
+        private readonly List<int> _nestElements = new List<int>();
+        private readonly List<int> _nestOpens = new List<int>();
+
+        /// <summary>
+        /// True on a map whose nests the model knows one by one (<see cref="SetNests"/>): a map with sinkholes, where the
+        /// nest a drawn creature comes up from decides the front that holds it.
+        /// </summary>
+        public bool KnowsNests => _nestElements.Count > 0;
+
+        /// <summary>The level's nests in its own order: each one's element number and the wave it opens on (0 or 1 = from the start).</summary>
+        public void SetNests(IReadOnlyList<int> elements, IReadOnlyList<int> opensAtWave)
+        {
+            _nestElements.Clear();
+            _nestOpens.Clear();
+            _nestElements.AddRange(elements);
+            _nestOpens.AddRange(opensAtWave);
+        }
+
+        /// <summary>
+        /// The nests (numbered from 1) the game draws a creature of this element from on this wave
+        /// (Game.Levels.NestAssignment.Draw): those of its element that are open; a wave number of 0 counts every nest as
+        /// open. Empty when the map's nests are not known or none may send it.
+        /// </summary>
+        public List<int> NestsDrawnFor(int element, int waveNumber)
+        {
+            var nests = new List<int>();
+            for (int n = 0; n < _nestElements.Count; n++)
+            {
+                if (_nestElements[n] == element && (waveNumber <= 0 || waveNumber >= _nestOpens[n]))
+                {
+                    nests.Add(n + 1);
+                }
+            }
+
+            return nests;
+        }
 
         /// <summary>One road or flight path in walking order, for the route-sampled kill model (round 27).</summary>
         public sealed class Route
@@ -146,6 +187,9 @@ namespace Game.Balance
         // Per-spot reach multipliers from the map (a raised platform, say): the data hook every lens and the plan search respect.
         private readonly Dictionary<long, float> _spotRange = new Dictionary<long, float>();
         private readonly Dictionary<(long, int), SpotCover> _covers = new Dictionary<(long, int), SpotCover>();
+
+        // The doorstep once, for every cover computed (the roads are fixed once the geometry is built).
+        private List<Cell> _doorCells;
         private List<(float X, float Y)> _queuePoints;
 
         /// <summary>The first gate every walker passes (the hero's post and the ledger's kill point), or null.</summary>
@@ -245,6 +289,85 @@ namespace Game.Balance
             _typical.Clear();
             _inReach.Clear();
             _queuePoints = null;
+        }
+
+        /// <summary>
+        /// C2-F6: adds a front per sinkhole front with a gate ahead (<see cref="FrontLedger.SinkholeFronts"/>): its ground is
+        /// the main road from where its creatures join it to the base, its queue the one before its gate. On a map of one
+        /// defence front the roads become front 0 first, with the ground and the queue the pooled model already has, so a
+        /// gun is weighed against every front it covers. Every front then gets an equal share.
+        /// </summary>
+        /// <param name="sinkholes">The map's sinkhole fronts.</param>
+        /// <param name="nestNumbers">The level's number (from 1) of each sinkhole the fronts index.</param>
+        public void AddSinkholeFronts(IReadOnlyList<SinkholeFront> sinkholes, IReadOnlyList<int> nestNumbers)
+        {
+            bool any = false;
+            foreach (SinkholeFront sinkhole in sinkholes)
+            {
+                any |= sinkhole.Gate.HasValue;
+            }
+
+            if (!any || MainRoad.Count == 0 || (Fronts.Count == 0 && !DefenceGate.HasValue))
+            {
+                return;
+            }
+
+            if (Fronts.Count == 0)
+            {
+                var roads = new Front { Index = 0, Gate = DefenceGate.Value, Gates = Math.Max(1, Gates.Count) };
+                foreach (RoadInput road in _roads)
+                {
+                    roads.Paths.Add(road.PathIndex);
+                }
+
+                roads.Ground.AddRange(_ground);
+                roads.Queue.AddRange(QueuePoints());
+                Fronts.Add(roads);
+            }
+
+            foreach (SinkholeFront sinkhole in sinkholes)
+            {
+                if (!sinkhole.Gate.HasValue)
+                {
+                    continue;
+                }
+
+                var front = new Front { Index = Fronts.Count, Gate = sinkhole.Gate.Value, Gates = Math.Max(1, sinkhole.GatesAhead) };
+                foreach (int index in sinkhole.Sinkholes)
+                {
+                    front.Nests.Add(nestNumbers[index]);
+                }
+
+                List<Cell> stretch = MainRoad.GetRange(sinkhole.Join, MainRoad.Count - sinkhole.Join);
+                var lane = new RoadInput { PathIndex = -1 - front.Index, Waypoints = stretch.ToArray() };
+                SampleRoutes(new[] { lane }, Gates, _ => front.Gate, null, front.Ground);
+                front.Queue.AddRange(QueuePointsOn(stretch, front.Gate, CellSize));
+                Fronts.Add(front);
+            }
+
+            foreach (Front front in Fronts)
+            {
+                front.Share = 1f / Fronts.Count;
+            }
+
+            _covers.Clear();
+            _typical.Clear();
+            _inReach.Clear();
+            _queuePoints = null;
+        }
+
+        /// <summary>The front that holds a nest's creatures (numbered from 1): a sinkhole's own, else the main road's.</summary>
+        public int FrontOfNest(int nestNumber)
+        {
+            for (int f = 0; f < Fronts.Count; f++)
+            {
+                if (Fronts[f].Nests.Contains(nestNumber))
+                {
+                    return f;
+                }
+            }
+
+            return 0;
         }
 
         /// <summary>The front a ground path belongs to: the one that lists it, else the main road's (a nest or an entrance joins that road).</summary>
@@ -410,7 +533,8 @@ namespace Game.Balance
 
             cover.Bunch = cover.GroundPass > 0f ? bunched / cover.GroundPass : 0f;
             cover.Gate = ReachesQueue(spot, radius);
-            foreach (Cell door in Doorstep())
+            _doorCells ??= Doorstep();
+            foreach (Cell door in _doorCells)
             {
                 cover.Base |= Distance(spot, door) <= radius;
             }
@@ -601,13 +725,28 @@ namespace Game.Balance
             }
         }
 
-        /// <summary>The last cells of the main road: where walkers that got through stand and hit the base.</summary>
+        /// <summary>
+        /// The last cells of the main road: where walkers that got through stand and hit the base. C2-F1: on a split centre
+        /// base the last cells of every road that reaches the base on its own side as well (the base has a door per road).
+        /// </summary>
         public List<Cell> Doorstep()
         {
             var cells = new List<Cell>();
             for (int k = 1; k <= DoorstepCells && MainRoad.Count - k >= 0; k++)
             {
                 cells.Add(MainRoad[MainRoad.Count - k]);
+            }
+
+            for (int r = 1; r < _roads.Count && MainRoad.Count > 0; r++)
+            {
+                List<Cell> walk = LevelShape.Expand(_roads[r].Waypoints);
+                if (SplitBase.EndsAtBaseApart(MainRoad, _roads[0].Waypoints, walk, _roads[r].Waypoints))
+                {
+                    for (int k = 1; k <= DoorstepCells && walk.Count - k >= 0; k++)
+                    {
+                        cells.Add(walk[walk.Count - k]);
+                    }
+                }
             }
 
             return cells;

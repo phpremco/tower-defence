@@ -112,6 +112,9 @@ namespace Game.PathObjects
             }
         }
 
+        /// <summary>What the model hangs from, for whatever the view adds to it that is light and not mesh.</summary>
+        public Transform Holder => _holder;
+
         public void Dispose() => _model.Dispose();
 
     }

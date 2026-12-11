@@ -304,8 +304,9 @@ namespace Game.Balance
 
         /// <summary>
         /// The hero's damage per second against a group of this armour (null: soft): the blade and half the blaster, each at the
-        /// share its armour factor lands, plus the shockwave on <paramref name="pulseTargets"/> creatures every cooldown (round 24:
-        /// the bot fires it at a crowd of <see cref="BalanceRules.ShockwaveCrowd"/> or at a boss, so a plan counts it).
+        /// share its armour factor lands and each through the file an owned perk lets it pass (Wide Slash, Crysium Rounds), plus
+        /// the shockwave on <paramref name="pulseTargets"/> creatures every cooldown (round 24: the bot fires it at a crowd of
+        /// <see cref="BalanceRules.ShockwaveCrowd"/> or at a boss, so a plan counts it).
         /// </summary>
         internal static float HeroDps(LevelInput level, ArmourMix armour, float pulseTargets)
         {
@@ -314,9 +315,11 @@ namespace Game.Balance
                 return 0f;
             }
 
-            return HeroBladeDps(level) * level.Hero.BladeBodies(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.BladeArmourFactor)
-                + HeroGunDps(level) * Share(armour, level.Hero.GunArmourFactor)
-                + HeroPulseDps(level, pulseTargets) * Share(armour, level.Hero.PulseArmourFactor);
+            // Batch C2-L2: with the Charged Slash owned the blade is still while a cut charges, and the cut lands on the crowd.
+            return HeroBladeDps(level) * level.Hero.BladeShare(level.HeroPerks) * level.Hero.BladeBodies(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.BladeArmourFactor)
+                + HeroGunDps(level) * level.Hero.GunBodies(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.GunArmourFactor)
+                + HeroPulseDps(level, pulseTargets) * Share(armour, level.Hero.PulseArmourFactor)
+                + level.Hero.SlashDps(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.SlashArmourFactor);
         }
 
         internal static float HeroBladeDps(LevelInput level) =>

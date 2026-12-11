@@ -19,6 +19,8 @@ namespace Game.Enemies
         [SerializeField] private BossSceneLength _full = new BossSceneLength(0.5f, 0.8f, 1.2f);
         [Tooltip("A rise that can repeat, after the first scene of the fight.")]
         [SerializeField] private BossSceneLength _repeat = new BossSceneLength(0.2f, 1f, 0.5f);
+        [Tooltip("Round C2-F9: each rise out of a pool is one held scene that ends with its roar (the Cinder Matriarch). Off: the rise plays on the game's clock.")]
+        [SerializeField] private bool _heldRise;
         [Header("The cameo (its stand time is in the level event)")]
         [SerializeField] [Min(0.1f)] private float _cameoSinkSeconds = 0.9f;
         [SerializeField] [Min(0f)] private float _cameoRestSeconds = 0.3f;
@@ -29,6 +31,7 @@ namespace Game.Enemies
 
         public BossSceneLength Full => _full;
         public BossSceneLength Repeat => _repeat;
+        public bool HeldRise => _heldRise;
         public float CameoSinkSeconds => _cameoSinkSeconds;
         public float CameoRestSeconds => _cameoRestSeconds;
         public float CameoEmergeShare => _cameoEmergeShare;

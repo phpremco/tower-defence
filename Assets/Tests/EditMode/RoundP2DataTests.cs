@@ -85,17 +85,18 @@ namespace Game.Tests
 
         [Test]
         // TEST FIX (ruling 205): x2.5 of the multipliers before round B9.
-        public void Level20_MediumBossBar_Is39825_TheOthersInTheOldRatio()
+        // TEST FIX (ruling 236): Medium 1 -> 0.8, a bar of 31860; the others stay.
+        public void Level20_MediumBossBar_Is31860_TheOthersAsBefore()
         {
             Dictionary<string, float> stored = FinaleMultipliers();
-            float[] want = { 0.75f, 1f, 1f, 1.5f };
+            float[] want = { 0.75f, 0.8f, 1f, 1.5f };
             for (int i = 0; i < Difficulties.Length; i++)
             {
                 Assert.AreEqual(want[i], stored[Difficulties[i]], Eps, Difficulties[i] + ": stored");
                 Assert.AreEqual(want[i], LevelSpecs.DrillFinaleBoss[i], Eps, Difficulties[i] + ": the spec");
             }
 
-            Assert.AreEqual(39825f, (Gravemaw.MaxHealth + Gravemaw.Armor) * stored["Medium"], 0.5f);
+            Assert.AreEqual(31860f, (Gravemaw.MaxHealth + Gravemaw.Armor) * stored["Medium"], 0.5f);
         }
 
         [Test]

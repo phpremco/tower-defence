@@ -5,15 +5,22 @@ namespace Game.Hero
     /// <summary>What the hero's unlocked perks change, multiplied together; built once when the level starts.</summary>
     public readonly struct HeroPerkModifiers
     {
+        // The line of fire of a shot that passes through no one; read only once a perk widens the shot.
+        private const float NoPierceHalfWidth = 0.5f;
+
         public static readonly HeroPerkModifiers None = new HeroPerkModifiers(1f, 1f);
 
-        public HeroPerkModifiers(float rangedIntervalMultiplier, float reloadMultiplier, int meleeTargets = 1, float meleeReachMultiplier = 1f, float extraTargetShare = 1f)
+        public HeroPerkModifiers(float rangedIntervalMultiplier, float reloadMultiplier, int meleeTargets = 1, float meleeReachMultiplier = 1f, float extraTargetShare = 1f,
+            int rangedTargets = 1, float rangedExtraShare = 1f, float pierceHalfWidth = NoPierceHalfWidth)
         {
             RangedIntervalMultiplier = rangedIntervalMultiplier;
             ReloadMultiplier = reloadMultiplier;
             MeleeTargets = meleeTargets;
             MeleeReachMultiplier = meleeReachMultiplier;
             ExtraTargetShare = extraTargetShare;
+            RangedTargets = rangedTargets;
+            RangedExtraShare = rangedExtraShare;
+            PierceHalfWidth = pierceHalfWidth;
         }
 
         /// <summary>Creatures one cut of the blade hits; one without a perk that widens it.</summary>
@@ -24,6 +31,15 @@ namespace Game.Hero
 
         /// <summary>The share of the blade's damage every creature after the first takes from one cut.</summary>
         public float ExtraTargetShare { get; }
+
+        /// <summary>Creatures one pistol shot hits (Crysium Rounds); one without a perk that lets it pass through.</summary>
+        public int RangedTargets { get; }
+
+        /// <summary>The share of the pistol's damage every creature behind the first takes from one shot.</summary>
+        public float RangedExtraShare { get; }
+
+        /// <summary>Half the width of the shot's line of fire, for the creatures behind the first.</summary>
+        public float PierceHalfWidth { get; }
 
         /// <summary>Scales the time between two shots of the ranged weapon.</summary>
         public float RangedIntervalMultiplier { get; }
@@ -38,6 +54,9 @@ namespace Game.Hero
             int targets = 1;
             float reach = 1f;
             float share = 1f;
+            int shotTargets = 1;
+            float shotShare = 1f;
+            float shotWidth = NoPierceHalfWidth;
             if (perks != null)
             {
                 foreach (HeroPerkDefinition perk in perks)
@@ -53,11 +72,19 @@ namespace Game.Hero
                             targets = perk.MeleeTargets;
                             share = perk.ExtraTargetShare;
                         }
+
+                        // So does the shot that passes through the most, with its own share and line of fire.
+                        if (perk.RangedTargets > shotTargets)
+                        {
+                            shotTargets = perk.RangedTargets;
+                            shotShare = perk.RangedExtraShare;
+                            shotWidth = perk.PierceHalfWidth;
+                        }
                     }
                 }
             }
 
-            return new HeroPerkModifiers(interval, reload, targets, reach, share);
+            return new HeroPerkModifiers(interval, reload, targets, reach, share, shotTargets, shotShare, shotWidth);
         }
 
         /// <summary>Seconds per shot of a gun over a whole magazine and its reload: what its damage per second follows.</summary>

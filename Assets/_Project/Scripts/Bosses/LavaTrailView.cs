@@ -99,8 +99,11 @@ namespace Game.Bosses
 
         public static LavaTrailView Create(Transform parent, LavaTrail trail, float radius) => Create(parent, trail, radius, Hot, Ember, "LavaTrail", BossFxArt.Mark.LavaTrail);
 
+        /// <summary>The same lava at a share of its width: the short burning trail of a fire walker (C2).</summary>
+        public static LavaTrailView Create(Transform parent, LavaTrail trail, float radius, float widthShare) => Create(parent, trail, radius, Hot, Ember, "BurnTrail", BossFxArt.Mark.LavaTrail, widthShare);
+
         /// <summary>A trail in other colours and another mark (the rot an uprooted flower leaves behind it).</summary>
-        public static LavaTrailView Create(Transform parent, LavaTrail trail, float radius, Color hot, Color ember, string name, BossFxArt.Mark mark = BossFxArt.Mark.RotTrail)
+        public static LavaTrailView Create(Transform parent, LavaTrail trail, float radius, Color hot, Color ember, string name, BossFxArt.Mark mark = BossFxArt.Mark.RotTrail, float widthShare = 1f)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -114,7 +117,7 @@ namespace Game.Bosses
             view._marked = material != null;
             if (view._marked)
             {
-                view.BuildRibbon(material, art.Width(mark), art.TileLength(mark));
+                view.BuildRibbon(material, art.Width(mark) * widthShare, art.TileLength(mark) * widthShare);
             }
             else
             {

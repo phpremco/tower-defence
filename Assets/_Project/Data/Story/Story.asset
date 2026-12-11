@@ -51,6 +51,12 @@ MonoBehaviour:
     Dialogue: {fileID: 11400000, guid: 3530a19db6d7d6d45802c83b60b05d95, type: 2}
   - Enemy: {fileID: 11400000, guid: d59bdbd9a038cd84087dd46581c5c12c, type: 2}
     Dialogue: {fileID: 11400000, guid: 36010e6e0ad86fc40a8e6a5357207914, type: 2}
+  - Enemy: {fileID: 11400000, guid: 4f123edc040f040449cddff6308bd7dd, type: 2}
+    Dialogue: {fileID: 11400000, guid: 6f89d067f2dda5644bb2136e2b4b5e28, type: 2}
+  - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+    Dialogue: {fileID: 11400000, guid: 9c17b3bc5d0b3bd4e8b72238da91ea42, type: 2}
+  - Enemy: {fileID: 11400000, guid: a48a097c41aa3d94ba4a612780f10aa4, type: 2}
+    Dialogue: {fileID: 11400000, guid: aa61e5330ef3d1242a71acbe65879b28, type: 2}
   _rearNestWarning: {fileID: 11400000, guid: db54373223eb6cc40930a277db0ab90a, type: 2}
   _frontSwingWarning: {fileID: 11400000, guid: 96a096f7c0eb93c45bbc1c83bf59873f, type: 2}
   _gateTips:

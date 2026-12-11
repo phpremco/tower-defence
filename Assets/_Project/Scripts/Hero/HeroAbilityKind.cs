@@ -14,5 +14,19 @@ namespace Game.Hero
         /// of their health back at once. It never raises a wreck.
         /// </summary>
         FieldRepair = 2,
+
+        /// <summary>
+        /// C2-F5b: held on the button of the ability that lists it (<see cref="HeroAbilityDefinition.Held"/>), the blade
+        /// charges, and on release one heavy cut strikes every ground creature in an arc before the hero; the longer the
+        /// charge, the harder (<see cref="ChargedSlash"/>).
+        /// </summary>
+        ChargedSlash = 3,
+
+        /// <summary>
+        /// C2-F5c: no button of its own. Named by the hero (<see cref="HeroDefinition.Dash"/>), it makes the next jetpack
+        /// flight to another post a dash: faster by its <see cref="HeroAbilityDefinition.SpeedMultiplier"/> and without the
+        /// take-off on the spot. Then it cools down, and the flights after it are ordinary until it is ready again.
+        /// </summary>
+        Dash = 4,
     }
 }

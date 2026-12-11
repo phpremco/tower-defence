@@ -67,11 +67,24 @@ MonoBehaviour:
     Family: 1
     Factor: 0.5
     Reason: 'An energy body soaks up half of an arc: charge into charge.'
+  - Type: 5
+    Family: 2
+    Factor: 0.5
+    Reason: 'A body that lives in fire is barely warmed by more of it: a burn lands at half.'
   _exceptions:
   - Weapon: Rocket
     Trait: 1
     Factor: 0.5
     Reason: 'The Flak''s airburst is fragments, not a shell: it is the air specialist and no anti-armour gun (Remco 2026-11-15). No armoured flyer exists today.'
+  _chill:
+  - Weapon: Cryo
+    Family: 2
+    Factor: 0.7
+    Reason: 'Cold bites a fire body: the Cryo''s slow leaves it seven tenths of the speed it leaves anything else.'
+  - Weapon: CryoBeam
+    Family: 2
+    Factor: 0.7
+    Reason: The Cryo Beam is the same cold in a beam.
   _reach:
   - Style: Slam
     Cells: 3.2

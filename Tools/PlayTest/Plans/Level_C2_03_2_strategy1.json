@@ -1,0 +1,200 @@
+{
+    "Level": "Level_C2_03",
+    "Difficulty": 2,
+    "Name": "Level_C2_03_2_strategy1",
+    "Family": "searched",
+    "Spots": [
+        {
+            "Tower": "PulseRifle",
+            "X": [
+                29,
+                29,
+                23,
+                24,
+                25,
+                25,
+                17,
+                38
+            ],
+            "Y": [
+                4,
+                5,
+                4,
+                4,
+                4,
+                5,
+                9,
+                20
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                29,
+                30,
+                30,
+                29,
+                23,
+                31,
+                17,
+                38
+            ],
+            "Y": [
+                4,
+                5,
+                4,
+                5,
+                4,
+                4,
+                9,
+                20
+            ]
+        },
+        {
+            "Tower": "Laser",
+            "X": [
+                29,
+                29,
+                24,
+                25,
+                25,
+                26,
+                17,
+                38
+            ],
+            "Y": [
+                4,
+                5,
+                4,
+                4,
+                5,
+                4,
+                9,
+                23
+            ]
+        },
+        {
+            "Tower": "Rocket",
+            "X": [
+                38,
+                38,
+                36,
+                37,
+                39,
+                39
+            ],
+            "Y": [
+                20,
+                23,
+                19,
+                19,
+                20,
+                23
+            ]
+        },
+        {
+            "Tower": "Tesla",
+            "X": [
+                30,
+                30,
+                31,
+                31,
+                23,
+                22,
+                16,
+                38
+            ],
+            "Y": [
+                4,
+                5,
+                4,
+                5,
+                5,
+                5,
+                9,
+                23
+            ]
+        },
+        {
+            "Tower": "Railgun",
+            "X": [
+                27,
+                27,
+                27,
+                27,
+                28,
+                36,
+                19,
+                28
+            ],
+            "Y": [
+                4,
+                5,
+                6,
+                3,
+                4,
+                19,
+                19,
+                6
+            ]
+        },
+        {
+            "Tower": "AcidSprayer",
+            "X": [
+                30,
+                30,
+                22,
+                23,
+                23,
+                24,
+                16,
+                38
+            ],
+            "Y": [
+                4,
+                5,
+                4,
+                4,
+                5,
+                4,
+                9,
+                23
+            ]
+        }
+    ],
+    "Weights": [
+        {
+            "Threat": "pack",
+            "Tower": "Laser",
+            "Weight": 1.7024518251419067
+        },
+        {
+            "Threat": "air",
+            "Tower": "Cannon",
+            "Weight": 1.5764721632003784
+        },
+        {
+            "Threat": "boss",
+            "Tower": "Tesla",
+            "Weight": 0.6256598830223083
+        }
+    ],
+    "Types": [
+        "Laser",
+        "Tesla",
+        "Cannon",
+        "Rocket"
+    ],
+    "ReadsFamilies": true,
+    "UpgradeBias": 1.25,
+    "TowersBeforeUpgrades": 1,
+    "MineCoverBelow": 0.0,
+    "MineOnBoss": false,
+    "FieldCoverBelow": 1.2000000476837158,
+    "HarvesterCover": 1.2000000476837158,
+    "HarvesterShare": 0.5,
+    "RepairDroneWear": 0.25,
+    "AttackDroneAfterTowers": 0,
+    "GateUpgradeBias": 0.0,
+    "AllowSell": false
+}

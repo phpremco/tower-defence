@@ -11,6 +11,9 @@ namespace Game.PathObjects
 
         /// <summary>Moves along the road and damages enemies it touches until it reaches the end or its time is up.</summary>
         Roller,
+
+        /// <summary>Stands beside the road and calls walkers within its radius to bite it, until its health or its time is spent (C2-F4).</summary>
+        Decoy,
     }
 
     /// <summary>Where a path object may be placed.</summary>

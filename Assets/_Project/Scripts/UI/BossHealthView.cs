@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Bosses;
 using Game.Core;
 using Game.Enemies;
 using Game.Levels;
@@ -45,6 +46,16 @@ namespace Game.UI
         private static readonly Color StrikeColour = new Color(0.7f, 0.4f, 1f, 0.9f);
         private static readonly Color RingColour = new Color(0.72f, 0.45f, 1f, 1f);
         private const float IconGap = 10f;
+        // Round C2-F9: the raid meter under the bar, how far the player is towards driving the raider off. Round C2-F9b: its
+        // words stand on their own line under a slimmer meter, as large as the boss's name (about 16 pixels at 720p), never
+        // over the fill: written across the orange they could not be read.
+        private const float RaidHeight = 12f;
+        private const float RaidCaptionHeight = 30f;
+        private const int RaidTextSize = 24;
+        private static readonly Color RaidColour = new Color(1f, 0.68f, 0.18f, 0.95f);
+        private static readonly Color RaidText = new Color(1f, 0.82f, 0.45f);
+        private static readonly Color RaidTextRim = new Color(0f, 0f, 0f, 0.9f);
+        private static readonly Vector2 RaidTextRimDistance = new Vector2(2f, -2f);
         private const float NoticeHeight = 26f;
         private const int NoticeSize = 20;
         private const float NoticeSeconds = 5f;
@@ -52,6 +63,8 @@ namespace Game.UI
         private static readonly Color OraColour = new Color(0.35f, 0.85f, 1f);
         // A learned weapon's icon is shown greyed out: that weapon does only part of its damage now.
         private static readonly Color DimmedIcon = new Color(0.72f, 0.72f, 0.78f, 0.8f);
+
+        private const float BarHeight = LabelHeight + ArmorHeight + Gap + HealthHeight;
 
         private readonly List<GameObject> _markers = new List<GameObject>();
         private RectTransform _healthRow;
@@ -66,6 +79,12 @@ namespace Game.UI
         private Enemy _boss;
         private Image _dampened;
         private Image _dampenedCard;
+        private GameObject _raidRow;
+        private RectTransform _raidFill;
+        private Text _raidLabel;
+        private ContinentBossBrain _brain;
+        private bool _lookForBrain;
+        private int _raidPercent = -1;
 
         /// <summary>The boss bar with its name and rows, for the HUD keep-out (active only while a boss lives).</summary>
         public RectTransform Panel => _root;
@@ -87,7 +106,7 @@ namespace Game.UI
             _root.anchorMax = new Vector2(0.5f, 1f);
             _root.pivot = new Vector2(0.5f, 1f);
             _root.anchoredPosition = new Vector2(0f, Top);
-            _root.sizeDelta = new Vector2(Width, LabelHeight + ArmorHeight + Gap + HealthHeight);
+            _root.sizeDelta = new Vector2(Width, BarHeight);
 
             _label = UiKit.CreateFixedText(_root, string.Empty, LabelSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(Width, LabelHeight));
             _label.color = LabelColor;
@@ -96,7 +115,18 @@ namespace Game.UI
             _healthRow = Row(_root, "Health", -(LabelHeight + ArmorHeight + Gap), HealthHeight, HealthColor, out _healthFill).GetComponent<RectTransform>();
 
             CreateDampened();
-            _notice = UiKit.CreateFixedText(_root, string.Empty, NoticeSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -(LabelHeight + ArmorHeight + Gap + HealthHeight + Gap)), new Vector2(Width, NoticeHeight));
+            float underBar = LabelHeight + ArmorHeight + Gap + HealthHeight + Gap;
+            _raidRow = Row(_root, "Raid", -underBar, RaidHeight, RaidColour, out _raidFill);
+            _raidLabel = UiKit.CreateFixedText(_raidRow.GetComponent<RectTransform>(), string.Empty, RaidTextSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f),
+                new Vector2(0f, -(Gap + RaidCaptionHeight)), new Vector2(Width, RaidCaptionHeight));
+            _raidLabel.color = RaidText;
+            _raidLabel.fontStyle = FontStyle.Bold;
+            var rim = _raidLabel.gameObject.AddComponent<Outline>();
+            rim.effectColor = RaidTextRim;
+            rim.effectDistance = RaidTextRimDistance;
+            _raidRow.SetActive(false);
+            _notice = UiKit.CreateFixedText(_root, string.Empty, NoticeSize, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f),
+                new Vector2(0f, -(underBar + RaidHeight + Gap + RaidCaptionHeight + Gap)), new Vector2(Width, NoticeHeight));
             _notice.color = OraColour;
 
             _root.gameObject.SetActive(false);
@@ -159,6 +189,10 @@ namespace Game.UI
                 enemy.Deactivated += OnGone;
                 _phase = -1;
                 _noticeLeft = 0f;
+                // Its brain joins it in the same spawn, after this view may have heard of it: read once, in the next late update.
+                _brain = null;
+                _lookForBrain = true;
+                _raidPercent = -1;
                 _label.text = enemy.Definition.DisplayName.ToUpperInvariant();
                 MarkPhases(enemy.Definition.Boss);
             }
@@ -195,6 +229,7 @@ namespace Game.UI
             }
 
             Fill(_healthFill, _boss.Health.Fraction);
+            ShowRaid();
             ShowPhase();
             ShowDampened();
             ShowNotice();
@@ -207,6 +242,39 @@ namespace Game.UI
             if (armoured)
             {
                 Fill(_armorFill, _boss.Health.ArmorFraction);
+            }
+        }
+
+        // Round C2-F9: on a raid, a meter under the bar fills as the player drives the raider off (its share of the bar it came
+        // up with), so the leave is seen coming and is never a surprise at the last hit points (Remco missed one by 21).
+        private void ShowRaid()
+        {
+            if (_lookForBrain)
+            {
+                _lookForBrain = false;
+                _boss.TryGetComponent(out _brain);
+            }
+
+            float progress = _brain != null ? _brain.RaidProgress : -1f;
+            bool raid = progress >= 0f;
+            if (_raidRow.activeSelf != raid)
+            {
+                _raidRow.SetActive(raid);
+                // The HUD keeps its world labels off the bar: the meter and its words count while they show.
+                _root.sizeDelta = new Vector2(Width, BarHeight + (raid ? Gap + RaidHeight + Gap + RaidCaptionHeight : 0f));
+            }
+
+            if (!raid)
+            {
+                return;
+            }
+
+            Fill(_raidFill, progress);
+            int percent = Mathf.FloorToInt(progress * 100f);
+            if (percent != _raidPercent)
+            {
+                _raidPercent = percent;
+                _raidLabel.text = percent >= 100 ? Loc.Get("boss.raid_driven_off") : Loc.Format("boss.raid_meter", percent);
             }
         }
 

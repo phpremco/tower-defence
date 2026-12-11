@@ -36,6 +36,7 @@ namespace Game.Editor
             { "Hero/Weapon_Blaster", DamageType.Bullet },
             { "Hero/Weapon_EnergySword", DamageType.Blade },
             { "Hero/Abilities/Ability_Shockwave", DamageType.Explosive },
+            { "Hero/Abilities/Ability_ChargedSlash", DamageType.Blade },
             { "Drones/AttackDrone", DamageType.Bullet },
             { "PathObjects/Mine", DamageType.Explosive },
             { "PathObjects/ExplosiveBarrel", DamageType.Explosive },
@@ -122,6 +123,33 @@ namespace Game.Editor
                 Type = DamageType.Arc, Family = CreatureFamily.Energy, Factor = 0.5f,
                 Reason = "An energy body soaks up half of an arc: charge into charge.",
             },
+            // C2-F2 (PLAN_C2, "Fire resists the Lava Ball"): resisted, never immune (Remco's rule of 2026-11-04).
+            new FamilyRule
+            {
+                Type = DamageType.Burn, Family = CreatureFamily.Fire, Factor = FireBurnFactor,
+                Reason = "A body that lives in fire is barely warmed by more of it: a burn lands at half.",
+            },
+        };
+
+        /// <summary>C2-F2: what a burn is worth on a fire body, and how much harder the cold guns' slow bites it (0.7: seven tenths of the speed the slow would leave).</summary>
+        public const float FireBurnFactor = 0.5f;
+        public const float FireChillFactor = 0.7f;
+
+        // The chill table (C2-F2, "Cryo bites fire", Voss: "Fight fire with cold"): the named weapons whose slow works
+        // on a family at another strength. The factor multiplies the speed the slow leaves, so under one it bites
+        // harder; the creature's own floor (Afflictions) still holds. Named weapons only: a Chrono Field is time, not cold.
+        private static readonly ChillRule[] ChillRules =
+        {
+            new ChillRule
+            {
+                Weapon = "Cryo", Family = CreatureFamily.Fire, Factor = FireChillFactor,
+                Reason = "Cold bites a fire body: the Cryo's slow leaves it seven tenths of the speed it leaves anything else.",
+            },
+            new ChillRule
+            {
+                Weapon = "CryoBeam", Family = CreatureFamily.Fire, Factor = FireChillFactor,
+                Reason = "The Cryo Beam is the same cold in a beam.",
+            },
         };
 
         /// <summary>
@@ -133,6 +161,13 @@ namespace Game.Editor
         {
             { "Wisp", CreatureFamily.Energy },
             { "CoreWisp", CreatureFamily.Energy },
+            // C2-F2: the fire walker and its level boss. The older fire creatures (Fire Larva, Emberbat) are not listed
+            // here: their data is not this round's to change.
+            { "Slagstrider", CreatureFamily.Fire },
+            { "Kilnstrider", CreatureFamily.Fire },
+            // C2-F9: the queen of the lava. The Lava Ball lands on her at half (a burn barely warms her) and the Cryo's slow
+            // bites deeper (QUESTIONS_REMCO 4: resisted, not immune; Cryo slows her).
+            { "CinderMatriarch", CreatureFamily.Fire },
         };
 
         private static CreatureFamily FamilyOf(string creature) =>
@@ -229,6 +264,17 @@ namespace Game.Editor
                 row.FindPropertyRelative("Family").enumValueIndex = (int)FamilyRules[i].Family;
                 row.FindPropertyRelative("Factor").floatValue = FamilyRules[i].Factor;
                 row.FindPropertyRelative("Reason").stringValue = FamilyRules[i].Reason;
+            }
+
+            SerializedProperty chill = so.FindProperty("_chill");
+            chill.arraySize = ChillRules.Length;
+            for (int i = 0; i < ChillRules.Length; i++)
+            {
+                SerializedProperty row = chill.GetArrayElementAtIndex(i);
+                row.FindPropertyRelative("Weapon").stringValue = ChillRules[i].Weapon;
+                row.FindPropertyRelative("Family").enumValueIndex = (int)ChillRules[i].Family;
+                row.FindPropertyRelative("Factor").floatValue = ChillRules[i].Factor;
+                row.FindPropertyRelative("Reason").stringValue = ChillRules[i].Reason;
             }
 
             SerializedProperty exceptions = so.FindProperty("_exceptions");

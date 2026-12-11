@@ -130,16 +130,25 @@ namespace Game.Tests
         }
 
         [Test]
-        public void OnlyPsychoSoftensTheBiteOnGuns_ToHardsBiteOrLess()
+        public void MediumsGunBite_LiesAboveEasys_AndBelowHards_AndPsychoSoftensItsOwn()
         {
+            DifficultyProfile easy = Difficulty("Easy");
+            DifficultyProfile medium = Difficulty("Medium");
             DifficultyProfile hard = Difficulty("Hard");
             DifficultyProfile psycho = Difficulty("Psycho");
-            Assert.AreEqual(1f, Difficulty("Easy").TowerDamageFactor, 0.0001f);
-            Assert.AreEqual(1f, Difficulty("Medium").TowerDamageFactor, 0.0001f);
+            Assert.AreEqual(1f, easy.TowerDamageFactor, 0.0001f);
             Assert.AreEqual(1f, hard.TowerDamageFactor, 0.0001f);
             Assert.Less(psycho.TowerDamageFactor, 1f);
 
+            // Round FB1 (ruling 228, Remco: "tower damage a little up" on Medium): a Medium gun is bitten harder than an Easy
+            // one and softer than a Hard one; what bars the road keeps Medium's bite, which is Easy's.
+            float easyBite = easy.StructureDamageMultiplier * easy.TowerDamageFactor;
+            float mediumBite = medium.StructureDamageMultiplier * medium.TowerDamageFactor;
             float hardBite = hard.StructureDamageMultiplier * hard.TowerDamageFactor;
+            Assert.Greater(mediumBite, easyBite, "a Medium creature bites a gun harder than an Easy one");
+            Assert.Less(mediumBite, hardBite, "and softer than a Hard one");
+            Assert.AreEqual(easy.StructureDamageMultiplier, medium.StructureDamageMultiplier, 0.0001f, "gates, the base and the hero keep Medium's bite");
+
             float psychoBite = psycho.StructureDamageMultiplier * psycho.TowerDamageFactor;
             // Round 88g (Remco: "towers take a very little more damage"): the bite on a gun is a little over Hard's, far under the 1.4 the gates take.
             Assert.Greater(psychoBite, hardBite, "a Psycho creature bites a gun a little harder than a Hard one");

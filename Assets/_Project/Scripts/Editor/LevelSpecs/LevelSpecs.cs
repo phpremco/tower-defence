@@ -3,39 +3,33 @@ using System.Collections.Generic;
 namespace Game.Editor
 {
     /// <summary>
-    /// Every campaign level as a spec, one partial file per continent (<c>LevelSpecs.Crystal.cs</c>, later the other five).
-    /// A continent's index here is its region index on the globe, and its specs are its levels in play order; a continent
-    /// holds twenty levels, and the ones without a spec yet show as "coming soon".
+    /// Every campaign level as a spec, one partial file per continent (<c>LevelSpecs.Crystal.cs</c>, <c>LevelSpecs.Ashen.cs</c>,
+    /// later the other four). A continent's index here is its region index on the globe, and its specs are its levels in
+    /// play order; a continent holds twenty levels, and the ones without a spec yet show as "coming soon".
     /// </summary>
     public static partial class LevelSpecs
     {
         /// <summary>The continents in campaign order, each with its level specs in play order.</summary>
-        public static CampaignLevelSpec[][] Continents => new[] { Crystal };
+        public static CampaignLevelSpec[][] Continents => new[] { Crystal, Ashen };
 
         /// <summary>The towers each continent sells, by id; the build bar hides the ones not unlocked yet.</summary>
-        public static string[][] Rosters => new[] { CrystalRoster };
+        public static string[][] Rosters => new[] { CrystalRoster, AshenRoster };
 
         /// <summary>Per continent, the towers whose research upgrades are budgeted before the tower itself exists.</summary>
-        public static PlannedUpgradeTower[][] Planned => new[] { CrystalPlanned };
+        public static PlannedUpgradeTower[][] Planned => new[] { CrystalPlanned, AshenPlanned };
 
         /// <summary>
         /// The first continent whose roster has the tower or whose budget plans for it, or -1 for a tower out of the campaign.
+        /// Continents are read in order, roster and plan together: a later continent sells every gun of the ones before
+        /// it, and a gun one continent planned and the next sells (the Acid Sprayer) stays the first one's, upgrades and all.
         /// </summary>
         public static int ContinentOfTower(string towerId)
         {
             string[][] rosters = Rosters;
+            PlannedUpgradeTower[][] planned = Planned;
             for (int c = 0; c < rosters.Length; c++)
             {
-                if (System.Array.IndexOf(rosters[c], towerId) >= 0)
-                {
-                    return c;
-                }
-            }
-
-            PlannedUpgradeTower[][] planned = Planned;
-            for (int c = 0; c < planned.Length; c++)
-            {
-                if (System.Array.Exists(planned[c], tower => tower.Id == towerId))
+                if (System.Array.IndexOf(rosters[c], towerId) >= 0 || (c < planned.Length && System.Array.Exists(planned[c], tower => tower.Id == towerId)))
                 {
                     return c;
                 }

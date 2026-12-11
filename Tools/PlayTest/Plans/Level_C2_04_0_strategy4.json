@@ -1,0 +1,200 @@
+{
+    "Level": "Level_C2_04",
+    "Difficulty": 0,
+    "Name": "Level_C2_04_0_strategy4",
+    "Family": "searched",
+    "Spots": [
+        {
+            "Tower": "PulseRifle",
+            "X": [
+                10,
+                10,
+                11,
+                11,
+                7,
+                10,
+                31,
+                4
+            ],
+            "Y": [
+                9,
+                10,
+                10,
+                9,
+                10,
+                5,
+                14,
+                16
+            ]
+        },
+        {
+            "Tower": "Cannon",
+            "X": [
+                10,
+                11,
+                10,
+                7,
+                31,
+                7,
+                11,
+                4
+            ],
+            "Y": [
+                9,
+                10,
+                10,
+                10,
+                14,
+                12,
+                9,
+                16
+            ]
+        },
+        {
+            "Tower": "Laser",
+            "X": [
+                10,
+                11,
+                7,
+                11,
+                10,
+                31,
+                10,
+                4
+            ],
+            "Y": [
+                9,
+                9,
+                9,
+                10,
+                8,
+                14,
+                10,
+                16
+            ]
+        },
+        {
+            "Tower": "Rocket",
+            "X": [
+                4,
+                5,
+                5,
+                4,
+                5,
+                6
+            ],
+            "Y": [
+                16,
+                15,
+                16,
+                19,
+                19,
+                15
+            ]
+        },
+        {
+            "Tower": "Tesla",
+            "X": [
+                10,
+                11,
+                10,
+                7,
+                7,
+                10,
+                31,
+                4
+            ],
+            "Y": [
+                10,
+                10,
+                9,
+                11,
+                12,
+                5,
+                14,
+                16
+            ]
+        },
+        {
+            "Tower": "Railgun",
+            "X": [
+                11,
+                10,
+                11,
+                10,
+                10,
+                27,
+                7,
+                7
+            ],
+            "Y": [
+                7,
+                7,
+                8,
+                8,
+                6,
+                14,
+                7,
+                15
+            ]
+        },
+        {
+            "Tower": "AcidSprayer",
+            "X": [
+                10,
+                10,
+                7,
+                11,
+                7,
+                4,
+                31,
+                10
+            ],
+            "Y": [
+                9,
+                10,
+                11,
+                10,
+                12,
+                16,
+                14,
+                5
+            ]
+        }
+    ],
+    "Weights": [
+        {
+            "Threat": "pack",
+            "Tower": "Tesla",
+            "Weight": 0.5629039406776428
+        },
+        {
+            "Threat": "plated",
+            "Tower": "Laser",
+            "Weight": 1.4568504095077515
+        },
+        {
+            "Threat": "air",
+            "Tower": "PulseRifle",
+            "Weight": 1.6554323434829712
+        }
+    ],
+    "Types": [
+        "PulseRifle",
+        "Cannon",
+        "Rocket",
+        "Laser"
+    ],
+    "ReadsFamilies": true,
+    "UpgradeBias": 1.590000033378601,
+    "TowersBeforeUpgrades": 4,
+    "MineCoverBelow": 1.0,
+    "MineOnBoss": false,
+    "FieldCoverBelow": 1.0,
+    "HarvesterCover": 1.5,
+    "HarvesterShare": 0.5,
+    "RepairDroneWear": 9.0,
+    "AttackDroneAfterTowers": 8,
+    "GateUpgradeBias": 0.0,
+    "AllowSell": false
+}

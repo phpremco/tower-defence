@@ -810,7 +810,9 @@ namespace Game.Editor
             var waves = new List<WaveSpec>();
             foreach (WaveDefinition wave in level.GetWaves(difficulty))
             {
-                waves.Add(BalanceLedger.Spec(wave, model.Enemies));
+                WaveSpec spec = BalanceLedger.Spec(wave, model.Enemies);
+                spec.Number = waves.Count + 1;
+                waves.Add(spec);
             }
 
             return waves;

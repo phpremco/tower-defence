@@ -27,6 +27,8 @@ namespace Game.Combat
         [SerializeField] private ImpactVfxDefinition _bossDeath;
         [SerializeField] private ImpactVfxDefinition _mine;
         [SerializeField] private ImpactVfxDefinition _bossPulse;
+        [Tooltip("Round FB1: a boss's blow on a gate: sparks and flung chips off the metal.")]
+        [SerializeField] private ImpactVfxDefinition _gateBlow;
         [Tooltip("The hero's shockwave: rings, glow, refraction, flash and what the blow kicks up (round 61).")]
         [SerializeField] private ShockwaveVfxDefinition _shockwave;
         [Tooltip("The gameplay markers, bars, projectiles and debris painted in Blender (registered at boot).")]
@@ -39,6 +41,7 @@ namespace Game.Combat
         public ImpactVfxDefinition BossDeath => _bossDeath != null ? _bossDeath : Death;
         public ImpactVfxDefinition Mine => _mine != null ? _mine : _default;
         public ImpactVfxDefinition BossPulse => _bossPulse != null ? _bossPulse : _default;
+        public ImpactVfxDefinition GateBlow => _gateBlow != null ? _gateBlow : Death;
 
         /// <summary>The look of a ground shockwave, or null when the library was built without it (the views keep their plain ring).</summary>
         public ShockwaveVfxDefinition Shockwave => _shockwave;

@@ -11,5 +11,7 @@ namespace Game.Levels
 
         /// <summary>A creature came out of it.</summary>
         Emerged = 2,
+        /// <summary>A sinkhole's opening is one wave nearer (C2-F6): its cracks glow brighter.</summary>
+        Warned = 3,
     }
 }

@@ -184,13 +184,13 @@ namespace Game.Combat
                 for (int i = 0; i < _splashTargetList.Count; i++)
                 {
                     Deal(_splashTargetList[i], true);
-                    _splashTargetList[i].ApplySlow(_slowFactor, _slowSeconds);
+                    Hits.Chill(_splashTargetList[i], _slowFactor, _slowSeconds, _profile);
                 }
             }
             else if (_target != null && _target.IsAlive)
             {
                 Deal(_target, false);
-                _target.ApplySlow(_slowFactor, _slowSeconds);
+                Hits.Chill(_target, _slowFactor, _slowSeconds, _profile);
             }
 
             Impacted?.Invoke(_impactPoint, _splashRadius, Color, Style);

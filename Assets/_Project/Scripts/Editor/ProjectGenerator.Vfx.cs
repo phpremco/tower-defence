@@ -68,6 +68,8 @@ namespace Game.Editor
         // Energy hits flash in the weapon's colour and spit sparks; blasts leave a white-hot fireball that cools to
         // orange, then smoke. Only heavy artillery, path-object blasts, the boss pulse and a boss going down kick the
         // camera, and only briefly (CameraShaker): an everyday hit never shakes it.
+        private const string GateBlowVfx = "GateBlow";
+
         private static readonly VfxSpec[] VfxSpecs =
         {
             new VfxSpec { Name = "Hit", FlashSeconds = 0.18f, FireShare = 0.4f, Sparks = 5, Flash = EnergyImpact, FlashSize = 0.6f, FlashSizePerRadius = 0f },
@@ -137,6 +139,28 @@ namespace Game.Editor
                 Flash = SparkBurst, FlashSize = 0.5f, FlashSizePerRadius = 0.2f, SmokeSheet = SmokePuff, SmokeSize = 1.4f, SmokeDelay = 0.05f,
                 Debris = DebrisShards, RingSheet = ShockRing, Dust = DustBurst, DustSize = 2.4f,
             },
+            // Round FB1: a boss's blow on a gate (claws on the crowns, the maw on the beam): a spray of hot sparks and chips
+            // flung off the metal, a small flash and light, no fire, no ring, no smoke; the kick is the boss's own.
+            new VfxSpec
+            {
+                Name = GateBlowVfx, FlashScale = 0.45f, FlashSeconds = 0.16f, FireShare = 0.35f, Sparks = 22, SparksPerRadius = 10, SparkSpeed = 6.5f,
+                Shards = 9, ShardsPerRadius = 4, ShardSpeed = 6f, LightIntensity = 5f, LightRange = 4f, LightSeconds = 0.18f,
+                Flash = SparkBurst, FlashSize = 0.7f, FlashSizePerRadius = 0.3f, Debris = DebrisShards,
+            },
+            // C2-F4, the Decoy Beacon's call: one soft ring that runs out to the edge of its reach (the diameter is two
+            // radii) with a small glint at the mast; no fire, no sparks, no light, no kick. It plays every pulse.
+            new VfxSpec
+            {
+                Name = DecoyPulseVfx, FlashScale = 0.3f, FlashSeconds = 0.9f, FireShare = 0f, Ring = true, RingScale = 2f, RingAlpha = 0.4f,
+                Flash = EnergyImpact, FlashSize = 0.5f, FlashSizePerRadius = 0f, Sparkle = null, RingSheet = ShockRing,
+            },
+            // The beacon bitten to pieces: sparks and chips off the mast, a short flash and one puff of smoke; no fire, no ring.
+            new VfxSpec
+            {
+                Name = DecoyBreakVfx, FlashScale = 0.6f, FlashSeconds = 0.25f, FireShare = 0.2f, Sparks = 18, SparksPerRadius = 6, SparkSpeed = 5f,
+                Smoke = 1, Shards = 8, ShardsPerRadius = 4, ShardSpeed = 5f, LightIntensity = 4f, LightRange = 4f, LightSeconds = 0.2f,
+                Flash = SparkBurst, FlashSize = 0.8f, FlashSizePerRadius = 0.3f, SmokeSheet = SmokePuff, SmokeSize = 0.8f, Debris = DebrisShards,
+            },
             // The boss pulse keeps its own ring and sparks (BossAbilityView) and adds the flash, the light and a kick.
             new VfxSpec { Name = "BossPulse", FlashScale = 0.45f, FlashSeconds = 0.45f, FireShare = 0f, LightIntensity = 12f, LightRange = 9f, LightSeconds = 0.5f, Shake = 0.45f, Flash = EnergyImpact, FlashSize = 1.6f, FlashSizePerRadius = 0f, Sparkle = null },
         };
@@ -175,7 +199,7 @@ namespace Game.Editor
             new WeaponSpec { Name = "Acid", Style = ProjectileStyle.AcidSpray, MuzzleRow = RailRow, MuzzleLength = 0.35f, Projectile = PlasmaBolt, ProjectileLength = 0.4f, ProjectileWidth = 0.32f, TrailWidth = 0.14f, TrailSeconds = 0.18f, Impact = "Frost" },
         };
 
-        private static readonly (string PathObject, string Vfx)[] PathObjectVfx = { ("Mine", "Mine"), ("ExplosiveBarrel", "Barrel") };
+        private static readonly (string PathObject, string Vfx)[] PathObjectVfx = { ("Mine", "Mine"), ("ExplosiveBarrel", "Barrel"), (LevelSpecs.AshenDecoyId, DecoyBreakVfx) };
 
         private const string ShockwaveVfxPath = VfxFolder + "/Vfx_HeroShockwave.asset";
 
@@ -267,6 +291,7 @@ namespace Game.Editor
             lib.FindProperty("_bossDeath").objectReferenceValue = Vfx("BossDeath");
             lib.FindProperty("_mine").objectReferenceValue = Vfx("Mine");
             lib.FindProperty("_bossPulse").objectReferenceValue = Vfx("BossPulse");
+            lib.FindProperty("_gateBlow").objectReferenceValue = Vfx(GateBlowVfx);
             lib.FindProperty("_shockwave").objectReferenceValue = WriteShockwave(HeroShockwave, sheets);
             SerializedProperty styles = lib.FindProperty("_styles");
             styles.arraySize = WeaponSpecs.Length;

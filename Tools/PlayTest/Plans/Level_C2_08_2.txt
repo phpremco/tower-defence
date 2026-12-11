@@ -1,0 +1,246 @@
+Shifting Sea (Level_C2_08) on Hard: strategy search, 1500 strategies sampled, 3 hold on paper, base 1000, cap 1.30. calibration 2026-11-28 14:09 (factors of 2026-11-15 21:53 kept), seeds 1,2,3, step 0.2, inputs 92f06edb (STALE, data now 386f35ca)
+A strategy is a way of playing, not a timeline: which spots each tower takes first, which tower answers which threat, when an upgrade beats a
+new gun, when mines, the slow field and the drones come in. The adaptive bot plays it wave by wave; on paper the same rules give the build
+order shown. The paper verdict is a pre-screen (the siege model); the replay over the seeds is the judge. Cells are (x,y) on the level grid.
+
+Best spots per tower (first is best):
+  Gun Turret     (3,14) cover 11.0; (4,14) cover 11.0; (4,15) cover 11.0; (8,18) cover 11.0; (12,18) cover 11.0; (13,17) cover 11.0;
+  Cannon         (3,14) cover 11.0; (4,14) cover 11.0; (4,15) cover 11.0; (8,18) cover 11.0; (12,18) cover 11.0; (13,12) cover 7.0 gate;
+  Laser Turret   (3,14) cover 12.0; (4,15) cover 12.0; (5,15) cover 12.0; (12,18) cover 12.0; (13,17) cover 12.0; (16,13) cover 9.0 gate;
+  Flak Turret    (38,11) cover 14.0/8.5 air door; (38,8) cover 11.0/8.0 air door; (39,8) cover 10.0/7.5 air door; (39,11) cover 10.0/7.5 air door; (5,21) cover 9.0/5.5 air; (6,21) cover 10.0/5.5 air;
+  Tesla          (16,12) cover 7.0 gate; (16,11) cover 7.0 gate; (16,10) cover 7.0 gate; (16,13) cover 7.0 gate; (16,9) cover 7.0 gate; (3,13) cover 9.0;
+  Railgun        (13,15) cover 16.0 gate; (13,16) cover 16.0 gate; (4,16) cover 17.0; (4,17) cover 17.0/0.5 air; (5,15) cover 17.0; (5,16) cover 17.0;
+  Acid Sprayer   (16,12) cover 7.0 gate; (16,13) cover 7.0 gate; (16,14) cover 7.0 gate; (16,11) cover 7.0 gate; (3,13) cover 9.0; (4,13) cover 9.0;
+  Cryo           (3,14) cover 11.0; (4,14) cover 11.0; (4,15) cover 11.0; (8,18) cover 11.0; (12,18) cover 11.0; (13,17) cover 11.0;
+
+Obvious plans on paper:
+  mono PulseRifle    falls w7, margin 0.06 (leaks from wave 7)
+  mono Cryo          falls w4, margin 0.00 (leaks from wave 2)
+  mono Cannon        falls w7, margin 0.00 (leaks from wave 7)
+  mono AcidSprayer   falls w7, margin 0.00 (leaks from wave 7)
+  mono Laser         falls w7, margin 0.00 (leaks from wave 7)
+  mono Tesla         falls w7, margin 0.00 (leaks from wave 7)
+  mono Railgun       falls w7, margin 0.09 (leaks from wave 7)
+  naive              falls w7, margin 0.13 (leaks from wave 7)
+
+The creative reference on paper: falls w18, margin 0.95
+  from wave  1: build Cannon at (3,14); build Tesla at (16,12); upgrade the tower at (16,12); upgrade the tower at (16,12); build Tesla at (16,11); upgrade the tower at (16,11); upgrade the tower at (16,11)
+  from wave  5: buy the HarvestDrone; build Flak Turret at (38,11)
+  from wave  7: build Flak Turret at (38,8)
+  from wave  9: upgrade the tower at (38,11)
+  from wave 10: buy the AttackDrone; upgrade the tower at (3,14)
+  from wave 12: build Cannon at (4,14); upgrade the tower at (4,14)
+  from wave 14: upgrade the tower at (38,8); upgrade the tower at (3,14)
+  from wave 15: upgrade the tower at (38,11)
+  from wave 16: upgrade the tower at (4,14)
+  from wave 17: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 18: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 19: build Acid Sprayer at (16,13); upgrade the tower at (16,13); upgrade the tower at (16,13)
+  from wave 20: upgrade the tower at (38,8); build Tesla at (16,10); upgrade the tower at (16,10)
+  from wave 21: upgrade the tower at (16,10)
+  from wave 25: buy the RepairDrone
+  from wave 29: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 30: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 31: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 32: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 33: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 34: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+
+Distinct winning strategies (4; different spots, mixes or timing):
+
+Level_C2_08_2_strategy1: 3* base 942, margin 0.97, mean cover 1.67, coins left 3521, gate repairs 0 (0 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: Cannon; plated: Railgun; air: Cannon; boss: whatever the ledger rates best.
+  Builds only: Laser Turret, Cannon, Flak Turret, Cryo.
+  Gun Turret spots, best first: (3,14) (4,14) (4,15).
+  Cannon spots, best first: (3,14) (4,15) (4,14).
+  Laser Turret spots, best first: (3,14) (5,15) (4,15).
+  Flak Turret spots, best first: (38,11) (38,8) (39,8).
+  Tesla spots, best first: (16,12) (16,11) (16,10).
+  Railgun spots, best first: (13,15) (13,16) (4,16).
+  Acid Sprayer spots, best first: (16,13) (16,12) (16,11).
+  Cryo spots, best first: (3,14) (4,14) (4,15).
+  Upgrades: 4 guns down first, then an upgrade is worth 0.68x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 50 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 25 % of its health.
+  Attack drone: once 12 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (3,14); build Cannon at (4,15); build Cannon at (4,14); build Cannon at (12,18); build Cannon at (8,18); build Cannon at (38,8); build Cannon at (13,12)
+  from wave  4: build Flak Turret at (38,11)
+  from wave  5: buy the HarvestDrone
+  from wave  7: build Flak Turret at (39,8)
+  from wave  9: lay a SlowField on the road at (15,11); upgrade the tower at (13,12)
+  from wave 10: buy the AttackDrone; upgrade the tower at (4,15)
+  from wave 12: upgrade the tower at (38,11); upgrade the tower at (4,14)
+  from wave 13: upgrade the tower at (12,18)
+  from wave 14: upgrade the tower at (39,8); upgrade the tower at (8,18)
+  from wave 15: upgrade the tower at (3,14)
+  from wave 16: upgrade the tower at (4,15)
+  from wave 17: lay a SlowField on the road at (15,11)
+  from wave 18: lay a SlowField on the road at (15,11); upgrade the tower at (13,12)
+  from wave 19: upgrade the tower at (38,11); upgrade the tower at (38,8)
+  from wave 20: upgrade the tower at (4,14); upgrade the tower at (12,18)
+  from wave 21: upgrade the tower at (8,18); upgrade the tower at (3,14)
+  from wave 23: upgrade the tower at (39,8)
+  from wave 24: upgrade the tower at (38,8)
+  from wave 29: lay a SlowField on the road at (15,11)
+  from wave 30: lay a SlowField on the road at (15,11)
+  from wave 32: lay a SlowField on the road at (15,11)
+  from wave 33: lay a SlowField on the road at (15,11)
+  from wave 34: lay a SlowField on the road at (15,11)
+  waves: w1 0.38  w2 0.57  w3 0.45  w4 0.49  w5 0.75  w6 0.47  w7 0.32  w8 0.71  w9 0.78  w10 0.73  w11 0.79  w12 0.77  w13 0.77  w14 0.52  w15 0.74  w16 0.70  w17 0.69  w18B 1.03  w19 0.44  w20 0.50  w21 0.46  w22 0.50  w23 0.64  w24 0.73  w25 0.41  w26 0.65  w27 0.63  w28 0.57  w29 0.68  w30 1.00  w31 0.91  w32 0.45  w33 1.00  w34B 0.94 (-58 base)  
+
+Level_C2_08_2_strategy2: 3* base 942, margin 0.76, mean cover 1.65, coins left 3426, gate repairs 1 (75 coins)
+  Towers per threat: swarm: Cannon; pack: whatever the ledger rates best; plated: Gun Turret; air: Cannon; boss: whatever the ledger rates best.
+  Builds only: Laser Turret, Cannon, Flak Turret, Railgun.
+  Gun Turret spots, best first: (3,14) (4,14) (4,15).
+  Cannon spots, best first: (3,14) (4,15) (4,14).
+  Laser Turret spots, best first: (4,15) (3,14) (5,15).
+  Flak Turret spots, best first: (38,11) (38,8) (39,8).
+  Tesla spots, best first: (16,11) (16,10) (16,12).
+  Railgun spots, best first: (13,15) (13,16) (4,16).
+  Acid Sprayer spots, best first: (16,12) (16,13) (16,14).
+  Cryo spots, best first: (3,14) (4,14) (4,15).
+  Upgrades: 1 guns down first, then an upgrade is worth 0.75x its value per coin against a new gun.
+  Mines: before every boss wave, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 50 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: never.
+  Attack drone: once 12 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (3,14); build Cannon at (4,15); build Cannon at (4,14); build Cannon at (13,12); build Cannon at (8,18); upgrade the tower at (13,12); build Cannon at (38,8)
+  from wave  4: build Flak Turret at (38,11)
+  from wave  5: buy the HarvestDrone
+  from wave  6: build Flak Turret at (39,8)
+  from wave  9: upgrade the tower at (3,14)
+  from wave 10: buy the AttackDrone; upgrade the tower at (4,15); upgrade the tower at (4,14)
+  from wave 12: upgrade the tower at (38,11)
+  from wave 13: upgrade the tower at (8,18); upgrade the tower at (38,8)
+  from wave 14: upgrade the tower at (39,8)
+  from wave 15: upgrade the tower at (3,14)
+  from wave 16: upgrade the tower at (8,18)
+  from wave 17: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 18: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 19: repair the gates when they would fall or it is cheaper than a gun; upgrade the tower at (4,15)
+  from wave 20: upgrade the tower at (38,11); upgrade the tower at (4,14)
+  from wave 21: upgrade the tower at (13,12); upgrade the tower at (38,8)
+  from wave 22: upgrade the tower at (39,8)
+  from wave 29: lay a SlowField on the road at (15,11)
+  from wave 30: lay a SlowField on the road at (15,11)
+  from wave 32: lay a SlowField on the road at (15,11)
+  from wave 33: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  from wave 34: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); lay a SlowField on the road at (15,11)
+  waves: w1 0.39  w2 0.52  w3 0.45  w4 0.44  w5 0.56  w6 0.42  w7 0.32  w8 0.71  w9 0.78  w10 0.73  w11 0.64  w12 0.72  w13 0.72  w14 0.49  w15 0.70  w16 0.63  w17 0.59  w18B 1.32  w19 0.59  w20 0.56  w21 0.46  w22 0.53  w23 0.68  w24 0.84  w25 0.48  w26 0.76  w27 0.63  w28 0.65  w29 0.78  w30 1.15  w31 1.05  w32 0.51  w33 1.12  w34B 1.05 (-58 base)  
+
+Level_C2_08_2_strategy3: 3* base 1000, margin 0.69, mean cover 2.11, coins left 2308, gate repairs 2 (282 coins)
+  Towers per threat: swarm: whatever the ledger rates best; pack: Acid Sprayer; plated: whatever the ledger rates best; air: Cannon; boss: Railgun.
+  Builds only: Laser Turret, Tesla, Railgun, Flak Turret.
+  Gun Turret spots, best first: (4,14) (4,15) (3,14).
+  Cannon spots, best first: (3,14) (4,14) (4,15).
+  Laser Turret spots, best first: (3,14) (12,18) (5,15).
+  Flak Turret spots, best first: (38,11) (38,8) (39,8).
+  Tesla spots, best first: (16,11) (16,12) (38,11).
+  Railgun spots, best first: (13,16) (13,15) (5,15).
+  Acid Sprayer spots, best first: (16,12) (16,14) (16,13).
+  Cryo spots, best first: (3,14) (4,14) (4,15).
+  Upgrades: 4 guns down first, then an upgrade is worth 1.74x its value per coin against a new gun.
+  Mines: not for bosses, never for crowds.
+  Slow field: when the guns would not hold the wave (cover under 1.00) or the slow pays by the damage rule.
+  Harvester: in the first 40 % of the level, once the guns hold the waves at hand with cover 1.50.
+  Repair drone: once a gun or gate has lost 10 % of its health.
+  Attack drone: once 6 guns stand.
+  Gate upgrades: the defence gate's gun and health, weighed at 1.20x against a tower step.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Tesla at (16,11); build Tesla at (16,12); build Tesla at (38,11); build Tesla at (16,10); upgrade the defence gate; upgrade the tower at (16,11)
+  from wave  5: buy the HarvestDrone; build Flak Turret at (38,8)
+  from wave  7: build Flak Turret at (39,8)
+  from wave  9: upgrade the tower at (16,11)
+  from wave 10: buy the AttackDrone; upgrade the tower at (16,12); upgrade the tower at (16,10)
+  from wave 12: upgrade the tower at (38,8)
+  from wave 13: upgrade the tower at (16,12)
+  from wave 14: upgrade the tower at (39,8); upgrade the tower at (16,10)
+  from wave 15: upgrade the tower at (38,11)
+  from wave 16: lay a SlowField on the road at (15,11); upgrade the tower at (38,11)
+  from wave 17: lay a SlowField on the road at (15,11); build Tesla at (16,9)
+  from wave 18: upgrade the tower at (16,9)
+  from wave 19: buy the RepairDrone
+  from wave 20: upgrade the tower at (38,8); upgrade the tower at (16,9); build Tesla at (16,13); upgrade the tower at (39,8); upgrade the tower at (16,13)
+  from wave 21: lay a SlowField on the road at (15,11); upgrade the tower at (16,13)
+  from wave 22: lay a SlowField on the road at (15,11)
+  from wave 23: lay a SlowField on the road at (15,11); upgrade the defence gate
+  from wave 24: lay a SlowField on the road at (15,11)
+  from wave 25: lay a SlowField on the road at (15,11)
+  from wave 26: lay a SlowField on the road at (15,11)
+  from wave 27: lay a SlowField on the road at (15,11)
+  from wave 28: lay a SlowField on the road at (15,11)
+  from wave 29: lay a SlowField on the road at (15,11)
+  from wave 30: lay a SlowField on the road at (15,11)
+  from wave 31: lay a SlowField on the road at (15,11)
+  from wave 32: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  from wave 33: lay a SlowField on the road at (15,11)
+  from wave 34: repair the gates when they would fall or it is cheaper than a gun; lay a SlowField on the road at (15,11)
+  waves: w1 0.16  w2 0.23  w3 0.18  w4 0.21  w5 0.29  w6 0.20  w7 0.32  w8 0.33  w9 0.85  w10 0.73  w11 0.79  w12 0.87  w13 0.30  w14 0.55  w15 0.85  w16 0.55  w17 0.83  w18B 0.90  w19 0.59  w20 0.26  w21 0.36  w22 0.72  w23 0.88  w24 1.15  w25 0.18  w26 1.02  w27 0.63  w28 0.96  w29 1.38  w30 1.87  w31 1.84  w32 0.25  w33 1.89  w34B 0.92  
+
+Level_C2_08_2_strategy4: 1* base 0, margin 0.42, mean cover 1.36, coins left 1569, gate repairs 1 (229 coins)
+  Towers per threat: swarm: Acid Sprayer; pack: whatever the ledger rates best; plated: whatever the ledger rates best; air: Gun Turret; boss: Cannon.
+  Builds only: Laser Turret, Cannon, Flak Turret, Gun Turret.
+  Gun Turret spots, best first: (12,18) (3,14) (4,15).
+  Cannon spots, best first: (3,14) (4,14) (4,15).
+  Laser Turret spots, best first: (4,15) (5,15) (3,14).
+  Flak Turret spots, best first: (38,11) (38,8) (39,8).
+  Tesla spots, best first: (16,11) (16,12) (16,10).
+  Railgun spots, best first: (13,15) (13,16) (4,16).
+  Acid Sprayer spots, best first: (16,12) (16,13) (16,14).
+  Cryo spots, best first: (3,14) (4,14) (4,15).
+  Upgrades: 4 guns down first, then an upgrade is worth 0.88x its value per coin against a new gun.
+  Mines: before every boss wave, and before a crowd wave when the guns would not hold it (cover under 1.00).
+  Slow field: never.
+  Harvester: in the first 30 % of the level, once the guns hold the waves at hand with cover 1.20.
+  Repair drone: once a gun or gate has lost 5 % of its health.
+  Attack drone: once 12 guns stand.
+  Gate upgrades: never.
+  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.
+  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.
+  Selling: never.
+  The build order the paper took:
+  from wave  1: build Cannon at (3,14); build Cannon at (4,14); build Cannon at (4,15); build Cannon at (12,18); build Cannon at (18,6); build Cannon at (8,18); upgrade the tower at (4,14); build Gun Turret at (38,8)
+  from wave  5: buy the HarvestDrone; build Flak Turret at (38,11)
+  from wave  8: build Flak Turret at (39,8)
+  from wave  9: lay a Mine on the road at (15,11)
+  from wave 10: buy the AttackDrone; lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 11: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 12: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); upgrade the tower at (4,15); upgrade the tower at (38,8)
+  from wave 13: build Flak Turret at (39,11)
+  from wave 14: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 15: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); upgrade the tower at (4,14)
+  from wave 16: buy the RepairDrone; lay a Mine on the road at (15,11)
+  from wave 17: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); upgrade the tower at (12,18); upgrade the tower at (18,6)
+  from wave 18: lay a Mine on the road at (15,11); upgrade the tower at (38,8)
+  from wave 19: upgrade the tower at (38,11)
+  from wave 20: upgrade the tower at (8,18); upgrade the tower at (3,14)
+  from wave 21: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); upgrade the tower at (4,15)
+  from wave 22: lay a Mine on the road at (15,11)
+  from wave 23: build Flak Turret at (5,21); lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 24: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); upgrade the tower at (12,18)
+  from wave 25: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); upgrade the tower at (18,6); upgrade the tower at (8,18)
+  from wave 26: upgrade the tower at (39,8); upgrade the tower at (3,14); upgrade the tower at (39,11)
+  from wave 27: upgrade the tower at (5,21); upgrade the tower at (38,11)
+  from wave 28: upgrade the tower at (39,11); upgrade the tower at (39,8)
+  from wave 29: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12); upgrade the tower at (5,21)
+  from wave 30: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 32: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 33: lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  from wave 34: repair the gates when they would fall or it is cheaper than a gun; lay a Mine on the road at (15,11); lay a Mine on the road at (15,12)
+  waves: w1 0.40  w2 0.59  w3 0.49  w4 0.48  w5 0.70  w6 0.46  w7 0.61 (-17 base)  w8 0.74  w9 0.95  w10 0.72  w11 0.99  w12 0.92  w13 0.96  w14 0.76  w15 0.88  w16 1.14 (-1 base)  w17 0.93  w18B 2.38 (-982 base)  w19 0.71  w20 0.63  w21 0.61  w22 0.92  w23 1.14  w24 1.19  w25 0.47  w26 0.78  w27 0.54  w28 0.64  w29 0.84  w30 1.21  w31 1.04  w32 0.51  w33 1.21  w34B 1.20  

@@ -124,8 +124,10 @@ namespace Game.Editor
         /// won game of 2026-12-02 (9956 died in 38 s on the road without a burrow or a blow); the others stay.
         /// Round B9 (ruling 193): all four x3.5 on Remco's word that the fight was far too easy. Ruling 205: x2.5 of the
         /// values before that (0.3 / 0.4 / 0.4 / 0.6), a Medium bar of 39825, after x3.5 walked through his row to the base.
+        /// Ruling 236: Medium 1 -> 0.8, a bar of 31860 (x2 of 0.4 instead of x2.5) after Remco could not drive the raid off;
+        /// the others stay.
         /// </summary>
-        public static readonly float[] DrillFinaleBoss = { 0.75f, 1f, 1f, 1.5f };
+        public static readonly float[] DrillFinaleBoss = { 0.75f, 0.8f, 1f, 1.5f };
 
         /// <summary>
         /// DRAFT: the stretch of Kestrel Drop after the span has fallen, where everything comes down one road. The

@@ -155,6 +155,18 @@ namespace Game.Editor
         // 0.7 -> 0.8, a bite of 1.12 against Hard's 1.
         private const float PsychoTowerFactor = 0.8f;
 
+        // Round FB1 (Remco, 2026-12-09, after four Medium wins: "no visible tower damage with repair drones on bosses"):
+        // a gun on Medium takes a little more than the bite the gates take, 0.45 x 1.3 = 0.585 of a creature's damage
+        // (Easy 0.45, Hard 1). Gates, the base and the hero keep Medium's 0.45: those are how a Medium level is lost.
+        private const float MediumTowerFactor = 1.3f;
+
+        /// <summary>
+        /// Round FB1 (Remco chose it, ruling 228): seconds after the last blow on a gun, a gate, a base turret or the base
+        /// before a repair drone welds it, on every difficulty. A drone at 8 a second closed a boss's 50-point blow in six
+        /// seconds, so no damage was ever seen; with the pause the bar stays down while something is being mauled.
+        /// </summary>
+        public const float RepairPauseSeconds = 3.5f;
+
         /// <summary>
         /// Round 88g (Remco: "a tower's health grows with its stars, I thought that was standard"): every in-level upgrade of
         /// a gun adds this share of the health it is built with, so a gun with three stars has 1.4 times the health of a
@@ -189,7 +201,7 @@ namespace Game.Editor
         public static Difficulty[] Difficulties => new[]
         {
             new Difficulty("Easy", "Easy", 0.68f, 0.9f, 1.2f, Rules.ResearchMultipliers[0], Rules.PowerMultipliers[0], 0.6f, EasyIncome, EasyStartMoney, EasyBossHealth, structureFactor: EasyStructureFactor, escortWorth: EasyEscortWorth),
-            new Difficulty("Medium", "Medium", 1f, 1f, 1f, Rules.ResearchMultipliers[1], Rules.PowerMultipliers[1], 0.75f, MediumIncome, 1f, MediumBossHealth, structureFactor: MediumStructureFactor, escortWorth: MediumEscortWorth),
+            new Difficulty("Medium", "Medium", 1f, 1f, 1f, Rules.ResearchMultipliers[1], Rules.PowerMultipliers[1], 0.75f, MediumIncome, 1f, MediumBossHealth, structureFactor: MediumStructureFactor, escortWorth: MediumEscortWorth, towerFactor: MediumTowerFactor),
             new Difficulty("Hard", "Hard", 1.15f, 1.3f, 0.85f, Rules.ResearchMultipliers[2], Rules.PowerMultipliers[2], 1f, HardIncome, 1f, HardBossHealth, escortWorth: HardEscortWorth),
             new Difficulty("Psycho", "Crazy", 1.65f, 1.65f, 0.7f, Rules.ResearchMultipliers[3], Rules.PowerMultipliers[3], 1.4f, PsychoIncome, PsychoStartMoney, PsychoBossHealth, PsychoBossEscort, escortWorth: PsychoEscortWorth, towerFactor: PsychoTowerFactor),
         };
@@ -197,12 +209,15 @@ namespace Game.Editor
         /// <summary>
         /// The continents' budgets, by region index. Crystal Plains: its seven towers' research upgrades (7 x 96, the
         /// Acid Sprayer's included ahead of the tower) plus base, gates and commander (172) make 844 research points, and every drone upgrade makes 186 power. The later
-        /// continents get their budgets with their content (the upgrades tagged to them).
+        /// continents get their budgets with their content (the upgrades tagged to them). Ashen Reach (batch C2-L1,
+        /// ruling 216): the round-66 rule on what it opens, tiers five and six of everything Crystal Plains sells (1960) and,
+        /// since C2-F3, tiers one to six of the Cryo Turret's three upgrades, its planned tower (390): 2350 research opened x
+        /// <see cref="BalanceRules.ResearchBudgetShare"/> = 1293, and the 392 power its two tiers of the drone upgrades cost.
         /// </summary>
         public static readonly Continent[] Continents =
         {
             new Continent("C1", FinalePlan.CrystalPlainsResearchBudget, 186),
-            new Continent("C2", 0, 0),
+            new Continent("C2", 1293, 392),
             new Continent("C3", 0, 0),
             new Continent("C4", 0, 0),
             new Continent("C5", 0, 0),
@@ -308,6 +323,9 @@ namespace Game.Editor
         /// <summary>The price the asset carries (round 31): the designer's <see cref="BalanceRules.RepairDronePrice"/> when set, else the rule's.</summary>
         public static int ChosenRepairDronePrice(int rulePrice, BalanceRules rules) => rules.RepairDronePrice > 0 ? rules.RepairDronePrice : rulePrice;
 
+#if UNITY_EDITOR
+        // The two readers below load the campaign's assets, so only the editor compiles them; the console labs
+        // (Tools/BalanceLab, Tools/LayoutLab) build this sheet without the engine.
         /// <summary>
         /// The repair drone's price from the data on disk: the calibration's busy share, the cheapest repair cost per hit point of the guns the
         /// levels that sell the drone offer, and their mean wave spacing on Medium; <paramref name="fallback"/> before any level exists.
@@ -356,6 +374,7 @@ namespace Game.Editor
             waveSeconds /= levels;
             return true;
         }
+#endif
 
         /// <summary>Coins of repairs the drone saves per wave on a level: what the price is weighed against, wave by wave.</summary>
         public static float RepairDroneSavingPerWave(float repairPerSecond, float busyShare, float repairCostPerHealth, float waveSeconds) =>

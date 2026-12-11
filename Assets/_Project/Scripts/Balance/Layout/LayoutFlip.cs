@@ -54,6 +54,12 @@ namespace Game.Balance
                 layout.Nests[i] = new LayoutNest(Across(layout, layout.Nests[i].Cell), layout.Nests[i].Element);
             }
 
+            for (int i = 0; i < layout.Sinkholes.Count; i++)
+            {
+                LayoutSinkhole sinkhole = layout.Sinkholes[i];
+                layout.Sinkholes[i] = new LayoutSinkhole(Across(layout, sinkhole.Cell), sinkhole.Element, sinkhole.OpensAtWave);
+            }
+
             layout.BaseEdge = layout.BaseEdge == BaseEdge.East ? BaseEdge.West : BaseEdge.East;
         }
 

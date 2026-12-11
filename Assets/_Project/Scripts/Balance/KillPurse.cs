@@ -76,7 +76,10 @@ namespace Game.Balance
                 float travel = Travel(group) / Math.Max(0.01f, enemy.Speed);
                 // A boss is its own single target (WaveLoad.BossHealth), not part of a later wave's stream.
                 bool ground = Layer.Has(enemy.Layer, Layer.Ground) && !enemy.IsBoss;
-                float health = enemy.EffectiveHealth * scale * _difficulty.ShareFor(enemy);
+                // C2-F3: a creature that hides holds the towers' time as WaveLoad prices it (HiddenRule), so the body it
+                // carries into a later wave's fight counts for that much more there too.
+                float hidden = enemy.HiddenShare > 0f ? HiddenRule.HealthFactor(enemy, _rules) : 1f;
+                float health = enemy.EffectiveHealth * scale * _difficulty.ShareFor(enemy) * hidden;
                 for (int k = 0; k < count; k++)
                 {
                     float spawn = group.Delay + (group.Stagger + k * group.Interval) * _difficulty.Interval;

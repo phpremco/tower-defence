@@ -45,12 +45,16 @@ namespace Game.Editor
             public EnemyDefinition Shalebat;
             public EnemyDefinition Queen;
             public EnemyDefinition Lichenhide;
+            public EnemyDefinition Slagstrider;
+            public EnemyDefinition Siftjaw;
+            public EnemyDefinition Kilnstrider;
+            public EnemyDefinition Sandreaver;
 
             public EnemyDefinition[] All => new[]
             {
                 Skitter, Stinger, Emberbat, Tidebat, Mossbat, Dustbat, Bulwark, Prowler, Wisp, Skyray, Oozer, Roller, Frostbat, Mirebat,
                 Shardback, Mireleech, BroodMother, AcidEmpress, StormMatriarch, CrystalWarlord, PackAlpha, CoreWisp, SkySovereign,
-                SlimeMonarch, RollerKing, Queen, Cragback, Shalebat, Lichenhide,
+                SlimeMonarch, RollerKing, Queen, Cragback, Shalebat, Lichenhide, Slagstrider, Siftjaw, Kilnstrider, Sandreaver,
             };
 
             public EnemyDefinition ById(string id)
@@ -108,6 +112,12 @@ namespace Game.Editor
             public EnemyShape Shape;
             public DeathStyle Death;
             public BossAbilityDefinition[] Abilities;
+
+            /// <summary>C2: its hidden window (all zero: it never hides), its burning trail (a view) and whether lava lets it through.</summary>
+            public HiddenWindowSpec Hidden;
+            public float BurnTrailSeconds;
+            public float BurnTrailWidth;
+            public bool WadesLava;
         }
 
         // Armour is a pool in front of the body (round 24, Remco): a shell strips it point for point, a light pulse works on it
@@ -369,6 +379,7 @@ namespace Game.Editor
                 Color = new Color(0.6f, 0.05f, 0.1f), Eyes = new Color(1f, 0.4f, 0.4f), Accent = new Color(1f, 0.3f, 0.4f), Blood = new Color(0.7f, 0.1f, 0.2f),
                 Scale = 2.7f, Shape = EnemyShape.Queen, Death = DeathStyle.Shatter, Abilities = new[] { queenBrood, queenPulse },
             });
+            CreateFireAndSandCreatures(b);
             // Round 88b: every level boss sends a brood; the ones without a Spawn power of their own get one here.
             ApplyEscortAbilities();
         }
@@ -386,6 +397,8 @@ namespace Game.Editor
             AttackInterval = c.AttackInterval,
             BlockadeDamage = c.BlockadeDamage,
             IsBoss = c.Boss,
+            HiddenShare = c.Hidden.HiddenShare,
+            HiddenBlastShare = c.Hidden.BlastShare,
         };
 
         // Every boss walks in armour (BalanceRules.BossArmourShare, round 85): its own pool, or the rule's share of its body.
@@ -430,6 +443,9 @@ namespace Game.Editor
             ("Stinger", 1, 0f, 5f, 0f, 0f),
             ("Bulwark", 1, 0f, 5f, 0f, 0f),
             ("Lichenhide", 1, 0f, 5f, 0f, 0f),
+            ("Kilnstrider", 1, 0f, 4f, 0f, 0f),
+            // C2-L2: the Sandreaver heaves the ground under a gun beside its road (it is a level's boss from C2_09 on).
+            ("Sandreaver", 1, 0f, 4f, 0f, 0f),
             ("AcidEmpress", 1, 0f, 4f, 0f, 0f),
             ("CrystalWarlord", 1, 0f, 4f, 0f, 0f),
             ("PackAlpha", 1, 0f, 4f, 0f, 0f),
@@ -502,6 +518,8 @@ namespace Game.Editor
             ("Emberbat", StrikeStyle.Lash, StrikeTheme.Ember, Flame),
             ("FireLarva", StrikeStyle.Lunge, StrikeTheme.Ember, Flame),
             ("CinderMatriarch", StrikeStyle.Slam, StrikeTheme.Ember, Flame),
+            ("Slagstrider", StrikeStyle.Slam, StrikeTheme.Ember, Flame),
+            ("Kilnstrider", StrikeStyle.Slam, StrikeTheme.Ember, Flame),
             // Ice.
             ("Frostbat", StrikeStyle.Lash, StrikeTheme.Frost, RimeViolet),
             ("FrostWarden", StrikeStyle.Slam, StrikeTheme.Frost, RimeViolet),
@@ -512,6 +530,8 @@ namespace Game.Editor
             ("Dustbat", StrikeStyle.Lash, StrikeTheme.Dust, Sand),
             ("Roller", StrikeStyle.Lunge, StrikeTheme.Dust, Sand),
             ("RollerKing", StrikeStyle.Slam, StrikeTheme.Dust, Sand),
+            ("Siftjaw", StrikeStyle.Lunge, StrikeTheme.Dust, Sand),
+            ("Sandreaver", StrikeStyle.Slam, StrikeTheme.Dust, Sand),
             // Teeth, blades and spines.
             ("Skitter", StrikeStyle.Lunge, StrikeTheme.Claw, Amber),
             ("Prowler", StrikeStyle.Lunge, StrikeTheme.Claw, HotRed),
@@ -664,9 +684,25 @@ namespace Game.Editor
             so.FindProperty("_groundBody").boolValue = c.GroundBody;
             so.FindProperty("_shape").intValue = (int)c.Shape;
             so.FindProperty("_deathStyle").enumValueIndex = (int)c.Death;
+            WriteHidden(so.FindProperty("_hidden"), c.Hidden);
+            so.FindProperty("_burnTrailSeconds").floatValue = c.BurnTrailSeconds;
+            so.FindProperty("_burnTrailWidth").floatValue = c.BurnTrailWidth > 0f ? c.BurnTrailWidth : DefaultBurnTrailWidth;
+            so.FindProperty("_wadesLava").boolValue = c.WadesLava;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(enemy);
             return enemy;
+        }
+
+        // What EnemyDefinition holds for a creature without a trail of its own.
+        private const float DefaultBurnTrailWidth = 0.35f;
+
+        private static void WriteHidden(SerializedProperty hidden, HiddenWindowSpec spec)
+        {
+            hidden.FindPropertyRelative("OpenSeconds").floatValue = spec.OpenSeconds;
+            hidden.FindPropertyRelative("WarnSeconds").floatValue = spec.WarnSeconds;
+            hidden.FindPropertyRelative("HiddenSeconds").floatValue = spec.HiddenSeconds;
+            hidden.FindPropertyRelative("BlastShare").floatValue = spec.BlastShare;
+            hidden.FindPropertyRelative("Stagger").floatValue = spec.Stagger;
         }
 
         private static BossAbilityDefinition CreateAbility(
@@ -712,11 +748,13 @@ namespace Game.Editor
             array.arraySize = nests.Length;
             for (int i = 0; i < nests.Length; i++)
             {
+                // A sinkhole (C2-F6) breaks open in plain ground: it stays where it is written, never moved into a liquid.
                 TerrainKind wanted = LevelValidator.NestTerrain(nests[i].Element);
-                Vector2Int cell = TerrainMap.IsLiquid(wanted) ? NearestOfKind(kept, nests[i].Cell, wanted) : nests[i].Cell;
+                Vector2Int cell = TerrainMap.IsLiquid(wanted) && !nests[i].IsSinkhole ? NearestOfKind(kept, nests[i].Cell, wanted) : nests[i].Cell;
                 SerializedProperty element = array.GetArrayElementAtIndex(i);
                 element.FindPropertyRelative("Cell").vector2IntValue = cell;
                 element.FindPropertyRelative("Element").enumValueIndex = (int)nests[i].Element;
+                element.FindPropertyRelative("OpensAtWave").intValue = nests[i].OpensAtWave;
             }
         }
 

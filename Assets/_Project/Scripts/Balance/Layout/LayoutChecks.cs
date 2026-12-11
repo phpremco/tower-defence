@@ -38,6 +38,21 @@ namespace Game.Balance
         public const float ScreenHalfX = 10f;
         public const float ScreenHalfY = 7.5f;
 
+        /// <summary>
+        /// C2-F6: waves ahead of its opening a sinkhole warns; the game's <c>RouteWindow.DefaultWarnWaves</c>, which a
+        /// test holds equal, since the sinkhole reuses the route window's warning.
+        /// </summary>
+        public const int SinkholeWarnWaves = 3;
+
+        /// <summary>The earliest wave a sinkhole may open on: one quiet wave, then its whole warning (<c>ElementNest.FirstSinkholeWave</c>).</summary>
+        public const int MinSinkholeWave = SinkholeWarnWaves + 2;
+
+        /// <summary>Most cells a sinkhole lies from the road: its creatures come up in the field and make for the road at once.</summary>
+        public const int SinkholeRoadReach = 6;
+
+        /// <summary>Fewest cells (Chebyshev) between a sinkhole and any other nest or sinkhole: each is a place of its own.</summary>
+        public const int SinkholeSpacing = 3;
+
         private const float TerrainShareLow = 0.5f;
         private const float TerrainShareHigh = 1.6f;
         private const int MinTerrainCells = 6;
@@ -64,6 +79,7 @@ namespace Game.Balance
             CheckJunction(layout, spec, walk, errors);
             CheckForward(layout, spec, walk, errors);
             CheckNests(layout, spec, walk, errors);
+            CheckSinkholes(layout, walk, errors);
             CheckTerrain(layout, spec, errors);
             return errors;
         }
@@ -86,7 +102,7 @@ namespace Game.Balance
                 errors.Add($"the spec asks for a road of at most {spec.MaxRoadLength} cells, not {MaxRoadLength}-{LongestRoadLength}");
             }
 
-            if (length < MinRoadLength || length > spec.MaxRoadLength)
+            if (!layout.IsSplitBase && (length < MinRoadLength || length > spec.MaxRoadLength))
             {
                 errors.Add($"road is {length} cells long, not {MinRoadLength}-{spec.MaxRoadLength}");
             }
@@ -96,6 +112,10 @@ namespace Game.Balance
             if (layout.BaseEdge == BaseEdge.Centre)
             {
                 CheckCentre(layout, errors);
+            }
+            else if (layout.IsSplitBase)
+            {
+                CheckSplit(layout, spec, errors);
             }
             else if (layout.Road[0].X != entry || layout.Base.X != end)
             {
@@ -176,6 +196,66 @@ namespace Game.Balance
             }
         }
 
+        /// <summary>
+        /// C2-F1, the length rule of a split map (PLAN_CONTINENTS 4.2 (a)): the longest road to the base is held to the
+        /// usual length, and every other road that reaches the base on its own side walks at least this share of it, so
+        /// neither front is a short cut.
+        /// </summary>
+        public const float SplitRoadShare = 0.8f;
+
+        // C2-F1: a split centre base. The main road enters at the west edge, the second at the east edge, and each ends at
+        // the base from its own side; the base stands near the middle of the map.
+        private static void CheckSplit(RoadLayout layout, LayoutSpec spec, List<string> errors)
+        {
+            if (layout.Road[0].X != 0)
+            {
+                errors.Add("on a map with a split centre base the main road enters at the west edge");
+            }
+
+            if (layout.SecondRoad == null || layout.SecondRoad[0].X != layout.Width - 1)
+            {
+                errors.Add("on a map with a split centre base the second road enters at the east edge");
+            }
+
+            List<Cell[]> approaches = layout.Approaches;
+            if (approaches.Count < 2)
+            {
+                errors.Add("on a map with a split centre base the second road ends at the base from its own side");
+            }
+
+            var lengths = new List<int>();
+            foreach (Cell[] road in approaches)
+            {
+                lengths.Add(LayoutGeometry.Walk(road).Count - 1);
+            }
+
+            int longest = 0;
+            foreach (int length in lengths)
+            {
+                longest = Math.Max(longest, length);
+            }
+
+            if (longest < MinRoadLength || longest > spec.MaxRoadLength)
+            {
+                errors.Add($"the longest road to the split base is {longest} cells long, not {MinRoadLength}-{spec.MaxRoadLength}");
+            }
+
+            for (int a = 0; a < lengths.Count; a++)
+            {
+                if (lengths[a] < SplitRoadShare * longest)
+                {
+                    errors.Add($"the {(a == 0 ? "road" : "second road")} to the split base is {lengths[a]} cells long, under {SplitRoadShare:P0} of the longest ({longest})");
+                }
+            }
+
+            float dx = Math.Abs(layout.Base.X - (layout.Width - 1) / 2f) / layout.Width;
+            float dy = Math.Abs(layout.Base.Y - (layout.Height - 1) / 2f) / layout.Height;
+            if (dx > CentreBaseWindow || dy > CentreBaseWindow)
+            {
+                errors.Add($"the base at {layout.Base} does not stand in the middle of the map (within {CentreBaseWindow:P0} of the centre)");
+            }
+        }
+
         private static void CheckLegs(Cell[] road, string name, List<string> errors)
         {
             for (int i = 1; i < road.Length; i++)
@@ -214,11 +294,14 @@ namespace Game.Balance
                 AddSegments(segments, layout.ThirdRoad, 2, layout.RoadWidth);
             }
 
+            // C2-F1: the last legs of the roads of a split map meet at the base, end to end across its rung.
+            int mainLast = layout.Road.Length - 2;
+            int secondLast = layout.IsSplitBase && layout.SecondRoad != null ? mainLast + layout.SecondRoad.Length - 1 : -1;
             for (int a = 0; a < segments.Count; a++)
             {
                 for (int b = a + 1; b < segments.Count; b++)
                 {
-                    if (segments[a].Touches(segments[b]))
+                    if (segments[a].Touches(segments[b]) || (a == mainLast && b == secondLast))
                     {
                         continue;
                     }
@@ -469,11 +552,23 @@ namespace Game.Balance
             }
 
             LevelShape shape = LevelShape.Build(roads, layout.Gates, new Cell[0], null);
-            int fronts = shape.GroundFronts(rules.TrunkReference);
+            int fronts = shape.GroundFronts(rules.TrunkReference) + SinkholeFronts(layout).Count;
             if (fronts > spec.MaxFronts)
             {
                 errors.Add($"{fronts} ground fronts, the tempo allows {spec.MaxFronts}");
             }
+        }
+
+        /// <summary>C2-F6: the fronts the map's sinkholes add (those that come up behind a gate of the main road).</summary>
+        public static List<SinkholeFront> SinkholeFronts(RoadLayout layout)
+        {
+            var cells = new List<Cell>();
+            foreach (LayoutSinkhole sinkhole in layout.Sinkholes)
+            {
+                cells.Add(sinkhole.Cell);
+            }
+
+            return FrontLedger.SinkholeFronts(LayoutGeometry.Walk(layout.Road), layout.Gates, cells);
         }
 
         /// <summary>The path index the third road's lane is given in the level shape (S5 draft; the second road has 3, as the level asset numbers it).</summary>
@@ -490,7 +585,8 @@ namespace Game.Balance
                 errors.Add($"third road ends at {layout.ThirdRoad[layout.ThirdRoad.Length - 1]}, which is no waypoint of the main road");
             }
 
-            if (layout.SecondRoad == null)
+            // C2-F1: the second road of a split map ends at the base from its own side (CheckSplit), on no junction.
+            if (layout.SecondRoad == null || layout.IsSplitBase)
             {
                 return;
             }
@@ -622,7 +718,7 @@ namespace Game.Balance
             {
                 roads.Add(("second road", LayoutGeometry.Walk(layout.SecondRoad), LayoutGeometry.Walk(layout.SecondRoadToBase)));
                 float junction = LayoutGeometry.IndexOf(walk, layout.SecondRoad[layout.SecondRoad.Length - 1]) / (float)Math.Max(1, walk.Count - 1);
-                if (junction < ForwardJunctionEarliest)
+                if (junction < ForwardJunctionEarliest && !layout.IsSplitBase)
                 {
                     errors.Add($"the roads meet at {junction:P0} of the main road, a forward-defence map needs {ForwardJunctionEarliest:P0} or later");
                 }
@@ -685,7 +781,11 @@ namespace Game.Balance
 
             int secondLine = layout.SecondLine.Count + layout.EmergencySpots.Count;
             float least = Math.Min(SecondLineLeast * smallestZone, SecondLineEnough);
-            if (smallestZone < int.MaxValue && (secondLine < least || secondLine > SecondLineMost * smallestZone))
+            if (layout.IsSplitBase)
+            {
+                CheckSplitSecondLines(layout, groups, errors);
+            }
+            else if (smallestZone < int.MaxValue && (secondLine < least || secondLine > SecondLineMost * smallestZone))
             {
                 errors.Add($"the second line holds {secondLine} cells against a smallest kill zone of {smallestZone}: it takes {SecondLineLeast:P0} (at most {SecondLineEnough} cells are asked) to {SecondLineMost:P0} of it");
             }
@@ -709,9 +809,10 @@ namespace Game.Balance
                 }
             }
 
-            if (layout.EmergencySpots.Count != forward.EmergencySpots)
+            int spotsAsked = forward.EmergencySpots * layout.Approaches.Count;
+            if (layout.EmergencySpots.Count != spotsAsked)
             {
-                errors.Add($"{layout.EmergencySpots.Count} emergency spots placed, the spec asks {forward.EmergencySpots}");
+                errors.Add($"{layout.EmergencySpots.Count} emergency spots placed, the spec asks {spotsAsked}");
             }
 
             if (forward.AuthorsAirRoutes)
@@ -722,6 +823,50 @@ namespace Game.Balance
             CheckSpread(layout, forward, errors);
             CheckIslands(layout, forward, errors);
             CheckTerraces(layout, forward, walk, errors);
+        }
+
+        // C2-F1: a split base has a second line per front. Each cell of the second line (pockets and spots) belongs to the
+        // road nearest to it, and each road's share is held to the rule of any map against that road's own kill zone: a
+        // broken front falls back on its own pocket, not on one across the base.
+        private static void CheckSplitSecondLines(RoadLayout layout, List<List<Cell>> groups, List<string> errors)
+        {
+            List<Cell[]> approaches = layout.Approaches;
+            var walks = new List<List<Cell>>();
+            foreach (Cell[] road in approaches)
+            {
+                walks.Add(LayoutGeometry.Walk(road));
+            }
+
+            var counts = new int[approaches.Count];
+            var cells = new List<Cell>(layout.SecondLine);
+            cells.AddRange(layout.EmergencySpots);
+            foreach (Cell cell in cells)
+            {
+                int best = 0;
+                int bestDistance = int.MaxValue;
+                for (int a = 0; a < walks.Count; a++)
+                {
+                    LayoutGeometry.Nearest(walks[a], cell, out int distance);
+                    if (distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        best = a;
+                    }
+                }
+
+                counts[best]++;
+            }
+
+            for (int a = 0; a < approaches.Count && a < groups.Count; a++)
+            {
+                int zone = KillZoneGround(layout, groups[a]);
+                float least = Math.Min(SecondLineLeast * zone, SecondLineEnough);
+                if (counts[a] < least || counts[a] > SecondLineMost * zone)
+                {
+                    string name = a == 0 ? "road" : "second road";
+                    errors.Add($"the second line of the {name} holds {counts[a]} cells against its kill zone of {zone}: it takes {SecondLineLeast:P0} (at most {SecondLineEnough} cells are asked) to {SecondLineMost:P0} of it");
+                }
+            }
         }
 
         /// <summary>The reach of the roster's ground guns, in cells (4 to 4.3): what "one gun covers both" is measured with.</summary>
@@ -1166,6 +1311,96 @@ namespace Game.Balance
                 if (LayoutGeometry.Chebyshev(nest.Cell, layout.Base) < NestBaseClearance)
                 {
                     errors.Add($"{nest.Element} nest at {nest.Cell} lies next to the base");
+                }
+            }
+        }
+
+        // C2-F6, sinkholes: on the grid, off the road, on plain ground, near the road, away from the base and from every
+        // other nest; open after a quiet wave and their warning; and at least one gate still stands between where their
+        // creatures join the main road and the base (behind gate 1 is allowed by design, behind the last is not).
+        private static void CheckSinkholes(RoadLayout layout, List<Cell> walk, List<string> errors)
+        {
+            if (layout.Sinkholes.Count == 0)
+            {
+                return;
+            }
+
+            HashSet<long> road = AllRoadCells(layout);
+            var terrain = new Dictionary<long, int>();
+            foreach (LayoutPatch patch in layout.Terrain)
+            {
+                terrain[LayoutGeometry.Key(patch.Cell)] = patch.Kind;
+            }
+
+            int lastGate = -1;
+            foreach (Cell gate in layout.Gates)
+            {
+                int index = LayoutGeometry.Nearest(walk, gate, out int distanceSquared);
+                lastGate = distanceSquared <= FrontLedger.GateOnRoadCells * FrontLedger.GateOnRoadCells ? Math.Max(lastGate, index) : lastGate;
+            }
+
+            for (int i = 0; i < layout.Sinkholes.Count; i++)
+            {
+                LayoutSinkhole sinkhole = layout.Sinkholes[i];
+                Cell cell = sinkhole.Cell;
+                string name = $"{sinkhole.Element} sinkhole at {cell}";
+                if (cell.X < 0 || cell.Y < 0 || cell.X >= layout.Width || cell.Y >= layout.Height)
+                {
+                    errors.Add($"{name} lies off the grid");
+                    continue;
+                }
+
+                if (road.Contains(LayoutGeometry.Key(cell)))
+                {
+                    errors.Add($"{name} lies on the road");
+                }
+
+                if (terrain.TryGetValue(LayoutGeometry.Key(cell), out int kind) && kind != LayoutTerrain.Ground)
+                {
+                    errors.Add($"{name} sits in terrain kind {kind}, not on plain ground");
+                }
+
+                if (sinkhole.OpensAtWave < MinSinkholeWave)
+                {
+                    errors.Add($"{name} opens at wave {sinkhole.OpensAtWave}, before wave {MinSinkholeWave}: no quiet wave and {SinkholeWarnWaves} waves of warning");
+                }
+
+                if (LayoutGeometry.Chebyshev(cell, layout.Base) < NestBaseClearance)
+                {
+                    errors.Add($"{name} lies next to the base");
+                }
+
+                int join = LayoutGeometry.Nearest(walk, cell, out int fromRoad);
+                if (fromRoad > SinkholeRoadReach * SinkholeRoadReach)
+                {
+                    errors.Add($"{name} lies more than {SinkholeRoadReach} cells from the road");
+                }
+
+                if (join >= lastGate)
+                {
+                    errors.Add($"{name} joins the road behind its last gate: no gate holds what comes out of it");
+                }
+
+                CheckSinkholeSpacing(layout, i, name, errors);
+            }
+        }
+
+        private static void CheckSinkholeSpacing(RoadLayout layout, int index, string name, List<string> errors)
+        {
+            Cell cell = layout.Sinkholes[index].Cell;
+            foreach (LayoutNest nest in layout.Nests)
+            {
+                if (LayoutGeometry.Chebyshev(cell, nest.Cell) < SinkholeSpacing)
+                {
+                    errors.Add($"{name} lies within {SinkholeSpacing} cells of the {nest.Element} nest at {nest.Cell}");
+                }
+            }
+
+            for (int other = 0; other < index; other++)
+            {
+                if (LayoutGeometry.Chebyshev(cell, layout.Sinkholes[other].Cell) < SinkholeSpacing)
+                {
+                    errors.Add($"{name} lies within {SinkholeSpacing} cells of the sinkhole at {layout.Sinkholes[other].Cell}");
                 }
             }
         }

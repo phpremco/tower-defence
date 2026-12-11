@@ -9,9 +9,10 @@ namespace Game.Levels
     /// fight them off. Hits pass through the hero when it guards the doorstep; drones and the hero can repair it.
     /// Its health is the level's base health, so the HUD, the rewards and the defeat all read the same number.
     /// </summary>
-    public sealed class BaseStructure : IStructure, IGuardable
+    public sealed class BaseStructure : IStructure, IStruck, IGuardable
     {
         private readonly Health _health;
+        private float _struckAt = float.NegativeInfinity;
 
         public BaseStructure(Vector3 position, Health health)
         {
@@ -37,8 +38,16 @@ namespace Game.Levels
                 return;
             }
 
+            if (amount > 0f)
+            {
+                _struckAt = Time.time;
+            }
+
             _health.TakeDamage(Guard != null ? Guard.Absorb(amount) : amount);
         }
+
+        /// <summary>Round FB1: the repair crew waits for a pause after the last blow on the base, as on a gun or a gate.</summary>
+        public float SecondsSinceStruck => Time.time - _struckAt;
 
         public void Repair(float amount)
         {

@@ -29,6 +29,16 @@ namespace Game.Combat
         }
 
         /// <summary>
+        /// The one place a weapon's slow lands on a target (C2): the weapon's own speed factor, made deeper by its
+        /// named chill exception for the target's family (<see cref="DamageProfile.ChillOn"/>: cold bites fire).
+        /// </summary>
+        public static void Chill(ITargetable target, float speedFactor, float seconds, DamageProfile profile)
+        {
+            CreatureFamily family = target is IFamilyMember member ? member.Family : CreatureFamily.None;
+            target.ApplySlow(profile.ChillOn(family, speedFactor), seconds);
+        }
+
+        /// <summary>
         /// The armour factor a hit of this profile lands with: its share on a pool, or <see cref="Health.IgnoreArmour"/>
         /// when the damage type bypasses armour, so the pool is neither chipped nor in the way. Everything that lands
         /// or prices a hit on a <see cref="Health"/> reads this (the game here, the role matrix and the stream duel).

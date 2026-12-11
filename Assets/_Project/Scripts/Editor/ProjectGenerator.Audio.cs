@@ -237,6 +237,12 @@ namespace Game.Editor
             new VoiceSpec { Enemy = "SkySovereign", Move = "Bosses/Stingray/stingray_fly_loop_boss", Screech = "Bosses/Stingray/stingray_death_boss", Attack = "Bosses/Stingray/stingray_tailwhip_boss", Laser = "Bosses/Stingray/stingray_tail_laser", Spawn = "Bosses/Stingray/stingray_tailwhip_boss" },
             new VoiceSpec { Enemy = "SlimeMonarch", Move = "Bosses/Slug/slug_move_loop_boss", Attack = "Bosses/Slug/slug_attack_boss", Screech = "Bosses/Slug/slug_death_boss", Growl = "Bosses/Slug/slug_boss_growl", Pulse = Special + "boss_slime_spit", Spawn = Special + "boss_slime_spit" },
             new VoiceSpec { Enemy = "RollerKing", Presence = 4f, Steps = "Bosses/Armadillo/armadillo_step_boss", StepSpacing = 0.8f, Screech = "Bosses/Armadillo/armadillo_death_boss", Roll = "Bosses/Armadillo/armadillo_roll_heavy_loop", Pulse = EnvironmentFolder + "earthquake", Spawn = "Bosses/Armadillo/armadillo_step_boss" },
+            // C2-F2, stand-ins until Remco records their own: the fire walker is the wolf's run with the scorpion's
+            // cry, pitched down; the digger the armadillo's step with the leech's cry. Their bosses take the boss sets.
+            new VoiceSpec { Enemy = SlagstriderId, Pitch = SlagstriderVoicePitch, Steps = "Monsters/Wolf/wolf_step", StepSpacing = 0.6f, Screech = "Monsters/Scorpion/scorpion_screech" },
+            new VoiceSpec { Enemy = SiftjawId, Pitch = SiftjawVoicePitch, Steps = "Monsters/Armadillo/armadillo_step", StepSpacing = 0.55f, Screech = "Monsters/Leech/leech_screech" },
+            new VoiceSpec { Enemy = KilnstriderId, Pitch = SlagstriderVoicePitch, Steps = "Bosses/Wolf/wolf_step_boss", StepSpacing = 0.9f, Screech = "Bosses/Scorpion/scorpion_screech_boss", Growl = "Bosses/Scorpion/scorpion_screech_boss", Pulse = "Monsters/Shared/enemy_power_pulse", Spawn = "Bosses/Scorpion/scorpion_screech_boss" },
+            new VoiceSpec { Enemy = SandreaverId, Pitch = SiftjawVoicePitch, Steps = "Bosses/Armadillo/armadillo_step_boss", StepSpacing = 0.9f, Screech = "Bosses/Armadillo/armadillo_death_boss", Growl = "Bosses/Armadillo/armadillo_death_boss", Pulse = EnvironmentFolder + "earthquake", Spawn = "Bosses/Armadillo/armadillo_step_boss" },
         };
 
         // The element bats share wings and screech; only the attack carries the element.

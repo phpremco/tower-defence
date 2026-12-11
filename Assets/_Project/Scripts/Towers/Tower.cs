@@ -9,7 +9,7 @@ namespace Game.Towers
     /// Finds a target in range and fires projectiles, can be damaged, repaired, upgraded and sold.
     /// Has no knowledge of how it looks.
     /// </summary>
-    public sealed class Tower : MonoBehaviour, IStructure, ICrewRaisable, IRepairFocus, IGuardable, IMendable, ISupportSource, IBridgeable, IChargeable
+    public sealed class Tower : MonoBehaviour, IStructure, IStruck, ICrewRaisable, IRepairFocus, IGuardable, IMendable, ISupportSource, IBridgeable, IChargeable
     {
         private const float MuzzleHeight = 1f;
         private const float MuzzleForward = 0.55f;
@@ -118,7 +118,7 @@ namespace Game.Towers
         public bool BlocksGround => _definition.BlocksGroundEnemies && IsAlive && !IsBridged;
 
         /// <summary>A gate a boss stands on lets the walkers behind it follow over its top (Docs/BOSSES.md).</summary>
-        public bool IsBridged => _definition.BlocksGroundEnemies && IsAlive && Burden > 0f;
+        public bool IsBridged => _definition.BlocksGroundEnemies && IsAlive && Burden > 0f && _burdenBridges;
 
         public float BridgeHeight => BridgedHeight;
         public bool IsBase => false;
@@ -163,6 +163,7 @@ namespace Game.Towers
         public event Action<Tower> Wrecked;
 
         private bool _wasWrecked;
+        private bool _burdenBridges = true;
         private float _raised;
         private float _upsetRemaining;
         private float _frozenRemaining;
@@ -364,9 +365,13 @@ namespace Game.Towers
             DrainedChanged?.Invoke(this, drained);
         }
 
-        /// <summary>Sets the weight of a boss standing on the structure (0 when it has left).</summary>
-        public void SetBurden(float burden)
+        /// <summary>
+        /// Sets the weight of a boss standing on the structure (0 when it has left). <paramref name="bridges"/> says whether
+        /// that boss lets the walkers follow it over a gate (<see cref="IsBridged"/>); the sag shows either way.
+        /// </summary>
+        public void SetBurden(float burden, bool bridges = true)
         {
+            _burdenBridges = bridges;
             burden = Mathf.Clamp01(burden);
             if (!Mathf.Approximately(burden, Burden))
             {
@@ -418,8 +423,18 @@ namespace Game.Towers
                 amount *= _structures.GunDamageShare;
             }
 
+            if (amount > 0f)
+            {
+                _struckAt = Time.time;
+            }
+
             Health.TakeDamage(Guard != null ? Guard.Absorb(amount) : amount);
         }
+
+        // Round FB1: the repair crew waits for a pause after the last blow (IStruck). A blow the hero took for it counts too.
+        private float _struckAt = float.NegativeInfinity;
+
+        public float SecondsSinceStruck => Time.time - _struckAt;
 
         // A wreck is rebuilt, not patched up, so the hero's repair has nothing to do on one.
         public bool CanRestore => !IsWrecked && (Health.Current < Health.Max || IsFrozen || IsOvergrown);

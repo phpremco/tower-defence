@@ -137,6 +137,9 @@ namespace Game.Tests
         public void OnlyAWaveWithAContinentBoss_CarriesAMultiplierForOne()
         {
             int carried = 0;
+            // TEST FIX (ruling 251, batch C2-L5): every level that sends a continent boss carries it on its four difficulties
+            // (Drillhead Prime and Matriarch's Caldera so far), counted from the levels rather than written as a number.
+            var finales = new HashSet<string>();
             foreach (string guid in AssetDatabase.FindAssets("t:LevelDefinition", new[] { LevelFolder }))
             {
                 var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(AssetDatabase.GUIDToAssetPath(guid));
@@ -154,13 +157,18 @@ namespace Game.Tests
                         {
                             Assert.AreEqual(0f, wave.ContinentBossHealth, level.name);
                         }
+                        else
+                        {
+                            finales.Add(level.name);
+                        }
 
                         carried += wave.ContinentBossHealth > 0f ? 1 : 0;
                     }
                 }
             }
 
-            Assert.AreEqual(4, carried, "Drillhead Prime's last wave on its four difficulties");
+            CollectionAssert.IsSubsetOf(new[] { "Level_C1_20", "Level_C2_20" }, finales, "both continent finales send their boss");
+            Assert.AreEqual(4 * finales.Count, carried, "each finale's last wave on its four difficulties: " + string.Join(", ", finales));
         }
 
         [Test]

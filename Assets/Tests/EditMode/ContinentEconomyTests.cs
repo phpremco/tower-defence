@@ -61,6 +61,38 @@ namespace Game.Tests
             }
         }
 
+        // C2-F0: Ashen Reach is index 1 of the budgets, the tier caps and the level specs, and opens tiers five and six.
+        [Test]
+        public void AshenReach_IsIndexOne_AndOpensTiersFiveAndSix()
+        {
+            Assert.AreEqual("C2", BalanceSheet.Continents[1].Key);
+            CollectionAssert.AreEqual(System.Array.ConvertAll(LevelSpecs.Ashen, spec => spec.Key), System.Array.ConvertAll(LevelSpecs.Continents[1], spec => spec.Key));
+            Assert.AreEqual(4, Rules.UpgradeTierCap(0), "Crystal Plains opens tiers one to four");
+            Assert.AreEqual(6, Rules.UpgradeTierCap(1), "Ashen Reach opens five and six");
+        }
+
+        // A continent's levels pay research and power from its budgets, and a budget of zero pays nothing at all. Ashen
+        // Reach's budgets are set with its first levels (by the round-66 share of the tiers it opens, once its own upgrades
+        // are known); until then it has no level, and this keeps its first one from paying nothing by accident.
+        [Test]
+        public void EveryContinentWithLevels_HasItsResearchAndPowerBudgets()
+        {
+            int checkedContinents = 0;
+            for (int c = 0; c < LevelSpecs.Continents.Length; c++)
+            {
+                if (LevelSpecs.Continents[c].Length == 0)
+                {
+                    continue;
+                }
+
+                checkedContinents++;
+                Assert.Greater(BalanceSheet.Continents[c].ResearchBudget, 0, $"{BalanceSheet.Continents[c].Key} has levels, so it needs a research budget");
+                Assert.Greater(BalanceSheet.Continents[c].PowerBudget, 0, $"{BalanceSheet.Continents[c].Key} has levels, so it needs a power budget");
+            }
+
+            Assert.Greater(checkedContinents, 0);
+        }
+
         [Test]
         public void ASmallBudget_NeverPaysBelowTheFloor()
         {

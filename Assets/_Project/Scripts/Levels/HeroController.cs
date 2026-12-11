@@ -12,7 +12,8 @@ namespace Game.Levels
     /// <summary>
     /// Creates the commander and connects it to the level: the posts it can hold (in front of every blockade and
     /// at the base), the shortcut keys, the "send hero here" request from a blockade's menu and the money the
-    /// abilities cost.
+    /// abilities cost. A slot that can charge (C2-F5b, Charged Slash) is followed from its press: a tap uses the slot's
+    /// own ability on release, a hold charges the blade and its release lets the blow fall.
     /// </summary>
     public sealed class HeroController : MonoBehaviour
     {
@@ -28,6 +29,7 @@ namespace Game.Levels
         private IInputProvider _input;
         private IReadOnlyList<Tower> _blockades;
         private Commander _hero;
+        private readonly HeroAbilityHold _hold = new HeroAbilityHold();
 
         public void Initialize(LevelContext context, IInputProvider input, IReadOnlyList<Tower> blockades, Transform parent)
         {
@@ -43,9 +45,12 @@ namespace Game.Levels
 
             GridMap grid = context.Level.Grid;
             RoadCorridor road = context.Level.Road;
-            var posts = new List<HeroPost>(blockades.Count + 1);
-            var names = new string[blockades.Count + 1];
-            var cells = new Vector2Int[blockades.Count + 1];
+            // C2-F1: a split centre base has a post per road that reaches it; every other base has the one.
+            List<int> approaches = BaseFronts.ApproachPaths(context.Level);
+            int basePosts = Mathf.Max(1, approaches.Count);
+            var posts = new List<HeroPost>(blockades.Count + basePosts);
+            var names = new string[blockades.Count + basePosts];
+            var cells = new Vector2Int[blockades.Count + basePosts];
 
             // The blockade towers were spawned in the order of the level data, so the spot at the same index is the
             // cell the gate stands on; the hero holds the rung of the corridor one cell before it.
@@ -69,6 +74,17 @@ namespace Game.Levels
             cells[blockades.Count] = StandCell(baseCell, baseAlong);
             names[blockades.Count] = Loc.Get("hero.post_base");
             CreateSpotMarker(baseStand, baseAlong, road.Width, grid.CellSize, parent);
+            for (int a = 1; a < approaches.Count; a++)
+            {
+                // The base's other door: the hero stands a rung before it on that road, facing the walkers coming down it.
+                Vector2Int end = BaseFronts.EndOf(context.Level, approaches[a]);
+                Vector3 along = road.DirectionAt(end);
+                Vector3 stand = basePosition - along * grid.CellSize;
+                posts.Add(new HeroPost(context.Base, stand, -along));
+                cells[blockades.Count + a] = StandCell(end, along);
+                names[blockades.Count + a] = Loc.Get("hero.post_base_back");
+                CreateSpotMarker(stand, along, road.Width, grid.CellSize, parent);
+            }
 
             var go = new GameObject("Hero");
             go.transform.SetParent(parent, false);
@@ -82,6 +98,7 @@ namespace Game.Levels
                 ? new VfxQuality(platform.ParticleScale, platform.LowDetailModels, platform.DistortionEnabled)
                 : VfxQuality.High;
             go.AddComponent<HeroAbilityView>().Initialize(_hero, quality);
+            go.AddComponent<ChargedSlashView>().Initialize(_hero, quality);
 
             context.Hero = _hero;
             // In the structure registry the hero is a blocker and a target, like a gate that walks.
@@ -163,6 +180,59 @@ namespace Game.Levels
         // Every way in (key, gamepad trigger, HUD button) comes through here, so pause, dialogue and the end of the level
         // gate them all alike, and a press during the cooldown costs nothing: the price is paid only when the ability fires.
         private void OnAbility(int slot)
+        {
+            // A slot that can charge waits to see whether the press is a tap or a hold (Update).
+            if (CanAct && _hero.HeldAt(slot) != null)
+            {
+                _hold.Press(slot);
+                return;
+            }
+
+            OnTap(slot);
+        }
+
+        // C2-F5b: follows a press of a slot that can charge, in game time, while the level lets the player act (a pause or
+        // a conversation holds the press as it is). A charge that cannot start (the blow cooling down) gives the tap at once.
+        private void Update()
+        {
+            if (_hero == null || !_hold.Active || !CanAct)
+            {
+                return;
+            }
+
+            int slot = _hold.Slot;
+            HeroAbilityState held = _hero.HeldAt(slot);
+            if (held == null)
+            {
+                _hold.Cancel();
+                return;
+            }
+
+            bool down = _input.HeroAbilityHeld(slot) || _context.HeroAbilityPointerHeld == slot;
+            switch (_hold.Step(down, Time.deltaTime, held.Definition.HoldSeconds))
+            {
+                case HeroAbilityHoldStep.Tap:
+                    OnTap(slot);
+                    break;
+                case HeroAbilityHoldStep.StartCharge:
+                    if (!_hero.BeginCharge(slot))
+                    {
+                        _hold.Cancel();
+                        OnTap(slot);
+                    }
+
+                    break;
+                case HeroAbilityHoldStep.Release:
+                    if (_hero.ReleaseCharge())
+                    {
+                        _context.Changed.Raise();
+                    }
+
+                    break;
+            }
+        }
+
+        private void OnTap(int slot)
         {
             if (TryAbility(_hero, slot, CanAct, _context.Wallet))
             {

@@ -16,6 +16,8 @@ namespace Game.Drones
                     return DroneState.Flying;
                 case DroneActivity.Recharging:
                     return DroneState.Charging;
+                case DroneActivity.Holding:
+                    return DroneState.Holding;
                 default:
                     return DroneState.Idle;
             }

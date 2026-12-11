@@ -925,11 +925,12 @@ namespace Game.Hero
         private void BeginFlight()
         {
             _flight = Flight.Takeoff;
-            _flightAge = 0f;
+            // A dash (C2-F5c) has no take-off on the spot: the clip starts at its liftoff, the jets already burning.
+            _flightAge = _hero.IsDashing && _jetTakeoff >= 0 ? _body.Art.Clips[_jetTakeoff].EventSeconds : 0f;
             Draw(Hand.None, animate: false);
             _player.StopUpper();
-            _player.PlayOnce(_jetTakeoff, 0f, hold: true);
-            _jets?.Set(_jetTakeoff < 0 || _body.Art.Clips[_jetTakeoff].CueSeconds <= 0f);
+            _player.PlayOnce(_jetTakeoff, _flightAge, hold: true);
+            _jets?.Set(_jetTakeoff < 0 || _body.Art.Clips[_jetTakeoff].CueSeconds <= _flightAge);
         }
 
         // The take-off's ignition lights the jets.

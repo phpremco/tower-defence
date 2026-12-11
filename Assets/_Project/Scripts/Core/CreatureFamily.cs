@@ -14,5 +14,7 @@ namespace Game.Core
 
         /// <summary>A body of raw energy without mass (the Wisp, the Core Wisp).</summary>
         Energy = 1,
+        /// <summary>A body that lives in fire (the Slagstrider, C2): a burn barely warms it and cold bites it harder.</summary>
+        Fire = 2,
     }
 }

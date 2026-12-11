@@ -16,8 +16,12 @@ namespace Game.Bosses
     /// nearer her target, and smashes the tower into a wreck that can be rebuilt. One tower per approach, never more than
     /// about a quarter of the towers; without cold on the field she walks the road. Her trail of lava burns the towers it
     /// touches and the walkers less; from her brood phase she lays eggs in the lava pools that hatch unless shot.
+    /// Round C2-F9 (the Gravemaw standard): she hunts only a cold tower the player can answer (a gun that shoots ground
+    /// stands near it) and within her reach; else she takes the road on to the base. On a raid (ruling 196) she fights
+    /// as in her fight but lays no eggs, and once she has lost her share of the bar she came up with she makes for the
+    /// nearest lava bank and dives away; what she lost stays lost for her fight.
     /// </summary>
-    public sealed class HuntSignature : IBossSignature
+    public sealed class HuntSignature : IBossSignature, IRaidingSignature
     {
         private const float ChooseEverySeconds = 0.5f;
         private const float BurnEverySeconds = 0.25f;
@@ -25,6 +29,7 @@ namespace Game.Bosses
         private const float SmashBurstRadius = 1.6f;
         private const float EggJitter = 0.35f;
         private const float ClutchRetrySeconds = 5f;
+        private const float RetryUnreachableSeconds = 12f;
         private const float BodyTailShare = 0.45f;
         private const float BodyLengthPerScale = 4.6f;
         private static readonly Color Warm = new Color(1f, 0.45f, 0.12f);
@@ -35,6 +40,10 @@ namespace Game.Bosses
         private readonly List<Tower> _candidateTowers = new List<Tower>(32);
         private readonly HashSet<Tower> _unreachable = new HashSet<Tower>();
         private readonly List<float> _levelSlows = new List<float>(4);
+        // The standing guns that shoot ground (no gate, no base turret, nothing cold): what answers a place she goes to.
+        private readonly List<Vector3> _guns = new List<Vector3>(32);
+        private RaidClock _raid;
+        private bool _entered;
         private LavaTrail _trail;
         private LavaTrailView _trailView;
         private TowerAuraView _aura;
@@ -43,6 +52,9 @@ namespace Game.Bosses
         private Tower _hunted;
         private float _sinceSmash;
         private float _sinceChoose;
+        private bool _coldWaiting;
+        private float _sinceStructureLook;
+        private float _sinceUnreachable;
         private float _sinceBurn;
         private float _sinceClutch;
         private float _clutchWait;
@@ -71,7 +83,21 @@ namespace Game.Bosses
         /// <summary>Her trail of lava, for the tests.</summary>
         public LavaTrail Trail => _trail;
 
-        public bool WantsOffStructure => false;
+        // Its raid ends at its share of the bar and at nothing else (ruling 205).
+        private bool RaidOver => _raid != null && _raid.IsOver(Enemy.Health.BarFraction);
+
+        public bool LeavingRaid { get; private set; }
+
+        public float RaidSecondsUp => _raid != null ? _raid.Up : 0f;
+
+        public float RaidProgress => _raid != null ? _raid.Progress(Enemy.Health.BarFraction) : -1f;
+
+        public void EndRaid() => _raid = null;
+
+        // A raid that is over climbs down off the gate it stands on and leaves.
+        // Round C2-F9: she does not sit out a gate while a cold tower her hunt may take waits (a repaired gate would hold her
+        // there for good), nor once her raid is over.
+        public bool WantsOffStructure => RaidOver || _coldWaiting;
 
         public bool TryLeaveGate(Vector3 land) => true;
 
@@ -97,10 +123,15 @@ namespace Game.Bosses
             _hunted = null;
             _sinceSmash = Hunt.CooldownSeconds;
             _sinceChoose = ChooseEverySeconds;
+            _coldWaiting = false;
+            _sinceStructureLook = 0f;
             _sinceClutch = 0f;
             _clutches = 0;
             _clutchWait = 0f;
             _mostTowers = 0;
+            _raid = _brain.IsRaid ? new RaidClock(_brain.RaidShare, Enemy.Health.BarFraction) : null;
+            _entered = false;
+            LeavingRaid = false;
         }
 
         public IEnumerator Entrance() => null;
@@ -113,6 +144,13 @@ namespace Game.Bosses
 
         public IEnumerator NextAct()
         {
+            // The brain asks for her first act once she stands on the bank after her rise: from here a raid's seconds count.
+            _entered = true;
+            if (RaidOver)
+            {
+                return RaidLeave();
+            }
+
             if (BroodDue())
             {
                 return LayEggs();
@@ -131,8 +169,15 @@ namespace Game.Bosses
 
         public void Always(float deltaTime)
         {
+            LookForColdFromStructure(deltaTime);
+            ForgetUnreachable(deltaTime);
             _sinceSmash += deltaTime;
             _sinceClutch += deltaTime;
+            if (_raid != null && _entered && !_brain.Hidden)
+            {
+                _raid.Tick(deltaTime);
+            }
+
             bool walking = !Enemy.IsConcealed && !_brain.OnStructure;
             if (walking)
             {
@@ -163,6 +208,36 @@ namespace Game.Bosses
 
         // ---------------------------------------------------------------- the hunt
 
+        // On a gate or the base she looks out for a cold tower now and then, as on the road.
+        private void LookForColdFromStructure(float deltaTime)
+        {
+            if (!_brain.OnStructure || _brain.IsRaid)
+            {
+                _coldWaiting = false;
+                _sinceStructureLook = 0f;
+                return;
+            }
+
+            _sinceStructureLook += deltaTime;
+            if (_sinceStructureLook < ChooseEverySeconds)
+            {
+                return;
+            }
+
+            _sinceStructureLook = 0f;
+            // Round C2-F9b: only for a tower she has room to strike, or she would step off and straight back on again.
+            Tower target = ChooseTarget();
+            _coldWaiting = target != null && StrikeSpotFor(target, out _);
+        }
+
+        private bool StrikeSpotFor(Tower target, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            BossClip smash = BossClip.Of(View, ModelClipRole.Smash, Boss.MechanicClipRate);
+            float tail = BodyLengthPerScale * _brain.Scale * BodyTailShare;
+            return smash.Exists && BossRoutes.StrikeSpot(Field, target.Position, smash.Anchor, tail, _brain.BodyHalfWidth, Position, out spot, out _);
+        }
+
         private Tower ChooseTarget()
         {
             Field.Refresh();
@@ -174,13 +249,16 @@ namespace Game.Bosses
 
             _candidates.Clear();
             _candidateTowers.Clear();
+            ReadGuns();
+            float cell = Field.Grid.CellSize;
             foreach (Tower tower in Field.Towers)
             {
                 _candidateTowers.Add(tower);
-                _candidates.Add(new ColdHunt.Candidate(tower.Position, IsCold(tower.Definition), Huntable(tower)));
+                bool answered = ColdHunt.IsAnswered(tower.Position, _guns, Hunt.AnswerReach * cell, Hunt.MinGuns);
+                _candidates.Add(new ColdHunt.Candidate(tower.Position, IsCold(tower.Definition), Huntable(tower), answered));
             }
 
-            int pick = ColdHunt.Choose(Position, _candidates);
+            int pick = ColdHunt.Choose(Position, _candidates, Hunt.HuntReach * cell);
             return pick >= 0 ? _candidateTowers[pick] : null;
         }
 
@@ -195,6 +273,42 @@ namespace Game.Bosses
             return ColdHunt.IsCold(definition.SlowFactor, _levelSlows);
         }
 
+        // Round C2-F9 (ruling 179): every standing gun that shoots ground and chills nothing, never a gate or a base turret.
+        private void ReadGuns()
+        {
+            _guns.Clear();
+            foreach (Tower tower in Field.Towers)
+            {
+                if (tower != null && tower.IsAlive && !tower.IsWrecked && tower.CanBeSold && (tower.Definition.Targets & TargetLayers.Ground) != 0
+                    && !IsCold(tower.Definition))
+                {
+                    _guns.Add(tower.Position);
+                }
+            }
+        }
+
+        // Round C2-F9b: a tower she found no way or no room to strike is left alone for a while, not for the whole fight: she
+        // looks again from elsewhere on her road, and a tower sold or a gate broken meanwhile may have opened the way.
+        private void MarkUnreachable(Tower target)
+        {
+            _unreachable.Add(target);
+            _sinceUnreachable = 0f;
+        }
+
+        private void ForgetUnreachable(float deltaTime)
+        {
+            if (_unreachable.Count == 0)
+            {
+                return;
+            }
+
+            _sinceUnreachable += deltaTime;
+            if (_sinceUnreachable >= RetryUnreachableSeconds)
+            {
+                _unreachable.Clear();
+            }
+        }
+
         private bool Huntable(Tower tower) => tower != null && tower.IsAlive && !tower.IsUpset && !_unreachable.Contains(tower)
             && Field.Context.Structures.Contains(tower);
 
@@ -202,29 +316,28 @@ namespace Game.Bosses
         // smashes it and goes back to the road.
         private IEnumerator HuntDown(Tower target)
         {
+            BossClip smash = BossClip.Of(View, ModelClipRole.Smash, Boss.MechanicClipRate);
+            Field.Refresh();
+            if (!StrikeSpotFor(target, out Vector3 spot))
+            {
+                // Round C2-F9b: no room to strike it from yet; she keeps to her road and looks again later (MarkUnreachable).
+                MarkUnreachable(target);
+                yield break;
+            }
+
             _brain.State = "Hunting";
             _brain.Record.Hunts++;
             _hunted = target;
             Enemy.SetDirected(true);
-            BossClip smash = BossClip.Of(View, ModelClipRole.Smash, Boss.MechanicClipRate);
-            float tail = BodyLengthPerScale * _brain.Scale * BodyTailShare;
-            Field.Refresh();
-            if (!smash.Exists || !BossRoutes.StrikeSpot(Field, target.Position, smash.Anchor, tail, _brain.BodyHalfWidth, Position, out Vector3 spot, out _))
-            {
-                _unreachable.Add(target);
-                yield return GiveUp();
-                yield break;
-            }
-
             yield return Smell(target);
             if (_brain.TryPlanDiveTowards(spot, Hunt.DiveGain, out ContinentBossBrain.DivePlan dive))
             {
                 _trail.Lift();
                 yield return _brain.Dive(dive, false);
                 Field.Refresh();
-                if (!BossRoutes.StrikeSpot(Field, target.Position, smash.Anchor, tail, _brain.BodyHalfWidth, Position, out spot, out _))
+                if (!StrikeSpotFor(target, out spot))
                 {
-                    _unreachable.Add(target);
+                    MarkUnreachable(target);
                     yield return GiveUp();
                     yield break;
                 }
@@ -233,14 +346,21 @@ namespace Game.Bosses
             bool arrived = false;
             View.UseMoveCycle(ModelClipRole.HuntMove);
             Enemy.SetPace(Hunt.HuntPace);
-            yield return _brain.WalkTo(Field.Grid.WorldToCell(spot), true, () => !Huntable(target), value => arrived = value, "Hunting");
+            yield return _brain.WalkTo(Field.Grid.WorldToCell(spot), true, () => !Huntable(target) || RaidOver, value => arrived = value, "Hunting");
             View.UseMoveCycle(ModelClipRole.Move);
             Enemy.SetPace(1f);
+            if (RaidOver)
+            {
+                // Driven off on her way: she leaves from here (her next act).
+                yield return GiveUp();
+                yield break;
+            }
+
             if (!arrived || !Huntable(target))
             {
                 if (!arrived && Huntable(target))
                 {
-                    _unreachable.Add(target);
+                    MarkUnreachable(target);
                 }
 
                 yield return GiveUp();
@@ -307,13 +427,75 @@ namespace Game.Bosses
 
         private IEnumerator GiveUp()
         {
+            Calm();
+            if (!RaidOver)
+            {
+                yield return _brain.BackToRoad();
+            }
+        }
+
+        private void Calm()
+        {
             _aura.Hide();
             _heatLine?.Fade();
             _heatLine = null;
             _hunted = null;
             View.UseMoveCycle(ModelClipRole.Move);
             Enemy.SetPace(1f);
-            yield return _brain.BackToRoad();
+        }
+
+        // ---------------------------------------------------------------- the raid's end
+
+        // Driven off (ruling 205): to the nearest lava bank within her walk, tail to the shore, and down into the lava;
+        // with no bank that near she sinks where she stands, the ground melting under her. The brain then tells whoever
+        // runs the raid, who takes her off the field with what she has left.
+        private IEnumerator RaidLeave()
+        {
+            LeavingRaid = true;
+            Calm();
+            _brain.State = "Leaving";
+            Enemy.SetDirected(true);
+            Field.Refresh();
+            Vector3 heading = Enemy.Heading;
+            TerrainKind kind = TerrainKind.Lava;
+            float walk = Hunt.LeaveWalkCells * Field.Grid.CellSize;
+            bool arrived = false;
+            if (NearestBank(out TerrainKind bankKind, out Vector3 spot, out Vector3 facing, out _) && BossGeometry.FlatDistance(spot, Position) <= walk)
+            {
+                yield return _brain.WalkTo(Field.Grid.WorldToCell(spot), true, null, value => arrived = value, "Leaving");
+                if (!arrived && _brain.Alive)
+                {
+                    // A gate or a tower beside her leaves no room for her body: a narrower way to the bank.
+                    yield return _brain.WalkTo(Field.Grid.WorldToCell(spot), false, null, value => arrived = value, "Leaving");
+                }
+
+                if (arrived)
+                {
+                    // At the bank she faces away from the pool (as to lay); she turns and goes in head first.
+                    heading = -facing;
+                    kind = bankKind;
+                }
+            }
+
+            if (!arrived && NearestLiquid(out TerrainKind near, out Vector3 liquid)
+                && BossGeometry.FlatDistance(liquid, Position) <= Hunt.LeapCells * Field.Grid.CellSize)
+            {
+                // No way to a bank, but lava is close: she leaps at it and goes in head first. Round C2-F9b: she takes off
+                // where her dive's own travel ends in the lava, so she never goes down on dry ground beside it.
+                heading = BossGeometry.Flat(liquid - Position);
+                kind = near;
+                Vector3 takeOff = liquid - heading * _brain.DiveTravel;
+                if (Vector3.Dot(takeOff - Position, heading) > 0f)
+                {
+                    yield return _brain.LeapTo(takeOff, heading);
+                }
+            }
+
+            yield return _brain.SinkAway(heading, kind);
+            if (_brain.Alive)
+            {
+                _brain.LeaveRaid();
+            }
         }
 
         // ---------------------------------------------------------------- the trail
@@ -352,8 +534,9 @@ namespace Game.Bosses
 
         // ---------------------------------------------------------------- the brood
 
+        // Ruling 196: her brood is her fight's support; a raider comes alone.
         private bool BroodDue() =>
-            Hunt.Egg != null && _clutches < Hunt.Clutches && Boss.PhaseAt(Enemy.Health.BarFraction) >= Hunt.BroodPhase
+            !_brain.IsRaid && Hunt.Egg != null && _clutches < Hunt.Clutches && Boss.PhaseAt(Enemy.Health.BarFraction) >= Hunt.BroodPhase
             && _sinceClutch >= _clutchWait && Field.Spawner != null;
 
         // To the bank of the nearest pool, tail over the liquid, and the eggs drop from her sac one by one.
@@ -415,7 +598,35 @@ namespace Game.Bosses
             return Field.Climb.KindAt(point) == SurfaceKind.Liquid ? point : over;
         }
 
-        // The nearest bank of any of her pools where she can stand tail over the liquid.
+        // The nearest liquid cell of any of her pools, wherever she stands.
+        private bool NearestLiquid(out TerrainKind kind, out Vector3 at)
+        {
+            kind = TerrainKind.Lava;
+            at = Vector3.zero;
+            float bestDistance = float.PositiveInfinity;
+            foreach (TerrainKind candidate in ContinentBossBrain.PoolKindsOf(Boss.Dive.Pools))
+            {
+                for (int p = 0; p < Field.Pools.Count(candidate); p++)
+                {
+                    foreach (Vector2Int cell in Field.Pools.Pool(candidate, p))
+                    {
+                        Vector3 world = Field.Grid.CellToWorld(cell);
+                        float distance = BossGeometry.FlatDistance(world, Position);
+                        if (distance < bestDistance)
+                        {
+                            bestDistance = distance;
+                            kind = candidate;
+                            at = world;
+                        }
+                    }
+                }
+            }
+
+            return !float.IsPositiveInfinity(bestDistance);
+        }
+
+        // The nearest bank of any of her pools where she can stand tail over the liquid. Round C2-F9: no gun need cover it
+        // (ruling 179 is met on the road: what hatches walks into the guns), so the brood always comes.
         private bool NearestBank(out TerrainKind kind, out Vector3 spot, out Vector3 facing, out Vector3 over)
         {
             kind = TerrainKind.Lava;

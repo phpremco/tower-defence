@@ -539,7 +539,9 @@ namespace Game.Tests
             EnemyDefinition other = null;
             foreach (BossArenaEntry entry in arena.Entries)
             {
-                if (other == null && entry.Boss != null && entry.Level != null && entry.Boss != RoundP2Field.GravemawDefinition)
+                // TEST FIX (ruling 247): the Cinder Matriarch's rise is a held scene by her data (round C2-F9); every other boss keeps the clock.
+                if (other == null && entry.Boss != null && entry.Level != null && entry.Boss != RoundP2Field.GravemawDefinition
+                    && !entry.Boss.Boss.Scene.HeldRise)
                 {
                     other = entry.Boss;
                 }

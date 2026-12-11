@@ -9004,7 +9004,7 @@ MonoBehaviour:
         Nest: 0
       _healthMultiplier: 2.51
       _bossHealthScale: 1
-      _continentBossHealth: 1
+      _continentBossHealth: 0.8
       _counterCheck: 0
       _airRaid: 0
       _leanRoad: 0

@@ -123,6 +123,8 @@ namespace Game.Tests
                 // levels after it joined Shard Ridge); every other map is held at one defence gate.
                 CampaignLevelSpec spec = SpecOf(node.Level.name);
                 bool forwardRoads = spec != null && spec.Layout.Forward != null && spec.Layout.Forward.SecondRoad.Length > 0;
+                // Batch C2-L3: a one-road map whose sinkholes are fronts of their own (C2-F6, Dune Sea) is split as well.
+                forwardRoads |= spec != null && spec.Layout.Forward != null && spec.Layout.Sinkholes.Length > 0;
                 Assert.AreEqual(forwardRoads, BalanceLedger.Geometry(node.Level).SplitFronts, $"{node.Level.name}: split fronts");
             }
         }

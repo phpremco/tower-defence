@@ -111,6 +111,12 @@ namespace Game.Tests
             var missing = new List<string>();
             for (int i = 0; i < ScannedLevels && i < catalog.Nodes.Count; i++)
             {
+                // A map site whose level is not built yet (a later continent's) has no roster to scan.
+                if (catalog.Nodes[i].Level == null)
+                {
+                    continue;
+                }
+
                 LevelRoster.Collect(catalog.Nodes[i].Level, null, roster);
                 foreach (EnemyDefinition enemy in roster)
                 {

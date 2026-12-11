@@ -39,14 +39,18 @@ namespace Game.Balance
         {
             new PlannedTower("Tesla", 0, 9),
             new PlannedTower("Railgun", 0, 13),
-            new PlannedTower("Cryo", 1, 4),
+            // C2-F3: owned from Ashen Reach level 7 on, the reward of level 6 (LevelSpecs.AshenCryo).
+            new PlannedTower("Cryo", 1, 7),
         };
 
         /// <summary>The six continent bosses at their finales (Docs/BOSSES.md) and the tools their counterplay relies on.</summary>
         public static readonly ContinentFinale[] Finales =
         {
             new ContinentFinale("Gravemaw", 0, ("Mine", 0, true), ("spread towers", 0, true)),
-            new ContinentFinale("CinderMatriarch", 1, ("Cryo (bait)", 1, true), ("long road without cold towers", 0, true)),
+            // Round C2-F9b: a lone Cryo is no bait any more (ruling 179): she leaves the road only for a Cryo with a ground gun
+            // beside it, and walks into that gun's fire while the chill holds her.
+            new ContinentFinale("CinderMatriarch", 1, ("Cryo covered by a ground gun (her hunt walks into its fire, the chill holds her)", 1, true),
+                ("Cannon (strips her armour)", 0, true), ("long road without cold towers", 0, true)),
             new ContinentFinale("FrostWarden", 2, ("LavaBall (fire cracks the armour)", 0, true), ("hero Repair thaws a gate", 0, true)),
             new ContinentFinale("Rotbloom", 3, ("Cannon (splash burns pads)", 0, true), ("Rocket/Flak (shoot pods)", 0, true), ("hero Repair burns vines", 0, true)),
             new ContinentFinale("Shattered", 4, ("Rocket/Flak (air shard)", 0, true), ("towers on the second road", 0, true)),

@@ -26,6 +26,8 @@ namespace Game.Hero
         [SerializeField] [Min(0f)] private float _takeoffSeconds = 0.4f;
         [Tooltip("Height of the flight's arc over the field at its middle, in metres.")]
         [SerializeField] [Min(0f)] private float _flightHeight = 2.5f;
+        [Tooltip("C2-F5c: the Dash (a Dash ability behind its perk) that makes the next flight fast and without a take-off once it is ready. Empty: every flight is ordinary.")]
+        [SerializeField] private HeroAbilityDefinition _dash;
 
         /// <summary>The weapon the hero fights with up close: damage, reach, pace, look and animation.</summary>
         [SerializeField] private HeroWeaponDefinition _weapon;
@@ -74,6 +76,16 @@ namespace Game.Hero
         /// <summary>Seconds a move between two posts this far apart takes: walking, or the take-off plus the flight.</summary>
         public float SwitchSeconds(float distance) => FliesBetween(distance) ? _takeoffSeconds + distance / _flightSpeed : distance / _walkSpeed;
 
+        /// <summary>The Dash ability the flights use when it is ready (and its perk owned), or null.</summary>
+        public HeroAbilityDefinition Dash => _dash;
+
+        /// <summary>
+        /// Seconds the same move takes as a dash: no take-off, and the flight at the dash's speed. A walk stays a walk; without
+        /// a dash this is <see cref="SwitchSeconds"/>.
+        /// </summary>
+        public float DashSeconds(float distance) =>
+            _dash != null && FliesBetween(distance) ? distance / (_flightSpeed * _dash.SpeedMultiplier) : SwitchSeconds(distance);
+
         public HeroWeaponDefinition Weapon => _weapon;
         public HeroWeaponDefinition RangedWeapon => _rangedWeapon;
         public float Damage => _weapon.Damage;
@@ -96,6 +108,11 @@ namespace Game.Hero
             if (_weapon == null)
             {
                 Debug.LogWarning($"HeroDefinition '{name}' has no weapon.", this);
+            }
+
+            if (_dash != null && _dash.Kind != HeroAbilityKind.Dash)
+            {
+                Debug.LogWarning($"HeroDefinition '{name}' names '{_dash.name}' as its dash, but it is no Dash ability.", this);
             }
 
             for (int i = 0; i < _abilities.Length; i++)

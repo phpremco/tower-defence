@@ -300,8 +300,10 @@ Editor open. It reads the generated assets and the wave scripts. Docs/BALANCE.md
   painter sources); delete the file to force a full rebake. An unchanged run takes about 20 s instead of 2 to 3 minutes.
 - `Tools/PlayTest/dump_map.cs` prints the campaign levels (`Level_C1_01` ...) with their validator errors.
 - BalanceLab builds from `Tools/BalanceLab/BalanceLab.csproj` (git-ignored, so recreate it on a fresh clone): it
-  compiles the tool, `Scripts/Balance/**`, `Editor/BalanceSheet.cs`, `Editor/WaveScripts.cs` and
-  `Editor/LevelSpecs/*.cs`. No dotnet on PATH here: use Unity's
+  compiles the tool, `Scripts/Balance/**`, `Editor/BalanceSheet.cs`, `Editor/WaveScripts.cs`, `Editor/WaveTuning.cs`
+  and `Editor/LevelSpecs/*.cs`. The specs name a few engine types; `Tools/BalanceLab/EngineStubs.cs` and
+  `Tools/LayoutLab/EngineStubs.cs` carry stand-ins for them (change both together), and BalanceSheet's asset readers
+  are editor-only (`#if UNITY_EDITOR`). No dotnet on PATH here: use Unity's
   `& "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Data\DotNetSdk\dotnet.exe" run --project Tools/BalanceLab -- report`.
   It overwrites `Tools/PlayTest/balance_ledger.txt` with system-culture numbers and differs slightly from Unity (Mono
   keeps float intermediates in double precision; see STATUS), so restore the file or rerun `BalanceLedgerTests` after.
