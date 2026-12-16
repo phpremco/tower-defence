@@ -60,6 +60,16 @@ namespace Game.Bosses
             return false;
         }
 
+        /// <summary>
+        /// True when she has come far enough along the road since she last left it to hunt again (round PT2): the fight
+        /// moves on between two hunts. Nothing is asked of her before her first one (<see cref="NeverLeft"/>).
+        /// </summary>
+        /// <param name="leftAt">How far along the road she was when she set out last.</param>
+        public static bool HasAdvanced(float leftAt, float now, float needed) => leftAt <= NeverLeft || now - leftAt >= needed;
+
+        /// <summary>The place on the road of a boss that has not left it yet.</summary>
+        public const float NeverLeft = -1f;
+
         /// <summary>Index of the nearest standing cold tower, or -1: no cold on the field, she takes the road.</summary>
         public static int Choose(Vector3 from, IReadOnlyList<Candidate> towers) => Choose(from, towers, float.PositiveInfinity);
 

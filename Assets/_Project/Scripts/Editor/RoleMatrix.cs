@@ -73,6 +73,10 @@ namespace Game.Editor
             /// <summary>The share of the permanent damage upgrade's bonus the film takes (TowerDefinition.FilmUpgradeShare).</summary>
             public float FilmUpgradeShare;
 
+            /// <summary>What a merged gun's shot does beside its damage, and how long its cold holds what it struck.</summary>
+            public ShotEffect Effect;
+            public float ChillSeconds;
+
             public bool IsHelper => Kind != SourceKind.Tower && Kind != SourceKind.Hybrid;
         }
 
@@ -145,6 +149,8 @@ namespace Game.Editor
                     Range = stats.Range,
                     Film = tower.ConditionAt(at),
                     FilmUpgradeShare = tower.FilmUpgradeShare,
+                    Effect = tower.EffectAt(at),
+                    ChillSeconds = stats.SlowSeconds > 0f ? stats.SlowSeconds : tower.SlowFactor < 1f ? tower.SlowSeconds : 0f,
                 });
             }
 
@@ -241,6 +247,8 @@ namespace Game.Editor
                 // An unguided shell bursts where its creature stood when it was fired: that far behind the creature by the time it lands.
                 Lag = !source.Homing && scenario.Moving ? enemy.AverageSpeed * TypicalShotReach * source.Range / source.ProjectileSpeed : 0f,
                 Film = source.Film.Stronger(boost.Damage, source.FilmUpgradeShare),
+                Effect = source.Effect,
+                ChillSeconds = source.ChillSeconds,
             };
             return RoleFight.ClearSeconds(shooter, BodyOf(enemy, healthScale), scenario.Count, scenario.Spacing);
         }
@@ -255,10 +263,12 @@ namespace Game.Editor
                 Armour = enemy.Armor * healthScale,
                 Layer = enemy.Layer,
                 Family = enemy.Family,
+                Huddle = enemy.Huddle,
                 RegrowShare = enemy.RegrowPerSecond,
                 RegrowDelay = enemy.RegrowDelay,
                 PulseSeconds = rules != null ? rules.ConditionPulseSeconds : CombatRules.DefaultConditionPulseSeconds,
                 ConditionedHealFactor = enemy.ConditionHealFactorOr(rules != null ? rules.ConditionedHealFactor : 0f),
+                FilmDamageFactor = enemy.FilmDamageFactor,
             };
         }
 

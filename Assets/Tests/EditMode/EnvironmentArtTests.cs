@@ -315,6 +315,14 @@ namespace Game.Tests
                     continue;
                 }
 
+                // Ruling 281: and the Northern Crown's wear their own variant of its set.
+                if (level.name.StartsWith("Level_C3_"))
+                {
+                    Assert.IsTrue(variant, $"{level.name}: wears {worn.name}, not its own variant");
+                    Assert.AreEqual("North_", worn.Prefix, $"{level.name}: the Northern Crown pieces");
+                    continue;
+                }
+
                 Assert.IsTrue(worn.name == "CrystalPlains" || variant, $"{level.name}: a continent-1 level wears another continent ({worn.name})");
                 Assert.AreEqual(string.Empty, worn.Prefix, $"{level.name}: the Crystal Plains pieces");
             }

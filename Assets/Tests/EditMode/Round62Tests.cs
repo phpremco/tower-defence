@@ -31,7 +31,7 @@ namespace Game.Tests
         [TestCase("Rocket", TargetReadKind.AirOnly, "Air only")]
         [TestCase("Cannon", TargetReadKind.GroundOnly, "Ground only")]
         [TestCase("Laser", TargetReadKind.GroundOnly, "Ground only")]
-        [TestCase("Railgun", TargetReadKind.AirWeak, "Air: weak")]
+        [TestCase("Railgun", TargetReadKind.GroundOnly, "Ground only")]
         [TestCase("Cryo", TargetReadKind.GroundAndAir, "Ground and air")]
         [TestCase("Artillery", TargetReadKind.GroundAndAir, "Ground and air")]
         public void TheTowerSaysWhatItDoesUpThere(string id, TargetReadKind kind, string label)

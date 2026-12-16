@@ -167,6 +167,9 @@ namespace Game.Editor
         /// </summary>
         public const float RepairPauseSeconds = 3.5f;
 
+        /// <summary>Health a second a repair drone welds: 8 until round PT2, a bit slower since (Remco 2026-12-13, ruling 260).</summary>
+        public const float RepairDronePerSecond = 6f;
+
         /// <summary>
         /// Round 88g (Remco: "a tower's health grows with its stars, I thought that was standard"): every in-level upgrade of
         /// a gun adds this share of the health it is built with, so a gun with three stars has 1.4 times the health of a
@@ -213,12 +216,14 @@ namespace Game.Editor
         /// ruling 216): the round-66 rule on what it opens, tiers five and six of everything Crystal Plains sells (1960) and,
         /// since C2-F3, tiers one to six of the Cryo Turret's three upgrades, its planned tower (390): 2350 research opened x
         /// <see cref="BalanceRules.ResearchBudgetShare"/> = 1293, and the 392 power its two tiers of the drone upgrades cost.
+        /// Northern Crown (C3-F0): the same rule on tiers seven and eight of everything the two continents before it sell
+        /// (3678 research opened, 664 power); it sells no gun with upgrades of its own, a merged gun wears its parents'.
         /// </summary>
         public static readonly Continent[] Continents =
         {
             new Continent("C1", FinalePlan.CrystalPlainsResearchBudget, 186),
             new Continent("C2", 1293, 392),
-            new Continent("C3", 0, 0),
+            new Continent("C3", 2023, 664),
             new Continent("C4", 0, 0),
             new Continent("C5", 0, 0),
             new Continent("C6", 0, 0),

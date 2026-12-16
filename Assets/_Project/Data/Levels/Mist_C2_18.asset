@@ -17,22 +17,22 @@ MonoBehaviour:
   - _density: {fileID: 2800000, guid: dc7e4fb2c9d42774b8c211b966c30a75, type: 3}
     _lowDensity: {fileID: 2800000, guid: d94e59613ebd44c46bd166b83ccd744b, type: 3}
     _height: 0.12
-    _alpha: 0.0792
+    _alpha: 0.0704
     _tile: 7
     _scroll: {x: 0.012, y: 0.003}
   - _density: {fileID: 2800000, guid: cda6408fe00eb1b408191f4a79c1f1b1, type: 3}
     _lowDensity: {fileID: 2800000, guid: dd165001ae332a74ebaa78667dbddd9d, type: 3}
     _height: 0.32
-    _alpha: 0.049500003
+    _alpha: 0.044000003
     _tile: 5
     _scroll: {x: 0.025, y: 0.004}
   - _density: {fileID: 2800000, guid: a4da5b76b28090648a678b8f3b95cad1, type: 3}
     _lowDensity: {fileID: 2800000, guid: 1029c56efd77cc24384c35b6a5ef1e1b, type: 3}
     _height: 0.6
-    _alpha: 0.0297
+    _alpha: 0.0264
     _tile: 3.5
     _scroll: {x: 0.04, y: -0.01}
-  _colour: {r: 0.627451, g: 0.53333336, b: 0.40784314, a: 1}
+  _colour: {r: 0.72156864, g: 0.6666667, b: 0.5803922, a: 1}
   _glow: 0.6
   _marginCells: 4
   _softDistance: 0.3

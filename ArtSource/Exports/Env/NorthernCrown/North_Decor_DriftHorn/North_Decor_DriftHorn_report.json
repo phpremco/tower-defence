@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_DriftHorn",
+  "continent": "NorthernCrown",
+  "game_tris": 900,
+  "source_tris": 98988,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 4,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.358,
+    "world_per_uv": 3.244839602281996
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 27.0,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 46.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.792,
+    1.072,
+    0.613
+  ],
+  "loose_pieces": {
+    "grounded": 3,
+    "floating": 0
+  }
+}

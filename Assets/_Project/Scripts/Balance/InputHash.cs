@@ -15,11 +15,16 @@ namespace Game.Balance
         private const uint Offset = 2166136261;
         private const uint Prime = 16777619;
 
+        // The families that existed before the hash knew any (energy, fire) stay out of it, so no stored hash moves; every
+        // later one is written where a wave sends it, with what each gun is worth on it.
+        private const int LastUnhashedFamily = 2;
+
         public static string Of(CampaignModel model)
         {
             var text = new StringBuilder();
             bool clings = false;
             bool hides = false;
+            var families = new SortedSet<int>();
             foreach (KeyValuePair<string, TowerStats> pair in Sorted(model.Towers))
             {
                 TowerStats t = pair.Value;
@@ -67,6 +72,24 @@ namespace Game.Balance
                     hides = true;
                 }
 
+                // C3: only a creature that huddles, or of a family younger than the hash, adds it.
+                // C3-B1: only a creature that mends adds its threads.
+                if (e.MendThreads > 0)
+                {
+                    text.Append("m").Append(e.MendThreads).Append(F(e.MendRadius)).Append(F(e.MendSharePerSecond)).Append(F(e.MendLifeShare)).Append(F(e.MendSelfLifeShare)).Append(F(model.Rules.MendTakenShare));
+                }
+
+                if (e.Huddles)
+                {
+                    text.Append("u").Append(e.HuddleMates).Append(F(e.HuddleRadius)).Append(F(e.HuddleBlastShare));
+                }
+
+                if (e.Family > LastUnhashedFamily)
+                {
+                    text.Append("k").Append(e.Family);
+                    families.Add(e.Family);
+                }
+
                 // Only a boss with its own difficulty factors adds them, so every hash made before them stands.
                 if (e.DifficultyHealth != null)
                 {
@@ -74,6 +97,14 @@ namespace Game.Balance
                     {
                         text.Append(factor.Key).Append(F(factor.Value));
                     }
+                }
+            }
+
+            foreach (int family in families)
+            {
+                foreach (KeyValuePair<string, TowerStats> pair in Sorted(model.Towers))
+                {
+                    text.Append("k").Append(family).Append(pair.Key).Append(F(pair.Value.FamilyFactor(family)));
                 }
             }
 
@@ -95,6 +126,18 @@ namespace Game.Balance
                 if (perk.MeleeTargets > 1)
                 {
                     text.Append(perk.Id).Append(perk.MeleeTargets).Append(F(perk.ExtraTargetShare));
+                }
+
+                // C3-B1: the same for a cut whose charge jumps.
+                if (perk.ArcTargets > 0 && Granted(model, perk.Id))
+                {
+                    text.Append(perk.Id).Append('j').Append(perk.ArcTargets).Append(F(perk.ArcShare));
+                }
+
+                // C3-F5a: the same for rounds that work on armour.
+                if (perk.RangedArmourShare > 0f && Granted(model, perk.Id))
+                {
+                    text.Append(perk.Id).Append('a').Append(F(perk.RangedArmourShare));
                 }
 
                 // Round C2-F1: a shot that passes through counts once a level grants it, so the hero listing the perk
@@ -145,6 +188,18 @@ namespace Game.Balance
                     }
                 }
 
+                // C3-F10: only a level that offers combinations adds them.
+                foreach (MergeStats merge in facts.Merges)
+                {
+                    text.Append("merge").Append(merge.Id).Append(merge.First).Append(merge.Second).Append(merge.Result.Id).Append(merge.Cost);
+                    foreach (TowerLevelStats level in merge.Result.Levels)
+                    {
+                        text.Append(level.Cost).Append(F(level.Damage)).Append(F(level.Range)).Append(F(level.Interval)).Append(level.Jumps);
+                    }
+
+                    text.Append(F(merge.Result.ChilledFactor)).Append(F(merge.Result.ChillSeconds)).Append(F(merge.Result.JumpRadius)).Append(F(merge.Result.JumpShare));
+                }
+
                 foreach (GadgetStats g in facts.Gadgets)
                 {
                     text.Append(g.Id).Append(g.Kind).Append(g.Cost).Append(F(g.Damage)).Append(F(g.Radius)).Append(F(g.SlowFactor)).Append(F(g.Lifetime));
@@ -176,7 +231,7 @@ namespace Game.Balance
             // or a regrowing plate exists, so they enter the hash only then and no hash stored before them moves.
             if (clings)
             {
-                text.Append("cling").Append(F(r.RegrowSpreadShare)).Append(F(r.RegrowHeldCells)).Append(F(r.ConditionPulseSeconds)).Append(F(r.ConditionedHealFactor)).Append(F(r.FilmUpgradeShare));
+                text.Append("cling").Append(F(r.RegrowSpreadShare)).Append(F(r.RegrowHeldCells)).Append(F(r.ConditionPulseSeconds)).Append(F(r.ConditionedHealFactor)).Append(F(r.FilmUpgradeShare)).Append(F(r.BossFilmDamageFactor));
             }
 
             if (hides)

@@ -121,12 +121,22 @@ namespace Game.Tests
                     }
                 }
 
+                // TEST FIX (round MNT1, ruling 268): since round 29 the boss calls an escort, which outlives it and then wrecked
+                // the base; the stand-in for the player's guns finishes it as well.
+                // What the boss itself left standing is read first, the moment it dies.
+                if (boss != null && !boss.IsAlive)
+                {
+                    harness.CheckTheDefenceStood(built);
+                    harness.ShootTheEscort();
+                }
+
                 yield return null;
             }
 
             Time.timeScale = 1f;
             Assert.IsNotNull(brain, "the Shattered never came");
             Assert.AreEqual(LevelOutcome.Won, context.Outcome, $"the fight did not end in a win (last state {brain.State}, health {boss.Health.Fraction:0.00})");
+            harness.CheckTheDefenceStood(built);
             BossRecord done = brain.Record;
             Assert.IsTrue(fromRuins, "it did not come out of the ruin gate");
             Assert.AreEqual(1, done.Splits, "it did not split once");

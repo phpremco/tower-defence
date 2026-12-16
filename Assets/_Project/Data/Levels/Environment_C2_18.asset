@@ -27,14 +27,14 @@ MonoBehaviour:
     _tileSize: 3
     _glow: 1
   _groundAlt:
-    _albedo: {fileID: 2800000, guid: 346357a4898fe8644b1fa6ab5dc22528, type: 3}
-    _normal: {fileID: 2800000, guid: 3e79c24b43688ba4ca33e1f68612b2ae, type: 3}
-    _mask: {fileID: 2800000, guid: 87e29960baa2aee4bbf26a522258ad0f, type: 3}
-    _emission: {fileID: 2800000, guid: eacc2c320aa534440bbbe4a33f3d58ce, type: 3}
-    _lowAlbedo: {fileID: 2800000, guid: 6402b83a29785324f8332a5afb3ca163, type: 3}
-    _lowNormal: {fileID: 2800000, guid: 41bacfec3d17ea148be3422fed53df8e, type: 3}
-    _lowMask: {fileID: 2800000, guid: 1a5e085b3a315ad408dee34df60548d1, type: 3}
-    _lowEmission: {fileID: 2800000, guid: 864a20fe5a84fd74ca19c1f17a056ba2, type: 3}
+    _albedo: {fileID: 2800000, guid: 193b6ab1fe312374fab4ed17d6aab70d, type: 3}
+    _normal: {fileID: 2800000, guid: a73b6522d454f6a48a87a0e4d67880c8, type: 3}
+    _mask: {fileID: 2800000, guid: 5adedfc84deed204282d000b92d3ce88, type: 3}
+    _emission: {fileID: 2800000, guid: e773590b5c7c7b945bd496d89f1b1878, type: 3}
+    _lowAlbedo: {fileID: 2800000, guid: e15aba5f4ccff494fb7072e50c538c74, type: 3}
+    _lowNormal: {fileID: 2800000, guid: 626b890f648e352448c7a0b547941481, type: 3}
+    _lowMask: {fileID: 2800000, guid: 1d97579dfc66fc844ba848ef01e24744, type: 3}
+    _lowEmission: {fileID: 2800000, guid: 0e4cdab0801aed441bb10a79d1ca64fb, type: 3}
     _tileSize: 3
     _glow: 1.3
   _road:

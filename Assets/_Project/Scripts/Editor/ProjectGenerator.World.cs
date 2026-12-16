@@ -69,9 +69,14 @@ namespace Game.Editor
             public TowerDefinition Artillery;
             public TowerDefinition StormRifle;
             public TowerDefinition CryoBeam;
+            // Northern Crown's merged guns (C3-F3): they wear their parents' upgrades, so no upgrade list holds them.
+            public TowerDefinition Shatter;
+            public TowerDefinition ArcLaser;
+            public TowerDefinition CorrosiveBlast;
 
             public TowerDefinition[] Standard => new[] { Pulse, Cannon, Laser, Cryo, Rocket, Tesla, Railgun, Support };
             public TowerDefinition[] Hybrids => new[] { Artillery, StormRifle, CryoBeam };
+            public TowerDefinition[] Merged => new[] { Shatter, ArcLaser, CorrosiveBlast };
         }
 
         // A beam pulse lands the frame it is fired (it crosses any tower's reach in one frame), so the beam knows at once
@@ -140,9 +145,9 @@ namespace Game.Editor
                 Levels(Lvl(140, 16f, 3.5f, 0.5f), Harder("Higher voltage", 26f / 0.45f), Faster("Faster discharge", 40f / 0.4f)), 160f,
                 roleLine: "Chain lightning: jumps through a bunched group at short range. A fifth on armour; cannot aim up.", roles: new[] { TowerRole.Splash });
 
-            roster.Railgun = CreateTower("Railgun", "Railgun", TargetLayers.Ground | TargetLayers.Air, 40f, 0f, new Color(1f, 1f, 1f),
+            roster.Railgun = CreateTower("Railgun", "Railgun", TargetLayers.Ground, 40f, 0f, new Color(1f, 1f, 1f),
                 RailgunLevels(), 180f,
-                roleLine: "Slug: made for armour and bosses, from far away. Slow: wasted on swarms, and half in the air.", roles: new[] { TowerRole.AntiArmour });
+                roleLine: "Slug: made for armour and bosses, from far away. Slow: wasted on swarms; cannot aim up.", roles: new[] { TowerRole.AntiArmour });
 
             // Signal yellow like the model's halos (was green).
             roster.Support = CreateTower("Support", "Support", TargetLayers.Ground, 1f, 0f, new Color(1f, 0.74f, 0.2f),
@@ -169,6 +174,9 @@ namespace Game.Editor
                 Levels(Lvl(0, 8f, 4.3f, 0.15f, 0f, 0.4f, 2.5f), Harder("Focused lens", 13f / 0.13f, 210), Faster("Overcharged emitter", 20f / 0.11f, 310)), 180f, slowFactor: 0.4f, slowSeconds: 2.5f,
                 roleLine: "Laser and Cryo in one: a beam that burns one big soft body and chills it. Glances off armour, a fifth in the air.", roles: new[] { TowerRole.LightFire, TowerRole.Control });
 
+            roster.Shatter = CreateShatter();
+            roster.ArcLaser = CreateArcLaser();
+            roster.CorrosiveBlast = CreateCorrosiveBlast();
             return roster;
         }
 
@@ -357,7 +365,7 @@ namespace Game.Editor
         private static void GenerateDrones(GeneratorContext context)
         {
             // The repair drone's price follows the investment rule (BalanceSheet.RepairDronePrice, round 22d) when the level data exists.
-            context.RepairDrone = CreateDrone("RepairDrone", "Repair drone", "Repair", RepairDroneSummary, DroneKind.Repair, 3.5f, 40f, BalanceSheet.RepairDronePriceFromData(8f, 120), 3, new Color(0.4f, 0.9f, 1f), repair: 8f, skin: CreatureSkin.Kind.Plate, accent: new Color(1f, 0.22f, 0.28f), repairPause: BalanceSheet.RepairPauseSeconds);
+            context.RepairDrone = CreateDrone("RepairDrone", "Repair drone", "Repair", RepairDroneSummary, DroneKind.Repair, 3.5f, 40f, BalanceSheet.RepairDronePriceFromData(BalanceSheet.RepairDronePerSecond, 120), 3, new Color(0.4f, 0.9f, 1f), repair: BalanceSheet.RepairDronePerSecond, skin: CreatureSkin.Kind.Plate, accent: new Color(1f, 0.22f, 0.28f), repairPause: BalanceSheet.RepairPauseSeconds);
             context.HarvestDrone = CreateDrone("HarvestDrone", "Harvest drone", "Harvest", HarvestDroneSummary, DroneKind.Harvest, 4f, 30f, 150, 2, new Color(1f, 0.85f, 0.3f), harvestSeconds: 4f, harvestValue: Game.Balance.BalanceRules.Default.HarvestLoad, skin: CreatureSkin.Kind.Alloy, accent: new Color(1f, 0.75f, 0.1f));
             // Azure like the model's tail glow (curator decision 2026-11-04: our colours follow the models).
             context.AttackDrone = CreateDrone("AttackDrone", "Attack drone", "Attack", AttackDroneSummary, DroneKind.Attack, 4.5f, 35f, 180, 3, new Color(0.3f, 0.7f, 1f), damage: 6f, fireInterval: 0.5f, range: 3f, skin: CreatureSkin.Kind.Plate, accent: new Color(0.92f, 0.95f, 1f));
@@ -371,7 +379,7 @@ namespace Game.Editor
                 CreateRecipe("Artillery", roster.Cannon, roster.Rocket, roster.Artillery, 150),
                 CreateRecipe("StormRifle", roster.Pulse, roster.Tesla, roster.StormRifle, 120),
                 CreateRecipe("CryoBeam", roster.Laser, roster.Cryo, roster.CryoBeam, 140),
-            };
+            }.Concat(LevelSpecs.NorthRecipes.Select(CreateRecipe)).ToArray();
         }
 
         // Rectangles look like building plots. Cells on the outline are dropped now and then (the same ones every

@@ -86,7 +86,7 @@ namespace Game.Editor
                 WriteSpawnOrigins(level);
             }
 
-            ConfigureLevelExtras(level, forSale, new CombineRecipe[0]);
+            ConfigureLevelExtras(level, forSale, RecipesOffered(spec));
             ConfigureLevelDrones(level, _dronesFrom ?? spec.Key, context);
 
             WriteBestLayout(level, spec, context.Blockade, context.Difficulties);
@@ -366,6 +366,8 @@ namespace Game.Editor
             SetReferences(reward.FindPropertyRelative("NewPathObjects"), spec.RewardGadgets.Select(id => (Object)PathObjectById(context, id)).ToArray());
             reward.FindPropertyRelative("HeroPerk").objectReferenceValue = string.IsNullOrEmpty(spec.RewardHeroPerk) ? null : context.HeroPerks[spec.RewardHeroPerk];
 
+            reward.FindPropertyRelative("NewRecipe").objectReferenceValue = string.IsNullOrEmpty(spec.RewardRecipe) ? null : RecipeById(spec.RewardRecipe);
+
             // The bar shows only what is unlocked, so every level sells its continent's whole roster.
             // S5 M5: and a gun an earlier level of the continent rewards that is not in the roster (the Acid Sprayer),
             // from the level that rewards it on (a level sells what it grants: WorldContentTests).
@@ -477,6 +479,9 @@ namespace Game.Editor
                 entry.FindPropertyRelative("_amount").floatValue = e.Amount;
                 entry.FindPropertyRelative("_energy").intValue = e.Energy;
                 entry.FindPropertyRelative("_focus").boolValue = e.Focus;
+                entry.FindPropertyRelative("_snowfall").floatValue = e.Snowfall;
+                entry.FindPropertyRelative("_warnWaves").intValue = e.WarnWaves;
+                entry.FindPropertyRelative("_fogThinned").floatValue = e.FogThinned;
 
                 // Specs v2: a pod's coins per difficulty, where the spec writes them (level 15).
                 SerializedProperty coins = entry.FindPropertyRelative("_coinsPerDifficulty");
@@ -657,11 +662,10 @@ namespace Game.Editor
         }
 
         // A landmark is written unmirrored, as the map is: a flipped map stands it on the mirrored cell.
-        private static Vector2Int LandmarkCell(LandmarkSpec landmark, RoadLayout layout)
-        {
-            bool flipped = Mirrored(layout);
-            return new Vector2Int(flipped ? layout.Width - 1 - landmark.Cell.X : landmark.Cell.X, landmark.Cell.Y);
-        }
+        private static Vector2Int LandmarkCell(LandmarkSpec landmark, RoadLayout layout) => UnmirroredCell(landmark.Cell, layout);
+
+        private static Vector2Int UnmirroredCell(Cell cell, RoadLayout layout) =>
+            new Vector2Int(Mirrored(layout) ? layout.Width - 1 - cell.X : cell.X, cell.Y);
 
         // The cells of the field round a landmark's pivot, less the road and what the level reserved before it.
         private static Vector2Int[] LandmarkGround(LandmarkSpec landmark, RoadLayout layout, Vector2Int size, HashSet<Vector2Int> road, Vector2Int[] reserved)
@@ -711,6 +715,12 @@ namespace Game.Editor
             element.FindPropertyRelative("GlowRadius").floatValue = landmark.GlowRadius;
             element.FindPropertyRelative("GlowRing").floatValue = landmark.GlowRing;
             element.FindPropertyRelative("EmissionGain").floatValue = landmark.EmissionGain;
+            SerializedProperty veins = element.FindPropertyRelative("VeinStarts");
+            veins.arraySize = landmark.VeinStarts.Length;
+            for (int i = 0; i < veins.arraySize; i++)
+            {
+                veins.GetArrayElementAtIndex(i).vector2IntValue = UnmirroredCell(landmark.VeinStarts[i], layout);
+            }
         }
 
         // Round 88i: a closed approach holds no tower. Its cells that the terrain left as ground (the sand flats cover the
@@ -758,9 +768,14 @@ namespace Game.Editor
 
         private static TowerDefinition TowerById(GeneratorContext context, string id)
         {
-            TowerDefinition tower = context.Roster.Standard.Concat(context.Roster.Hybrids).Append(context.Roster.AcidSprayer).FirstOrDefault(t => t != null && t.Id == id);
+            TowerDefinition tower = context.Roster.Standard.Concat(context.Roster.Hybrids).Concat(context.Roster.Merged).Append(context.Roster.AcidSprayer).FirstOrDefault(t => t != null && t.Id == id);
             return tower != null ? tower : throw new InvalidOperationException($"No tower with id '{id}'.");
         }
+
+        private static CombineRecipe RecipeById(string id) => Required<CombineRecipe>($"{DataRoot}/Recipes/{id}.asset");
+
+        private static CombineRecipe[] RecipesOffered(CampaignLevelSpec spec) =>
+            LevelSpecs.RecipesOffered(LevelSpecs.All, spec).Select(RecipeById).ToArray();
 
         private static PathObjectDefinition PathObjectById(GeneratorContext context, string id)
         {

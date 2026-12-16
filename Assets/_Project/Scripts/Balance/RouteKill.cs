@@ -75,6 +75,9 @@ namespace Game.Balance
             public float GroundHit;
             public float AirHit;
             public float SplashCap;
+
+            // Seconds between two shots, with the permanent upgrades (a merged gun's chill must outlast it).
+            public float Period;
             public float Reach;
 
             // The plan reads the family table (LevelInput.ReadsFamilies).
@@ -239,9 +242,11 @@ namespace Game.Balance
                 return 0f;
             }
 
-            float factor = (group.Flies ? gun.Spec.Tower.AirFactor : gun.Spec.Tower.GroundFactor) * (gun.Families ? gun.Spec.Tower.FamilyFactor(group.Family) : 1f);
+            float factor = (group.Flies ? gun.Spec.Tower.AirFactor : gun.Spec.Tower.GroundFactor) * (gun.Families ? gun.Spec.Tower.FamilyFactor(group.Family) * (gun.Spec.Tower.IsBlast ? group.BlastFactor : 1f) : 1f);
             float hit = group.Flies ? gun.AirHit : gun.GroundHit;
             float rate = gun.Dps * gun.Spec.Efficiency * rules.Utilisation * rules.RouteFire * gun.Spec.Slow * factor * group.Share(gun.Spec.Tower.ArmourFactor) * Ledger.Overkill(hit, ArmourMix.HitCeiling(group.Health, group.Armour, gun.Spec.Tower.ArmourFactor));
+            // C3-F10: what a merged gun's slug does to a body its own hits keep chilled; one for every other gun.
+            rate *= ShotEffectRule.Break(gun.Spec.Tower, gun.Period, hit * group.Share(gun.Spec.Tower.ArmourFactor), group.Total);
             float exposure = cells / speed;
             float seconds;
             if (group.IsBoss)
@@ -258,6 +263,8 @@ namespace Game.Balance
                 {
                     rate *= Ledger.Splash(gun.Spec.Tower.Splash, arrivals / speed, gun.SplashCap);
                 }
+
+                rate *= group.Flies ? 1f : ShotEffectRule.Chain(gun.Spec.Tower, gun.Spec.Level, arrivals / speed, load.GroundCount);
             }
 
             float perCreature = rate * seconds / cells;
@@ -388,6 +395,7 @@ namespace Game.Balance
                     Dps = stats.Interval > 0f ? damage * boost.Rate / stats.Interval : 0f,
                     GroundHit = damage * tower.GroundFactor,
                     AirHit = damage * tower.AirFactor,
+                    Period = stats.Interval / Math.Max(0.01f, boost.Rate),
                     SplashCap = tower.Splash > 0f ? Ledger.SplashCap(tower, spec.Level, rules) : 1f,
                     Reach = stats.Range * boost.Range,
                     Families = level.ReadsFamilies,

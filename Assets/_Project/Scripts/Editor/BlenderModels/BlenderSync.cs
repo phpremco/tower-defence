@@ -216,7 +216,19 @@ namespace Game.Editor
                 foreach (string skin in Directory.GetDirectories(skins))
                 {
                     string skinName = Path.GetFileName(skin);
-                    copied += SyncMaps(skin, Path.Combine(to, SkinFolder, skinName), $"{name}_{skinName}");
+                    string skinTarget = Path.Combine(to, SkinFolder, skinName);
+                    copied += SyncMaps(skin, skinTarget, $"{name}_{skinName}");
+
+                    // A skin may be baked for the extra parts too (round C3-A2, the winter Siftjaw's face and claws).
+                    foreach (string albedo in Directory.GetFiles(skin, $"{name}_{skinName}_*{MapSuffixes[0]}"))
+                    {
+                        string prefix = Path.GetFileName(albedo);
+                        prefix = prefix.Substring(0, prefix.Length - MapSuffixes[0].Length);
+                        if (prefix != $"{name}_{skinName}")
+                        {
+                            copied += SyncMaps(skin, skinTarget, prefix);
+                        }
+                    }
                 }
             }
 

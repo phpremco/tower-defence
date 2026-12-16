@@ -17,6 +17,7 @@ Third-party assets in this project. Most are CC0 (public domain); the UI font is
 | Human characters (Voss, Spencer): MakeHuman base mesh, skins, eyes, eyebrows, eyelashes, teeth, shoes, faceunits01 expressions | MakeHuman / MPFB 2 (makehumancommunity.org, Data Collection AB), packs `makehuman_system_assets_cc0`, `faceunits01` | CC0 | baked into `Assets/_Project/Art/Models/Blender/Voss`, `.../Mercer` |
 | Voss hair bun (`rehmanpolanski_hair_bun_brown`) | Rehman Polanski, MakeHuman community hair pack `hair01_cc0` (node 2477) | CC0 (official pack page; the AGPL3 line in the file is the MakeClothes tool header, resolved in round 73; credit kept as goodwill) | same |
 | Liberation Sans (TextMesh Pro fallback font) | Liberation Fonts project, via Unity TMP Essentials | SIL OFL 1.1 (`Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`) | `Assets/TextMesh Pro/` |
+| Northern Crown levels 1-10 art (tilings, landmarks, decor, Shiverling, Hoarweaver, Hoar Matron, Floebreaker, winter coat): `ArtSource/`, `Tools/Blender` | self-made, scripted in Blender, no outside sources | project-owned | `Assets/_Project/Art/Models/Blender/` |
 
 Only the pieces the game uses are imported. The license texts sit next to each asset folder.
 

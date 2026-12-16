@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_VeinPit",
+  "continent": "NorthernCrown",
+  "game_tris": 2596,
+  "source_tris": 500712,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 51,
+    "folded_fallback_faces": 901,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.558,
+    "world_per_uv": 11.543879346661457
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 164.9,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 96.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.923,
+    4.417,
+    4.125
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

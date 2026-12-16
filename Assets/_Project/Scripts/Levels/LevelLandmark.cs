@@ -33,5 +33,7 @@ namespace Game.Levels
         [Min(0f)] public float GlowRing;
         [Tooltip("The piece's own emission times this; 1 leaves it as modelled.")]
         [Min(0f)] public float EmissionGain = 1f;
+        [Tooltip("Cells from which a glowing vein runs over the ground to this landmark; none: no veins.")]
+        public Vector2Int[] VeinStarts = new Vector2Int[0];
     }
 }

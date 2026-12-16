@@ -17,6 +17,9 @@ namespace Game.Balance
 
         /// <summary>Hero perk id granted on the first clear, or empty.</summary>
         public string RewardHeroPerkId = string.Empty;
+
+        /// <summary>Id of the weapon combination the first clear teaches, or empty (C3-F1).</summary>
+        public string RewardRecipeId = string.Empty;
         public int Research;
         public int Power;
 

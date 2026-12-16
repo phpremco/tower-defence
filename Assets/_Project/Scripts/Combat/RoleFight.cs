@@ -41,6 +41,12 @@ namespace Game.Combat
 
             /// <summary>The film a hit leaves on what survives it; <see cref="Condition.None"/> for every source but the sprayer.</summary>
             public Condition Film;
+
+            /// <summary>What a merged gun's shot does beside its damage; <see cref="ShotEffect.None"/> for every other source.</summary>
+            public ShotEffect Effect;
+
+            /// <summary>Seconds a cold hit holds what it struck; zero for a source that does not chill.</summary>
+            public float ChillSeconds;
         }
 
         /// <summary>One creature of the group, and the two rules of the film it would wear.</summary>
@@ -53,11 +59,17 @@ namespace Game.Combat
             public float RegrowShare;
             public float RegrowDelay;
 
+            /// <summary>How its pack shelters it from blasts; default for a creature that never huddles.</summary>
+            public HuddleSpec Huddle;
+
             /// <summary>Seconds between two pulses of a film (CombatRules.ConditionPulseSeconds); zero or less takes the rules' default.</summary>
             public float PulseSeconds;
 
             /// <summary>What healing is worth on it under a film (CombatRules.ConditionedHealFactor, or the creature's own).</summary>
             public float ConditionedHealFactor;
+
+            /// <summary>What a film's damage is worth on it (CombatRules.BossFilmDamageFactor on a boss); zero or less is in full.</summary>
+            public float FilmDamageFactor;
         }
 
         /// <summary>
@@ -69,7 +81,7 @@ namespace Game.Combat
             RoleFighter[] group = Group(body, count);
             bool film = !shooter.Film.IsNone;
             // Without a film and without regrowth nothing happens between two shots: the fight is counted in shots, as it always was.
-            bool clock = film || body.RegrowShare > 0f;
+            bool clock = film || body.RegrowShare > 0f || shooter.ChillSeconds > 0f && shooter.Effect.ChilledFactor > 1f;
             for (int shot = 0; shot < MaxShots; shot++)
             {
                 int lead = Lead(group);
@@ -83,10 +95,11 @@ namespace Game.Combat
                 if (shooter.SplashRadius <= 0f)
                 {
                     Hit(group[aim], shooter);
+                    Jump(group, spacing, aim, shooter);
                 }
                 else
                 {
-                    Blast(group, spacing, -aim * spacing - shooter.Lag, shooter);
+                    Blast(group, spacing, -aim * spacing - shooter.Lag, shooter, body.Huddle);
                 }
 
                 if (!clock)
@@ -148,7 +161,7 @@ namespace Game.Combat
             var group = new RoleFighter[Math.Max(1, count)];
             for (int i = 0; i < group.Length; i++)
             {
-                group[i] = new RoleFighter(body.Health, body.Armour, body.Layer, body.Family, body.RegrowShare, body.RegrowDelay, pulse, body.ConditionedHealFactor);
+                group[i] = new RoleFighter(body.Health, body.Armour, body.Layer, body.Family, body.RegrowShare, body.RegrowDelay, pulse, body.ConditionedHealFactor, body.FilmDamageFactor);
             }
 
             return group;
@@ -181,17 +194,59 @@ namespace Game.Combat
         }
 
         // One hit, and the film on what lived through it (Projectile lays it after the hit, on the survivors).
-        private static void Hit(RoleFighter fighter, Shooter shooter)
+        private static void Hit(RoleFighter fighter, Shooter shooter, bool splash = false)
         {
-            Hits.Deal(fighter, shooter.Damage, shooter.Profile, null, false);
+            Hits.Deal(fighter, shooter.Damage * shooter.Effect.FactorOn(fighter), shooter.Profile, null, splash);
+            if (shooter.ChillSeconds > 0f)
+            {
+                fighter.NoteChill(shooter.ChillSeconds);
+            }
+
             if (!shooter.Film.IsNone)
             {
                 fighter.ApplyCondition(shooter.Film, null);
             }
         }
 
+        // The shot runs on from the creature it struck to the nearest living one beside it, each once (Projectile.Jump).
+        private static void Jump(RoleFighter[] group, float spacing, int from, Shooter shooter)
+        {
+            float damage = shooter.Damage;
+            int low = from;
+            int high = from;
+            int at = from;
+            for (int jump = 0; jump < shooter.Effect.Jumps; jump++)
+            {
+                // The struck ones lie between low and high, so the nearest of the others is the first living one past either end.
+                int up = high + 1;
+                while (up < group.Length && !group[up].IsAlive)
+                {
+                    up++;
+                }
+
+                int down = low - 1;
+                while (down >= 0 && !group[down].IsAlive)
+                {
+                    down--;
+                }
+
+                bool upIn = up < group.Length && (up - at) * spacing <= shooter.Effect.JumpRadius;
+                bool downIn = down >= 0 && (at - down) * spacing <= shooter.Effect.JumpRadius;
+                if (!upIn && !downIn)
+                {
+                    return;
+                }
+
+                at = upIn && (!downIn || up - at <= at - down) ? up : down;
+                low = Math.Min(low, at);
+                high = Math.Max(high, at);
+                damage *= shooter.Effect.JumpShare;
+                Hits.Deal(group[at], damage * shooter.Effect.FactorOn(group[at]), shooter.Profile, null, false);
+            }
+        }
+
         // Hurts the living creatures within the radius of the burst point, nearest first, up to the cap (zero: all of them).
-        private static void Blast(RoleFighter[] group, float spacing, float centre, Shooter shooter)
+        private static void Blast(RoleFighter[] group, float spacing, float centre, Shooter shooter, HuddleSpec huddle)
         {
             int hit = 0;
             int cap = shooter.SplashTargets;
@@ -207,10 +262,22 @@ namespace Game.Combat
                         continue;
                     }
 
-                    Hit(group[i], shooter);
+                    group[i].BlastShare = huddle.Huddles ? huddle.ShareWith(MatesOf(group, i, spacing, huddle.Radius)) : 1f;
+                    Hit(group[i], shooter, true);
                     hit++;
                 }
             }
+        }
+
+        private static int MatesOf(RoleFighter[] group, int of, float spacing, float radius)
+        {
+            int mates = 0;
+            for (int i = 0; i < group.Length; i++)
+            {
+                mates += i != of && group[i].IsAlive && Math.Abs(i - of) * spacing <= radius ? 1 : 0;
+            }
+
+            return mates;
         }
 
         // Runs the clock to the next shot; returns the seconds into the stretch at which the last creature died, or -1.

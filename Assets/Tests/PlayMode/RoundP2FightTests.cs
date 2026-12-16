@@ -189,7 +189,8 @@ namespace Game.Tests
             Assert.AreEqual(0, others, "another structure was struck");
             Assert.AreEqual(2, blows.Count, "two blows a stop: " + string.Join(", ", blows));
             Assert.AreEqual(gravemaw.GunStrikeInterval, blows[1] - blows[0], FrameSlack, "the second an interval later");
-            Assert.AreEqual(2f * gravemaw.GunDamage * multiplier, before - gun.Health.Current, 1e-2f, "two blows of 45 times Medium's multiplier");
+            // TEST FIX (round MNT1, ruling 268): since round FB1 a difficulty also has its own factor on what guns take.
+            Assert.AreEqual(2f * gravemaw.GunDamage * multiplier * _f.Context.Difficulty.TowerDamageFactor, before - gun.Health.Current, 1e-2f, "two blows of 45 times Medium's multipliers");
             Assert.AreEqual(gravemaw.StopSeconds, moves[0] - braces[0], 2f * FrameSlack, "it stands for the whole stop");
             Assert.IsFalse(braces.Exists(b => b > moves[0] && b < moves[0] + WalkAfterStop), "it braced again within its rest");
             Assert.IsTrue(gun.IsAlive);

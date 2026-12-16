@@ -51,6 +51,9 @@ namespace Game.Editor
             public TargetLayers Layer;
             public CreatureFamily Family;
 
+            /// <summary>How the kind shelters in its pack; default for most.</summary>
+            public HuddleSpec Huddle;
+
             /// <summary>Share of its maximum body the kind regrows a second once left alone for the delay; zero for most.</summary>
             public float RegrowShare;
             public float RegrowDelay;
@@ -59,15 +62,18 @@ namespace Game.Editor
             public float PulseSeconds;
             public float ConditionedHealFactor;
 
+            /// <summary>What a film's damage is worth on it (a boss takes less); zero or less is in full.</summary>
+            public float FilmDamageFactor;
+
             public static Stream Of(EnemyDefinition enemy, float healthScale, float spacingSeconds, int count)
             {
                 RoleFight.Body body = RoleMatrix.BodyOf(enemy, healthScale);
                 return new Stream
                 {
                     Body = body.Health, Armour = body.Armour, Speed = enemy.AverageSpeed,
-                    Spacing = spacingSeconds, Count = count, Layer = enemy.Layer, Family = enemy.Family,
+                    Spacing = spacingSeconds, Count = count, Layer = enemy.Layer, Family = enemy.Family, Huddle = body.Huddle,
                     RegrowShare = body.RegrowShare, RegrowDelay = body.RegrowDelay,
-                    PulseSeconds = body.PulseSeconds, ConditionedHealFactor = body.ConditionedHealFactor,
+                    PulseSeconds = body.PulseSeconds, ConditionedHealFactor = body.ConditionedHealFactor, FilmDamageFactor = body.FilmDamageFactor,
                 };
             }
         }
@@ -206,7 +212,7 @@ namespace Game.Editor
                 {
                     X = -RoadHalfLength, Z = (float)(random.NextDouble() * 2.0 - 1.0) * LaneHalfWidth,
                     Spawn = (i + 1) * stream.Spacing + jitter,
-                    Fighter = new RoleFighter(stream.Body, stream.Armour, stream.Layer, stream.Family, stream.RegrowShare, stream.RegrowDelay, pulse, stream.ConditionedHealFactor),
+                    Fighter = new RoleFighter(stream.Body, stream.Armour, stream.Layer, stream.Family, stream.RegrowShare, stream.RegrowDelay, pulse, stream.ConditionedHealFactor, stream.FilmDamageFactor),
                 });
             }
 
@@ -263,7 +269,7 @@ namespace Game.Editor
                 }
 
                 busy += any ? step : 0f;
-                useful += Fly(shots, walkers, caught, tower, splashTargets, landed, Hits.ArmourFactorOf(profile), step, film);
+                useful += Fly(shots, walkers, caught, tower, splashTargets, landed, Hits.ArmourFactorOf(profile), step, film, profile.IsBlast ? stream.Huddle : default);
                 if (held != null && (held.Gone || held.Health.IsDead || !InReach(held, rangeSqr)))
                 {
                     held = null;
@@ -339,7 +345,7 @@ namespace Game.Editor
         }
 
         // Moves every shot a frame on and lands the ones that arrive; returns the bar they took off.
-        private static float Fly(List<Shot> shots, List<Walker> walkers, List<Walker> caught, TowerDefinition tower, int splashTargets, float landed, float armourFactor, float step, Condition film)
+        private static float Fly(List<Shot> shots, List<Walker> walkers, List<Walker> caught, TowerDefinition tower, int splashTargets, float landed, float armourFactor, float step, Condition film, HuddleSpec huddle)
         {
             float useful = 0f;
             float reach = tower.ProjectileSpeed * step;
@@ -385,11 +391,24 @@ namespace Game.Editor
                 int most = splashTargets > 0 ? Mathf.Min(splashTargets, caught.Count) : caught.Count;
                 for (int c = 0; c < most; c++)
                 {
-                    useful += Land(caught[c], landed, armourFactor, film);
+                    useful += Land(caught[c], huddle.Huddles ? landed * huddle.ShareWith(MatesOf(walkers, caught[c], huddle.Radius)) : landed, armourFactor, film);
                 }
             }
 
             return useful;
+        }
+
+        private static int MatesOf(List<Walker> walkers, Walker of, float radius)
+        {
+            int mates = 0;
+            foreach (Walker walker in walkers)
+            {
+                float x = walker.X - of.X;
+                float z = walker.Z - of.Z;
+                mates += walker != of && !walker.Gone && !walker.Health.IsDead && walker.X > -RoadHalfLength && x * x + z * z <= radius * radius ? 1 : 0;
+            }
+
+            return mates;
         }
 
         // One hit, as the bar it took off. A slug that bypasses armour hurts the body alone and the plate falls with the

@@ -119,11 +119,6 @@ namespace Game.Tests
             { "PulseRifle L1 boss", KnownPrefix + "the boss median fell with the Railgun's slug (S5 M1), about 1.48x the median" },
             { "PulseRifle L2 boss", KnownPrefix + "the boss median fell with the Railgun's slug (S5 M1), about 1.38x the median" },
             { "Railgun L2 heavy", KnownPrefix + "Railgun L2 costs 625 for 100 DPS, about 0.70x the median on armoured walkers" },
-            { "Railgun L0 air", KnownPrefix + "Railgun slugs overkill bats, about 0.46x the median" },
-            { "Railgun L1 air", KnownPrefix + "Railgun slugs overkill bats, about 0.33x the median" },
-            { "Railgun L2 air", KnownPrefix + "Railgun slugs overkill bats, about 0.19x the median" },
-            { "Railgun L1 air upgrade", KnownPrefix + "Railgun upgrades add overkill, not value, against flyers (about 0.68x)" },
-            { "Railgun L2 air upgrade", KnownPrefix + "Railgun upgrades add overkill, not value, against flyers (about 0.46x)" },
 
             // Tesla: a cheap chain at the splash cap; it out-earns the Cannon against swarms at every level.
             { "Tesla L0 swarm", KnownPrefix + "Tesla splash at the cap on a fast cheap gun, about 1.81x the median (Cannon 1.48x)" },
@@ -160,6 +155,7 @@ namespace Game.Tests
             { "Artillery L1 air upgrade", KnownPrefix + "Artillery upgrades add overkill against flyers, about 0.74x a new build" },
             { "Artillery L2 air upgrade", KnownPrefix + "Artillery upgrades add overkill against flyers, about 0.58x a new build" },
             { "Artillery L0 boss", KnownPrefix + "Artillery L0 costs 370 for 44 DPS, about 0.66x the boss median" },
+            { "Artillery L0 air", KnownPrefix + "the air median rose when the Railgun stopped aiming up (ruling 289), about 0.70x" },
             { "StormRifle L0 swarm", KnownPrefix + "Storm Rifle splash at the cap on 70 DPS, about 1.89x the median" },
             { "StormRifle L1 swarm", KnownPrefix + "Storm Rifle splash at the cap on 111 DPS, about 1.99x the median" },
             { "StormRifle L2 swarm", KnownPrefix + "Storm Rifle splash at the cap on 187 DPS, about 2.24x the median" },
@@ -172,6 +168,7 @@ namespace Game.Tests
             { "CryoBeam L1 heavy", KnownPrefix + "Cryo Beam pays a hybrid price for its slow, which this model does not value, about 0.69x" },
             { "CryoBeam L2 heavy", KnownPrefix + "Cryo Beam pays a hybrid price for its slow, which this model does not value, about 0.75x (on the edge)" },
             { "CryoBeam L0 air", KnownPrefix + "Cryo Beam pays a hybrid price for its slow, which this model does not value, about 0.64x" },
+            { "CryoBeam L2 air", KnownPrefix + "the air median rose when the Railgun stopped aiming up (ruling 289), about 0.61x" },
             { "CryoBeam L0 boss", KnownPrefix + "Cryo Beam pays a hybrid price for its slow, which this model does not value, about 0.72x" },
         };
 
@@ -398,6 +395,13 @@ namespace Game.Tests
                 if (tower.LaysCondition)
                 {
                     return "film gun: its worth is the condition it lays, which the parity streams do not model";
+                }
+
+                // Ruling 273 (C3-F3): the merged guns, on the Acid Sprayer's precedent. RoundC3F3Tests holds every gun left out here.
+                Game.Combat.ShotEffect effect = tower.EffectAt(0);
+                if (effect.ChilledFactor > 1f || effect.Jumps > 0)
+                {
+                    return "merged gun with an effect of its own: its worth is the jump or the broken chill, which the parity streams do not model";
                 }
 
                 if (tower.BuildCost <= 0 && !_recipes.ContainsKey(tower))

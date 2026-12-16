@@ -1,0 +1,41 @@
+{
+  "asset": "North_Causeway_Head",
+  "continent": "NorthernCrown",
+  "game_tris": 900,
+  "source_tris": 203932,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 18,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.691,
+    "world_per_uv": 4.416695717894319
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 63.1,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 36.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.496,
+    3.783,
+    2.104
+  ],
+  "loose_pieces": {
+    "grounded": 6,
+    "floating": 0
+  }
+}

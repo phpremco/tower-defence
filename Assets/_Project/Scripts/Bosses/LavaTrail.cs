@@ -99,6 +99,7 @@ namespace Game.Bosses
             _walking = false;
         }
 
+        /// <summary>Ages every patch. Called by whoever shows the trail (<see cref="LavaTrailView"/>), never by the creature that lays it: the trail outlives it.</summary>
         public void Step(float deltaTime)
         {
             for (int i = 0; i < _count; i++)

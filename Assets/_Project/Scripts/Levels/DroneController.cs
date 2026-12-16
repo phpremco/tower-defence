@@ -20,6 +20,7 @@ namespace Game.Levels
         private Vector3 _home;
         private Vector3[] _docks;
         private Vector3[] _idleSpots;
+        private DroneAirspace _airspace;
         private int _launched;
         private Vector3[] _mineNodes;
         private RepairDispatcher _repairs;
@@ -35,6 +36,7 @@ namespace Game.Levels
         {
             _oreDraws = oreDraws ?? new System.Random();
             _ore = new OreSeam(BalanceRules.Default);
+            _airspace = new DroneAirspace();
             _context = context;
             _parent = parent;
 
@@ -105,9 +107,10 @@ namespace Game.Levels
             // The first drones each live in a bay of the base and start from it; the next ones hover over the base deck at a
             // spot of their own (the base art's idle points), and only past those do they wait side by side at the road end.
             Vector3 home = HomeFor(_launched, out float offset);
+            var side = new Vector3(offset, 0f, 0f);
             _launched++;
-            var world = new DroneWorld(home, _context.Structures, _repairs, _context.Targets, _context.Projectiles, _mineNodes, _oreDraws, _ore);
-            drone.Initialize(definition, home + new Vector3(offset, 0f, 0f), _context.ModifiersFor(definition), world);
+            var world = new DroneWorld(home + side, _context.Structures, _repairs, _context.Targets, _context.Projectiles, _mineNodes, _oreDraws, _ore, _airspace);
+            drone.Initialize(definition, home + side, _context.ModifiersFor(definition), world);
             go.AddComponent<DroneView>().Initialize(drone);
             drone.Downed += OnDowned;
             drone.Delivered += value => OnCollected(drone, value);
@@ -118,7 +121,7 @@ namespace Game.Levels
             _context.DronesChanged.Raise();
         }
 
-        // A bay, else an idle spot over the deck, else the road end with a sideways start offset so they do not stack.
+        // A bay, else an idle spot over the deck, else the road end with a place beside it of their own so they do not stack.
         private Vector3 HomeFor(int index, out float offset)
         {
             offset = 0f;

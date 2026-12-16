@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_FrozenFall",
+  "continent": "NorthernCrown",
+  "game_tris": 2590,
+  "source_tris": 624256,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 173,
+    "folded_fallback_faces": 10,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.668,
+    "world_per_uv": 11.353798999335723
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 162.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 94.6,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.375,
+    4.102,
+    4.824
+  ],
+  "loose_pieces": {
+    "grounded": 5,
+    "floating": 0
+  }
+}

@@ -90,9 +90,6 @@ namespace Game.UI
         /// <summary>The next-wave preview beside the wave line, for tests and stills.</summary>
         public WavePreviewView WavePreview { get; private set; }
 
-        /// <summary>The pulse at the entrance of the road the next wave leans on, for tests and stills.</summary>
-        public FrontLeanMarkerView FrontLeanMarker { get; private set; }
-
         private struct TowerButton
         {
             public TowerDefinition Tower;
@@ -124,6 +121,11 @@ namespace Game.UI
             var keepOut = new HudKeepOut(safe);
             AddBackdrops(safe, keepOut);
             BuildTexts(safe);
+            if (_context.DevKit != null)
+            {
+                DevModeBadge.AddIfOn(safe, new Vector2(0f, 1f), new Vector2(Margin, -(TopBarHeight + RadarGap)), TextAnchor.UpperLeft);
+            }
+
             keepOut.Add(_moneyText);
             keepOut.Add(_statusText);
             keepOut.Add(_countdownText);
@@ -138,8 +140,6 @@ namespace Game.UI
             gameObject.AddComponent<BossMarkerView>().Initialize(context, worldLabels, camera, keepOut);
             gameObject.AddComponent<RearNestMarkerView>().Initialize(context, worldLabels, camera, keepOut);
             gameObject.AddComponent<SurprisePingView>().Initialize(context, worldLabels, camera, keepOut);
-            FrontLeanMarker = gameObject.AddComponent<FrontLeanMarkerView>();
-            FrontLeanMarker.Initialize(context, worldLabels, camera, keepOut);
             var bossBar = gameObject.AddComponent<BossHealthView>();
             bossBar.Initialize(context, safe);
             keepOut.Add(bossBar.Panel);
@@ -639,7 +639,7 @@ namespace Game.UI
         // Between the wave count and the words behind it (the table trims a text's own leading spaces).
         private const string RouteCountdownGap = "  ";
 
-        private string WaveLine() => WaveCount() + RouteCountdown() + SinkholeCountdown();
+        private string WaveLine() => WaveCount() + RouteCountdown() + SinkholeCountdown() + WhiteoutCountdown();
 
         // C2-F6, "Sinkhole opens in 2 waves": every wave of a sinkhole's warning, beside the cracks in the field, so a
         // player who looks elsewhere still knows something is coming up behind a gate.
@@ -652,6 +652,14 @@ namespace Game.UI
             }
 
             return RouteCountdownGap + Loc.Format(left == 1 ? "hud.sinkhole_opens_next" : "hud.sinkhole_opens_in", left, BossWarningHex);
+        }
+
+        // "Whiteout in 2 waves": the waves before a squall blanks the preview, where the level asks for the words
+        // (LevelEvent.WarnWaves), so the blank chip is no surprise.
+        private string WhiteoutCountdown()
+        {
+            int left = _context.Events != null ? _context.Events.WhiteoutCountdown(_context.WaveNumber) : 0;
+            return left <= 0 ? string.Empty : RouteCountdownGap + Loc.Format(left == 1 ? "hud.whiteout_next" : "hud.whiteout_in", left, BossWarningHex);
         }
 
         // "Road breaks in 2 waves": the last waves before a road opens or closes, where the level asks for the words

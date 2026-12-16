@@ -284,6 +284,7 @@ namespace Game.Editor
                 element.FindPropertyRelative("SlowSeconds").floatValue = levels[i].SlowSeconds;
                 element.FindPropertyRelative("SupportScale").floatValue = levels[i].SupportScale;
                 element.FindPropertyRelative("SplashTargets").intValue = levels[i].SplashTargets;
+                element.FindPropertyRelative("Jumps").intValue = levels[i].Jumps;
                 element.FindPropertyRelative("ConditionShare").floatValue = levels[i].ConditionShare;
                 element.FindPropertyRelative("ConditionSeconds").floatValue = levels[i].ConditionSeconds;
                 element.FindPropertyRelative("ConditionCap").floatValue = levels[i].ConditionCap;

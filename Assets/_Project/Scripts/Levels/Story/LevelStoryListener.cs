@@ -117,8 +117,8 @@ namespace Game.Levels
             }
         }
 
-        // The swing is called when its countdown starts: the wave before it has come out, the preview shows the split
-        // and the heavy entrance pulses, so what Voss says can be seen and acted on.
+        // The swing is called when its countdown starts: the wave before it has come out and the preview shows the split,
+        // so what Voss says can be seen and acted on.
         private void CallFrontSwing()
         {
             if (_frontSwingWarning == null || _context.NextWaveCountdown <= 0f || !Active || _context.Outcome != LevelOutcome.Running)

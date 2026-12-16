@@ -75,7 +75,7 @@ Acht standaardtorens. Je begint met het pulsgeweer; de andere wapens krijg je al
 | Cryo | Vertraagt vijanden | Land en lucht | Alles, als ondersteuning | Bazen (deels immuun) |
 | Flak Turret (was Raket; id `Rocket`) | Snelle granaten met nabijheidsontsteker, splash in de lucht | Alleen lucht, plus de Wisp (energiebol op de weg, doel van land en lucht; ronde 88a) | Dichte luchtzwermen | Gewone grondvijanden (kan ze niet raken) |
 | Tesla | Bliksem springt over meerdere vijanden | Land | Zwermen, groepen | Brutes |
-| Railgun | Enorm veel schade op één doel | Land en lucht | Bazen, brutes | Zwermen |
+| Railgun | Enorm veel schade op één doel | Land | Bazen, brutes | Zwermen |
 | Support | Meer bereik of vuursnelheid voor torens in de buurt | Geen | Versterkt anderen | Doet zelf geen schade |
 
 **Rollen en gevechtsregels (ronde 67, 2026-11-15).** Elke toren heeft één taak en is daarbuiten duidelijk slechter per munt. Wat een treffer waard is tegen pantser en in de lucht volgt uit het schadetype van het wapen via één regeltabel in data; alleen benoemde uitzonderingen wijken af. De tabel, de rol van elke toren, de uitzonderingen en de matrix "toren tegen vijand" staan in `Docs/COMBAT_RULES.md`; die gaat voor op de kolommen "Sterk tegen" en "Zwak tegen" hierboven.

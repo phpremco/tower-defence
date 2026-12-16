@@ -21,6 +21,7 @@ namespace Game.Tests
         private const int FewestPeaks = 2;
         private const int MostPeaks = 3;
         private const int LevelsCompared = 6;
+        private const int MostRaisedLastBossesPerContinent = 2;
 
         private static readonly string[] DifficultyNames = { "Easy", "Medium", "Hard", "Psycho" };
 
@@ -274,6 +275,8 @@ namespace Game.Tests
         /// difficulty. A flying boss is compared as the walking boss it stands for (its bar over FlyingBossShare).
         /// The ladder runs within a continent: the boss formula starts again at a continent's first level
         /// (<c>ContinentIndexOf</c>), so Ashen Reach's first boss is not held to Crystal Plains' last rung (C2-F0).
+        /// Ruling 279: a level whose spec says its last boss is raised on purpose is no step of the ladder. It is still
+        /// held to the level before it, but the next level is compared with the last one without the flag.
         /// </summary>
         [Test]
         public void TheLastBoss_GrowsWithTheLevel()
@@ -282,6 +285,7 @@ namespace Game.Tests
             var before = new Dictionary<int, (float Bar, string Text)>();
             int compared = 0;
             int continent = -1;
+            HashSet<string> raised = KeysWithARaisedLastBoss();
             foreach (StoredCell cell in Cells())
             {
                 int own = cell.Model.Levels[cell.Index].Continent;
@@ -318,11 +322,51 @@ namespace Game.Tests
                     }
                 }
 
-                before[cell.Difficulty] = (bar, text);
+                if (!raised.Contains(cell.Key))
+                {
+                    before[cell.Difficulty] = (bar, text);
+                }
             }
 
             Assert.Greater(compared, 10);
             Assert.IsEmpty(failures, string.Join("\n", failures));
+        }
+
+        /// <summary>Ruling 279: the flag is an exception, so it stays rare on a continent and always says why.</summary>
+        [Test]
+        public void ALastBossRaisedOnPurpose_IsRare_AndHasAReason()
+        {
+            var perContinent = new Dictionary<string, int>();
+            foreach (CampaignLevelSpec spec in LevelSpecs.All)
+            {
+                if (!spec.LastBossRaisedOnPurpose)
+                {
+                    Assert.IsEmpty(spec.LastBossRaisedReason, $"{spec.Key}: a reason without the flag");
+                    continue;
+                }
+
+                Assert.IsFalse(string.IsNullOrWhiteSpace(spec.LastBossRaisedReason), $"{spec.Key}: raised without a reason");
+
+                // "C1_07": the part before the underscore is the continent.
+                string continent = spec.Key.Substring(0, spec.Key.IndexOf('_'));
+                perContinent.TryGetValue(continent, out int count);
+                perContinent[continent] = count + 1;
+                Assert.LessOrEqual(count + 1, MostRaisedLastBossesPerContinent, $"{continent}: too many levels raise their last boss on purpose");
+            }
+        }
+
+        private static HashSet<string> KeysWithARaisedLastBoss()
+        {
+            var keys = new HashSet<string>();
+            foreach (CampaignLevelSpec spec in LevelSpecs.All)
+            {
+                if (spec.LastBossRaisedOnPurpose)
+                {
+                    keys.Add(spec.Key);
+                }
+            }
+
+            return keys;
         }
 
         private static bool ClosesOnAContinentBoss(StoredCell cell)

@@ -468,6 +468,8 @@ namespace Game.Editor
                         Judge = judge,
                         Cap = rules.HeroCapFor(d) * (1f + rules.BeatableTolerance),
                         AllowSell = d == AcceptanceRules.Psycho,
+                        // "merges=0" in the filter file: the player who never combines (C3-F10).
+                        AllowMerges = Wanted("merges", 1),
                         Samples = samples,
                     });
                     report.Cells++;

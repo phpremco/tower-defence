@@ -19,6 +19,11 @@ namespace Game.Combat
         {
             CreatureFamily family = target is IFamilyMember member ? member.Family : CreatureFamily.None;
             damage *= profile.Against(target.Layer, family);
+            if (splash && profile.IsBlast && target is IHuddled huddled)
+            {
+                damage *= huddled.BlastShare;
+            }
+
             if (target is ISourcedTarget sourced)
             {
                 sourced.TakeDamageFrom(damage, source, splash, ArmourFactorOf(profile));
@@ -36,6 +41,10 @@ namespace Game.Combat
         {
             CreatureFamily family = target is IFamilyMember member ? member.Family : CreatureFamily.None;
             target.ApplySlow(profile.ChillOn(family, speedFactor), seconds);
+            if (speedFactor < 1f && seconds > 0f && target is IChillable body)
+            {
+                body.NoteChill(seconds);
+            }
         }
 
         /// <summary>

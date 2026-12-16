@@ -50,7 +50,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 10
         Nest: 0
-      _healthMultiplier: 1.771
+      _healthMultiplier: 2.515
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -76,7 +76,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.2
         Nest: 0
-      _healthMultiplier: 1.821
+      _healthMultiplier: 2.586
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -118,7 +118,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.06
+      _healthMultiplier: 2.925
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -160,7 +160,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.925
+      _healthMultiplier: 2.734
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -194,7 +194,7 @@ MonoBehaviour:
         Delay: 10.078692
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.277
+      _healthMultiplier: 3.233
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -244,7 +244,7 @@ MonoBehaviour:
         Delay: 11
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.036
+      _healthMultiplier: 2.891
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -286,7 +286,7 @@ MonoBehaviour:
         Delay: 11
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.093
+      _healthMultiplier: 2.972
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -344,7 +344,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.367
+      _healthMultiplier: 3.362
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -370,7 +370,7 @@ MonoBehaviour:
         Delay: 17
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 2.213
+      _healthMultiplier: 3.142
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -420,7 +420,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.048
+      _healthMultiplier: 2.908
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -470,7 +470,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.69
+      _healthMultiplier: 3.82
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -512,7 +512,7 @@ MonoBehaviour:
         Delay: 17
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 2.406
+      _healthMultiplier: 3.416
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -570,7 +570,7 @@ MonoBehaviour:
         Delay: 11
         Stagger: 2.5
         Nest: 0
-      _healthMultiplier: 2.473
+      _healthMultiplier: 3.512
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -644,7 +644,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.797
+      _healthMultiplier: 3.972
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -694,7 +694,7 @@ MonoBehaviour:
         Delay: 17
         Stagger: 0
         Nest: 3
-      _healthMultiplier: 3.53
+      _healthMultiplier: 5.013
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -752,7 +752,7 @@ MonoBehaviour:
         Delay: 11
         Stagger: 2.5
         Nest: 0
-      _healthMultiplier: 2.689
+      _healthMultiplier: 3.818
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -802,7 +802,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.179
+      _healthMultiplier: 4.515
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -868,7 +868,7 @@ MonoBehaviour:
         Delay: 11.6
         Stagger: 5
         Nest: 0
-      _healthMultiplier: 2.843
+      _healthMultiplier: 4.037
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -934,7 +934,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 3
-      _healthMultiplier: 3.215
+      _healthMultiplier: 4.565
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1000,7 +1000,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.005
+      _healthMultiplier: 4.268
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1058,7 +1058,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.781
+      _healthMultiplier: 3.949
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1108,7 +1108,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.933
+      _healthMultiplier: 7.005
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1166,7 +1166,7 @@ MonoBehaviour:
         Delay: 17
         Stagger: 0
         Nest: 4
-      _healthMultiplier: 3.267
+      _healthMultiplier: 4.639
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1232,7 +1232,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.359
+      _healthMultiplier: 4.77
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1322,7 +1322,7 @@ MonoBehaviour:
         Delay: 13.5
         Stagger: 3.3999996
         Nest: 0
-      _healthMultiplier: 3.454
+      _healthMultiplier: 4.905
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1412,7 +1412,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 5.274
+      _healthMultiplier: 7.489
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1510,7 +1510,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.652
+      _healthMultiplier: 5.185
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1624,7 +1624,7 @@ MonoBehaviour:
         Delay: 22.400002
         Stagger: 0.5
         Nest: 0
-      _healthMultiplier: 3.755
+      _healthMultiplier: 5.332
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1730,7 +1730,7 @@ MonoBehaviour:
         Delay: 24
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.44
+      _healthMultiplier: 6.304
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1844,7 +1844,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 3.97
+      _healthMultiplier: 5.637
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1958,7 +1958,7 @@ MonoBehaviour:
         Delay: 23.849998
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 4.490157
+      _healthMultiplier: 6.375296
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2088,7 +2088,7 @@ MonoBehaviour:
         Delay: 23.9
         Stagger: 1.6999998
         Nest: 0
-      _healthMultiplier: 4.197
+      _healthMultiplier: 5.959
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2218,7 +2218,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 2.2
         Nest: 0
-      _healthMultiplier: 4.315
+      _healthMultiplier: 6.128
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2308,7 +2308,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 4
-      _healthMultiplier: 4.437
+      _healthMultiplier: 6.3
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2430,7 +2430,7 @@ MonoBehaviour:
         Delay: 24
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.246
+      _healthMultiplier: 7.45
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2584,7 +2584,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 4.4
         Nest: 0
-      _healthMultiplier: 4.691
+      _healthMultiplier: 6.661
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2682,7 +2682,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 4
-      _healthMultiplier: 4.823
+      _healthMultiplier: 6.849
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2820,7 +2820,7 @@ MonoBehaviour:
         Delay: 24.48
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.728
+      _healthMultiplier: 3.873
       _bossHealthScale: 0.759
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2853,18 +2853,18 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 0
-        Stagger: 6.8
+        Delay: 9.8
+        Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 1
+        Count: 6
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 0
-        Stagger: 10
+        Delay: 9.8
+        Stagger: 3.1999998
         Nest: 0
-      _healthMultiplier: 2.353
+      _healthMultiplier: 3.341
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2883,14 +2883,22 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
+        Count: 9
         PathIndex: 0
         Source: 0
         Interval: 0.2
         Delay: 0
         Stagger: 3.2
         Nest: 0
-      _healthMultiplier: 2.419
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 6.8
+        Nest: 0
+      _healthMultiplier: 3.435
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2917,7 +2925,7 @@ MonoBehaviour:
         Stagger: 1.9200001
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
+        Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -2932,7 +2940,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.736
+      _healthMultiplier: 3.886
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2951,7 +2959,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 1
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -2974,7 +2982,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.558
+      _healthMultiplier: 3.632
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3000,15 +3008,73 @@ MonoBehaviour:
         Delay: 7.5786924
         Stagger: 0
         Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.56
+        Delay: 10.078692
+        Stagger: 0
+        Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.7
-        Delay: 10.078692
+        Delay: 12.578692
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.025
+      _healthMultiplier: 4.295
+      _bossHealthScale: 1
+      _continentBossHealth: 0
+      _counterCheck: 0
+      _airRaid: 0
+      _leanRoad: 0
+      _bountyShare: 1
+    - _startDelay: 8
+      _spawnJitter: 0.45
+      _groups:
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 3.2
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 0
+        Stagger: 2.5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 0
+        Stagger: 5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 0
+        Interval: 1
+        Delay: 10
+        Stagger: 0
+        Nest: 0
+      _healthMultiplier: 3.84
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3058,49 +3124,7 @@ MonoBehaviour:
         Delay: 10
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.704
-      _bossHealthScale: 1
-      _continentBossHealth: 0
-      _counterCheck: 0
-      _airRaid: 0
-      _leanRoad: 0
-      _bountyShare: 1
-    - _startDelay: 8
-      _spawnJitter: 0.45
-      _groups:
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.6
-        Delay: 0
-        Stagger: 2.5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 0
-        Stagger: 5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
-        PathIndex: 0
-        Source: 0
-        Interval: 1
-        Delay: 10
-        Stagger: 0
-        Nest: 0
-      _healthMultiplier: 2.781
+      _healthMultiplier: 3.948
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3143,7 +3167,7 @@ MonoBehaviour:
         Stagger: 6
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 2
+        Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -3151,14 +3175,22 @@ MonoBehaviour:
         Stagger: 8.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 17
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 10.32
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 20
         PathIndex: 0
         Source: 0
         Interval: 0.6
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.145
+      _healthMultiplier: 4.466
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3169,11 +3201,27 @@ MonoBehaviour:
       _spawnJitter: 0.45
       _groups:
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 2.5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 2
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 0
+        Delay: 5
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
@@ -3184,7 +3232,7 @@ MonoBehaviour:
         Delay: 17
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 2.94
+      _healthMultiplier: 4.174
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3234,7 +3282,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.72
+      _healthMultiplier: 3.863
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3277,14 +3325,14 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.7
         Delay: 21.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.574
+      _healthMultiplier: 5.075
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3310,12 +3358,20 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 5
+        Stagger: 0
+        Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 2
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 5
+        Delay: 7.5
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
@@ -3334,7 +3390,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.196
+      _healthMultiplier: 4.538
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3353,7 +3409,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 2
+        Count: 4
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -3377,7 +3433,7 @@ MonoBehaviour:
         Stagger: 5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 5
+        Count: 6
         PathIndex: 0
         Source: 0
         Interval: 1
@@ -3400,7 +3456,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.286
+      _healthMultiplier: 4.666
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3451,7 +3507,7 @@ MonoBehaviour:
         Stagger: 8.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 9
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -3463,18 +3519,42 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 0
-        Stagger: 12.48
+        Delay: 15.5199995
+        Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 27
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 15.5199995
+        Stagger: 1.7600002
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 4
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 15.5199995
+        Stagger: 3.6800003
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 14
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 2.5
-        Stagger: 0
+        Delay: 0
+        Stagger: 2.5
         Nest: 0
-      _healthMultiplier: 3.716
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 18
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 15.5199995
+        Stagger: 0.18000126
+        Nest: 0
+      _healthMultiplier: 5.2769737
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3532,271 +3612,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.69
-      _bossHealthScale: 1
-      _continentBossHealth: 0
-      _counterCheck: 0
-      _airRaid: 0
-      _leanRoad: 0
-      _bountyShare: 1
-    - _startDelay: 8
-      _spawnJitter: 0.45
-      _groups:
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 3.2
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 2
-        PathIndex: 0
-        Source: 0
-        Interval: 0.6
-        Delay: 0
-        Stagger: 2.5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 0
-        Stagger: 5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 5
-        PathIndex: 0
-        Source: 0
-        Interval: 1
-        Delay: 10
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 1.1
-        Delay: 10
-        Stagger: 2.5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 1
-        PathIndex: 1
-        Source: 0
-        Interval: 1.6
-        Delay: 5
-        Stagger: 0
-        Nest: 0
-      _healthMultiplier: 3.572
-      _bossHealthScale: 1
-      _continentBossHealth: 0
-      _counterCheck: 0
-      _airRaid: 0
-      _leanRoad: 0
-      _bountyShare: 1
-    - _startDelay: 8
-      _spawnJitter: 0.45
-      _groups:
-      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 1.1
-        Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 1.1
-        Delay: 0
-        Stagger: 2.2
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 14
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.42000002
-        Delay: 16.5
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.56
-        Delay: 19
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 3
-        PathIndex: 0
-        Source: 0
-        Interval: 0.7
-        Delay: 21.5
-        Stagger: 0
-        Nest: 0
-      _healthMultiplier: 4.224
-      _bossHealthScale: 1
-      _continentBossHealth: 0
-      _counterCheck: 0
-      _airRaid: 0
-      _leanRoad: 0
-      _bountyShare: 1
-    - _startDelay: 8
-      _spawnJitter: 0.45
-      _groups:
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 2
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 3.2
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.6
-        Delay: 0
-        Stagger: 2.5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 0
-        Stagger: 5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 5
-        PathIndex: 0
-        Source: 0
-        Interval: 1
-        Delay: 10
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 1.1
-        Delay: 10
-        Stagger: 2.5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: ed78d440f1881144aa1c35803fed47d1, type: 2}
-        Count: 5
-        PathIndex: 0
-        Source: 4
-        Interval: 1.4
-        Delay: 20
-        Stagger: 0
-        Nest: 1
-      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 1
-        PathIndex: 1
-        Source: 0
-        Interval: 1.6
-        Delay: 5
-        Stagger: 0
-        Nest: 0
-      _healthMultiplier: 3.776
-      _bossHealthScale: 1
-      _continentBossHealth: 0
-      _counterCheck: 0
-      _airRaid: 0
-      _leanRoad: 0
-      _bountyShare: 1
-    - _startDelay: 8
-      _spawnJitter: 0.45
-      _groups:
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 9
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 1.9200001
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 4.08
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 10
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 6
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 16
-        PathIndex: 0
-        Source: 0
-        Interval: 0.6
-        Delay: 2.5
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 5
-        PathIndex: 0
-        Source: 4
-        Interval: 1
-        Delay: 17
-        Stagger: 0
-        Nest: 2
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 4
-        Interval: 0.4
-        Delay: 20
-        Stagger: 0
-        Nest: 3
-      _healthMultiplier: 4.271
+      _healthMultiplier: 6.659
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3828,7 +3644,7 @@ MonoBehaviour:
         Source: 0
         Interval: 0.35
         Delay: 0
-        Stagger: 0
+        Stagger: 2.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 2
@@ -3836,39 +3652,31 @@ MonoBehaviour:
         Source: 0
         Interval: 0.6
         Delay: 0
-        Stagger: 0
+        Stagger: 5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 0
+        Delay: 10.6
         Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 0
-        Stagger: 1.6
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 6
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 0
-        Stagger: 0
+        Delay: 10.6
+        Stagger: 2.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 0
-        Stagger: 0
+        Delay: 10.6
+        Stagger: 5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
         Count: 1
@@ -3878,77 +3686,11 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 1
-        PathIndex: 2
-        Source: 0
-        Interval: 1.6
-        Delay: 7.5
-        Stagger: 0
-        Nest: 0
-      _healthMultiplier: 3.992
+      _healthMultiplier: 5.072
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
-      _leanRoad: 0
-      _bountyShare: 1
-    - _startDelay: 8
-      _spawnJitter: 0.45
-      _groups:
-      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 2
-        PathIndex: 1
-        Source: 0
-        Interval: 0.8
-        Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 2
-        PathIndex: 2
-        Source: 0
-        Interval: 0.8
-        Delay: 2.5
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.6
-        Delay: 2.5
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 5
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 3
-        PathIndex: 0
-        Source: 0
-        Interval: 1
-        Delay: 7.5
-        Stagger: 0
-        Nest: 0
-      _healthMultiplier: 3.695
-      _bossHealthScale: 1
-      _continentBossHealth: 0
-      _counterCheck: 0
-      _airRaid: 1
       _leanRoad: 0
       _bountyShare: 1
     - _startDelay: 8
@@ -3995,7 +3737,385 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 4
+        PathIndex: 0
+        Source: 0
+        Interval: 0.7
+        Delay: 21.5
+        Stagger: 0
+        Nest: 0
+      _healthMultiplier: 5.997
+      _bossHealthScale: 1
+      _continentBossHealth: 0
+      _counterCheck: 0
+      _airRaid: 0
+      _leanRoad: 0
+      _bountyShare: 1
+    - _startDelay: 8
+      _spawnJitter: 0.45
+      _groups:
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 3.2
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 0
+        Interval: 0.35
+        Delay: 0
+        Stagger: 2.5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 0
+        Stagger: 5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 10.6
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 6
+        PathIndex: 0
+        Source: 0
+        Interval: 1
+        Delay: 10.6
+        Stagger: 2.5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 10.6
+        Stagger: 5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: ed78d440f1881144aa1c35803fed47d1, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 4
+        Interval: 1.4
+        Delay: 20
+        Stagger: 0
+        Nest: 1
+      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
+        Count: 1
+        PathIndex: 1
+        Source: 0
+        Interval: 1.6
+        Delay: 5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
+        Count: 1
+        PathIndex: 2
+        Source: 0
+        Interval: 1.6
+        Delay: 7.5
+        Stagger: 0
+        Nest: 0
+      _healthMultiplier: 5.362
+      _bossHealthScale: 1
+      _continentBossHealth: 0
+      _counterCheck: 0
+      _airRaid: 0
+      _leanRoad: 0
+      _bountyShare: 1
+    - _startDelay: 8
+      _spawnJitter: 0.45
+      _groups:
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 9
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 1.9200001
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 4.08
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 10
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 6
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 7
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 8.4
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 19
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 2.5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 4
+        Interval: 1
+        Delay: 17
+        Stagger: 0
+        Nest: 2
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 4
+        Interval: 0.4
+        Delay: 20
+        Stagger: 0
+        Nest: 3
+      _healthMultiplier: 6.065
+      _bossHealthScale: 1
+      _continentBossHealth: 0
+      _counterCheck: 0
+      _airRaid: 0
+      _leanRoad: 0
+      _bountyShare: 1
+    - _startDelay: 8
+      _spawnJitter: 0.45
+      _groups:
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 9
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 3.2
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 0
+        Interval: 0.35
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 3
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 0
+        Stagger: 1.6
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 1
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
+        Count: 1
+        PathIndex: 1
+        Source: 0
+        Interval: 1.6
+        Delay: 5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
+        Count: 1
+        PathIndex: 2
+        Source: 0
+        Interval: 1.6
+        Delay: 7.5
+        Stagger: 0
+        Nest: 0
+      _healthMultiplier: 5.669
+      _bossHealthScale: 1
+      _continentBossHealth: 0
+      _counterCheck: 0
+      _airRaid: 0
+      _leanRoad: 0
+      _bountyShare: 1
+    - _startDelay: 8
+      _spawnJitter: 0.45
+      _groups:
+      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
+        Count: 3
+        PathIndex: 1
+        Source: 0
+        Interval: 0.8
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
+        Count: 2
+        PathIndex: 2
+        Source: 0
+        Interval: 0.8
+        Delay: 2.5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 2.5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 3
+        PathIndex: 0
+        Source: 0
+        Interval: 1
+        Delay: 7.5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 10
+        Stagger: 0
+        Nest: 0
+      _healthMultiplier: 5.246
+      _bossHealthScale: 1
+      _continentBossHealth: 0
+      _counterCheck: 0
+      _airRaid: 1
+      _leanRoad: 0
+      _bountyShare: 1
+    - _startDelay: 8
+      _spawnJitter: 0.45
+      _groups:
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 0
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 0
+        Stagger: 2.2
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 14
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.42000002
+        Delay: 16.5
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.56
+        Delay: 19
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 4
         PathIndex: 0
         Source: 0
         Interval: 0.7
@@ -4003,14 +4123,14 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: ed78d440f1881144aa1c35803fed47d1, type: 2}
-        Count: 6
+        Count: 7
         PathIndex: 0
         Source: 4
         Interval: 1.4
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 6.553
+      _healthMultiplier: 9.305
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4084,7 +4204,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.34
+      _healthMultiplier: 6.163
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4103,12 +4223,20 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
+        Count: 9
         PathIndex: 0
         Source: 0
         Interval: 0.2
         Delay: 0
         Stagger: 3.2
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 3
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 6.8
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
@@ -4135,7 +4263,7 @@ MonoBehaviour:
         Stagger: 1.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.6
@@ -4159,7 +4287,7 @@ MonoBehaviour:
         Stagger: 1.6
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 7
+        Count: 9
         PathIndex: 0
         Source: 0
         Interval: 1
@@ -4190,7 +4318,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.462
+      _healthMultiplier: 6.337
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4216,6 +4344,14 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.2
         Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 3
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 10.6
+        Stagger: 0
+        Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
         PathIndex: 0
@@ -4237,23 +4373,39 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 0
-        Stagger: 7.4
+        Delay: 10.6
+        Stagger: 0.5999999
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 10.6
+        Stagger: 1.8000002
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 0
-        Stagger: 7.5
+        Delay: 10.6
+        Stagger: 0.6999998
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 13.3
+        Delay: 10.6
+        Stagger: 3.1999998
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 7
+        PathIndex: 0
+        Source: 0
+        Interval: 1
+        Delay: 19.8
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
@@ -4261,11 +4413,11 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 13.3
-        Stagger: 2.5
+        Delay: 19.8
+        Stagger: 0.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 1
         Source: 0
         Interval: 1.6
@@ -4280,7 +4432,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.588
+      _healthMultiplier: 6.516
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4331,7 +4483,7 @@ MonoBehaviour:
         Stagger: 8.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 9
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -4339,19 +4491,43 @@ MonoBehaviour:
         Stagger: 10.32
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 6
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 15.719999
+        Stagger: 0.019999504
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 0
-        Stagger: 12.48
+        Delay: 15.719999
+        Stagger: 1.579999
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 27
+        Count: 4
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 15.719999
+        Stagger: 3.499999
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 14
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 2.5
+        Delay: 0
+        Stagger: 2.5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 19
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 15.719999
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
@@ -4359,7 +4535,7 @@ MonoBehaviour:
         PathIndex: 0
         Source: 4
         Interval: 1
-        Delay: 17
+        Delay: 18.26
         Stagger: 0
         Nest: 3
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
@@ -4367,10 +4543,10 @@ MonoBehaviour:
         PathIndex: 0
         Source: 4
         Interval: 1
-        Delay: 20
+        Delay: 21.26
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 7.006
+      _healthMultiplier: 9.948321
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4397,7 +4573,7 @@ MonoBehaviour:
         Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 1
+        Count: 5
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -4411,6 +4587,14 @@ MonoBehaviour:
         Interval: 0.35
         Delay: 0
         Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.35
+        Delay: 0
+        Stagger: 5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 3
@@ -4427,6 +4611,14 @@ MonoBehaviour:
         Interval: 0.6
         Delay: 0
         Stagger: 3.6000001
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 0
+        Stagger: 4.8
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
         Count: 1
@@ -4453,7 +4645,7 @@ MonoBehaviour:
         Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 8
+        Count: 10
         PathIndex: 0
         Source: 0
         Interval: 1
@@ -4461,7 +4653,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 1.1
@@ -4484,7 +4676,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.851
+      _healthMultiplier: 6.888
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4503,7 +4695,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 3
+        Count: 4
         PathIndex: 2
         Source: 0
         Interval: 0.8
@@ -4518,36 +4710,44 @@ MonoBehaviour:
         Delay: 0
         Stagger: 0
         Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
-        Interval: 0.6
-        Delay: 2.5
-        Stagger: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 2.5
-        Stagger: 1.2
+        Delay: 0
+        Stagger: 2.5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 0
+        Stagger: 3.7
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 5
-        Stagger: 0
+        Delay: 0
+        Stagger: 5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 3
+        Count: 4
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 7.5
+        Delay: 10
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
@@ -4556,9 +4756,9 @@ MonoBehaviour:
         Source: 0
         Interval: 1.1
         Delay: 10
-        Stagger: 0
+        Stagger: 2.5
         Nest: 0
-      _healthMultiplier: 4.489
+      _healthMultiplier: 6.375
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4585,7 +4785,7 @@ MonoBehaviour:
         Stagger: 4.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 1.1
@@ -4601,7 +4801,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 1
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -4624,8 +4824,16 @@ MonoBehaviour:
         Delay: 19
         Stagger: 0
         Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.42000002
+        Delay: 19
+        Stagger: 1.6800001
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.56
@@ -4633,7 +4841,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
+        Count: 5
         PathIndex: 0
         Source: 0
         Interval: 0.7
@@ -4641,14 +4849,14 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: ed78d440f1881144aa1c35803fed47d1, type: 2}
-        Count: 11
+        Count: 13
         PathIndex: 0
         Source: 4
         Interval: 1.4
-        Delay: 21.05
+        Delay: 21.4
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 5.898
+      _healthMultiplier: 8.375
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4675,12 +4883,12 @@ MonoBehaviour:
         Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
+        Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 10
-        Stagger: 0.6000004
+        Delay: 11.2
+        Stagger: 0.00000047683716
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
@@ -4691,12 +4899,12 @@ MonoBehaviour:
         Stagger: 2.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.35
-        Delay: 10
-        Stagger: 1.3000002
+        Delay: 11.2
+        Stagger: 0.7000003
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 1
@@ -4707,11 +4915,19 @@ MonoBehaviour:
         Stagger: 5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 2
+        Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 10
+        Delay: 0
+        Stagger: 6.2
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 11.2
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
@@ -4719,64 +4935,72 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 10
-        Stagger: 2.4000006
+        Delay: 11.2
+        Stagger: 1.8000007
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.6
-        Delay: 10
-        Stagger: 3.6000004
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 10
-        Stagger: 1.3000002
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 10
-        Stagger: 2.9000006
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 10
-        Stagger: 4.5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 2
         PathIndex: 0
         Source: 0
+        Interval: 0.6
+        Delay: 11.2
+        Stagger: 3.0000005
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 11.2
+        Stagger: 0.7000003
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 11.2
+        Stagger: 2.3000007
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 11.2
+        Stagger: 3.9
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 4
+        PathIndex: 0
+        Source: 0
         Interval: 1
-        Delay: 10
-        Stagger: 3.8000002
+        Delay: 11.2
+        Stagger: 3.2000003
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 7
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 19.8
-        Stagger: 0
+        Delay: 22.4
+        Stagger: 0.39999962
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 2
+        Count: 1
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 19.8
-        Stagger: 0.5
+        Delay: 11.2
+        Stagger: 5.7000003
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 22.4
+        Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
         Count: 2
@@ -4787,14 +5011,14 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 2
         Source: 0
         Interval: 1.6
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.273
+      _healthMultiplier: 7.488
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4853,7 +5077,7 @@ MonoBehaviour:
         Stagger: 10.32
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 3
+        Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -4861,23 +5085,15 @@ MonoBehaviour:
         Stagger: 12.48
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 5
-        PathIndex: 0
-        Source: 0
-        Interval: 0.2
-        Delay: 17.88
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 4
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 17.88
-        Stagger: 1.3199997
+        Delay: 0
+        Stagger: 14.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 18
+        Count: 22
         PathIndex: 0
         Source: 0
         Interval: 0.6
@@ -4885,19 +5101,19 @@ MonoBehaviour:
         Stagger: 2.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 22
+        Count: 26
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 17.88
-        Stagger: 0.22000027
+        Delay: 20.1
+        Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 6
         PathIndex: 0
         Source: 4
         Interval: 1
-        Delay: 20.349998
+        Delay: 22.550001
         Stagger: 0
         Nest: 4
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
@@ -4905,10 +5121,10 @@ MonoBehaviour:
         PathIndex: 0
         Source: 4
         Interval: 1
-        Delay: 23.349998
+        Delay: 25.550001
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 5.964093
+      _healthMultiplier: 8.46988
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4935,12 +5151,20 @@ MonoBehaviour:
         Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 5
+        Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.2
         Delay: 0
         Stagger: 6.8
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 0
+        Stagger: 10
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
@@ -4951,7 +5175,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.35
@@ -4983,7 +5207,7 @@ MonoBehaviour:
         Stagger: 2.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.6
@@ -5007,7 +5231,7 @@ MonoBehaviour:
         Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.8
@@ -5015,7 +5239,7 @@ MonoBehaviour:
         Stagger: 4.8
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 10
+        Count: 12
         PathIndex: 0
         Source: 0
         Interval: 1
@@ -5023,7 +5247,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 1.1
@@ -5031,7 +5255,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 1
         Source: 0
         Interval: 1.6
@@ -5046,7 +5270,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.575
+      _healthMultiplier: 7.917
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5073,12 +5297,28 @@ MonoBehaviour:
         Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 6
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 10.6
+        Delay: 0
+        Stagger: 6.8
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 12.200001
         Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 3
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 12.200001
+        Stagger: 2.6
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
@@ -5089,12 +5329,12 @@ MonoBehaviour:
         Stagger: 2.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
-        Count: 2
+        Count: 4
         PathIndex: 0
         Source: 0
         Interval: 0.35
-        Delay: 10.6
-        Stagger: 0.6999998
+        Delay: 12.200001
+        Stagger: 0.099999905
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 2
@@ -5109,83 +5349,83 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 10.6
-        Stagger: 0.5999999
+        Delay: 12.200001
+        Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 10.6
-        Stagger: 1.8000002
+        Delay: 12.200001
+        Stagger: 1.2000003
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 10.6
-        Stagger: 5.4000006
+        Delay: 12.200001
+        Stagger: 4.8000007
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
         Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 10.6
-        Stagger: 0.6999998
+        Delay: 12.200001
+        Stagger: 0.099999905
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 10.6
-        Stagger: 5.5
+        Delay: 12.200001
+        Stagger: 4.9
         Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
-        PathIndex: 0
-        Source: 0
-        Interval: 1
-        Delay: 10.6
-        Stagger: 3.1999998
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 7
-        PathIndex: 0
-        Source: 0
-        Interval: 1
-        Delay: 21.8
-        Stagger: 0.39999962
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
-        Interval: 1.1
-        Delay: 10.6
-        Stagger: 5.7
+        Interval: 0.8
+        Delay: 12.200001
+        Stagger: 6.4999995
         Nest: 0
-      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 5
         PathIndex: 0
         Source: 0
-        Interval: 1.1
-        Delay: 21.8
+        Interval: 1
+        Delay: 12.200001
+        Stagger: 2.6
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 8
+        PathIndex: 0
+        Source: 0
+        Interval: 1
+        Delay: 23.800001
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 12.200001
+        Stagger: 5.1
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 21.8
-        Stagger: 3.2999992
+        Delay: 23.800001
+        Stagger: 1.8999996
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 1
         Source: 0
         Interval: 1.6
@@ -5200,7 +5440,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.733
+      _healthMultiplier: 8.14
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5219,7 +5459,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 2
+        Count: 4
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -5250,6 +5490,14 @@ MonoBehaviour:
         Delay: 0
         Stagger: 1.2
         Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 0
+        Stagger: 3.6000001
+        Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
         Count: 1
         PathIndex: 0
@@ -5267,7 +5515,7 @@ MonoBehaviour:
         Stagger: 1.6
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
+        Count: 5
         PathIndex: 0
         Source: 0
         Interval: 1
@@ -5299,7 +5547,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 4
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 1
         Source: 0
         Interval: 1.6
@@ -5314,7 +5562,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.894
+      _healthMultiplier: 8.37
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5356,6 +5604,22 @@ MonoBehaviour:
         Delay: 0
         Stagger: 8.8
         Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 0
+        Stagger: 15.400001
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 0
+        Stagger: 17.6
+        Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 8
         PathIndex: 0
@@ -5365,12 +5629,20 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 7
+        Count: 9
         PathIndex: 0
         Source: 0
         Interval: 0.2
         Delay: 14
         Stagger: 2.24
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 14
+        Stagger: 4.76
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
@@ -5379,6 +5651,14 @@ MonoBehaviour:
         Interval: 0.24499999
         Delay: 16.5
         Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.24499999
+        Delay: 16.5
+        Stagger: 3.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 2
@@ -5397,7 +5677,7 @@ MonoBehaviour:
         Stagger: 1.6800001
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.42000002
@@ -5429,14 +5709,14 @@ MonoBehaviour:
         Stagger: 2.24
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 7
+        Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.7
         Delay: 24
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 6.97
+      _healthMultiplier: 9.897
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5463,7 +5743,7 @@ MonoBehaviour:
         Stagger: 3.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 1
+        Count: 5
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -5471,20 +5751,20 @@ MonoBehaviour:
         Stagger: 6.8
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 7
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 11.8
+        Delay: 12.6
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 1
+        Count: 6
         PathIndex: 0
         Source: 0
         Interval: 0.2
-        Delay: 11.8
-        Stagger: 3
+        Delay: 12.6
+        Stagger: 2.1999998
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
@@ -5495,12 +5775,20 @@ MonoBehaviour:
         Stagger: 2.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
-        Count: 4
+        Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.35
-        Delay: 11.8
-        Stagger: 0.5
+        Delay: 0
+        Stagger: 7.5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+        Count: 5
+        PathIndex: 0
+        Source: 0
+        Interval: 0.35
+        Delay: 12.6
+        Stagger: 0.049999714
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 1
@@ -5519,35 +5807,59 @@ MonoBehaviour:
         Stagger: 6.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 2
+        Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 11.8
-        Stagger: 0.4000001
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 4
-        PathIndex: 0
-        Source: 0
-        Interval: 0.6
-        Delay: 11.8
-        Stagger: 2.8000002
+        Delay: 0
+        Stagger: 7.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.6
-        Delay: 23.7
-        Stagger: 0.6000004
+        Delay: 12.6
+        Stagger: 0.19999981
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 4
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 12.6
+        Stagger: 2
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 12.6
+        Stagger: 6.8
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.6
+        Delay: 24.8
+        Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 3
+        Count: 1
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 11.8
+        Delay: 0
+        Stagger: 7.5
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
+        Count: 2
+        PathIndex: 0
+        Source: 0
+        Interval: 0.8
+        Delay: 12.6
         Stagger: 0.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
@@ -5555,56 +5867,56 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 11.8
-        Stagger: 5.3
+        Delay: 12.6
+        Stagger: 4.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.8
-        Delay: 11.8
-        Stagger: 6.8999996
+        Delay: 12.6
+        Stagger: 6.0999994
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 4
+        Count: 6
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 11.8
-        Stagger: 3
+        Delay: 12.6
+        Stagger: 2.1999998
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 8
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 23.7
-        Stagger: 0
+        Delay: 24.8
+        Stagger: 0.19999981
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 11.8
-        Stagger: 5.5
+        Delay: 12.6
+        Stagger: 4.7
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 23.7
-        Stagger: 0.6999998
+        Delay: 12.6
+        Stagger: 6.8999996
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 23.7
-        Stagger: 2.8999996
+        Delay: 24.8
+        Stagger: 1.0999994
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
         Count: 3
@@ -5615,14 +5927,14 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 2
         Source: 0
         Interval: 1.6
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 6.232
+      _healthMultiplier: 8.849
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5641,7 +5953,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 3
+        Count: 8
         PathIndex: 0
         Source: 0
         Interval: 0.2
@@ -5655,6 +5967,14 @@ MonoBehaviour:
         Interval: 0.35
         Delay: 0
         Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 0.35
+        Delay: 0
+        Stagger: 5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 2
@@ -5673,7 +5993,7 @@ MonoBehaviour:
         Stagger: 2.4
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 1
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.6
@@ -5689,7 +6009,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.8
@@ -5697,7 +6017,7 @@ MonoBehaviour:
         Stagger: 1.6
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 5
+        Count: 7
         PathIndex: 0
         Source: 0
         Interval: 1
@@ -5711,6 +6031,14 @@ MonoBehaviour:
         Interval: 1.1
         Delay: 0
         Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 0
+        Stagger: 2.2
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
         Count: 7
@@ -5729,7 +6057,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 4
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 3
+        Count: 4
         PathIndex: 1
         Source: 0
         Interval: 1.6
@@ -5744,7 +6072,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 6.407
+      _healthMultiplier: 9.099
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5770,6 +6098,14 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.2
         Nest: 0
+      - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
+        Count: 3
+        PathIndex: 0
+        Source: 0
+        Interval: 0.2
+        Delay: 13
+        Stagger: 0.6000004
+        Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
         Count: 5
         PathIndex: 0
@@ -5779,7 +6115,7 @@ MonoBehaviour:
         Stagger: 2.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 5ac64ca2451450d408b7c017e5b73a4e, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.35
@@ -5811,7 +6147,7 @@ MonoBehaviour:
         Stagger: 2.4000006
         Nest: 0
       - Enemy: {fileID: 11400000, guid: f7c979843b0336646a818edd086ffee7, type: 2}
-        Count: 2
+        Count: 3
         PathIndex: 0
         Source: 0
         Interval: 0.6
@@ -5835,20 +6171,12 @@ MonoBehaviour:
         Stagger: 2.9000006
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
+        Count: 2
         PathIndex: 0
         Source: 0
         Interval: 0.8
         Delay: 13
         Stagger: 4.5
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 92fb551ff76be8f4ab4ecfbd0f621e77, type: 2}
-        Count: 1
-        PathIndex: 0
-        Source: 0
-        Interval: 0.8
-        Delay: 25.8
-        Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
         Count: 2
@@ -5859,11 +6187,19 @@ MonoBehaviour:
         Stagger: 3.8000002
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
-        Count: 6
+        Count: 7
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 25.8
+        Delay: 26.3
+        Stagger: 0
+        Nest: 0
+      - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
+        Count: 1
+        PathIndex: 0
+        Source: 0
+        Interval: 1.1
+        Delay: 26.3
         Stagger: 0.5
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
@@ -5871,16 +6207,16 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 25.8
-        Stagger: 1
+        Delay: 26.3
+        Stagger: 2.6999998
         Nest: 0
       - Enemy: {fileID: 11400000, guid: a98d8258582b94c4ba479c1150375bcd, type: 2}
         Count: 1
         PathIndex: 0
         Source: 0
         Interval: 1.1
-        Delay: 25.8
-        Stagger: 3.1999998
+        Delay: 26.3
+        Stagger: 4.8999996
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
         Count: 2
@@ -5903,7 +6239,7 @@ MonoBehaviour:
         PathIndex: 0
         Source: 0
         Interval: 1
-        Delay: 40.399998
+        Delay: 41.5
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
@@ -5911,10 +6247,10 @@ MonoBehaviour:
         PathIndex: 1
         Source: 0
         Interval: 1.5
-        Delay: 45.399998
+        Delay: 46.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.624
+      _healthMultiplier: 5.145
       _bossHealthScale: 0.727
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5958,7 +6294,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 10
         Nest: 0
-      _healthMultiplier: 1.856
+      _healthMultiplier: 3.109
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5992,7 +6328,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.8
         Nest: 0
-      _healthMultiplier: 1.908
+      _healthMultiplier: 3.196
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6026,7 +6362,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 4.08
         Nest: 0
-      _healthMultiplier: 2.158
+      _healthMultiplier: 3.615
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6068,7 +6404,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.017
+      _healthMultiplier: 3.379
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6102,7 +6438,7 @@ MonoBehaviour:
         Delay: 10.078692
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.386
+      _healthMultiplier: 3.996
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6152,7 +6488,7 @@ MonoBehaviour:
         Delay: 9.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.133
+      _healthMultiplier: 3.573
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6186,7 +6522,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.974
+      _healthMultiplier: 3.306
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6244,7 +6580,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.48
+      _healthMultiplier: 4.155
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6286,7 +6622,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.319
+      _healthMultiplier: 3.884
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6328,7 +6664,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.146
+      _healthMultiplier: 3.594
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6370,7 +6706,7 @@ MonoBehaviour:
         Delay: 19
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.819
+      _healthMultiplier: 4.722
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6420,7 +6756,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.521
+      _healthMultiplier: 4.222
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6486,7 +6822,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.592
+      _healthMultiplier: 4.341
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6560,7 +6896,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.931
+      _healthMultiplier: 4.91
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6610,7 +6946,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.699
+      _healthMultiplier: 6.196
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6676,7 +7012,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.817
+      _healthMultiplier: 4.719
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6742,7 +7078,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.331
+      _healthMultiplier: 5.58
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6816,7 +7152,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.979
+      _healthMultiplier: 4.989
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6882,7 +7218,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 3
-      _healthMultiplier: 3.369
+      _healthMultiplier: 5.643
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6956,8 +7292,8 @@ MonoBehaviour:
         Delay: 14
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.732
-      _bossHealthScale: 1.371
+      _healthMultiplier: 2.901
+      _bossHealthScale: 1.058
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -7022,7 +7358,7 @@ MonoBehaviour:
         Delay: 10
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.331
+      _healthMultiplier: 3.905
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7096,7 +7432,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 5.169
+      _healthMultiplier: 8.657
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7170,7 +7506,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.423
+      _healthMultiplier: 5.734
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7276,7 +7612,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.52
+      _healthMultiplier: 5.896
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7398,7 +7734,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.619
+      _healthMultiplier: 6.062
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7488,7 +7824,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 5.526
+      _healthMultiplier: 9.256
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7586,7 +7922,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.826
+      _healthMultiplier: 6.409
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7668,7 +8004,7 @@ MonoBehaviour:
         Delay: 9.5
         Stagger: 2.5
         Nest: 0
-      _healthMultiplier: 3.541
+      _healthMultiplier: 5.931
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7742,7 +8078,7 @@ MonoBehaviour:
         Delay: 20.5
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 4.652
+      _healthMultiplier: 7.792
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7880,7 +8216,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.159
+      _healthMultiplier: 6.967
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7994,7 +8330,7 @@ MonoBehaviour:
         Delay: 23.099998
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 4.704027
+      _healthMultiplier: 7.8800993
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8140,7 +8476,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.397
+      _healthMultiplier: 7.366
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8302,7 +8638,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.521
+      _healthMultiplier: 7.573
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8408,7 +8744,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.649
+      _healthMultiplier: 7.787
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8538,7 +8874,7 @@ MonoBehaviour:
         Delay: 24
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.497
+      _healthMultiplier: 9.208
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8724,7 +9060,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.915
+      _healthMultiplier: 8.233
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8830,7 +9166,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.054
+      _healthMultiplier: 8.465
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8984,8 +9320,8 @@ MonoBehaviour:
         Delay: 46.1
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.858
-      _bossHealthScale: 0.814
+      _healthMultiplier: 4.787
+      _bossHealthScale: 0.816
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -9028,7 +9364,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 10
         Nest: 0
-      _healthMultiplier: 2.782
+      _healthMultiplier: 5.624
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9062,7 +9398,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.8
         Nest: 0
-      _healthMultiplier: 2.861
+      _healthMultiplier: 5.782
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9096,7 +9432,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 4.08
         Nest: 0
-      _healthMultiplier: 3.235
+      _healthMultiplier: 6.54
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9138,7 +9474,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.024
+      _healthMultiplier: 6.113
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9172,7 +9508,7 @@ MonoBehaviour:
         Delay: 10.078692
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.576
+      _healthMultiplier: 7.229
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9222,7 +9558,7 @@ MonoBehaviour:
         Delay: 9
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.197
+      _healthMultiplier: 6.463
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9256,7 +9592,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.959
+      _healthMultiplier: 5.981
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9314,7 +9650,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.718
+      _healthMultiplier: 7.517
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9356,7 +9692,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.476
+      _healthMultiplier: 7.026
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9398,7 +9734,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.216
+      _healthMultiplier: 6.502
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9440,7 +9776,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 4.226
+      _healthMultiplier: 8.542
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9490,7 +9826,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.778
+      _healthMultiplier: 7.638
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9556,7 +9892,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.885
+      _healthMultiplier: 7.853
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9630,7 +9966,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.394
+      _healthMultiplier: 8.882
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9680,7 +10016,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.545
+      _healthMultiplier: 11.209
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9746,7 +10082,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.223
+      _healthMultiplier: 8.537
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9804,7 +10140,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 4.994
+      _healthMultiplier: 10.095
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9870,7 +10206,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.465
+      _healthMultiplier: 9.026
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -9936,7 +10272,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 3
-      _healthMultiplier: 5.05
+      _healthMultiplier: 10.208
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10010,8 +10346,8 @@ MonoBehaviour:
         Delay: 14
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.596
-      _bossHealthScale: 1.15
+      _healthMultiplier: 5.248
+      _bossHealthScale: 1.058
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -10076,7 +10412,7 @@ MonoBehaviour:
         Delay: 10
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.495
+      _healthMultiplier: 7.064
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10142,7 +10478,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 7.748
+      _healthMultiplier: 15.662
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10216,7 +10552,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.132
+      _healthMultiplier: 10.373
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10322,7 +10658,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.276
+      _healthMultiplier: 10.666
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10420,7 +10756,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.425
+      _healthMultiplier: 10.967
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10510,7 +10846,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 8.284
+      _healthMultiplier: 16.745
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10632,7 +10968,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 5.736
+      _healthMultiplier: 11.594
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10714,7 +11050,7 @@ MonoBehaviour:
         Delay: 9
         Stagger: 2.5
         Nest: 0
-      _healthMultiplier: 5.308
+      _healthMultiplier: 10.729
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10796,7 +11132,7 @@ MonoBehaviour:
         Delay: 20.15
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 6.974
+      _healthMultiplier: 14.097
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -10934,7 +11270,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 6.235
+      _healthMultiplier: 12.604
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11048,7 +11384,7 @@ MonoBehaviour:
         Delay: 22.849998
         Stagger: 0
         Nest: 2
-      _healthMultiplier: 7.0521817
+      _healthMultiplier: 14.255395
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11178,7 +11514,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 6.592
+      _healthMultiplier: 13.325
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11252,7 +11588,7 @@ MonoBehaviour:
         Delay: 9
         Stagger: 2.5
         Nest: 0
-      _healthMultiplier: 6.1
+      _healthMultiplier: 12.331
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11358,7 +11694,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 6.969
+      _healthMultiplier: 14.088
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11464,7 +11800,7 @@ MonoBehaviour:
         Delay: 24
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 8.241
+      _healthMultiplier: 16.658
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11602,7 +11938,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 7.368
+      _healthMultiplier: 14.894
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11716,7 +12052,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 7.576
+      _healthMultiplier: 15.314
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -11862,8 +12198,8 @@ MonoBehaviour:
         Delay: 33
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 4.284
-      _bossHealthScale: 0.692
+      _healthMultiplier: 8.661
+      _bossHealthScale: 0.694
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0

@@ -10,6 +10,9 @@ namespace Game.Balance
         public readonly List<(StrategySpec Strategy, PlanOutcome Outcome)> Top = new List<(StrategySpec, PlanOutcome)>();
         public readonly List<(StrategySpec Strategy, PlanOutcome Outcome)> DistinctWinners = new List<(StrategySpec, PlanOutcome)>();
         public PlanOutcome Creative;
+
+        /// <summary>The best strategy that combined guns at least once (C3-F10), wherever it ranks; its outcome is null when none did.</summary>
+        public (StrategySpec Strategy, PlanOutcome Outcome) BestMerging;
         public readonly List<PlanOutcome> Obvious = new List<PlanOutcome>();
         public readonly Dictionary<string, List<(Cell Cell, SpotCover Cover)>> BestSpots = new Dictionary<string, List<(Cell, SpotCover)>>();
         public int Sampled;
@@ -38,6 +41,8 @@ namespace Game.Balance
         private static readonly float[] RepairWears = { 0.05f, 0.1f, 0.25f, 0.5f, 9f };
         private static readonly int[] AttackAfter = { 0, 6, 8, 12 };
         private static readonly float[] GateBiases = { 0f, 0f, 0.8f, 1.2f };
+        private static readonly float[] MergeBiases = { 0f, 1f, 1.1f, 1.3f };
+        private static readonly int[] BossLeads = { 0, 2, 4, 7, 11 };
 
         public static StrategySearchResult Run(PlanSearchInput input)
         {
@@ -75,6 +80,7 @@ namespace Game.Balance
                 PlanOutcome outcome = StrategyExecutor.Evaluate(input, strategy);
                 result.Sampled++;
                 result.Holding += outcome.Holds ? 1 : 0;
+                KeepMerging(result, strategy, outcome);
                 Insert(top, (strategy, outcome), input.Keep);
             }
 
@@ -98,6 +104,7 @@ namespace Game.Balance
                 top[p] = best;
             }
 
+            ImproveMerging(input, result, groundIds, allIds);
             top.Sort((a, b) => b.Outcome.Score.CompareTo(a.Outcome.Score));
             result.Top.AddRange(top);
             foreach ((StrategySpec strategy, PlanOutcome outcome) in top)
@@ -186,6 +193,30 @@ namespace Game.Balance
             return variant;
         }
 
+        private static void KeepMerging(StrategySearchResult result, StrategySpec strategy, PlanOutcome outcome)
+        {
+            if (outcome.Merges > 0 && (result.BestMerging.Outcome == null || outcome.Score > result.BestMerging.Outcome.Score))
+            {
+                result.BestMerging = (strategy, outcome);
+            }
+        }
+
+        // The combining player gets the same local search as the best plans, with a generator of its own so that nothing else moves.
+        private static void ImproveMerging(PlanSearchInput input, StrategySearchResult result, List<string> groundIds, List<string> allIds)
+        {
+            if (result.BestMerging.Outcome == null)
+            {
+                return;
+            }
+
+            var random = new Random(input.Seed);
+            for (int i = 0; i < input.LocalRounds * input.LocalMutations; i++)
+            {
+                StrategySpec mutated = Mutate(input, groundIds, allIds, random, result.BestMerging.Strategy);
+                KeepMerging(result, mutated, StrategyExecutor.Evaluate(input, mutated));
+            }
+        }
+
         private static void Insert(List<(StrategySpec Strategy, PlanOutcome Outcome)> top, (StrategySpec Strategy, PlanOutcome Outcome) item, int keep)
         {
             int at = top.Count;
@@ -245,8 +276,44 @@ namespace Game.Balance
             strategy.GateUpgradeBias = Pick(GateBiases, random);
             // Last, and without a draw while the cap does not apply: a search of a small roster samples what it always did.
             strategy.Types = TowerTypeCap.Pick(allIds, input.RoleGuns, input.MaxTowerTypes, random);
+            if (input.BossForesight)
+            {
+                strategy.BossLead = Pick(BossLeads, random);
+            }
+
+            if (Merges(input))
+            {
+                strategy.MergeBias = Pick(MergeBiases, random);
+                AddParents(input, strategy, random);
+            }
+
             return strategy;
         }
+
+        // A player who combines keeps the two guns of one combination on the list, beside the kinds the cap allows: they
+        // stand as one gun in the end, and a capped list hardly ever holds both by chance.
+        private static void AddParents(PlanSearchInput input, StrategySpec strategy, Random random)
+        {
+            MergeStats merge = input.Level.Merges[random.Next(input.Level.Merges.Count)];
+            if (strategy.MergeBias <= 0f || strategy.Types.Length == 0)
+            {
+                return;
+            }
+
+            var types = new List<string>(strategy.Types);
+            foreach (string parent in new[] { merge.First, merge.Second })
+            {
+                if (!types.Contains(parent))
+                {
+                    types.Add(parent);
+                }
+            }
+
+            strategy.Types = types.ToArray();
+        }
+
+        // C3-F10: no draw at all on a level without combinations or in the mode that forbids them, so such a search samples what it always did.
+        private static bool Merges(PlanSearchInput input) => input.AllowMerges && input.Level.Merges.Count > 0;
 
         private const int Mutations = 7;
 
@@ -282,6 +349,11 @@ namespace Game.Balance
                     break;
                 case 2:
                     strategy.UpgradeBias = (float)Math.Round(Math.Max(UpgradeBiasMin, Math.Min(UpgradeBiasMax, strategy.UpgradeBias + (random.Next(2) == 0 ? -0.2f : 0.2f))), 2);
+                    if (input.BossForesight)
+                    {
+                        strategy.BossLead = Pick(BossLeads, random);
+                    }
+
                     break;
                 case 3:
                     strategy.TowersBeforeUpgrades = 1 + random.Next(TowersBeforeUpgradesMax);
@@ -297,11 +369,21 @@ namespace Game.Balance
                     break;
                 case Mutations:
                     strategy.Types = TowerTypeCap.Pick(allIds, input.RoleGuns, input.MaxTowerTypes, random);
+                    if (Merges(input))
+                    {
+                        AddParents(input, strategy, random);
+                    }
+
                     break;
                 default:
                     strategy.RepairDroneWear = Pick(RepairWears, random);
                     strategy.AttackDroneAfterTowers = Pick(AttackAfter, random);
                     strategy.GateUpgradeBias = Pick(GateBiases, random);
+                    if (Merges(input))
+                    {
+                        strategy.MergeBias = Pick(MergeBiases, random);
+                    }
+
                     break;
             }
 
@@ -326,6 +408,8 @@ namespace Game.Balance
                 RepairDroneWear = from.RepairDroneWear,
                 AttackDroneAfterTowers = from.AttackDroneAfterTowers,
                 GateUpgradeBias = from.GateUpgradeBias,
+                BossLead = from.BossLead,
+                MergeBias = from.MergeBias,
                 AllowSell = from.AllowSell,
                 ReadsFamilies = from.ReadsFamilies,
                 Types = (string[])from.Types.Clone(),

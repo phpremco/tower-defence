@@ -1,0 +1,117 @@
+{
+  "asset": "Hoarweaver",
+  "game_tris": 5200,
+  "source_tris": 365764,
+  "bones": 18,
+  "texture_size": 1024,
+  "low_texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 201,
+    "folded_fallback_faces": 784,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.493,
+    "world_per_uv": 2.271703749362606
+  },
+  "detail": {
+    "chitin": {
+      "map": "Detail_Chitin_Normal.png",
+      "tiling": 25.2,
+      "mask": "B"
+    },
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 18.9,
+      "mask": "A"
+    }
+  },
+  "actions": {
+    "Walk": 48,
+    "Idle": 72,
+    "Hit": 12,
+    "Death": 40,
+    "Strike": 24,
+    "Weave": 36
+  },
+  "strike_impact_frame": 10,
+  "weave_pulse_frame": 18,
+  "model_scale": 1.0,
+  "lod1": {
+    "fbx": "Hoarweaver_LOD1.fbx",
+    "tris": 2200,
+    "bones": 15
+  },
+  "walk_distance_per_loop": 1.0,
+  "gait": {
+    "gait": "tripod, one leg after the other",
+    "duty_factor": 0.68,
+    "cycles_per_loop": 2,
+    "frames_per_cycle": 24,
+    "enemy_speed_assumed": 1.1,
+    "unity_model_scale": 1.0,
+    "unity_rate_wanted": 1.76,
+    "foot_slide_model_max": 0.0001
+  },
+  "r46_detail": {
+    "parts": {
+      "Face": {
+        "object": "Hoarweaver_Face",
+        "material": "Hoarweaver_Face_Mat",
+        "maps": "Hoarweaver_Face_*.png (1024, Low 512)",
+        "tris": 448,
+        "lod1_object": "Hoarweaver_Face_LOD1",
+        "lod1_tris": 98,
+        "source_tris": 20840,
+        "uv": {
+          "islands": 19,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 0,
+          "mirrored_faces": 224,
+          "uv_coverage": 0.621,
+          "world_per_uv": 0.17263493722683212
+        },
+        "symmetry_error": 0.015878
+      },
+      "Claws": {
+        "object": "Hoarweaver_Claws",
+        "material": "Hoarweaver_Claws_Mat",
+        "maps": "Hoarweaver_Claws_*.png (1024, Low 512)",
+        "tris": 282,
+        "lod1_object": "Hoarweaver_Claws_LOD1",
+        "lod1_tris": 118,
+        "source_tris": 24724,
+        "uv": {
+          "islands": 10,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 0,
+          "mirrored_faces": 135,
+          "uv_coverage": 0.581,
+          "world_per_uv": 0.19471748700932193
+        },
+        "symmetry_error": 0.0
+      }
+    },
+    "body_tris": 5140,
+    "extra_tris": 730,
+    "extra_share": 0.142,
+    "body_lod1_tris": 2200,
+    "extra_lod1_tris": 216,
+    "extra_lod1_share": 0.098,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle",
+      "Strike",
+      "Walk",
+      "Weave"
+    ],
+    "unity": "ExtraParts { \"Face\", \"Claws\" }: objects Hoarweaver_<Part> (+ _LOD1 in Hoarweaver_LOD1.fbx), maps Hoarweaver_<Part>_*.png (+ Low/)",
+    "body_maps": "unchanged",
+    "note": "slit eyes and comb teeth, barbed needles, ice-pick talons"
+  }
+}

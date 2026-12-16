@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_BlueSerac",
+  "continent": "NorthernCrown",
+  "game_tris": 900,
+  "source_tris": 74456,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 62,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.598,
+    "world_per_uv": 2.146058894714126
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 30.7,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 17.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.065,
+    0.624,
+    1.289
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

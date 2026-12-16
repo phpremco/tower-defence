@@ -15,6 +15,10 @@ the rule, why it holds, and the number that showed it.
 
 Report each result as "too easy / right / too hard", with base left or the wave lost.
 
+**From 2026-12-13 the planner decides (rulings 256 and 262), not the sensible bot.** A level passes when a planned defence wins Medium at
+health x1.25, Hard at x1.12 and Psycho at x1.0. Still winning at x1.8 / x1.6 / x1.4 is a flag in the report, never a reason to harden a level
+by itself. See "Planner first" at the end of section 3.
+
 ## 2. Levers, in the order to try them
 
 1. **Level scalar** (`wave_tuning.txt`): moves the whole level. Use it first when every difficulty is off the same way.
@@ -521,6 +525,243 @@ seed 1. M8a, M8f, M8g and M8i used a driver that could hold drones back while a 
 - **Process:** a measuring ladder of a 56-wave level runs in 7 minutes per clone (seed 1, six rungs). The f1 apply after
   reverting a trial reproduced the m3 assets byte for byte.
 
+### Planner first (rFT and C2-B, 2026-12-13)
+
+- **A lost bot run is not a verdict on a level.** The sensible bot lost C1_20 Medium at every rung; Remco won it with a whole base and the planner
+  wins up to x1.4. A level is only "too hard" when several good plans, made for that level and multiple, lose in play.
+- **The paper ranks, play decides.** Of 28 plans the paper called lost, 23 won in play. Take the best four different plans from the paper and play
+  them; never quote the paper's "no".
+- **Tell the paper what is coming.** A raid on its wave, the share of the bar the boss carries on, the plate, and the Matriarch's march all count. Try
+  several lead times (buy for the boss 0 to 11 waves ahead): no single one fits all levels.
+- **Roads that open late blind a player that weighs all fronts as one.** On C2_15 (wave 15) and C2_17 (wave 30) it never built at the new road,
+  so C2_15 Psycho and C2_17 Medium read "too hard". Each plan is now also played in the paper's own build order: C2_17 Medium went from x1.0
+  to x1.8 and C2_15 Psycho from x0.9 to x1.12 with the same level data. Check for this before easing a level with a late road.
+- **Do not ease on the old bot's word.** Six levels had been eased or hardened on sensible-bot edges, and one road plan changed. On main's own data all sixty
+  cells pass the planner's bound, so every one of those changes was taken back.
+- **The result is not monotone.** C2_20 Medium lost x1.6 and won x1.8: other plans were tried. Read an edge as one rung wide, and use a second seed near the bound.
+- **One gun carries the whole continent: the Cannon.** With Rockets for the sky and only Cannons against the ground, 59 of the 60 cells still pass (only
+  C2_03 Psycho falls, won at x0.9). The same test with another single gun on 8 cells: Tesla 6, Acid Sprayer 4, Pulse Rifle 3, Laser, Railgun and
+  Artillery 0. Without the Cannon 5 of the 8 pass. Likely reason: its damage counts in full against armour (Pulse Rifle and Tesla 0.2,
+  Laser 0.1) and its blast is wide enough for swarms, so no second ground gun is ever needed. Its damage per coin is not the outlier (TowerParityTests: 0.55x the
+  swarm median at full level). Open ruling.
+- **Test a suspect gun with a control.** "Only Cannons win" meant little until the same cells were run with the other guns.
+- **Film on a boss has no regard for the spot of the gun,** so price it with `CombatRules._bossFilmDamageFactor` (0.4), not with the sprayer's damage.
+  A march that only gets faster changes nothing: what the boss takes and what she deals during it decide the finale (PT2).
+- **A boss that stops at the first gate cannot be tuned with health alone (T9, C2_09).** On the main road the Sandreaver stopped at road 0.37 with any bar up
+  to x3.5; only the fight got longer. Sent down the second road with x1.5 of the bar it lives about 89 s instead of 62 s and reaches 0.42.
+  From x2.4 of the bar on that road it takes the base. Change the road first, then the bar.
+- **Play a player's own gun list before and after a change.** The planner's edge on C2_09 did not move, while the same defence saw the base drop
+  from 535-557 to 470-481 in the wave 20 raid and from 496-535 to 421-447 in the wave 28 raid. The edge tells "possible", the replay tells "tense".
+- **Process:** 61 cells with bound, flag and edge took 89 minutes on two clones; a pass/fail check is about half a minute per cell.
+
+### Expected upgrades and the battery plans (rUPG stage 2, C2_20, 2026-12-15)
+
+- **Replay his game before judging a level.** Remco's build order replayed with his upgrades follows his log wave by wave
+  (mean error: deepest walker 0.035 of the road, gates 0.02, base 0.01, money 57 coins); only the last boss fight scatters
+  (94 s against 221 s). The start line of both logs (money, energy, base, every upgrade level) is identical.
+- **The searched plans lost where he won (C2_20).** They stood every gun around the first gates and never at the mouths of
+  the roads, where his two batteries killed everything within a twentieth of the road. The paper cannot see this (it counts
+  road in reach, not how bunched the creatures still are). `BatteryPlans` (Scripts/Balance) writes the plans of a player
+  who thinks in batteries, by rule from the level data: a mixed row at every road mouth (one splash gun among the first two,
+  one slowing gun), sky guns per flight route before the raid that flies it (saving for them first), a battery at the gates,
+  then stars. `PlanSpec.SpendsAhead`: the bot takes later steps as soon as money is left, then upgrades, then more drones.
+- **Measured on C2_20 Medium before the change:** his order lost walkers x2.5, a battery plan won x3.5 with the base whole.
+  Hard: his order lost x2.5 (w49), a battery plan with a cold gun won x2.5.
+- **Sky guns go per flight.** Two Rockets on one flight and none on the other lost the base by wave 23 to single Skyrays.
+- **A walker share also lifts the raids and the early boss.** `WalkerShare` scales every creature of a wave; hold the raids
+  with `AirRaidScale` (fewer flyers). The early boss cannot be held: its bar is never under the toughest walker
+  (`WaveSolver.BossMultiple`), so `EarlyBossShare` does nothing once the walkers are raised. On C2_20 Psycho at walkers x4.1
+  the Sandreaver came with 44781 and took the base beside her raid; halved (in the lab) the same plan won. Psycho stops at x3.
+- **C2_20 now (walkers 1.3 / 1.64 / 2.5 / 3 on scalar 2.52, raids 0.7 / 0.6 / 0.6 / 0.6, her share 1 / 1.1 / 1.2 / 1.4):** Medium: his order with the pile left loses at the last boss, with the pile spent wins
+  (gates 0.33, her 139 s); planner wins x1.25 and loses x1.4. Hard: his order loses w49 with 5164 unspent, with the pile
+  spent wins; planner wins x1.12 and loses x1.4. Easy: planner wins x1.4, loses x2.0. Psycho: planner wins x1.0 and loses
+  x1.25.
+- **Psycho pays for every gun on the field.** The battery plan still had 2.6-3.4k unspent with 53 guns at three stars: its
+  health has to carry the difficulty there.
+
+### Expected upgrades, first levels of Ashen Reach (rUPG stage 2, C2_01, C2_02, C2_07, 2026-12-15)
+
+- **Pool the plans before calling a loss.** On the same cell one set of searched plans lost x1.0 and another won x1.25
+  with 1.9k coins left (C2_01 Psycho); C2_07 Medium lost x1.25 and won x1.4. Use plans searched at two or three
+  multiples near the one you test, and both families (searched and battery).
+- **Battery plans fail on late-join maps** (C2_02, C2_07: a mixed row at every mouth spreads the first coins too thin,
+  and nest flyers that follow a road get no sky gun). The searched plans carry those maps; read the best of both.
+- **Medium stops where his order stops.** On C2_01 Remco's order (with the expected upgrades) wins with a gate at 0.59
+  at walkers 1.61 and collapses at a tenth more (one gate falls at wave 13, the rest follow), while the planner still
+  wins x1.4. The planner's upper bound is not met there; the human cliff is the limit.
+- **Easy pays about half.** With the Easy walkers set by the planner window (loses by x2.0), Remco's Medium order lost
+  C2_01 Easy and was pressed harder than on Medium on C2_02 and C2_07: the coins do not come. Easy is set so that his
+  order wins with less pressure than on Medium (walkers about Medium's); the planner wins Easy far past x2.0.
+- **Floors follow the walkers, and the boss ladder breaks across batches.** A level boss on its floor (the toughest
+  walker x the rule) grows with the walker share. C2_01's toughest walker is heavy, so its Pack Alpha stands above
+  C2_02's RollerKing on Hard and Psycho, and C2_02's above C2_03's until C2_03 is measured too
+  (`WaveFormulaTests.TheLastBoss_GrowsWithTheLevel`). C2_07's Kilnstrider is raised on purpose (second flag of the continent);
+  raising a Medium boss also lifts Hard and Psycho over it (`EveryStoredLevelBoss_GrowsWithTheDifficulty`).
+- **Now:** walkers (E / M / H / P) C2_01 1.6 / 1.61 / 5.4 / 3.9, C2_02 1.5 / 1.5 / 3.36 / 4.2, C2_07 1.6 / 1.76 / 2.08 /
+  2.52; Medium raids thinned to 0.62 / 0.66 / 0.57; last boss share C2_02 2.13 / 2.9 / 1.89 / 1.94, C2_07 Medium 3.55, Hard 2.92, Psycho 2.4.
+
+### Medium by the crowd, and the rest of Ashen Reach's first half (rUPG2 batch 2, ruling 299, 2026-12-15)
+
+- **Remco beats the replay of his own order.** His real C2_01 and C2_20 Medium games (dev mode, expected upgrades)
+  held every gate (0.98 and 0.89) where the replay of his old order was pressed. Calibrate Medium on his real logs: a
+  strong planner run at x1.0 must show gates under about 0.69 in several waves and walkers past half the road.
+- **The lab multiple is health only.** `HeadroomProbeTests.Scaled` scales `EnemyHealthScale`; WalkerShare is health
+  too (`WaveSolver` walk-in). The crowd is `Budget`/`FinalBudget` x `Crowd[].Share` (`WaveScript.BudgetOf`), and it can
+  only be measured on applied data. On C2_01 health x1.25 changed nothing (one kill zone held all); the crowd did.
+- **Crowd moves the battery plans.** C2_20's Medium crowd from wave 1 moved the battery plan so that a sky gun came
+  after the first raid (`BatteryPlansTests.EveryFlight_HasASkyGun_BeforeItIsFlown`); the crowd now starts after the
+  first raid, and the raids keep their old size (AirRaidScale / crowd).
+- **Hard above Medium:** replay the Medium x1.0 winner on Hard. It lost Hard on C2_01, C2_03, C2_08, C2_10, C2_20,
+  but won C2_04 Hard with gate 0.73 (0.61 on Medium): Hard there is not clearly above the crowded Medium.
+- **Now (E / M / H / P):** Medium crowd C2_01 1.6, C2_03-06/08/10 1.2, C2_20 1.25 (from wave 9). Walkers C2_01 1.6 /
+  2.6 / 5.4 / 3.9; C2_03 1.13 / 1.13 / 1.74 / 0.94; C2_04 1.88 / 1.88 / 2.53 / 3.35; C2_05 1.75 / 1.75 / 1.0 / 2.45;
+  C2_06 2.07 / 2.07 / 3.95 / 2.67; C2_08 2.58 / 2.58 / 3.1 / 3.46; C2_10 1.75 / 1.75 / 1.71 / 3.65.
+- **C2_03 Psycho has a cliff:** it loses at wave 24-25 whatever the multiple near 0.8-1.04 and wins at 0.94 (swarm
+  waves at 13 and 20, two gates fall from 15). Walkers 0.94 is below Hard's 1.74: the Psycho profile carries it.
+
+### Ashen Reach for the expected player, levels 3 to 19 (rUPG3, batches 2 and 3, 2026-12-16)
+
+- **The planner is noisy by one or two rungs on a long level.** One search per multiple gave C2_12 Medium a loss at
+  x1.0, a win at x1.25 and a loss at x1.4. C2_13 and C2_14 won x1.0, lost x1.25 and won x1.4. Do not read a bound
+  from one run. Pool every run of a cell into multiples of one share: equivalent = multiple x share at the run /
+  reference share. The edge is sqrt(highest win x lowest loss). The new share is reference x edge / window middle
+  (Medium 1.32, Hard 1.25, Psycho 1.12). Two rounds (`rUPG3\scripts\pooled.py`) moved most cells by less than 5 %.
+- **Levels 9 and 11 to 19 were set for a player without upgrades.** With the expected upgrades the walkers had to rise
+  by 1.1x to 3.3x on Medium, 1.2x to 2.9x on Hard and 1.5x to 2.9x on Psycho. The last-boss share moved by the same
+  factor. Check `EveryStoredLevelBoss_GrowsWithTheDifficulty` after every such move: a Medium factor above Hard's
+  put the Medium boss over the Hard boss on five levels, so Hard's boss share was raised to 1.03x Medium's bar.
+- **A Medium crowd can run into the largest group size.** On a late rush, x1.2 to x1.35 more bodies made the cheapest
+  troop capped at `MaxGroupCount`. The capped share then toughens the wave unevenly with the level's scalar
+  (`WaveFormulaTests.ALevelsScalar...`: C2_19 wave 46, C2_20 wave 51). On a leaning raid it gives the far road the
+  heavier walkers (`Round88nTests`, C2_09 wave 10). Fix it in data with a one-wave `Crowd(w, w, Medium, Medium, 1f)`
+  in front of the level's crowd (the first crowd that applies wins). `WorkerRound.ScalarCheck` (worker-only) lists
+  every off wave in one batch start.
+- **An authored surprise needs `AuthoredShare`.** Without it (default 1) a surprise can buy the whole wave, so the
+  road's front is empty (`Round88mTests`, C2_05 wave 15: "0.0 of 0.0"). C2_05 now uses `AuthoredEscortShare` like its
+  neighbours. C2_10 and C2_20 still use the default, and their surprises were measured that way.
+- **A teaser species stays on its teaser waves** (`RoundC2L2Tests`): no Slagstrider in C2_06 surprises and no Siftjaw
+  in C2_08 surprises. Use the level's own troops or a species without an element (Prowler, Roller, Skitter).
+- **Batch-2 Medium at x1.0 is pressed with the mixed surprises.** C2_03 gate 0.40; C2_04 18 waves under 0.69; C2_05
+  base 307 of 900; C2_06 16 waves under 0.69; C2_08 base 766 and 23 waves; C2_10 24 waves with walkers past half the road.
+- **Now (E / M / H / P walkers):** C2_03 0.85 / 0.85 / 1.74 / 1.05; C2_04 1.74 / 1.74 / 2.53 / 3.35; C2_06 2.21 / 2.21 /
+  3.63 / 3.16; C2_08 3.36 / 3.36 / 3.1 / 3.46; C2_09 1.07 / 1.07 / 1.85 / 1.93; C2_10 1.61 / 1.61 / 1.71 / 3.65; C2_11
+  3.3 / 3.3 / 4.31 / 4.2; C2_12 1.59 / 1.59 / 2.35 / 4.11; C2_13 1.42 / 1.42 / 2.01 / 2.83; C2_14 2.37 / 2.37 / 3.33 /
+  5.58; C2_15 2.37 / 2.37 / 3.04 / 4.19; C2_16 2.9 / 2.9 / 4.19 / 6.47; C2_17 1.75 / 1.75 / 4.9 / 5.03; C2_18 1.88 /
+  1.88 / 2.68 / 4.71; C2_19 1.42 / 1.42 / 3.55 / 4.15. The Medium crowd is 1.2 on C2_03 to C2_19, except C2_07.
+- **The last-boss ladder does not fit per-level tuning.** With walkers set level by level for the expected player,
+  `TheLastBoss_GrowsWithTheLevel` breaks 56 times on continent 2. Exempting floor-bound bosses still leaves 46. Reading
+  the bar over the level's own walker share leaves 22. This needs a ruling (ruling 297, open).
+
+### Northern Crown, first batch (C3-L1, levels C3_01 to C3_05, 2026-12-13)
+
+One-cluster score (largest share of the build ground one group of guns can use; aim 10 % or lower with two or more roads) and the levers:
+
+| Level | Roads | Waves | One cluster | Scalar | Last boss |
+| --- | --- | --- | --- | --- | --- |
+| C3_01 Rimefall Landing | 2, two burrows (waves 5 and 11) | 28 | 10 % | 3.0 (C3-H1; was 2.4) | Pack Alpha |
+| C3_02 Hoarfrost Gullies | 1, two sinkholes | 30 | 17 % (one road) | 2.5 | Sandreaver |
+| C3_03 Glasswater | 2 | 32 | 10 % | 2.8 | Crystal Warlord |
+| C3_04 Howling Flats | 2, third from wave 15 on | 34 | 7 % | 1.55 | Brood Mother |
+| C3_05 Splitfang Col | 2, base in the middle | 36 | 0 % | 3.0 | Roller King |
+
+- **Easy, Medium, Hard and Psycho pass their bound on all five** (x1.4, x1.25, x1.12, x1.0 with the expected upgrades). The bound is played, not read off the paper.
+- **Barely upgraded, Medium:** C3_01 and C3_02 won x1.25, C3_03 (after L1b), C3_04 and C3_05 won x1.0 with 524, 469 and 442 of 600 base health;
+  C3_04 and C3_05 lost x1.12.
+- **C3_03 was a spike at level 3 (L1b, ruling 281).** A barely upgraded player lost x0.9, because most of its threat is Shardbacks. Walkers on Medium went from x1.2 to
+  x0.72 and on Easy from x1.0 to x0.9, so Easy stays below Medium; the Crystal Warlord kept most of its bar (5868 to 5113). Easing the boss alone changed nothing.
+- **Before easing again, replay a known good plan.** Four rounds read "lost" because the paper's four plans for x1.0 were weak, while the plan it had found at x0.9 won
+  x1.0 on the same data. `feas.py ... reuse=<run>:<multiple>` (rC3L1) plays an earlier run's plans at another multiple.
+- **Merges are not needed:** C3_03 to C3_05 Medium win x1.25 without any merge.
+- **A blast on ice lands for a quarter (`IceBlastFactor` 0.25), not for half.** At half, Cannons alone won all five levels on Medium. At a quarter they lose
+  C3_05 and still win C3_01 to C3_04 (C3_03 again since it was eased; accepted in ruling 281, the mark is strict from C3_06 on). The factor only bites where ice walks: C3_01 has none and C3_02 only two Shardbacks, and on C3_04
+  the Shardbacks are too thin a share.
+- **Troops out of a nest do not follow their `Weight`.** Frostbat weight 1.2 or 0.7 gave the same counts; the start wave and the interval are the levers.
+- **Three fronts leak air first.** C3_04 fell at waves 22 to 26 to Frostbats and Skyrays, with walkers at 0.2 of the road. Scalar 1.7 to 1.55 and the bats
+  1.8 s apart instead of 1.3 s fixed all three failed bounds. A three-road level needs about 55 % of the scalar of its two-road neighbours.
+- **No air vias on a three-road level** (`Round88nTests`), and air waves must not fall on a wave whose preview row is full (C3_05: 28 became 27).
+- **The boss ladder and a big digger.** The Sandreaver of C3_02 stands above the last bosses of C3_03 to C3_05 on purpose (`LastBossRaisedOnPurpose`).
+- **Landmarks:** look at each one close up. A prop of five cells needs its whole footprint off road, nest and build ground; three of five stood wrong at first.
+
+**C3_01 made harder (C3-H1, rulings 285 and 287).** Remco won Medium with his base whole; a replay of his build order won up to x2.5. What the round taught:
+
+- **A winning bound says nothing about too easy.** Test the top as well: the expected player should win Medium x1.25 and lose by x1.6 at the latest. The replay of a played log is the second check.
+- **Health alone does not reach guns that stand at the entrances.** With two burrows past the first gates, opening on waves 5 and 11, the base came under attack; small packs are enough (3 Prowlers), and 5 to 6 took half the base.
+- **Extra crowd budget feeds the player.** 26/270 left him 900 to 1300 coins over. Keep the budget (20/245) and raise the scalar and `WalkerShare`, which pay no extra coins.
+- **The scalar lifts flyers too, and those were what killed the planner** (waves 18 to 22). Lower scalar with a higher `WalkerShare` moves the pressure to the walkers.
+- **Only walkers without an element, or of the nest's own element, can come out of a nest**; the apply logs a `[Validator]` line, the level validator does not.
+- **The boss ladder caps how long a last boss can live.** At 5083 health he lived 18 s against 14 guns at the entrance; 45 s needs a bar that all of C3_02 to C3_05 must follow.
+
+**C3_02 to C3_05 made harder, and the last-boss ladder raised (C3-H2, 2026-12-15).** Before this round the planner won C3_02 past x3 on every difficulty, and C3_03 and C3_05 a rung or two past the window. What the round taught:
+
+- **Noise is about one rung, and a 0.1 step in `WalkerShare` can move an edge by two.** There are cliffs: C3_04's third road at wave 15, the Roller King rolling through, and the Sandreaver. Change one cell by 0.05 to 0.1, and confirm a bound with a second paper seed before you call it.
+- **The Psycho walkers had to go much higher than on the other difficulties.** Values of 2.1 to 2.75 were needed (C3_01 has 2.0), because Psycho pays every gun. On C3_03 the planner won x1.25 at 2.3 and lost x1.0 at 2.38 on one seed. That upper bound is noise, not a lever.
+- **A floor-bound boss climbs with the walkers.** The C3_02 Sandreaver sits on its floor (toughest walker x the rule). Raising the Medium walkers lifted it above Hard, so Hard needed a share of 6.85 to stay above Medium (`EveryStoredLevelBoss_GrowsWithTheDifficulty`). Read `lab.sh ladder` after every walker change.
+- **Walkers lift the raids too, so hold the raids back by wave.** Hard on C3_02, C3_03 and C3_05 had its first raid at wave 6 or 7, and it became the killer once the walkers rose. Moving the Hard rung of `AirWaves` to wave 12 to 14 put the pressure back on the ground.
+- **Every first raid gets a warning two waves before it** (`Dlg_C3_0X_Air`), which names the Flak Turret. Ground-only guns (Railgun, Shatter) are why C3_03 needs it said aloud. Avoid "two waves out" where Easy's first raid comes later.
+- **The Roller King is bimodal.** At 8388 on Medium it rolled through to the base (112 to 152 s, lost). At 6866 it dies in about 34 s. A rolling boss cannot be stretched to 45 s by health alone; that needs a mechanic.
+- **The C3_04 third road punishes spending everything.** The searched plans fall at waves 18 to 22. The scripted plan wins every bound with 1300 to 4000 coins left, because it saves for the third road. "Little money left" is not the right aim there.
+- **Nest surprises are the cheapest way to make a one-road level press** (C3_02: Prowlers and Skitters at waves 11, 16, 19 and 24). Walkers passed half the road in 7 to 9 waves, and the base was hit, with no extra coins paid.
+- **Now:**
+  - walkers (E / M / H / P): C3_02 1.3 / 1.55 / 1.75 / 2.3 (scalar 3.6), C3_03 0.98 / 1.05 / 1.4 / 2.3, C3_04 1 / 1 / 1.2 / 2.15, C3_05 1 / 1.2 / 1.36 / 2.75;
+  - last boss on Medium: 5796 / 14464 (raised on purpose) / 5831 / 6537 / 6866;
+  - on Psycho: 10917 / 29907 / 18438 / 22088 / 22421.
+
+### Northern Crown, second batch (C3-H3, levels C3_06 to C3_10, expected player, 2026-12-16)
+
+C3-L2 built the levels (archive); C3-H3 brought them in and tuned them for the expected player (dev mode, ruling 284). Pass window: Easy wins x1.4 and loses by x2.0,
+Medium x1.25 / x1.4, Hard x1.12 / x1.4, Psycho x1.0 / x1.25.
+
+| Level | Walkers E / M / H / P | Last boss | Medium ladder |
+| --- | --- | --- | --- |
+| C3_06 Cairnfield | 1.43 / 1.43 / 1.6 / 3.3 | Floebreaker | 7116 |
+| C3_07 Blue Crevasse | 1.95 / 2.55 / 3.3 / 4.8 | Sky Sovereign (LastBossRaisedOnPurpose) | 14876 |
+| C3_08 Weaver's Hollow | 1.43 / 1.43 / 2.0 / 3.85 | Hoar Matron | 7396 |
+| C3_09 Veinway | 0.8 / 1.4 / 1.1 / 3.3 | Core Wisp | 7951 |
+| C3_10 Relay Nine | 1.8 / 2.24 / 2.28 / 3.0 | Storm Matriarch | 12130 |
+
+- **Fresh searches and earlier plans disagree by two rungs on these maps.** On the same data a fresh search lost C3_06 Medium at x1.25, while the j0 plans
+  found at x1.6 won it at x1.25, x1.4 and x1.6. Rule used: a cell's verdict is the best of a fresh search and every plan that ever won that cell
+  (`pool.py <pool> <runs> <cells>`, then `feas.py ... reuse=<pool>:1.00 plans=16`). Note `feas.py` plays only 4 plans unless `plans=` is set.
+- **Easy is capped at Medium's walkers** (Easy pays about half). On C3_06, C3_08 and C3_10 that leaves Easy winning x2.0 (one rung over). Accepted.
+- **Psycho is noisy.** With paper seed 2, C3_06 won x1.25 (seed 1 lost it) and C3_09 lost x1.0 (seed 1 won it). The data stays until two seeds agree.
+- **The Sky Sovereign (C3_07) sits on its floor.** It flies, so raising walkers lifts it. It decides Medium and lives 130 to 170 s on Hard and Psycho.
+- **C3_09 Hard and Psycho have a cliff at waves 22-23.** It comes when the Crystal Warlord and the second road arrive together, and the base takes one
+  hit of about 1000. The planner either answers it or loses there.
+- **Every first flyer wave has a warning two waves ahead** (`Dlg_C3_06_Air` to `Dlg_C3_10_Air`; first raids are constants in LevelSpecs.North.06_10.cs).
+  In 197 of 223 j1 runs the planner had a Flak Turret up by the first raid.
+- **A map's air routes follow its fronts (ruling 302).** C3_07 has one road, so it writes no air vias. C3_10 splits its fronts, so it writes one route
+  over each road's gates (north via (30,21), south via (15,3)). Without written vias C3_07's raids got shorter, and the level went one rung easier on Medium, Hard and Psycho.
+- **Big packs break the lean.** A leaning wave deals whole packs, so a pack that is a large share of the wave (10 Shiverlings, or Shardbacks in 2s and 3s
+  against 7 bodies) cannot land ~0.70 on the heavy front, and an extra Medium raid budget buys no extra pack. C3_10 uses pairs of Shiverlings and single
+  Shardbacks. Check any split map's packs with the editor eval of the tests' own composition (`rC3H3/tools/leanbad.cs`, `raidchk.cs`), not with BalanceLab's `lean`
+  (it missed C3_10 Hard wave 40).
+- **Raising walkers lifts a floor-bound last boss.** Medium went over Hard on C3_07 and C3_10. Raise the Hard share to put Hard back on top.
+
+### Landfall for the expected player, levels 1 to 7 (rC1A batch 1, 2026-12-16)
+
+- **The first levels were not far too easy.** With the expected upgrades (none on C1_01, three on C1_02, six on C1_03)
+  most cells sat in the window. Clearly soft: C1_04 Medium, Psycho on C1_02 and C1_04 to C1_07, Hard on C1_05/07.
+- **Levels 1 to 6 have only the crowd.** They may not write a walker share (`RoundC2Tests`, one stored scalar) and
+  levels 1 to 10 may not write a last-boss share (`RoundM4cTests`). So the lever per difficulty is
+  `Crowd(from, to, d, d, share)`. C1_07 may write walkers, but its Roller King's floor follows them: Medium walkers
+  stop at 1.13 (`RoundBTests`, Hard boss >= 1.1834 x Medium's) and Psycho at 1.5 (under C1_08's Pack Alpha).
+- **The crowd is a weak lever, and on a short level it can backfire.** Extra bodies pay bounty and splash eats them.
+  Health 1:1 moved the planner about twice as far as the same crowd. On C1_02 Psycho, crowd 1.55 to 2.8 made the
+  planner's gates *safer* (x1.0 gate 1.0 at 2.8), so it went back to main. Measure a crowd; never assume it.
+- **More bodies lengthen a wave.** Keep the crowd off the boss wave if its ground stream nears 60 s (Chrono field,
+  `Round88aFeelTests`: C1_05 wave 17). Keep it off a Rush whose walk-in ratio leaves 2 +- 0.02 (`ALevelsScalar`:
+  C1_06 wave 16). Use two crowd ranges around the wave.
+- **Walkers change the Level asset too.** `_balanceTargetScale` = level scalar x walker share
+  (`TheStoredScalars_AreTheLevelsScalarTimesItsShare`). A C1 re-import also rewrites other Level/Theme fields, so
+  patch only that block into main's Level file (`rC1A\scripts\restore1.py`).
+- **Now:** crowds C1_03 M 1.2; C1_04 M 1.6 / P 1.75; C1_05 M 2.3 / H 1.34 / P 2.1 (waves 1-16); C1_06 P 2.15 (not
+  wave 16); C1_07 walkers 1.13 / 1.13 / 1.78 / 1.5 with crowd M 1.8 / P 1.8. At x1.0 the Psycho gates of C1_04 to
+  C1_07 sit at 0 to 0.06. The planner still wins one rung over the window on several cells, at the edge.
+- **Levels 9 to 14 are the far-too-easy part** (round 0, main data). Pooled factor (edge / window middle): C1_09
+  M 1.33 / H 1.40 / P 1.0; C1_10 M 1.33 / H 2.12 / P 1.41; C1_11 M > 2.4 / H > 2.5 / P 2.19; C1_12 and C1_13
+  M 2.01 / H 2.12 / P 1.41; C1_14 M 2.01 / H 2.12 / P 2.19. C1_08 Hard and Psycho are in the window; Medium loses
+  x1.0 (the plans open with a Rocket and a Cannon, and gate 4 falls by wave 3).
+
 ## 4. Process that saves time
 
 - **Bot games are cheap, regens are not.** Seven games on three clones take about 4 minutes; a regen of three
@@ -596,23 +837,33 @@ seed 1. M8a, M8f, M8g and M8i used a driver that could hold drones back while a 
 | 18 Molten Stair | base whole on 3 seeds (800/800, M6d's waves); Remco won, no verdict | a step easy (900/900, 3 seeds) | right (lost w28/40, walkers, seed 1) | Medium M7b-4; Hard M7c, M7c-2; Psycho M7c |
 | 19 Kestrel Drop | bot: right (426.5 / 638 / 398.6 of 800, 3 seeds); Remco, before the lift: fairly easy, fine for Medium | right so far (764/900, seed 1) | **too hard (lost w6, w6 and w5 of 50, 3 seeds)** | Medium M7b-5; Hard M7c; Psycho M7c, M7c-2 |
 | 20 Drillhead Prime | bot: too easy (800/800, 3 seeds; x1.5 still wins seed 1 with 756.8); Remco, before M7b: far too easy; new version not played yet | too easy for the bot (900/900, seed 1) | right over 3 seeds, near the edge at the boss (won 966.4, lost w60, won 966.4 of 1000); seed 1 alone is a step easy | Medium M7b-3, M7b-5, M7c, M7c-2; Hard M7b-5; Psycho M7c, M7c-2 |
-| C2_01 Ashfall Landing | step easy (breaks even x1.48; lost only at x1.57, on the boss wave) | too easy for the bot (base whole at x1.25, walkers 1.7) | right (lost w19/24) | C2-L1, seed 1 |
-| C2_02 Pumice Flats | right (x1.32) | step easy (x1.18) | right (lost w19/26) | C2-L1, seed 1 |
-| C2_03 Glassdune Pass | right (x1.32 on seeds 1 and 2, x1.18 on seed 3; 800/800 at x1 on all three) | too easy for the bot (856/1000 at x1.25) | not replayed (C2-L1: too easy, sensible won, 1138/1200) | Medium, Hard FB1; Psycho C2-L1 |
-| C2_04 Cinderwall | too easy for the bot (710/800 at x1.57) | right (x1.06) | right (lost w21/30) | C2-L1, seed 1 |
-| C2_05 Smoke Causeway | right (x1.32; base 243 to 693 of 900, the Sky Sovereign leaks) | right, noisy (594/1000 at x1, lost x1.12, won x1.25) | soft (sensible won, 730/1200) | C2-L1, seed 1 |
-| C2_06 Kiln Run | right (x1.32; whole base to x1.25, then lost on the boss wave) | right (x1.06; 1000/1000 at x1) | not measured | C2-L2, seed 1 |
-| C2_07 Hearthbreak | right (x1.32; 755/900 at x1.25) | right, noisy cliff (won x0.8 and x1, lost x0.9 w15: the lava road's swarm) | not measured | C2-L2, seed 1 |
-| C2_08 Shifting Sea | right (x1.32; 410/900 at x1.25) | right (x1.06; 1000/1000 at x1) | not measured | C2-L2, seed 1 |
-| C2_09 Sinkhole Basin | step easy (x1.48; 745/900 at x1.4, lost x1.57 w32) | right (x0.95; 960/1000 at x0.9, lost x1 w32) | not measured | C2-L2, seed 1 |
-| C2_10 Ashen Crossroads | right (x1.32; 820/900 at x1.25) | right, noisy (418/1100 at x0.9, lost x1 w29, won x1.12 with 84) | not measured | C2-L2, seed 1 |
-| C2_11 Quota Ridge | a step easy (x1.18; base whole until the last boss) | right, noisy (won x0.9, lost x1 and x1.12 on w34, won x1.25) | not measured | C2-L3, seed 1 |
-| C2_12 Furnace Wells | right (x1.32) | right, noisy (won x1, lost x1.12 w17, won x1.4) | not measured | C2-L3, seed 1 |
-| C2_13 Dune Sea | right (x1.32) | right (x0.95, lost x1 w34) | not measured | C2-L3, seed 1 |
-| C2_14 Twin Calderas | right (x1.32) | right (x1.06) | not measured | C2-L3, seed 1 |
-| C2_15 Obsidian Steps | right (x1.32) | right (x1.06) | not measured | C2-L3, seed 1 |
-| C2_16 Ash Ring | right (x1.32) | right (x0.95; lost x1 on the boss wave) | not measured | C2-L4, seed 1 |
-| C2_17 Ember Delta | **too hard (x0.95; lost w40 to w45 at x1)**, scalar at its floor | right (x0.95) | not measured | C2-L4, seed 1 |
-| C2_18 Smelter's Hollow | right (x1.32) | right (x0.95) | not measured | C2-L4, seed 1 |
-| C2_19 Black Glass Mesa | right (x1.32; Crystal Warlord) | right (x1.06) | not measured | C2-L4, seed 1 |
-| C2_20 Matriarch's Caldera | a step hard (x1.18; won x1.12 with 657/900, lost x1.25 w39), closed loop accepts x1.18; raid driven off at road 0.50 | right (x1.06; raid driven off only at the base on x1, lost x1.12 on it) | not measured | C2-L5, seed 1 |
+| C2_01 Ashfall Landing | his order wins (gate 0.59 with all stars, 0.88 as played); planner wins x1.4 (upper bound not met: his order falls at a tenth more) | won x1.12, lost x1.4 | won x1.0, lost x1.25 | rUPG2 (expected upgrades) |
+| C2_02 Pumice Flats | his order wins (gate 0.24, boss 89 s); planner wins x1.25, x1.4 with a gate at 0 | won x1.12, lost x1.4 | won x1.0, lost x1.25 | rUPG2 (expected upgrades) |
+| C2_03 Glassdune Pass | feasible to x1.25, lost x1.4 | feasible to x1.25, lost x1.6 | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_04 Cinderwall | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_05 Smoke Causeway | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.12, lost x1.4 | C2-B (planner) |
+| C2_06 Kiln Run | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_07 Hearthbreak | his order wins pressed (gates down from w12, base 382 at its lowest, boss 58 s); planner near the edge (lost x1.25 with one plan set, won x1.4 with another) | won x1.12, lost x1.4 | won x1.0, lost x1.25 | rUPG2 (expected upgrades) |
+| C2_08 Shifting Sea | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_09 Sinkhole Basin | feasible to x1.4, lost x1.8 | feasible to x1.25, lost x1.6 | feasible to x1.4 (top rung, flag) | T9 (planner, harder sky and boss) |
+| C2_10 Ashen Crossroads | feasible to x1.4, lost x1.8 | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_11 Quota Ridge | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_12 Furnace Wells | feasible to x1.4, lost x1.8 | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_13 Dune Sea | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_14 Twin Calderas | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_15 Obsidian Steps | feasible to x1.4, lost x1.8 | feasible to x1.6 (top rung, flag) | feasible to x1.12, lost x1.4 | C2-B (planner) |
+| C2_16 Ash Ring | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_17 Ember Delta | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_18 Smelter's Hollow | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_19 Black Glass Mesa | feasible to x1.8 (top rung, flag) | feasible to x1.6 (top rung, flag) | feasible to x1.4 (top rung, flag) | C2-B (planner) |
+| C2_20 Matriarch's Caldera | won x1.25, lost x1.4 (battery plans, expected upgrades) | won x1.12, lost x1.4 | won x1.0, lost x1.25 | rUPG2 (battery plans) |
+| C3_01 Rimefall Landing | won x1.25, lost x1.4 (boss 42 s) | won x1.25, lost x1.4 | feasible to x1, lost x1.12 | C3-H1; Medium and Hard boss raised in C3-H2 (planner; Easy to x1.6, lost x1.8) |
+| C3_02 Hoarfrost Gullies | won x1.25, lost x1.4 (boss 186 s) | won x1.12, lost x1.25 | won x1.0, lost x1.25 | C3-H2 (planner; Easy 1.8 / 2.0) |
+| C3_03 Glasswater | won x1.25, lost x1.4 (boss 130 s) | won x1.25, lost x1.4 | won x1.0 and x1.25 (upper bound not met, noise) | C3-H2 (planner; Easy 1.6 / 1.8) |
+| C3_04 Howling Flats | won x1.25, lost x1.4 (scripted plan, 1.7k coins left) | won x1.12, lost x1.25 | won x1.0; x1.25 won 1 of 2 seeds | C3-H2 (planner; Easy 1.6 / 1.8) |
+| C3_05 Splitfang Col | won x1.25, lost x1.4 (boss 34 s) | won x1.25, lost x1.4 | won x1.0, lost x1.25 (2 seeds) | C3-H2 (planner; Easy 1.6 / 1.8) |
+| C3_06 Cairnfield | won x1.25, lost x1.4 (boss 90 s) | won x1.25, lost x1.4 | won x1.12, lost x1.25 | C3-H3 (planner, expected upgrades; Easy 2.0 / 2.5) |
+| C3_07 Blue Crevasse | won x1.25, lost x1.4 (Sky Sovereign 128 s) | won x1.12, lost x1.25 | won x1.12, lost x1.25 | C3-H3 (planner; Easy 1.8 / 2.0) |
+| C3_08 Weaver's Hollow | won x1.25, lost x1.4 (boss 58 s) | won x1.25, lost x1.4 | won x1.12, lost x1.25 | C3-H3 (planner; Easy 2.0 / 2.5) |
+| C3_09 Veinway | won x1.25, lost x1.4 (boss 50 s) | won x1.25, lost x1.4 | won x1.0, lost x1.12 (seed 2 lost x1.0) | C3-H3 (planner; Easy 1.4 / 1.6) |
+| C3_10 Relay Nine | won x1.25, lost x1.4 (boss 114 s) | won x1.25, lost x1.4 | won x1.12, lost x1.25 | C3-H3 (planner; Easy 1.6 / 1.8) |

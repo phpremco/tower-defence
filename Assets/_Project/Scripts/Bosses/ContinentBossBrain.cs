@@ -24,7 +24,10 @@ namespace Game.Bosses
         // The wake sheet across: about 1.2 times the body (README round 29), the body twice its half width.
         private float WakeSize => _boss.BodyHalfWidth * 2.4f;
         // Decor is smashed where this share of the body's half width reaches it (the legs and belly, not the claws' tips).
-        private const float BodyBreakShare = 0.8f;
+        // Its body is longer than wide: three circles of its half width, this share of it apart along its heading.
+        private const float BodyStep = 0.8f;
+        // The share of the road a swim may set it back.
+        private const float DiveSetBack = 0.02f;
         private const float MinShatterRadius = 0.4f;
         private const float ShatterPerReach = 1.2f;
         private const float DiveCheckSeconds = 0.4f;
@@ -58,6 +61,7 @@ namespace Game.Bosses
         private const float MinClipSeconds = 0.1f;
         private const float MaxFootprintReach = 4f;
         private const string Battering = "Battering";
+        private const string Climbing = "Climbing";
         private static readonly Color GateDust = new Color(0.62f, 0.6f, 0.56f);
         private static readonly Color GateSparks = new Color(1f, 0.74f, 0.32f);
 
@@ -75,9 +79,6 @@ namespace Game.Bosses
         private const float BodyOverlapCost = 40f;
         private const int EdgeCells = 2;
         private static readonly Vector2Int NoCell = new Vector2Int(-1, -1);
-
-        // A boss rising out of a pool takes one that joins the road no later than this share of the way to the base.
-        private const float MaxEntranceRoadShare = 0.5f;
 
         private static readonly Color CrystalShards = new Color(1f, 0.55f, 0.9f);
         private static readonly Color FloraShreds = new Color(0.55f, 0.85f, 0.3f);
@@ -106,6 +107,9 @@ namespace Game.Bosses
         private float _sinceDiveCheck;
         private bool _rocksClosed;
         private Coroutine _life;
+        // Round FIX1: false from its rise out of a pool until it has joined a road (JoinRoad), so the brain can tell an
+        // act after the rise that left it off the road.
+        private bool _onRoad = true;
 
         /// <summary>What it is doing right now, for probes and tests.</summary>
         public string State { get; internal set; } = "Idle";
@@ -254,6 +258,9 @@ namespace Game.Bosses
             _tally.Clear();
             _record.Clear();
             OnStructure = false;
+            _onRoad = true;
+            GateFactor = 1f;
+            BaseFactor = 1f;
             EndScene();
             EnteredThroughScene = false;
             _signature.Begin();
@@ -303,6 +310,7 @@ namespace Game.Bosses
             if (_life != null && Alive)
             {
                 _signature.Always(Time.deltaTime);
+                ClearTheWay(Dt);
             }
         }
 
@@ -346,6 +354,19 @@ namespace Game.Bosses
                     continue;
                 }
 
+                // Round FIX1 (C2_20, 2026-12-15): an act that ends off the road without taking it back there (a hunt that
+                // found no room to strike, right after the rise out of her pool) left the boss directed with nothing to
+                // do, so the road walk never ran again: she stood on the bank for eight minutes. Between acts a boss is on
+                // its road, on a structure or under the ground; anything else goes back to the road. So does one that has
+                // not joined a road since its rise (an act that let go of it at the bank would send it along the old
+                // route of its spawn, straight over the field). Its signature is asked first, so a raid that is over
+                // still leaves from where it stands.
+                if (!_onRoad || Stranded(_enemy.IsDirected, OnStructure, Hidden))
+                {
+                    yield return ToRoadFromWhereItStands();
+                    continue;
+                }
+
                 if (HeldBeside(out Tower beside))
                 {
                     yield return PastOrOver(beside);
@@ -373,10 +394,24 @@ namespace Game.Bosses
                 }
 
                 _signature.OnRoad(Time.deltaTime);
-                BreakDecorNear(Time.deltaTime);
                 yield return null;
             }
         }
+
+        private IEnumerator ToRoadFromWhereItStands()
+        {
+            Debug.Log($"[Boss] {_boss.name}: stood off its road with no act ({State}); it goes back to the road.");
+            _record.RoadReturns++;
+            // Its own walk waits while the brain walks it there (an act may have let go of it already).
+            _enemy.SetDirected(true);
+            yield return BackToRoad();
+        }
+
+        /// <summary>
+        /// True for a boss between acts that nothing moves: its own road walk is held (directed) while it neither stands on a
+        /// gate or the base nor is hidden under the ground or a liquid. Such a boss would stand still for good.
+        /// </summary>
+        public static bool Stranded(bool directed, bool onStructure, bool hidden) => directed && !onStructure && !hidden;
 
         // ---------------------------------------------------------------- shared moments
 
@@ -409,7 +444,7 @@ namespace Game.Bosses
         /// <summary>Its Roar clip has just started: told once per roar, for whoever makes it heard (ruling 197).</summary>
         internal void TellRoar() => _field.Context.BossRoared.Raise(new BossRoar(_enemy.Definition, transform.position));
 
-        /// <summary>Plays one of its clips to the end at its mechanic rate, breaking fragile decor while it lasts.</summary>
+        /// <summary>Plays one of its clips to the end at its mechanic rate.</summary>
         internal IEnumerator PlayClip(ModelClipRole role, float rate)
         {
             BossClip clip = BossClip.Of(_view, role, rate);
@@ -419,7 +454,7 @@ namespace Game.Bosses
             }
 
             _view.PlayScripted(role, clip.Rate, true);
-            yield return WaitBreaking(clip.Seconds);
+            yield return WaitInGame(clip.Seconds);
             _view.ReleaseScript();
         }
 
@@ -439,13 +474,13 @@ namespace Game.Bosses
             }
         }
 
-        internal IEnumerator WaitBreaking(float seconds)
+        /// <summary>Waits on the game's own clock, also while a scene shows it.</summary>
+        internal IEnumerator WaitInGame(float seconds)
         {
             float waited = 0f;
             while (waited < seconds && Alive)
             {
                 waited += Time.deltaTime;
-                BreakDecorNear(Time.deltaTime);
                 yield return null;
             }
         }
@@ -537,6 +572,7 @@ namespace Game.Bosses
             road[0] = transform.position;
             _joined = road;
             _enemy.Reroute(road, progress);
+            _onRoad = true;
             State = "Road";
         }
 
@@ -596,7 +632,6 @@ namespace Game.Bosses
                     float slope = Mathf.Clamp(body.Slope, -MaxSlopeTilt, MaxSlopeTilt);
                     Quaternion tilt = Quaternion.AngleAxis(-slope * _boss.Climb.MaxTilt, Vector3.Cross(Vector3.up, dir));
                     _view.Tilt = Quaternion.Slerp(_view.Tilt, tilt, follow);
-                    BreakDecorNear(Time.deltaTime);
                     yield return null;
                     sinceRefresh += Time.deltaTime;
                     if (sinceRefresh < RefreshSeconds)
@@ -649,16 +684,16 @@ namespace Game.Bosses
             }
 
             string was = State;
-            State = "Climbing";
+            State = Climbing;
             _record.Climbs++;
             _view.Tilt = Quaternion.identity;
             float height = Mathf.Max(_field.Climb.HeightAt(_field.Grid.WorldToCell(top)), up.Up);
             _enemy.Place(start, dir);
             _view.PlayScripted(ModelClipRole.ClimbUp, up.Rate, true);
-            yield return WaitBreaking(up.Seconds);
+            yield return WaitInGame(up.Seconds);
             _enemy.Place(new Vector3(top.x, height, top.z), dir);
             _view.PlayScripted(ModelClipRole.ClimbDown, down.Rate, true);
-            yield return WaitBreaking(down.Seconds);
+            yield return WaitInGame(down.Seconds);
             _enemy.Place(land, dir);
             _view.ReleaseScript();
             State = was;
@@ -938,8 +973,14 @@ namespace Game.Bosses
             }
         }
 
+        /// <summary>Its mechanic's factor on what its weight and blows do to a gate (an enraged march); one for most, and for every new fight.</summary>
+        internal float GateFactor { get; set; } = 1f;
+
+        /// <summary>The signature's own factor on what the boss does to the base.</summary>
+        internal float BaseFactor { get; set; } = 1f;
+
         // What a gate takes of its weight and blows (its data); the base takes them in full.
-        private float GateShare(IStructure structure) => structure.IsBase ? 1f : _boss.Climb.GateDamageShare;
+        private float GateShare(IStructure structure) => structure.IsBase ? BaseFactor : _boss.Climb.GateDamageShare * GateFactor;
 
         // One heavy blow on a gate: the hit, sparks and chips off its top, dust at its foot and a short kick.
         private void GateBlow(IStructure gate, float damage)
@@ -1132,16 +1173,27 @@ namespace Game.Bosses
             }
         }
 
-        internal void BreakDecorNear(float dt)
+        // Nothing it walks, climbs out or lands on stands through its body (round PT2): the brittle decoration under it
+        // shatters and the solid pieces are pressed into the ground, on and off the road, whatever act it is in. A rock it
+        // is climbing over holds.
+        private void ClearTheWay(float dt)
         {
             _sinceBreak += dt;
-            if (_sinceBreak < BreakEverySeconds)
+            if (_sinceBreak < BreakEverySeconds || _enemy.IsConcealed)
             {
                 return;
             }
 
             _sinceBreak = 0f;
-            IReadOnlyList<BrokenDecor> broken = _field.BreakDecor(transform.position, BodyHalfWidth * BodyBreakShare);
+            for (int step = -1; step <= 1; step++)
+            {
+                Vector3 centre = transform.position + _enemy.Heading * (step * BodyStep * BodyHalfWidth);
+                Shatter(_field.ClearDecor(centre, BodyHalfWidth, State != Climbing));
+            }
+        }
+
+        private void Shatter(IReadOnlyList<BrokenDecor> broken)
+        {
             for (int i = 0; i < broken.Count; i++)
             {
                 BrokenDecor piece = broken[i];
@@ -1207,7 +1259,8 @@ namespace Game.Bosses
 
             int phase = _boss.PhaseAt(_enemy.Health.BarFraction);
             Vector3 position = transform.position;
-            foreach (TerrainKind kind in PoolKindsOf(dive.Pools))
+            float setBack = IsRaid ? float.PositiveInfinity : DiveSetBack;
+            foreach (TerrainKind kind in PoolEntrance.KindsOf(dive.Pools))
             {
                 int count = _field.Pools.Count(kind);
                 for (int p = 0; p < count; p++)
@@ -1226,7 +1279,11 @@ namespace Game.Bosses
                     }
 
                     _field.Refresh();
-                    if (!TryExit(cells, nearest, burst, out Vector3 exit, out Vector3 exitHeading))
+                    // Round PT2: a swim that comes up further back along its road is no way on (the Matriarch swam from the
+                    // last gates back to the start of the road in her own finale). A raider is under no such hurry. Round MNT1:
+                    // nor is one that comes up far down the road (the Gravemaw swam from a third of the way to the base's door).
+                    if (!TryExit(cells, nearest, burst, out Vector3 exit, out Vector3 exitHeading)
+                        || !PoolDiveRules.StaysOnItsWay(PoolEntrance.RoadShareAt(_field.Level, position), PoolEntrance.RoadShareAt(_field.Level, exit + exitHeading * burst.Forward), dive.MaxRoadGain, setBack))
                     {
                         continue;
                     }
@@ -1265,7 +1322,7 @@ namespace Game.Bosses
             float reachUnder = dive.SwimSpeed * ShortcutSpeedUp * _dives.MaxSeconds;
             float best = now - gain;
             bool found = false;
-            foreach (TerrainKind kind in PoolKindsOf(dive.Pools))
+            foreach (TerrainKind kind in PoolEntrance.KindsOf(dive.Pools))
             {
                 for (int p = 0; p < _field.Pools.Count(kind); p++)
                 {
@@ -1440,7 +1497,6 @@ namespace Game.Bosses
                 Vector3 at = Vector3.Lerp(from, target, t);
                 at.y += height * 4f * t * (1f - t);
                 _enemy.Place(at, Vector3.Slerp(dir, facing, t));
-                BreakDecorNear(Time.deltaTime);
                 yield return null;
             }
 
@@ -1523,7 +1579,7 @@ namespace Game.Bosses
         {
             rose(false);
             BossClip burst = BossClip.Of(_view, ModelClipRole.SurfaceBurst, _boss.MechanicClipRate);
-            if (!burst.Exists || !TryEntrancePool(_field, _boss.Dive.Pools, out TerrainKind kind, out IReadOnlyList<Vector2Int> cells, out int pool))
+            if (!burst.Exists || !PoolEntrance.TryFind(_field.Level, _field.Pools, _boss.Dive.Pools, out TerrainKind kind, out int index))
             {
                 // One line per boss: the finale probe reads where a pool boss came up (round 30: the Frost Warden's arena).
                 Debug.Log($"[Boss] {_boss.name}: no pool entrance (burst clip {burst.Exists}); it walks the road from the start.");
@@ -1531,13 +1587,15 @@ namespace Game.Bosses
             }
 
             State = "Entrance";
+            _onRoad = false;
             _enemy.SetDirected(true);
             _enemy.SetConcealed(true, 0f);
             _view.SetHidden(true);
+            IReadOnlyList<Vector2Int> cells = _field.Pools.Pool(kind, index);
             // It has just come out of this pool: it does not dive straight back into it.
-            _dives.MarkUsed(pool, 0);
+            _dives.MarkUsed(PoolId(kind, index), 0);
             _field.Refresh();
-            Vector3 middle = Middle(_field, cells);
+            Vector3 middle = PoolEntrance.Middle(_field.Grid, cells);
             float surface = TerrainLiquidBuilder.SurfaceLevel(kind);
             Vector3 from = new Vector3(middle.x, surface, middle.z);
             if (!TryExit(cells, middle, burst, out Vector3 exit, out Vector3 heading))
@@ -1546,7 +1604,7 @@ namespace Game.Bosses
                 heading = BossGeometry.Flat(OffRoadRoute.NearestRoadCellWorld(_field.Level, middle) - middle);
             }
 
-            Debug.Log($"[Boss] {_boss.name}: rises from the {kind} pool of {cells.Count} cells at {_field.Level.Grid.WorldToCell(middle)} ({RoadShareAt(_field, middle):P0} of the road), exit {_field.Level.Grid.WorldToCell(exit)}.");
+            Debug.Log($"[Boss] {_boss.name}: rises from the {kind} pool of {cells.Count} cells at {_field.Level.Grid.WorldToCell(middle)} ({PoolEntrance.RoadShareAt(_field.Level, middle):P0} of the road), exit {_field.Level.Grid.WorldToCell(exit)}.");
             _wake.SetKind(kind, WakeSize);
             _enemy.Place(from, heading);
             _wake.Show(true, from);
@@ -1597,63 +1655,6 @@ namespace Game.Bosses
             rose(Alive);
         }
 
-        // The largest pool whose way to the road joins it in the road's first half, so the fight runs the road (a lake
-        // by the base would skip it); without one, the pool that joins the road earliest.
-        internal static bool TryEntrancePool(BossField field, PoolKinds kinds, out TerrainKind kind, out IReadOnlyList<Vector2Int> cells, out int id)
-        {
-            kind = TerrainKind.Ground;
-            cells = null;
-            id = -1;
-            float earliest = float.PositiveInfinity;
-            bool early = false;
-            foreach (TerrainKind candidate in PoolKindsOf(kinds))
-            {
-                for (int p = 0; p < field.Pools.Count(candidate); p++)
-                {
-                    IReadOnlyList<Vector2Int> pool = field.Pools.Pool(candidate, p);
-                    float share = RoadShareAt(field, Middle(field, pool));
-                    bool isEarly = share <= MaxEntranceRoadShare;
-                    bool better = isEarly ? !early || pool.Count > cells.Count : !early && share < earliest;
-                    if (better)
-                    {
-                        cells = pool;
-                        kind = candidate;
-                        id = PoolId(candidate, p);
-                        early |= isEarly;
-                        earliest = Mathf.Min(earliest, share);
-                    }
-                }
-            }
-
-            return cells != null;
-        }
-
-        // How far along the road (0 at its start, 1 at the base) a walker from that point joins it.
-        private static float RoadShareAt(BossField field, Vector3 point)
-        {
-            Vector3[] route = OffRoadRoute.Build(field.Level, point, out float progress);
-            float rest = 0f;
-            for (int i = 2; i < route.Length; i++)
-            {
-                rest += Vector3.Distance(route[i - 1], route[i]);
-            }
-
-            float total = progress + rest;
-            return total > 0f ? progress / total : 0f;
-        }
-
-        // The pool cell nearest the middle of the pool.
-        internal static Vector3 Middle(BossField field, IReadOnlyList<Vector2Int> cells)
-        {
-            Vector3 sum = Vector3.zero;
-            foreach (Vector2Int cell in cells)
-            {
-                sum += field.Grid.CellToWorld(cell);
-            }
-
-            return BossGeometry.Nearest(field.Grid, cells, sum / Mathf.Max(1, cells.Count), out _);
-        }
-
         // A landing in the field's outer cells would come up behind the border cliffs, out of sight.
         private bool WellInside(Vector3 point)
         {
@@ -1671,15 +1672,6 @@ namespace Game.Bosses
                 case TerrainKind.Ice: return IceSplash;
                 default: return WaterSplash;
             }
-        }
-
-        internal static IEnumerable<TerrainKind> PoolKindsOf(PoolKinds kinds)
-        {
-            if ((kinds & PoolKinds.Quicksand) != 0) yield return TerrainKind.Quicksand;
-            if ((kinds & PoolKinds.Water) != 0) yield return TerrainKind.Water;
-            if ((kinds & PoolKinds.Bog) != 0) yield return TerrainKind.Bog;
-            if ((kinds & PoolKinds.Lava) != 0) yield return TerrainKind.Lava;
-            if ((kinds & PoolKinds.Ice) != 0) yield return TerrainKind.Ice;
         }
 
         private static int PoolId(TerrainKind kind, int index) => (int)kind * 1000 + index;

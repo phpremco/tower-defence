@@ -10,26 +10,26 @@
   ],
   "mask": "R AO, G smoothness, B metal detail mask, A ceramic detail mask",
   "uv": {
-    "coverage": 0.412,
-    "world_per_uv": 5.2711
+    "coverage": 0.395,
+    "world_per_uv": 5.747
   },
   "detail": {
     "metal": {
       "map": "Detail_Metal_Normal.png",
-      "tiling": 105.4,
+      "tiling": 114.9,
       "mask": "B"
     },
     "ceramic": {
       "map": "Detail_Ceramic_Normal.png",
-      "tiling": 87.9,
+      "tiling": 95.8,
       "mask": "A"
     }
   },
   "variants": {
     "T1": {
       "fbx": "Tower_Shatter_T1.fbx",
-      "tris": 3582,
-      "tris_lod1": 1502,
+      "tris": 3602,
+      "tris_lod1": 1730,
       "bones": [
         "Root",
         "Star_1",
@@ -66,8 +66,8 @@
     },
     "T2": {
       "fbx": "Tower_Shatter_T2.fbx",
-      "tris": 4166,
-      "tris_lod1": 1854,
+      "tris": 4250,
+      "tris_lod1": 2146,
       "bones": [
         "Root",
         "Star_1",
@@ -104,8 +104,8 @@
     },
     "T3": {
       "fbx": "Tower_Shatter_T3.fbx",
-      "tris": 4706,
-      "tris_lod1": 2134,
+      "tris": 4602,
+      "tris_lod1": 2302,
       "bones": [
         "Root",
         "Star_1",

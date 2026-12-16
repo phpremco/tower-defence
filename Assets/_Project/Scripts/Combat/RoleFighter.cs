@@ -10,19 +10,21 @@ namespace Game.Combat
     /// any other to <see cref="Hits.Deal"/>: the weapon's layer share, family factor and armour rule are taken there.
     /// It walks nowhere and shows nothing; who plays the fight moves it.
     /// </summary>
-    public sealed class RoleFighter : ITargetable, ISourcedTarget, IFamilyMember, IConditionable
+    public sealed class RoleFighter : ITargetable, ISourcedTarget, IFamilyMember, IConditionable, IChillable, IHuddled
     {
         private readonly Afflictions _afflictions = new Afflictions();
 
         /// <param name="regrowShare">Share of its maximum body it regrows a second once left alone; zero for most.</param>
         /// <param name="pulseSeconds">Seconds between two pulses of a film (the combat rules).</param>
         /// <param name="conditionedHealFactor">What healing is worth on it under a film (the combat rules, or its own).</param>
-        public RoleFighter(float body, float armour, TargetLayers layer, CreatureFamily family, float regrowShare, float regrowDelay, float pulseSeconds, float conditionedHealFactor)
+        /// <param name="filmDamageFactor">What a film's damage is worth on it: the combat rules' factor on a boss; zero or less is in full.</param>
+        public RoleFighter(float body, float armour, TargetLayers layer, CreatureFamily family, float regrowShare, float regrowDelay, float pulseSeconds, float conditionedHealFactor, float filmDamageFactor = 1f)
         {
             Health = new Health(body, armour);
             Layer = layer;
             Family = family;
             _afflictions.Reset(regrowShare, regrowDelay, pulseSeconds, conditionedHealFactor);
+            _afflictions.FilmDamageFactor = filmDamageFactor > 0f ? filmDamageFactor : 1f;
         }
 
         public Health Health { get; }
@@ -31,6 +33,9 @@ namespace Game.Combat
 
         public CreatureFamily Family { get; }
 
+        /// <summary>Share of a blast that lands on it: who plays the fight knows who stands around it and sets it before the blast.</summary>
+        public float BlastShare { get; set; } = 1f;
+
         public Vector3 Position => Vector3.zero;
 
         public float DistanceToGoal => 0f;
@@ -38,6 +43,10 @@ namespace Game.Combat
         public bool IsAlive => !Health.IsDead;
 
         public bool IsConditioned => _afflictions.IsConditioned;
+
+        public bool IsChilled => _afflictions.IsChilled;
+
+        public void NoteChill(float seconds) => _afflictions.NoteChill(seconds);
 
         /// <summary>
         /// Bar (body plus armour) every hit and every pulse took off it so far, as the stream duel credits a hit
@@ -76,7 +85,11 @@ namespace Game.Combat
             }
         }
 
-        /// <summary>A stretch of the fight's clock: the film lands the pulses that are due and a body left alone grows back.</summary>
-        public void Tick(float seconds) => _afflictions.Tick(seconds, Health, this);
+        /// <summary>A stretch of the fight's clock: the film lands the pulses that are due, a chill wears off and a body left alone grows back.</summary>
+        public void Tick(float seconds)
+        {
+            _afflictions.ConsumeSlow(seconds);
+            _afflictions.Tick(seconds, Health, this);
+        }
     }
 }

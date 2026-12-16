@@ -1,0 +1,46 @@
+{
+  "asset": "North_Flora_ThreadSpindle",
+  "continent": "NorthernCrown",
+  "game_tris": 1100,
+  "source_tris": 96132,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 84,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.546,
+    "world_per_uv": 1.5644229439079684
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 19.6,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 13.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.715,
+    0.555,
+    1.174
+  ],
+  "sway": {
+    "attribute": "Sway",
+    "height": 1.0,
+    "channels": "R bend weight (root 0, top 1), G phase 0..1, B flutter"
+  },
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

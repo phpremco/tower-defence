@@ -182,14 +182,13 @@ namespace Game.Bosses
             {
                 _rot.Lift();
             }
-
-            _rot.Step(deltaTime);
         }
 
         // Its vines wither with it and its pods fall out of the air: what it laid on the field goes with it.
         public void End()
         {
             ClearField();
+            _rot.Lift();
             _rotView.SetEmbers(false);
         }
 
@@ -537,10 +536,10 @@ namespace Game.Bosses
             if (clip.Exists)
             {
                 View.PlayScripted(ModelClipRole.Uproot, clip.Rate, true);
-                yield return _brain.WaitBreaking(clip.Moment);
+                yield return _brain.WaitInGame(clip.Moment);
                 _brain.Impact(Position, BurstRadius * 2f, BogSplash);
                 Field.Context.BossImpact.Raise(Boss.ImpactKick * UprootKick);
-                yield return _brain.WaitBreaking(clip.Seconds - clip.Moment);
+                yield return _brain.WaitInGame(clip.Seconds - clip.Moment);
                 View.ReleaseScript();
             }
 

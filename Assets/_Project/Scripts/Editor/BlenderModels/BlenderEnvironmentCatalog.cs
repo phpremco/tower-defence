@@ -135,6 +135,21 @@ namespace Game.Editor
         /// <summary>Batch C2-L2: the span pieces Kiln Run's two river crossings are laid from, shared with Crystal Plains (Kestrel Drop).</summary>
         public static readonly string[] AshenSharedLandmarks = { "Env/Span_Intact", "Env/Span_Cracking", "Env/Span_Collapsed" };
 
+        /// <summary>C3-A2: the tiling sets Northern Crown's levels 1 to 10 wear (rC3ART; 6 to 10 since C3-B1), kit names.</summary>
+        public static readonly string[] NorthLevelLayers =
+        {
+            "SnowField", "Sastrugi", "RoadFrost", "GullySnow", "SlateBed", "RoadGully", "FloeIce", "ClearIce", "RoadIce", "RoadScree",
+            "CairnTundra", "BlueIce", "ThreadSnow", "VeinRock", "StormSnow", "RoadPeat", "RoadShale", "RoadPlate",
+        };
+
+        /// <summary>C3-A2: the landmarks of Northern Crown's levels 1 to 10, kit names in level order, with the ice spans and the vein lines (C3-B1).</summary>
+        public static readonly string[] NorthLandmarks =
+        {
+            "Landmark_FrozenFall", "Landmark_SnowRibs", "Landmark_GlassSpire", "Landmark_WindArch", "Landmark_TwinFang",
+            "Landmark_CairnKings", "Landmark_SeracMaw", "Landmark_Loom", "Landmark_VeinPit", "Landmark_RelayMast",
+            "Causeway_Span", "Causeway_Head", "Vein_Tip", "Vein_Line_A", "Vein_Line_B", "Vein_Join",
+        };
+
         public static readonly ContinentRow[] Continents =
         {
             new ContinentRow
@@ -238,15 +253,15 @@ namespace Game.Editor
             }, "Scatter_Cinders", landmarks: AshenLandmarks, storyLandmarks: AshenSharedLandmarks, levelLayers: AshenLevelLayers),
             Round17("C3", "NorthernCrown", "NorthernCrown", "North_", "Snow", "Road", TerrainKind.Ice, new Color(0.7f, 0.9f, 1f), new[]
             {
-                Decor(PropKind.Rock, NorthIce, "Decor_RimeBoulder"), Decor(PropKind.Boulder, NorthIce, "Decor_RimeBoulder"),
-                Decor(PropKind.Crystal, NorthIce, "Decor_FrozenCrystal"), Decor(PropKind.GlowTree, NorthIce, "Decor_FrozenCrystal"),
-                Decor(PropKind.Column, NorthIce, "Decor_IceShard"), Decor(PropKind.Spike, NorthIce, "Decor_IceShard"),
-                Decor(PropKind.Spire, NorthIce, "Decor_IceShard"), Decor(PropKind.IceShard, NorthIce, "Decor_IceShard"),
-                Decor(PropKind.DeadTree, NorthIce, "Decor_IceShard"), Decor(PropKind.Frond, NorthIce, "Flora_FrostFern"),
-                Decor(PropKind.Tendril, NorthIce, "Flora_FrostFern"), Decor(PropKind.Mushroom, NorthIce, "Flora_FrostFern"),
-                Decor(PropKind.Reed, NorthIce, "Flora_FrostFern"), Decor(PropKind.Scree, NorthIce, "Decor_Snowdrift"),
-                Decor(PropKind.Snowdrift, NorthIce, "Decor_Snowdrift"),
-            }, "Scatter_IceChips"),
+                Decor(PropKind.Rock, NorthIce, "Decor_RimeBoulder"), Decor(PropKind.Boulder, NorthIce, "Decor_CairnStone"),
+                Decor(PropKind.Crystal, NorthIce, "Decor_FrozenCrystal"), Decor(PropKind.GlowTree, NorthIce, "Decor_VeinCrystal"),
+                Decor(PropKind.Column, NorthIce, "Decor_SlateFin"), Decor(PropKind.Spike, NorthIce, "Decor_RimeFlag"),
+                Decor(PropKind.Spire, NorthIce, "Decor_BlueSerac"), Decor(PropKind.IceShard, NorthIce, "Decor_FloePlate"),
+                Decor(PropKind.DeadTree, NorthIce, "Flora_HoarThorn"), Decor(PropKind.Frond, NorthIce, "Flora_FrostFern"),
+                Decor(PropKind.Tendril, NorthIce, "Flora_ThreadSpindle"), Decor(PropKind.Mushroom, NorthIce, "Flora_ThreadSpindle"),
+                Decor(PropKind.Reed, NorthIce, "Flora_HoarThorn"), Decor(PropKind.Scree, NorthIce, "Decor_RelayScrap"),
+                Decor(PropKind.Snowdrift, NorthIce, "Decor_DriftHorn"),
+            }, "Scatter_IceChips", landmarks: NorthLandmarks, levelLayers: NorthLevelLayers),
             Round17("C4", "Mirewood", "Mirewood", "Mire_", "Mud", "Road", TerrainKind.Bog, new Color(0.5f, 1f, 0.85f), new[]
             {
                 Decor(PropKind.Rock, MireTeal, "Decor_MossStone"), Decor(PropKind.Boulder, MireTeal, "Decor_MossStone"),

@@ -37,5 +37,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f49daa81b7bed61448668d91cec91fe3, type: 2}
   - {fileID: 11400000, guid: 6703fbfef6e5d404a8cc321b84b19e1b, type: 2}
   - {fileID: 11400000, guid: 0ae8c473a33731e43893edf215eb0dfc, type: 2}
+  - {fileID: 11400000, guid: 9516c005320dcce4296ea5686ef88049, type: 2}
+  - {fileID: 11400000, guid: 77eef0e257b9729468067975ed387379, type: 2}
   _color: {r: 1, g: 0.85, b: 0.3, a: 1}
   _art: {fileID: 11400000, guid: 1a474b19c70ba1d43850e491a05fbb44, type: 2}

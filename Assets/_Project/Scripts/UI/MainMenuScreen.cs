@@ -1,4 +1,5 @@
 ﻿using Game.Core;
+using Game.Economy;
 using Game.Levels;
 using Game.Platform;
 using UnityEngine;
@@ -32,6 +33,8 @@ namespace Game.UI
         private Button _codexButton;
         private CodexView _codex;
         private Button _creditsButton;
+        private Button _devButton;
+        private SettingsService _settings;
         private CreditsView _credits;
 
         // The diorama behind the menu replaces the flat starfield.
@@ -74,6 +77,11 @@ namespace Game.UI
                 _creditsButton = UiKit.CreateButton(column, Loc.Get("menu.credits"), OpenCredits);
             }
 
+            if (ExpectedPlayerKit.IsAvailable && Services.TryGet(out _settings))
+            {
+                _devButton = UiKit.CreateButton(column, DevLabel(), ToggleDevUpgrades);
+            }
+
             if (Platform.CanQuit)
             {
                 UiKit.CreateButton(column, Loc.Get("menu.quit"), Quit);
@@ -88,6 +96,16 @@ namespace Game.UI
         {
             _menu.SetActive(true);
             UiKit.Select(_optionsButton);
+        }
+
+        private string DevLabel() => Loc.Get(_settings.Data.DevUpgrades ? "dev.toggle_on" : "dev.toggle_off");
+
+        // Written at once: the editor may leave play mode without closing any screen.
+        private void ToggleDevUpgrades()
+        {
+            _settings.SetDevUpgrades(!_settings.Data.DevUpgrades);
+            _settings.Flush();
+            _devButton.GetComponentInChildren<Text>().text = DevLabel();
         }
 
         private void OpenOptions()

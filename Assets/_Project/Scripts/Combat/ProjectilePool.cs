@@ -38,10 +38,10 @@ namespace Game.Combat
         /// </summary>
         public bool SceneTime { get; set; }
 
-        public void Fire(Vector3 from, ITargetable target, float damage, float speed, float splashRadius, TargetLayers mask, float slowFactor = 1f, float slowSeconds = 0f, ProjectileStyle style = ProjectileStyle.Bolt, Color color = default, float fuseRadius = 0f, object source = null, float retargetRadius = 0f, bool homing = true, int splashTargets = 0, DamageProfile? profile = null, Condition condition = default)
+        public void Fire(Vector3 from, ITargetable target, float damage, float speed, float splashRadius, TargetLayers mask, float slowFactor = 1f, float slowSeconds = 0f, ProjectileStyle style = ProjectileStyle.Bolt, Color color = default, float fuseRadius = 0f, object source = null, float retargetRadius = 0f, bool homing = true, int splashTargets = 0, DamageProfile? profile = null, Condition condition = default, ShotEffect effect = default)
         {
             Projectile projectile = _pool.Get();
-            projectile.Launch(from, target, damage, speed, splashRadius, mask, _registry, _pool.Release, slowFactor, slowSeconds, style, color == default ? BurstColor : color, fuseRadius, source, retargetRadius, homing, splashTargets, profile, condition);
+            projectile.Launch(from, target, damage, speed, splashRadius, mask, _registry, _pool.Release, slowFactor, slowSeconds, style, color == default ? BurstColor : color, fuseRadius, source, retargetRadius, homing, splashTargets, profile, condition, effect);
             Shot?.Invoke(new ShotInfo(from, splashRadius, mask, slowFactor < 1f, style));
         }
 
@@ -69,6 +69,7 @@ namespace Game.Combat
             // Logic first: the view requires it and binds to it in its Awake.
             var projectile = go.AddComponent<Projectile>();
             go.AddComponent<ProjectileView>().Configure(_vfx, _quality.LowTextures, _camera);
+            go.AddComponent<MergedShotView>().Configure(_quality);
             projectile.Impacted += OnImpact;
             return projectile;
         }

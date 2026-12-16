@@ -23,7 +23,7 @@ namespace Game.Editor
                 Say(voss, "Shells and mines still crack plate. Upgrade a Cannon and keep it on that one."));
 
             CreateDialogue("Dlg_L11_Won",
-                Say(mercer, "One. It took one of them to chew through my gates."),
+                Say(mercer, "One of those could chew through my gates on its own."),
                 Say(ora, "Projection: more will follow."));
 
             CreateDialogue("Dlg_L12_Start",

@@ -60,21 +60,27 @@ namespace Game.Editor
         public const int GlassReliefWaves = 3;
         public const float GlassReliefCrowd = 0.75f;
         public const int GlassCountdownWaves = 2;
+
+        /// <summary>rUPG3 (ruling 299, as batch 2): Medium of C2_09 and C2_11 to C2_19 sends more creatures per wave; the walkers
+        /// per difficulty were then set against the planner window with the expected upgrades.</summary>
+        public const float BatchThreeMediumCrowd = 1.2f;
         private const int GlassFissure = 1;
 
-        /// <summary>The walkers per difficulty (Easy to Psycho): first values, Hard above one (batch C2-L2: Hard at one was a walk).</summary>
-        public static readonly float[] QuotaWalkers = { 1f, 1f, 2.2f, 2.4f };
-        public static readonly float[] FurnaceWalkers = { 1f, 1f, 1.2f, 1.4f };
-        public static readonly float[] DuneSeaWalkers = { 1f, 1f, 1.2f, 1.4f };
-        public static readonly float[] CalderaWalkers = { 1f, 1f, 1.7f, 1.9f };
-        public static readonly float[] GlassWalkers = { 1f, 1f, 1.55f, 1.75f };
+        /// <summary>The walkers per difficulty (Easy to Psycho), measured for the expected player (rUPG3): each difficulty's
+        /// share times the planner's edge over its window middle (Medium x1.32, Hard x1.25, Psycho x1.12); Easy takes
+        /// Medium's. The last boss's share moved by the same factor.</summary>
+        public static readonly float[] QuotaWalkers = { 3.3f, 3.3f, 4.31f, 4.2f };
+        public static readonly float[] FurnaceWalkers = { 1.59f, 1.59f, 2.35f, 4.11f };
+        public static readonly float[] DuneSeaWalkers = { 1.42f, 1.42f, 2.01f, 2.83f };
+        public static readonly float[] CalderaWalkers = { 2.37f, 2.37f, 3.33f, 5.58f };
+        public static readonly float[] GlassWalkers = { 2.37f, 2.37f, 3.04f, 4.19f };
 
         /// <summary>The last boss's share of its formula bar per difficulty: the boss ladder's lever (WaveFormulaTests).</summary>
-        public static readonly float[] QuotaLastBoss = { 1.09f, 1.45f, 1.2f, 1.5f };
-        public static readonly float[] FurnaceLastBoss = { 1.04f, 1.38f, 1.14f, 1.42f };
-        public static readonly float[] DuneSeaLastBoss = { 1f, 1.31f, 1.09f, 1.35f };
-        public static readonly float[] CalderaLastBoss = { 1f, 1.25f, 1.04f, 1.29f };
-        public static readonly float[] GlassLastBoss = { 1f, 1.2f, 1f, 1.24f };
+        public static readonly float[] QuotaLastBoss = { 3.6f, 4.78f, 4.04f, 2.82f };
+        public static readonly float[] FurnaceLastBoss = { 1.66f, 2.19f, 2.23f, 4.17f };
+        public static readonly float[] DuneSeaLastBoss = { 1.42f, 1.86f, 1.83f, 2.74f };
+        public static readonly float[] CalderaLastBoss = { 2.37f, 2.96f, 2.5f, 3.79f };
+        public static readonly float[] GlassLastBoss = { 2.37f, 2.85f, 2.41f, 2.97f };
 
         // Twin Calderas: until its last third a plain wave walks two of the three roads, the pair changing wave by wave;
         // a heavy wave and every wave from CalderaAllRoadsFrom walk all three (as Ashen Crossroads).
@@ -187,6 +193,7 @@ namespace Game.Editor
                     Rhythm = QuotaRhythm,
                     Bosses = new[] { Boss(QuotaWaves, "PackAlpha"), Boss(QuotaEarlyBossWave, "BroodMother", Hard) },
                     WalkerShare = QuotaWalkers,
+                    Crowd = new[] { Crowd(1, QuotaWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = QuotaLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
@@ -278,6 +285,7 @@ namespace Game.Editor
                     Rhythm = FurnaceRhythm,
                     Bosses = new[] { Boss(FurnaceWaves, "Kilnstrider"), Boss(FurnaceEarlyBossWave, "RollerKing", Hard) },
                     WalkerShare = FurnaceWalkers,
+                    Crowd = new[] { Crowd(1, FurnaceWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = FurnaceLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
@@ -387,6 +395,7 @@ namespace Game.Editor
                     Rhythm = DuneSeaRhythm,
                     Bosses = new[] { Boss(DuneSeaWaves, "Sandreaver"), Boss(DuneSeaEarlyBossWave, "PackAlpha", Hard) },
                     WalkerShare = DuneSeaWalkers,
+                    Crowd = new[] { Crowd(1, DuneSeaWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = DuneSeaLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
@@ -469,6 +478,7 @@ namespace Game.Editor
                     Rhythm = CalderaRhythm,
                     Bosses = new[] { Boss(CalderaWaves, "CrystalWarlord"), Boss(CalderaEarlyBossWave, "Kilnstrider", Hard) },
                     WalkerShare = CalderaWalkers,
+                    Crowd = new[] { Crowd(1, CalderaWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = CalderaLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
                     RoadPlan = CalderaRotation(CalderaRhythm),
@@ -566,7 +576,7 @@ namespace Game.Editor
                     WalkerShare = GlassWalkers,
                     LastBossShare = GlassLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
-                    Crowd = new[] { Crowd(GlassRoadOpens, GlassRoadOpens + GlassReliefWaves - 1, 0, Psycho, GlassReliefCrowd) },
+                    Crowd = new[] { Crowd(GlassRoadOpens, GlassRoadOpens + GlassReliefWaves - 1, 0, Psycho, GlassReliefCrowd), Crowd(1, GlassWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     RoadPlan = GlassBeforeTheOpening(),
                 },
                 Routes = new[]

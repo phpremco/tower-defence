@@ -455,7 +455,7 @@ namespace Game.Tests
             Assert.GreaterOrEqual(call.Lines.Count, 2);
             Assert.IsNotEmpty(call.LoadingTip);
             Assert.LessOrEqual(call.LoadingTip.Length, LoadingTips.MaxLength);
-            Assert.IsTrue(Game.Core.Loc.Has("hud.lean_marker") && Game.Core.Loc.Has("story.entry_front_swing"), "the marker's word and the story index line are in the tables");
+            Assert.IsTrue(Game.Core.Loc.Has("story.entry_front_swing"), "the story index line is in the tables");
 
             // Shard Ridge on Hard swings, so the call has a wave to play on.
             WaveDefinition[] waves = Level(ShardRidgeKey).GetWaves(loaded.Catalog.Difficulties[Hard]);

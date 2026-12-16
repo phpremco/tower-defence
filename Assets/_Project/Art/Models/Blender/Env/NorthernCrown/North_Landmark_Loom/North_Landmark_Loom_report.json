@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_Loom",
+  "continent": "NorthernCrown",
+  "game_tris": 2572,
+  "source_tris": 350708,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 146,
+    "folded_fallback_faces": 28,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.573,
+    "world_per_uv": 9.26950262490114
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 115.9,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 77.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.962,
+    4.302,
+    4.841
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

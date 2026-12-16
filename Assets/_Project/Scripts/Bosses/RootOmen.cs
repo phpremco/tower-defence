@@ -74,12 +74,13 @@ namespace Game.Bosses
         // At the bank of the pool it will rise from, the side nearest the road, facing the road.
         private void Grow(EnemyDefinition enemy, BossDefinition boss, int stage)
         {
-            if (!ContinentBossBrain.TryEntrancePool(_field, boss.Dive.Pools, out _, out IReadOnlyList<Vector2Int> cells, out _))
+            if (!PoolEntrance.TryFind(_field.Level, _field.Pools, boss.Dive.Pools, out TerrainKind kind, out int index))
             {
                 return;
             }
 
-            Vector3 middle = ContinentBossBrain.Middle(_field, cells);
+            IReadOnlyList<Vector2Int> cells = _field.Pools.Pool(kind, index);
+            Vector3 middle = PoolEntrance.Middle(_field.Grid, cells);
             Vector3 road = OffRoadRoute.NearestRoadCellWorld(_field.Level, middle);
             Vector3 bank = BossGeometry.Nearest(_field.Grid, cells, road, out _);
             if (!_roots.TryGetValue(enemy, out RootsView roots))

@@ -48,6 +48,9 @@ namespace Game.Editor
             // C2-F2: the two level bosses of Ashen Reach call their own kind.
             new EscortSpec(KilnstriderId, "StriderPack", SlagstriderId, 10f, 6f, new Color(1f, 0.42f, 0.1f)),
             new EscortSpec(SandreaverId, "SiftPack", SiftjawId, 12f, 7f, new Color(1f, 0.78f, 0.42f)),
+            // C3-B1: the breaker comes with its young, the matron with the swarm she mends.
+            new EscortSpec(FloebreakerId, "FloeGuard", ShardbackId, 12f, 7f, new Color(0.6f, 0.85f, 1f)),
+            new EscortSpec(HoarMatronId, "LoomBrood", ShiverlingId, 12f, 7f, MendGreen),
         };
 
         /// <summary>

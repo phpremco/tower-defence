@@ -97,12 +97,12 @@ namespace Game.UI
             _context.BossSurfaced.Unsubscribe(OnSurfaced);
         }
 
-        // Until the boss appears the arrow points at its entrance, so the alarm already says where to look; a boss that
+        // Until the boss appears the arrow points at the pool, the ground or the road it comes from, so the alarm already says where to look; a boss that
         // comes up out of the ground elsewhere gets no arrow before it is there.
         private void OnBossWave()
         {
             _boss = null;
-            _target = EntrancePosition();
+            _target = _context.BossApproach.Point;
             _tracking = BossMarkerTarget.PointsAtEntrance(_context.ComingBoss);
         }
 
@@ -124,13 +124,6 @@ namespace Game.UI
                 _tracking = false;
                 _surfacing.Clear();
             }
-        }
-
-        private Vector3 EntrancePosition()
-        {
-            LevelDefinition level = _context.Level;
-            Vector2Int cell = level.BossEntrance.Kind == EntranceKind.Gate ? level.MainRoad[0] : level.BossEntrance.Cell;
-            return level.Grid.CellToWorld(cell);
         }
 
         private void LateUpdate()

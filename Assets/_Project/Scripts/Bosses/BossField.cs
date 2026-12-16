@@ -18,6 +18,7 @@ namespace Game.Bosses
 
         private readonly List<Tower> _towers = new List<Tower>(32);
         private readonly List<BrokenDecor> _broken = new List<BrokenDecor>(8);
+        private readonly List<Vector3> _opened = new List<Vector3>(8);
 
         public BossField(LevelContext context, IReadOnlyList<DecorFormation> formations, EnvironmentInstancer decor, ColonyRigView rig, EnemySpawner spawner, Transform effects)
         {
@@ -109,11 +110,29 @@ namespace Game.Bosses
             return draped;
         }
 
-        /// <summary>Smashes the breakable decoration a body of this radius overlaps; returns what broke (reused list).</summary>
-        public IReadOnlyList<BrokenDecor> BreakDecor(Vector3 centre, float radius)
+        /// <summary>
+        /// Smashes the breakable decoration a body of this radius overlaps and, when asked, presses the solid pieces under it
+        /// into the ground, whose cells are open from then on; returns what went (reused list).
+        /// </summary>
+        public IReadOnlyList<BrokenDecor> ClearDecor(Vector3 centre, float radius, bool solids)
         {
             _broken.Clear();
-            Decor?.Break(centre, radius, _broken);
+            if (Decor == null)
+            {
+                return _broken;
+            }
+
+            Decor.Break(centre, radius, _broken);
+            if (solids)
+            {
+                _opened.Clear();
+                Decor.Crush(centre, radius, _broken, _opened);
+                for (int i = 0; i < _opened.Count; i++)
+                {
+                    Climb.Open(_opened[i]);
+                }
+            }
+
             return _broken;
         }
 

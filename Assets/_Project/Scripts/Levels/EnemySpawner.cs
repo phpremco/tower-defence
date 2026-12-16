@@ -760,12 +760,21 @@ namespace Game.Levels
             var go = new GameObject("Enemy");
             go.transform.SetParent(_parent, false);
             var enemy = go.AddComponent<Enemy>();
-            go.AddComponent<EnemyView>().Initialize(_deathEffects);
+            var view = go.AddComponent<EnemyView>();
+            view.Initialize(_deathEffects);
+            EnvironmentSet environment = _context.Level.Theme != null ? _context.Level.Theme.Environment : null;
+            view.Wear(environment != null ? environment.CoatOf(definition) : null);
             if (definition.Hidden.Hides)
             {
                 // After the view: the window's view plays its clips on it.
                 go.AddComponent<HiddenWindow>();
-                go.AddComponent<HiddenWindowView>();
+                go.AddComponent<HiddenWindowView>().Wear(environment != null ? environment.DiggerWake : null);
+            }
+
+            if (definition.Mend.Mends)
+            {
+                go.AddComponent<FrostThreads>();
+                go.AddComponent<FrostThreadsView>();
             }
 
             if (definition.Abilities.Length > 0)

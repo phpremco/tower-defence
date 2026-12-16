@@ -195,13 +195,14 @@ namespace Game.UI
             _overview = chrome.gameObject.AddComponent<CanvasGroup>();
             _title = UiKit.CreateFixedText(chrome, Loc.Get("map.title_planet"), UiKit.TitleSize, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(1200f, 100f));
             _caption = UiKit.CreateFixedText(chrome, string.Empty, CaptionSize, TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0f, CaptionBottom), new Vector2(1200f, 50f));
+            DevModeBadge.AddIfOn(chrome, new Vector2(0.5f, 1f), new Vector2(0f, -140f), TextAnchor.UpperCenter);
             _hint = CreateHintLine(chrome);
             RefreshHint();
             BuildSideButtons(chrome);
             BuildActionRow(chrome);
 
-            // Open inside the region the player is working on, flying in from the whole planet.
-            int start = FurthestOpenNode();
+            // Open inside the region of the level just played (round FIX1), else the one the player is working on.
+            int start = StartNode();
             _region = _catalog.Nodes[start].Region;
             _globe.SnapTo(_catalog.Regions[_region].Direction);
             EnterRegion(_region, start);
@@ -226,18 +227,17 @@ namespace Game.UI
 
         private void OnPrevious() => Step(-1);
 
-        private int FurthestOpenNode()
+        private int StartNode()
         {
-            int start = 0;
-            for (int i = 0; i < _markers.Count; i++)
+            var open = new List<bool>(_markers.Count);
+            foreach (Marker marker in _markers)
             {
-                if (_markers[i].Open)
-                {
-                    start = i;
-                }
+                open.Add(marker.Open);
             }
 
-            return start;
+            // The session of the last level stays registered until the game restarts; a practice fight is no campaign level.
+            LevelDefinition lastPlayed = Services.TryGet(out LevelSession session) && !session.Practice ? session.Level : null;
+            return CampaignRules.MapStartNode(_catalog, open, lastPlayed);
         }
 
         // ---- building --------------------------------------------------------------------------------------------
@@ -892,7 +892,9 @@ namespace Game.UI
             MapNode node = _catalog.Nodes[index];
             Marker marker = _markers[index];
             string status = node.Level == null ? Loc.Get("map.coming_soon_suffix") : marker.Open ? string.Empty : Loc.Get("map.locked_suffix");
-            _caption.text = Loc.Format("map.node_caption", index + 1, node.DisplayName, status);
+            // A site with a level goes by the level's own name; only an empty site is still called after its continent.
+            string title = node.Level == null ? node.DisplayName : node.Level.DisplayName;
+            _caption.text = Loc.Format("map.node_caption", index + 1, title, status);
             _caption.color = marker.Open ? Color.white : Muted;
             if (_play != null)
             {

@@ -1,4 +1,5 @@
 using Game.Balance;
+using Game.Combat;
 using Game.Core;
 using Game.Enemies;
 using Game.Levels;
@@ -49,12 +50,17 @@ namespace Game.Editor
             public EnemyDefinition Siftjaw;
             public EnemyDefinition Kilnstrider;
             public EnemyDefinition Sandreaver;
+            public EnemyDefinition Shiverling;
+            public EnemyDefinition Hoarweaver;
+            public EnemyDefinition HoarMatron;
+            public EnemyDefinition Floebreaker;
 
             public EnemyDefinition[] All => new[]
             {
                 Skitter, Stinger, Emberbat, Tidebat, Mossbat, Dustbat, Bulwark, Prowler, Wisp, Skyray, Oozer, Roller, Frostbat, Mirebat,
                 Shardback, Mireleech, BroodMother, AcidEmpress, StormMatriarch, CrystalWarlord, PackAlpha, CoreWisp, SkySovereign,
                 SlimeMonarch, RollerKing, Queen, Cragback, Shalebat, Lichenhide, Slagstrider, Siftjaw, Kilnstrider, Sandreaver,
+                Shiverling, Hoarweaver, HoarMatron, Floebreaker,
             };
 
             public EnemyDefinition ById(string id)
@@ -118,6 +124,12 @@ namespace Game.Editor
             public float BurnTrailSeconds;
             public float BurnTrailWidth;
             public bool WadesLava;
+
+            /// <summary>C3: how it shelters in its pack (all zero: it never huddles).</summary>
+            public HuddleSpec Huddle;
+
+            /// <summary>C3: how it mends the creatures beside it (all zero: it mends nobody).</summary>
+            public MendSpec Mend;
         }
 
         // Armour is a pool in front of the body (round 24, Remco): a shell strips it point for point, a light pulse works on it
@@ -380,6 +392,8 @@ namespace Game.Editor
                 Scale = 2.7f, Shape = EnemyShape.Queen, Death = DeathStyle.Shatter, Abilities = new[] { queenBrood, queenPulse },
             });
             CreateFireAndSandCreatures(b);
+            b.Shiverling = CreateShiverling();
+            CreateWeaversAndBreaker(b);
             // Round 88b: every level boss sends a brood; the ones without a Spawn power of their own get one here.
             ApplyEscortAbilities();
         }
@@ -446,6 +460,9 @@ namespace Game.Editor
             ("Kilnstrider", 1, 0f, 4f, 0f, 0f),
             // C2-L2: the Sandreaver heaves the ground under a gun beside its road (it is a level's boss from C2_09 on).
             ("Sandreaver", 1, 0f, 4f, 0f, 0f),
+            // C3-B1: Northern Crown's two level bosses, as Ashen Reach's.
+            (FloebreakerId, 1, 0f, 4f, 0f, 0f),
+            (HoarMatronId, 1, 0f, 4f, 0f, 0f),
             ("AcidEmpress", 1, 0f, 4f, 0f, 0f),
             ("CrystalWarlord", 1, 0f, 4f, 0f, 0f),
             ("PackAlpha", 1, 0f, 4f, 0f, 0f),
@@ -523,6 +540,10 @@ namespace Game.Editor
             // Ice.
             ("Frostbat", StrikeStyle.Lash, StrikeTheme.Frost, RimeViolet),
             ("FrostWarden", StrikeStyle.Slam, StrikeTheme.Frost, RimeViolet),
+            (ShiverlingId, StrikeStyle.Lunge, StrikeTheme.Frost, RimeViolet),
+            (HoarweaverId, StrikeStyle.Lunge, StrikeTheme.Frost, RimeViolet),
+            (HoarMatronId, StrikeStyle.Slam, StrikeTheme.Frost, RimeViolet),
+            (FloebreakerId, StrikeStyle.Slam, StrikeTheme.Frost, RimeViolet),
             // Spores and rot.
             ("Mossbat", StrikeStyle.Lash, StrikeTheme.Spore, SporeGreen),
             ("Rotbloom", StrikeStyle.Slam, StrikeTheme.Spore, Venom),
@@ -688,6 +709,11 @@ namespace Game.Editor
             so.FindProperty("_burnTrailSeconds").floatValue = c.BurnTrailSeconds;
             so.FindProperty("_burnTrailWidth").floatValue = c.BurnTrailWidth > 0f ? c.BurnTrailWidth : DefaultBurnTrailWidth;
             so.FindProperty("_wadesLava").boolValue = c.WadesLava;
+            SerializedProperty huddle = so.FindProperty("_huddle");
+            huddle.FindPropertyRelative("Radius").floatValue = c.Huddle.Radius;
+            huddle.FindPropertyRelative("Mates").intValue = c.Huddle.Mates;
+            huddle.FindPropertyRelative("BlastShare").floatValue = c.Huddle.BlastShare;
+            WriteMend(so.FindProperty("_mend"), c.Mend);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(enemy);
             return enemy;

@@ -629,7 +629,7 @@ namespace Game.Boot
         // unannounced rather than behind a generated noise; the alarm, the rumble and the marker still point the way.
         private void OnBossWave()
         {
-            _approach = ApproachFor(_context.ComingBoss, _context.Level);
+            _approach = ApproachFor(_context.BossApproach);
             if (_approach == null)
             {
                 return;
@@ -650,22 +650,20 @@ namespace Game.Boot
             _nextApproach = now + ApproachInterval;
         }
 
-        private static SoundFamily ApproachFor(EnemyDefinition boss, LevelDefinition level)
+        private static SoundFamily ApproachFor(BossApproach approach)
         {
-            BossEntrance entrance = level.BossEntrance;
-            if (entrance.Kind != EntranceKind.Pool)
+            if (approach.Way != BossWayIn.Pool)
             {
-                CreatureVoice voice = boss != null ? boss.Voice : null;
+                CreatureVoice voice = approach.Boss != null ? approach.Boss.Voice : null;
                 return voice != null && !voice.Growls.IsEmpty ? new SoundFamily(voice.Growls) : null;
             }
 
-            return new SoundFamily(null, PoolApproachClip(level, entrance));
+            return new SoundFamily(null, PoolApproachClip(approach.Liquid));
         }
 
-        private static AudioClip PoolApproachClip(LevelDefinition level, BossEntrance entrance)
+        private static AudioClip PoolApproachClip(TerrainKind liquid)
         {
-
-            switch (level.Terrain.KindAt(entrance.Cell))
+            switch (liquid)
             {
                 case TerrainKind.Lava:
                     return ProceduralSfx.BossLavaChurn();

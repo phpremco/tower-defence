@@ -49,6 +49,7 @@ namespace Game.Levels
             WaveCount = waveCount;
             FastForwardAllowed = fastForwardAllowed;
             AvailablePathObjects = level.PathObjects;
+            Recipes = RecipeRules.Offered(level, null, availableTowers);
             DroneEnergy = difficulty != null
                 ? new DroneEnergy(StartEnergyRule.For(level, difficulty), difficulty.DroneEnergyPerSecond, difficulty.DroneEnergyPerWave, difficulty.DroneEnergyCap, wallet != null && wallet.Infinite)
                 : DroneEnergy.None();
@@ -79,6 +80,9 @@ namespace Game.Levels
 
         /// <summary>Permanent upgrades that do not belong to one tower: base, blockades and hero.</summary>
         public PlayerModifiers GlobalModifiers { get; set; } = PlayerModifiers.None;
+
+        /// <summary>Developer mode's expected player this level is played with (<see cref="ExpectedPlayerKit"/>), or null for the save's own upgrades.</summary>
+        public ProgressService DevKit { get; set; }
 
         public int WaveCount { get; }
 
@@ -273,6 +277,9 @@ namespace Game.Levels
         /// <summary>The boss the running wave brings, or the one an earlier wave brought while it lives; null otherwise.</summary>
         public EnemyDefinition ComingBoss { get; set; }
 
+        /// <summary>Where the boss the last boss alarm was for really comes up: its road, its pool or the ground (round PT2).</summary>
+        public BossApproach BossApproach { get; set; }
+
         /// <summary>
         /// The boss of an earlier wave that is still on the field while the running wave brings none; null otherwise. The HUD
         /// names it instead of calling the wave a boss wave.
@@ -440,6 +447,15 @@ namespace Game.Levels
 
         /// <summary>Narrows the street weapons on offer to the loadout the player chose for this level.</summary>
         public void SetLoadout(IReadOnlyList<PathObjectDefinition> loadout) => AvailablePathObjects = loadout;
+
+        /// <summary>
+        /// The weapon combinations on offer in this level: the level's list, kept to what the player knows once the
+        /// bootstrapper has read the progress (<see cref="RecipeRules"/>), and to those with both guns on the build bar.
+        /// </summary>
+        public IReadOnlyList<CombineRecipe> Recipes { get; private set; }
+
+        /// <summary>Narrows the combinations to what the player knows.</summary>
+        public void SetRecipes(IReadOnlyList<CombineRecipe> recipes) => Recipes = recipes;
 
         /// <summary>The recipe the selected placed tower can use with a neighbour right now, or null.</summary>
         public CombineRecipe CombineOffer { get; set; }

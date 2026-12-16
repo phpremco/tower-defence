@@ -91,6 +91,7 @@ namespace Game.Levels
             CheckPaths(level, grid, errors);
             CheckBlockedCells(level, grid, errors);
             CheckTowers(level, errors);
+            CheckRecipes(level, errors);
             CheckBlockades(level, errors);
             CheckTerrain(level, errors);
             CheckPlateaus(level, grid, errors);
@@ -679,6 +680,38 @@ namespace Game.Levels
                 if (tower == null)
                 {
                     errors.Add("Available towers contains an empty entry.");
+                }
+            }
+        }
+
+        // C3-F1: a combination is made of two guns the level sells, and its merged gun is never sold itself.
+        private static void CheckRecipes(LevelDefinition level, List<string> errors)
+        {
+            var seen = new HashSet<Towers.CombineRecipe>();
+            foreach (Towers.CombineRecipe recipe in level.Recipes)
+            {
+                if (recipe == null || recipe.First == null || recipe.Second == null || recipe.Result == null)
+                {
+                    errors.Add("Recipes contains an empty entry or one without its two guns and its result.");
+                    continue;
+                }
+
+                if (!seen.Add(recipe))
+                {
+                    errors.Add($"Recipe {recipe.name} is listed twice.");
+                }
+
+                foreach (Towers.TowerDefinition parent in new[] { recipe.First, recipe.Second })
+                {
+                    if (System.Array.IndexOf(level.AvailableTowers, parent) < 0)
+                    {
+                        errors.Add($"Recipe {recipe.name} needs the {parent.name}, which the level does not sell.");
+                    }
+                }
+
+                if (System.Array.IndexOf(level.AvailableTowers, recipe.Result) >= 0)
+                {
+                    errors.Add($"The merged gun {recipe.Result.name} is on the build bar; it only comes from its recipe.");
                 }
             }
         }

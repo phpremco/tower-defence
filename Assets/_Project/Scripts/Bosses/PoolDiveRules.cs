@@ -25,6 +25,12 @@ namespace Game.Bosses
 
         public void MarkUsed(int pool, int phase) => _used.Add((pool, phase));
 
+        /// <summary>
+        /// True when a swim from one share of the road to another stays on its way: no further ahead than the gain it is
+        /// allowed and no further back than the set-back. A swim is cover beside the road, not a way round the defence.
+        /// </summary>
+        public static bool StaysOnItsWay(float from, float to, float maxGain, float maxSetBack) => to <= from + maxGain && to >= from - maxSetBack;
+
         /// <summary>The swimming speed that covers a distance within the time limit, never slower than its own.</summary>
         public float SpeedFor(float distance, float ownSpeed) => Mathf.Max(ownSpeed, distance / MaxSeconds);
 

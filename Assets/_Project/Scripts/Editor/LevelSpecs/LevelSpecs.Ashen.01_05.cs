@@ -37,6 +37,7 @@ namespace Game.Editor
         public const int GlassduneSandWalkers = 11;
         public const int GlassduneSandRollers = 17;
         public const int GlassduneSecondBatRaid = 23;
+        public const int GlassduneMediumSwarm = 18;
         private const int GlassduneSandSea = 1;
 
         public const int CinderwallWaves = 30;
@@ -57,11 +58,30 @@ namespace Game.Editor
         /// C2-L1, measured on seed 1: Hard held x1.25 with the whole base on the first three maps (raised), lost
         /// Cinderwall at x1 and Smoke Causeway at every multiple (lowered).
         /// </summary>
-        public static readonly float[] AshfallWalkers = { 1f, 1f, 1.7f, 1.4f };
-        public static readonly float[] PumiceWalkers = { 1f, 1f, 1.05f, 1.4f };
-        public static readonly float[] GlassduneWalkers = { 1f, 1f, 1.3f, 1.4f };
-        public static readonly float[] CinderwallWalkers = { 1f, 1f, 1.1f, 1.2f };
-        public static readonly float[] CausewayAshWalkers = { 1f, 1f, 0.9f, 1.4f };
+        public static readonly float[] AshfallWalkers = { 1.6f, 2.6f, 5.4f, 3.9f };
+        public static readonly float[] PumiceWalkers = { 1.5f, 1.5f, 3.36f, 4.2f };
+        public static readonly float[] GlassduneWalkers = { 0.85f, 0.85f, 1.74f, 1.05f };
+        public static readonly float[] CinderwallWalkers = { 1.74f, 1.74f, 2.53f, 3.35f };
+        public static readonly float[] CausewayAshWalkers = { 1.75f, 1.75f, 1f, 2.45f };
+
+        /// <summary>
+        /// Round rUPG stage 2 (2026-12-15): the walkers above (C2_01, C2_02) measured for a player who arrives with the
+        /// expected upgrades. Medium: Remco's own build order wins with its gates pressed and a thought-out plan wins at
+        /// x1.25 (C2_01's Medium was raised again by its crowd under ruling 299, below). Easy: his Medium order wins
+        /// with less pressure than on Medium (Easy pays about half the coins). Hard wins x1.12 and loses by x1.4, Psycho wins
+        /// x1.0 and loses by x1.25. Medium was measured with its raids as they were, so they are thinned back here.
+        /// </summary>
+        public static readonly float[] AshfallRaids = { 1f, 0.62f, 1f, 1f };
+        public static readonly float[] PumiceRaids = { 1f, 0.66f, 1f, 1f };
+
+        /// <summary>
+        /// Ruling 299 (2026-12-15): Remco, with the expected upgrades, held every gate of C2_01 and C2_20 on Medium, so
+        /// Medium is made harder by the crowd (more creatures per wave), not by health alone: the share of each wave's
+        /// budget spent on Medium. C2_03 to C2_06, C2_08 and C2_10 take the same lesson (rUPG2 batch 2: their walkers were
+        /// measured against the planner first, Easy on Medium's share, Hard and Psycho on their own windows).
+        /// </summary>
+        public const float AshfallMediumCrowd = 1.6f;
+        public const float BatchTwoMediumCrowd = 1.2f;
 
         /// <summary>
         /// The last boss's share of its formula bar per difficulty: the boss ladder's lever (WaveFormulaTests). The
@@ -69,10 +89,10 @@ namespace Game.Editor
         /// floor (three bars of the toughest walker) and a share only lifts a rung to the level or difficulty before it.
         /// </summary>
         public static readonly float[] AshfallLastBoss = { 1f, 1f, 1f, 1f };
-        public static readonly float[] PumiceLastBoss = { 1.31f, 1.79f, 1.89f, 1.94f };
-        public static readonly float[] GlassduneLastBoss = { 1f, 1f, 2.19f, 1f };
-        public static readonly float[] CinderwallLastBoss = { 1f, 1f, 2.02f, 2.54f };
-        public static readonly float[] CausewayAshLastBoss = { 1.63f, 2.22f, 1.83f, 2.3f };
+        public static readonly float[] PumiceLastBoss = { 2.13f, 2.9f, 1.89f, 1.94f };
+        public static readonly float[] GlassduneLastBoss = { 1.13f, 1.13f, 2.93f, 2.05f };
+        public static readonly float[] CinderwallLastBoss = { 1.88f, 1.88f, 4.63f, 7.09f };
+        public static readonly float[] CausewayAshLastBoss = { 1.71f, 2.33f, 3.22f, 4.03f };
 
         private static CampaignLevelSpec[] Ashen01To05 => new[]
         {
@@ -127,12 +147,14 @@ namespace Game.Editor
                     // clear of the bosses.
                     AirWaves = new[] { 9, 17, 20, 6 },
                     AirWavesPerDifficulty = new[] { 1, 2, 3, 4 },
-                    AirSprinkleFrom = Hard,
+                    AirSprinkleFrom = Medium,
                     // Build-up to a heavy wave at 5, a peak at 11, the Brood Mother at 13 (Hard and Psycho), the
                     // rift's packs at 16 and 21, a last heavy wave and the Pack Alpha on a plain one.
                     Rhythm = "PPRPHP" + "PRPPHP" + "PRPPPH" + "RPPHPP",
                     Bosses = new[] { Boss(AshfallWaves, "PackAlpha"), Boss(AshfallEarlyBossWave, "BroodMother", Hard) },
+                    AirRaidScale = AshfallRaids,
                     WalkerShare = AshfallWalkers,
+                    Crowd = new[] { Crowd(1, AshfallWaves, Medium, Medium, AshfallMediumCrowd) },
                     LastBossShare = AshfallLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
@@ -141,9 +163,11 @@ namespace Game.Editor
                     // Hard and Psycho, where the count multiplier makes three of them).
                     Surprises = new[]
                     {
-                        Surprise(AshfallRiftWave, 0, Medium, FromNest(AshfallRift, "Cragback", 3, interval: 2f, delay: 4f)),
+                        Surprise(AshfallRiftWave, 0, 0, FromNest(AshfallRift, "Cragback", 3, interval: 2f, delay: 4f)),
+                        Surprise(AshfallRiftWave, Medium, Medium, FromNest(AshfallRift, "Cragback", 4, interval: 2f, delay: 4f)),
                         Surprise(AshfallRiftWave, Hard, Psycho, FromNest(AshfallRift, "Cragback", 2, interval: 2f, delay: 4f)),
-                        Surprise(AshfallSecondRiftWave, 0, Medium, FromNest(AshfallRift, "Cragback", 3, interval: 2f, delay: 4f), FromNest(AshfallRift, "Prowler", 5, interval: 0.6f, delay: 10f)),
+                        Surprise(AshfallSecondRiftWave, 0, 0, FromNest(AshfallRift, "Cragback", 3, interval: 2f, delay: 4f), FromNest(AshfallRift, "Prowler", 5, interval: 0.6f, delay: 10f)),
+                        Surprise(AshfallSecondRiftWave, Medium, Medium, FromNest(AshfallRift, "Cragback", 4, interval: 2f, delay: 4f), FromNest(AshfallRift, "Prowler", 7, interval: 0.6f, delay: 10f)),
                         Surprise(AshfallSecondRiftWave, Hard, Psycho, FromNest(AshfallRift, "Cragback", 2, interval: 2f, delay: 4f), FromNest(AshfallRift, "Prowler", 4, interval: 0.6f, delay: 10f)),
                     },
                 },
@@ -212,6 +236,7 @@ namespace Game.Editor
                     // stampede at 19, a last heavy wave and the Roller King on a plain one.
                     Rhythm = "PPRPHP" + "PRPPHP" + "RPPPHP" + "RPPHPR" + "PP",
                     Bosses = new[] { Boss(PumiceWaves, "RollerKing"), Boss(PumiceEarlyBossWave, "BroodMother", Hard) },
+                    AirRaidScale = PumiceRaids,
                     WalkerShare = PumiceWalkers,
                     LastBossShare = PumiceLastBoss,
                     AuthoredShare = AuthoredEscortShare,
@@ -301,16 +326,22 @@ namespace Game.Editor
                     Rhythm = "PPRPHP" + "PRPPHP" + "RPPPHP" + "PRPHPP" + "RPPP",
                     Bosses = new[] { Boss(GlassduneWaves, "CrystalWarlord"), Boss(GlassduneEarlyBossWave, "PackAlpha", Hard) },
                     WalkerShare = GlassduneWalkers,
+                    Crowd = new[] { Crowd(1, GlassduneWaves, Medium, Medium, BatchTwoMediumCrowd) },
                     LastBossShare = GlassduneLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
                     // The level's surprise: the sand sea's bats rise together and cross the switchback's west turns,
                     // where the first pair of gates' guns stand (six as written on Hard and Psycho).
+                    // rUPG3 (ruling 299, Medium): the bats bring walkers up behind the first gates with them, and a mixed
+                    // swarm of Rollers and Skitters climbs out between the raids.
                     Surprises = new[]
                     {
-                        Surprise(GlassduneFirstBatRaid, 0, Medium, FromNest(GlassduneSandSea, "Dustbat", 8, interval: 0.6f, delay: 6f)),
+                        Surprise(GlassduneFirstBatRaid, 0, 0, FromNest(GlassduneSandSea, "Dustbat", 8, interval: 0.6f, delay: 6f)),
+                        Surprise(GlassduneFirstBatRaid, Medium, Medium, FromNest(GlassduneSandSea, "Dustbat", 8, interval: 0.6f, delay: 6f), FromNest(GlassduneSandSea, "Prowler", 5, interval: 0.8f, delay: 9f)),
                         Surprise(GlassduneFirstBatRaid, Hard, Psycho, FromNest(GlassduneSandSea, "Dustbat", 6, interval: 0.6f, delay: 6f)),
-                        Surprise(GlassduneSecondBatRaid, 0, Medium, FromNest(GlassduneSandSea, "Dustbat", 12, interval: 0.6f, delay: 6f)),
+                        Surprise(GlassduneMediumSwarm, Medium, Medium, FromNest(GlassduneSandSea, "Roller", 4, WavePattern.Swarm, interval: 0.6f, delay: 4f), FromNest(GlassduneSandSea, "Skitter", 8, interval: 0.4f, delay: 6f)),
+                        Surprise(GlassduneSecondBatRaid, 0, 0, FromNest(GlassduneSandSea, "Dustbat", 12, interval: 0.6f, delay: 6f)),
+                        Surprise(GlassduneSecondBatRaid, Medium, Medium, FromNest(GlassduneSandSea, "Dustbat", 12, interval: 0.6f, delay: 6f), FromNest(GlassduneSandSea, "Roller", 3, interval: 1f, delay: 8f), FromNest(GlassduneSandSea, "Prowler", 5, interval: 0.8f, delay: 11f)),
                         Surprise(GlassduneSecondBatRaid, Hard, Psycho, FromNest(GlassduneSandSea, "Dustbat", 9, interval: 0.6f, delay: 6f)),
                     },
                 },
@@ -377,6 +408,7 @@ namespace Game.Editor
                     Rhythm = "PPRPHP" + "PRPPHP" + "RPPPHP" + "PPRPHP" + "PRPPHP",
                     Bosses = new[] { Boss(CinderwallWaves, "HiveQueen"), Boss(CinderwallEarlyBossWave, "CrystalWarlord", Hard) },
                     WalkerShare = CinderwallWalkers,
+                    Crowd = new[] { Crowd(1, CinderwallWaves, Medium, Medium, BatchTwoMediumCrowd) },
                     LastBossShare = CinderwallLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
@@ -385,12 +417,21 @@ namespace Game.Editor
                     // Hard and Psycho, where the count multiplier makes thirty of them). A beam is the answer.
                     Surprises = new[]
                     {
-                        Surprise(CinderwallFirstFile, 0, Medium, FromNest(CinderwallHive, "FireLarva", 24, interval: 0.3f, delay: 3f)),
-                        Surprise(CinderwallFirstFile, Hard, Psycho, FromNest(CinderwallHive, "FireLarva", 16, interval: 0.3f, delay: 3f)),
-                        Surprise(CinderwallSecondFile, 0, Medium, FromNest(CinderwallHive, "FireLarva", 30, interval: 0.3f, delay: 3f)),
-                        Surprise(CinderwallSecondFile, Hard, Psycho, FromNest(CinderwallHive, "FireLarva", 20, interval: 0.3f, delay: 3f)),
-                        Surprise(CinderwallThirdFile, 0, Medium, FromNest(CinderwallHive, "FireLarva", 36, interval: 0.3f, delay: 3f)),
-                        Surprise(CinderwallThirdFile, Hard, Psycho, FromNest(CinderwallHive, "FireLarva", 24, interval: 0.3f, delay: 3f)),
+                        // rUPG3 (ruling 299): on Medium and Hard the files bring walkers behind them (Prowlers and Rollers
+                        // past the guns of the foot), and Medium gets a mixed swarm out of the hive on the Warlord's wave.
+                        Surprise(CinderwallFirstFile, 0, 0, FromNest(CinderwallHive, "FireLarva", 24, interval: 0.3f, delay: 3f)),
+                        Surprise(CinderwallFirstFile, Medium, Medium, FromNest(CinderwallHive, "FireLarva", 24, interval: 0.3f, delay: 3f), FromNest(CinderwallHive, "Prowler", 5, interval: 0.8f, delay: 8f)),
+                        Surprise(CinderwallFirstFile, Hard, Hard, FromNest(CinderwallHive, "FireLarva", 16, interval: 0.3f, delay: 3f), FromNest(CinderwallHive, "Prowler", 4, interval: 0.8f, delay: 8f)),
+                        Surprise(CinderwallFirstFile, Psycho, Psycho, FromNest(CinderwallHive, "FireLarva", 16, interval: 0.3f, delay: 3f)),
+                        Surprise(CinderwallEarlyBossWave, Medium, Medium, FromNest(CinderwallHive, "Skitter", 8, interval: 0.4f, delay: 4f), FromNest(CinderwallHive, "Roller", 3, interval: 1f, delay: 6f)),
+                        Surprise(CinderwallSecondFile, 0, 0, FromNest(CinderwallHive, "FireLarva", 30, interval: 0.3f, delay: 3f)),
+                        Surprise(CinderwallSecondFile, Medium, Medium, FromNest(CinderwallHive, "FireLarva", 30, interval: 0.3f, delay: 3f), FromNest(CinderwallHive, "Roller", 3, interval: 1f, delay: 7f)),
+                        Surprise(CinderwallSecondFile, Hard, Hard, FromNest(CinderwallHive, "FireLarva", 20, interval: 0.3f, delay: 3f), FromNest(CinderwallHive, "Roller", 3, interval: 1f, delay: 7f)),
+                        Surprise(CinderwallSecondFile, Psycho, Psycho, FromNest(CinderwallHive, "FireLarva", 20, interval: 0.3f, delay: 3f)),
+                        Surprise(CinderwallThirdFile, 0, 0, FromNest(CinderwallHive, "FireLarva", 36, interval: 0.3f, delay: 3f)),
+                        Surprise(CinderwallThirdFile, Medium, Medium, FromNest(CinderwallHive, "FireLarva", 36, interval: 0.3f, delay: 3f), FromNest(CinderwallHive, "Prowler", 5, interval: 0.8f, delay: 8f), FromNest(CinderwallHive, "Roller", 3, interval: 1f, delay: 10f)),
+                        Surprise(CinderwallThirdFile, Hard, Hard, FromNest(CinderwallHive, "FireLarva", 24, interval: 0.3f, delay: 3f), FromNest(CinderwallHive, "Prowler", 4, interval: 0.8f, delay: 8f), FromNest(CinderwallHive, "Roller", 2, interval: 1f, delay: 10f)),
+                        Surprise(CinderwallThirdFile, Psycho, Psycho, FromNest(CinderwallHive, "FireLarva", 24, interval: 0.3f, delay: 3f)),
                     },
                 },
                 Look = AshenLook("C2_04", new Cell(40, 11)),
@@ -475,8 +516,19 @@ namespace Game.Editor
                     Rhythm = "PPRPHP" + "PRPPHR" + "PPPHPP" + "RPPPHP" + "PRPPHP" + "P",
                     Bosses = new[] { Boss(CausewayAshWaves, "SkySovereign"), Boss(CausewayAshEarlyBossWave, "RollerKing", Hard) },
                     WalkerShare = CausewayAshWalkers,
+                    Crowd = new[] { Crowd(1, CausewayAshWaves, Medium, Medium, BatchTwoMediumCrowd) },
                     LastBossShare = CausewayAshLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
+                    // As its neighbours: a surprise takes at most the escort share of its wave, so the front still walks.
+                    AuthoredShare = AuthoredEscortShare,
+                    // rUPG3 (ruling 299, Medium only): plate with a swarm round it out of the vent between the causeways,
+                    // so the splash gun and the slug are needed at the same moment.
+                    Surprises = new[]
+                    {
+                        Surprise(15, Medium, Medium, FromNest(CausewayAshVent, "Bulwark", 1, delay: 3f), FromNest(CausewayAshVent, "Skitter", 8, interval: 0.4f, delay: 4f)),
+                        Surprise(22, Medium, Medium, FromNest(CausewayAshVent, "Prowler", 5, interval: 0.8f, delay: 3f), FromNest(CausewayAshVent, "Bulwark", 1, delay: 7f)),
+                        Surprise(28, Medium, Medium, FromNest(CausewayAshVent, "Bulwark", 2, interval: 2f, delay: 3f), FromNest(CausewayAshVent, "Skitter", 8, interval: 0.4f, delay: 5f), FromNest(CausewayAshVent, "Roller", 3, interval: 1f, delay: 8f)),
+                    },
                 },
                 Look = AshenLook("C2_05", new Cell(27, 8)),
                 Story = AshenStory("C2_05"),

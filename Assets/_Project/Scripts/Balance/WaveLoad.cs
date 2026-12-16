@@ -32,6 +32,9 @@ namespace Game.Balance
         /// <summary>The creature's family number (<see cref="EnemyStats.Family"/>).</summary>
         public int Family;
 
+        /// <summary>Share of a blast that lands on it inside its pack (<see cref="HuddleRule"/>); one for a creature that never huddles.</summary>
+        public float BlastFactor = 1f;
+
         /// <summary>The creature's element number (<see cref="EnemyStats.Element"/>).</summary>
         public int Element;
 
@@ -135,15 +138,36 @@ namespace Game.Balance
         private readonly List<float> _streamFamilies = new List<float>();
         private readonly List<float> _bossFamilies = new List<float>();
 
+        // Health of the ground stream a blast does not reach because its pack shelters it, per family (family 0 included).
+        private readonly List<float> _streamSheltered = new List<float>();
+
         /// <summary>
         /// What a tower's fire on the wave's ground stream is multiplied by through the creatures' families: the mean
         /// of its family factors over the stream's health (a Laser on a stream that is half Wisps: 1.25). One for a
         /// tower without family rows and for a wave without such creatures.
         /// </summary>
-        public float StreamFamilyLift(TowerStats tower) => FamilyLift(tower, _streamFamilies, StreamHealth - CarriedHealth);
+        public float StreamFamilyLift(TowerStats tower) => FamilyLift(tower, _streamFamilies, StreamHealth - CarriedHealth) - Sheltered(tower);
 
         /// <summary>As <see cref="StreamFamilyLift"/> for the wave's bosses.</summary>
         public float BossFamilyLift(TowerStats tower) => FamilyLift(tower, _bossFamilies, BossHealth);
+
+        // The part of a blast gun's fire that the huddled packs of the stream take the sting out of; zero for every other gun.
+        private float Sheltered(TowerStats tower)
+        {
+            float all = StreamHealth - CarriedHealth;
+            if (!tower.IsBlast || all <= 0f)
+            {
+                return 0f;
+            }
+
+            float lost = 0f;
+            for (int family = 0; family < _streamSheltered.Count; family++)
+            {
+                lost += Math.Min(1f, _streamSheltered[family] / all) * tower.FamilyFactor(family);
+            }
+
+            return lost;
+        }
 
         private static float FamilyLift(TowerStats tower, List<float> families, float all)
         {
@@ -163,11 +187,14 @@ namespace Game.Balance
 
         private static void AddFamily(List<float> families, int family, float health)
         {
-            if (family <= 0)
+            if (family > 0)
             {
-                return;
+                AddHealth(families, family, health);
             }
+        }
 
+        private static void AddHealth(List<float> families, int family, float health)
+        {
             while (families.Count <= family)
             {
                 families.Add(0f);
@@ -362,6 +389,7 @@ namespace Game.Balance
             load.OverPlan = book ? 1f : wave.HealthMultiplier;
             load._bountyShare = wave.BountyShare;
 
+            bool mends = MendRule.Mends(wave);
             foreach (GroupSpec group in wave.Groups)
             {
                 EnemyStats enemy = group.Enemy;
@@ -381,6 +409,12 @@ namespace Game.Balance
                 {
                     // S5 3.3: what a regrower knits back on the road between the kill zones is body the defence deals twice.
                     each += enemy.Health * scale * own * share * (RegrowFactor(level, enemy, group, rules) - 1f);
+                }
+
+                if (mends)
+                {
+                    // C3: what a weaver's threads give back is body the defence deals twice, as a regrower's.
+                    each += enemy.Health * scale * own * share * (MendRule.BodyFactor(wave, group, difficulty, rules) - 1f);
                 }
 
                 // C2: fire at a creature that is hidden is fire lost; its body and its plate count for that much more.
@@ -408,9 +442,11 @@ namespace Game.Balance
                 // A flyer besieges the base at its own tempo (round 88n).
                 float siegeInterval = enemy.BaseSiegeInterval > 0f ? enemy.BaseSiegeInterval : enemy.AttackInterval;
                 float strike = siegeInterval > 0f ? enemy.BlockadeDamage / siegeInterval * difficulty.StructureDamage : 0f;
+                float blastFactor = HuddleRule.BlastFactor(enemy, count, group.Interval * difficulty.Interval * enemy.InRangeSpeed);
                 load.Groups.Add(new WaveGroup
                 {
                     Count = count,
+                    BlastFactor = blastFactor,
                     Health = each - armour / count,
                     Armour = armour / count,
                     Speed = enemy.InRangeSpeed,
@@ -497,6 +533,11 @@ namespace Game.Balance
 
                 load.StreamHealth += health;
                 AddFamily(load._streamFamilies, enemy.Family, health);
+                if (blastFactor < 1f)
+                {
+                    AddHealth(load._streamSheltered, enemy.Family, health * (1f - blastFactor));
+                }
+
                 load.StreamSkyHealth += Layer.Has(enemy.Layer, Layer.Air) ? health : 0f;
                 load.StreamArmour.Add(health - armour, armour);
                 reachWeighted += reach * health;

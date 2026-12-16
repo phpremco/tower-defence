@@ -496,7 +496,9 @@ namespace Game.Tests
                 // Batch C2-L3: Furnace Wells (C2_12) rewards it and levels 13 to 15 sell it; batch C2-L4's levels 16 to 19 sell it too (ruling 244).
                 if (System.Array.Exists(ProjectGenerator.AshenBatchThree, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))
                     || System.Array.Exists(ProjectGenerator.AshenBatchFour, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))
-                    || System.Array.Exists(ProjectGenerator.AshenBatchFive, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal)))
+                    || System.Array.Exists(ProjectGenerator.AshenBatchFive, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))
+                    || System.Array.Exists(ProjectGenerator.NorthBatchOne, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal)) // ruling 281
+                    || System.Array.Exists(ProjectGenerator.NorthBatchTwo, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))) // ruling 282
                 {
                     continue;
                 }

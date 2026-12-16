@@ -242,6 +242,13 @@ namespace Game.Editor
             new VoiceSpec { Enemy = SlagstriderId, Pitch = SlagstriderVoicePitch, Steps = "Monsters/Wolf/wolf_step", StepSpacing = 0.6f, Screech = "Monsters/Scorpion/scorpion_screech" },
             new VoiceSpec { Enemy = SiftjawId, Pitch = SiftjawVoicePitch, Steps = "Monsters/Armadillo/armadillo_step", StepSpacing = 0.55f, Screech = "Monsters/Leech/leech_screech" },
             new VoiceSpec { Enemy = KilnstriderId, Pitch = SlagstriderVoicePitch, Steps = "Bosses/Wolf/wolf_step_boss", StepSpacing = 0.9f, Screech = "Bosses/Scorpion/scorpion_screech_boss", Growl = "Bosses/Scorpion/scorpion_screech_boss", Pulse = "Monsters/Shared/enemy_power_pulse", Spawn = "Bosses/Scorpion/scorpion_screech_boss" },
+            // C3-F2a: a stand-in until it has recordings of its own: the swarm's ant, higher and thinner.
+            new VoiceSpec { Enemy = ShiverlingId, Pitch = ShiverlingVoicePitch, DeathVolume = SwarmDeathVolume, DeathInterval = SwarmDeathInterval, Move = "Monsters/Ant/ant_walk_loop", Screech = "Monsters/Ant/ant_screech" },
+            // C3-B1, stand-ins as well: the weaver creaks like the scorpion, higher; its matron takes the boss set; the
+            // breaker is the Shardback's elder and takes the ice beetle's boss sounds.
+            new VoiceSpec { Enemy = HoarweaverId, Pitch = HoarweaverVoicePitch, Steps = "Monsters/Wolf/wolf_step", StepSpacing = 0.5f, Screech = "Monsters/Scorpion/scorpion_screech" },
+            new VoiceSpec { Enemy = HoarMatronId, Pitch = HoarMatronVoicePitch, Steps = "Bosses/Wolf/wolf_step_boss", StepSpacing = 0.9f, Screech = "Bosses/Scorpion/scorpion_screech_boss", Growl = "Bosses/Scorpion/scorpion_screech_boss", Pulse = "Monsters/Shared/enemy_power_pulse", Spawn = "Bosses/Scorpion/scorpion_screech_boss" },
+            new VoiceSpec { Enemy = FloebreakerId, Pitch = FloebreakerVoicePitch, Move = "Bosses/IceBeetle/ice_beetle_walk_loop_boss", Screech = "Bosses/IceBeetle/ice_beetle_screech_boss", Growl = "Bosses/IceBeetle/ice_beetle_screech_boss", Pulse = EnvironmentFolder + "earthquake", Spawn = "Bosses/IceBeetle/ice_beetle_screech_boss" },
             new VoiceSpec { Enemy = SandreaverId, Pitch = SiftjawVoicePitch, Steps = "Bosses/Armadillo/armadillo_step_boss", StepSpacing = 0.9f, Screech = "Bosses/Armadillo/armadillo_death_boss", Growl = "Bosses/Armadillo/armadillo_death_boss", Pulse = EnvironmentFolder + "earthquake", Spawn = "Bosses/Armadillo/armadillo_step_boss" },
         };
 

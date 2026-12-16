@@ -1,0 +1,117 @@
+{
+  "asset": "HoarMatron",
+  "game_tris": 13998,
+  "source_tris": 884432,
+  "bones": 20,
+  "texture_size": 2048,
+  "low_texture_size": 1024,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 375,
+    "folded_fallback_faces": 1294,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.349,
+    "world_per_uv": 3.8266911451807815
+  },
+  "detail": {
+    "chitin": {
+      "map": "Detail_Chitin_Normal.png",
+      "tiling": 42.5,
+      "mask": "B"
+    },
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 31.9,
+      "mask": "A"
+    }
+  },
+  "actions": {
+    "Walk": 60,
+    "Idle": 72,
+    "Hit": 12,
+    "Death": 40,
+    "Strike": 24,
+    "Weave": 36
+  },
+  "strike_impact_frame": 10,
+  "weave_pulse_frame": 18,
+  "model_scale": 2.3,
+  "lod1": {
+    "fbx": "HoarMatron_LOD1.fbx",
+    "tris": 6000,
+    "bones": 17
+  },
+  "walk_distance_per_loop": 2.3,
+  "gait": {
+    "gait": "tripod, one leg after the other",
+    "duty_factor": 0.68,
+    "cycles_per_loop": 2,
+    "frames_per_cycle": 30,
+    "enemy_speed_assumed": 0.55,
+    "unity_model_scale": 0.85,
+    "unity_rate_wanted": 0.56,
+    "foot_slide_model_max": 0.0001
+  },
+  "r46_detail": {
+    "parts": {
+      "Face": {
+        "object": "HoarMatron_Face",
+        "material": "HoarMatron_Face_Mat",
+        "maps": "HoarMatron_Face_*.png (1024, Low 512)",
+        "tris": 1212,
+        "lod1_object": "HoarMatron_Face_LOD1",
+        "lod1_tris": 268,
+        "source_tris": 55876,
+        "uv": {
+          "islands": 22,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 0,
+          "mirrored_faces": 606,
+          "uv_coverage": 0.623,
+          "world_per_uv": 0.4327119441255635
+        },
+        "symmetry_error": 0.018256
+      },
+      "Claws": {
+        "object": "HoarMatron_Claws",
+        "material": "HoarMatron_Claws_Mat",
+        "maps": "HoarMatron_Claws_*.png (1024, Low 512)",
+        "tris": 840,
+        "lod1_object": "HoarMatron_Claws_LOD1",
+        "lod1_tris": 329,
+        "source_tris": 58932,
+        "uv": {
+          "islands": 16,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 0,
+          "mirrored_faces": 377,
+          "uv_coverage": 0.568,
+          "world_per_uv": 0.46960134964808065
+        },
+        "symmetry_error": 0.0
+      }
+    },
+    "body_tris": 13872,
+    "extra_tris": 2052,
+    "extra_share": 0.148,
+    "body_lod1_tris": 6000,
+    "extra_lod1_tris": 597,
+    "extra_lod1_share": 0.1,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle",
+      "Strike",
+      "Walk",
+      "Weave"
+    ],
+    "unity": "ExtraParts { \"Face\", \"Claws\" }: objects HoarMatron_<Part> (+ _LOD1 in HoarMatron_LOD1.fbx), maps HoarMatron_<Part>_*.png (+ Low/)",
+    "body_maps": "unchanged",
+    "note": "slit eyes and comb teeth, barbed needles, ice-pick talons"
+  }
+}

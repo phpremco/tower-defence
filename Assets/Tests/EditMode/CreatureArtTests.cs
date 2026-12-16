@@ -1117,7 +1117,9 @@ namespace Game.Tests
                 Assert.AreNotSame(art.MaterialFor(low), material, $"{objectName} wears the body material (low {low})");
                 Texture albedo = material.GetTexture("_BaseMap");
                 Assert.IsNotNull(albedo, $"{objectName}: no albedo (low {low})");
-                Assert.AreEqual($"{objectName}_Albedo", albedo.name, $"{objectName}: albedo (low {low})");
+                // A skin that brings maps of its own for a part wears those.
+                string own = $"{entry.MapPrefix}{objectName.Substring(entry.Asset.Length)}_Albedo";
+                Assert.That(albedo.name, Is.EqualTo($"{objectName}_Albedo").Or.EqualTo(own), $"{objectName}: albedo (low {low})");
                 string path = AssetDatabase.GetAssetPath(albedo);
                 Assert.AreEqual(low, path.Contains("/Low/"), $"{objectName}: albedo {path} (low {low})");
                 Assert.IsTrue(material.IsKeywordEnabled("_MASKMAP"), $"{objectName}: the material ignores the mask (low {low})");

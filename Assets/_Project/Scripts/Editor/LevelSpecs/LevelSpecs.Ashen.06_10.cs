@@ -40,6 +40,10 @@ namespace Game.Editor
 
         // The nests of Sinkhole Basin, counted from 1: the sand pit west of the long road, then the two sinkholes in
         // the order they open (the generator writes a map's sinkholes after its nests).
+        /// <summary>Medium's first raid keeps the whole-budget crowd: with more bodies its ground lean filled the far road
+        /// past the heavy one (Round88nTests, the previews' rows).</summary>
+        public const int SinkFirstLeaningRaid = 10;
+
         private const int SinkSandPit = 1;
         private const int SinkWestHole = 2;
         private const int SinkEastHole = 3;
@@ -53,18 +57,28 @@ namespace Game.Editor
         /// <summary>The walkers per difficulty (Easy to Psycho). Hard started at one; C2-L2 measured on seed 1: the sensible
         /// bot held Hard far past x1.25 on Kiln Run, Shifting Sea and Sinkhole Basin (raised) and lost Hearthbreak's lava
         /// road to an early swarm (lowered).</summary>
-        public static readonly float[] KilnWalkers = { 1f, 1f, 1.35f, 1.4f };
-        public static readonly float[] HearthWalkers = { 1f, 1f, 0.9f, 1.4f };
-        public static readonly float[] ShiftingWalkers = { 1f, 1f, 1.7f, 1.4f };
-        public static readonly float[] SinkWalkers = { 1f, 1f, 1.6f, 1.4f };
-        public static readonly float[] CrossroadsWalkers = { 1f, 1f, 1.1f, 1.4f };
+        public static readonly float[] KilnWalkers = { 2.21f, 2.21f, 3.63f, 3.16f };
+        public static readonly float[] HearthWalkers = { 1.6f, 1.76f, 2.08f, 2.52f };
+        public static readonly float[] ShiftingWalkers = { 3.36f, 3.36f, 3.1f, 3.46f };
+        public static readonly float[] SinkWalkers = { 1.07f, 1.07f, 1.85f, 1.93f };
+        public static readonly float[] CrossroadsWalkers = { 1.61f, 1.61f, 1.71f, 3.65f };
+
+        /// <summary>Round rUPG stage 2 (2026-12-15): Hearthbreak measured for a player with the expected upgrades (see
+        /// LevelSpecs.AshfallRaids); Medium was measured with its raids as they were, so they are thinned back.</summary>
+        public static readonly float[] HearthRaids = { 1f, 0.57f, 1f, 1f };
 
         /// <summary>The last boss's share of its formula bar per difficulty: the boss ladder's lever (WaveFormulaTests).</summary>
-        public static readonly float[] KilnLastBoss = { 1.5f, 2.03f, 1.68f, 2.11f };
-        public static readonly float[] HearthLastBoss = { 1.39f, 1.87f, 1.55f, 1.95f };
-        public static readonly float[] ShiftingLastBoss = { 1.3f, 1.74f, 1.44f, 1.81f };
-        public static readonly float[] SinkLastBoss = { 1.22f, 1.63f, 1.35f, 1.69f };
-        public static readonly float[] CrossroadsLastBoss = { 1.15f, 1.53f, 1.27f, 1.59f };
+        public static readonly float[] KilnLastBoss = { 3.1f, 4.2f, 4.92f, 4.02f };
+        public static readonly float[] HearthLastBoss = { 1.39f, 3.55f, 2.92f, 2.4f };
+        public static readonly float[] ShiftingLastBoss = { 2.91f, 3.48f, 3.31f, 4.47f };
+        public static readonly float[] SinkLastBoss = { 1.31f, 2.62f, 2.5f, 2.91f };
+        public static readonly float[] CrossroadsLastBoss = { 2.01f, 2.67f, 2.22f, 4.13f };
+
+        /// <summary>Sinkhole Basin, round T9 (Remco's win of 2026-12-13): the two roads run side by side, so one cluster of
+        /// guns holds both and only the sky asked for more. From Medium on the raids are larger, and the Sandreaver comes
+        /// down the short track with a larger bar (SinkLastBoss) and reaches its second gate. Easy stays as it was.</summary>
+        public static readonly float[] SinkRaids = { 1f, 1.35f, 1.55f, 1.6f };
+        private static readonly BossRoute[] SinkBossRoutes = { BossRoute.MainGate, BossRoute.SecondRoad };
 
         // Ashen Crossroads: until its last third a plain wave walks two of the three roads, and the pair changes wave by
         // wave; a heavy wave and every wave from CrossroadsAllRoadsFrom walk all three (SplitFronts). The first waves
@@ -172,9 +186,18 @@ namespace Game.Editor
                     Rhythm = KilnRhythm,
                     Bosses = new[] { Boss(KilnWaves, "CrystalWarlord"), Boss(KilnEarlyBossWave, "RollerKing", Hard) },
                     WalkerShare = KilnWalkers,
+                    Crowd = new[] { Crowd(1, KilnWaves, Medium, Medium, BatchTwoMediumCrowd) },
                     LastBossShare = KilnLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
+                    // rUPG3 (ruling 299, Medium only): walkers wade out of the river between the spans, behind the far
+                    // bank's gates, mixed so that one gun type does not hold them (the Slagstrider is the teaser here and stays on its waves).
+                    Surprises = new[]
+                    {
+                        Surprise(14, Medium, Medium, FromNest(KilnRiver, "Prowler", 5, interval: 0.8f, delay: 3f), FromNest(KilnRiver, "Roller", 3, interval: 1f, delay: 6f)),
+                        Surprise(19, Medium, Medium, FromNest(KilnRiver, "Skitter", 8, interval: 0.4f, delay: 3f), FromNest(KilnRiver, "Roller", 3, interval: 1f, delay: 5f), FromNest(KilnRiver, "Prowler", 5, interval: 0.8f, delay: 8f)),
+                        Surprise(30, Medium, Medium, FromNest(KilnRiver, "Roller", 3, interval: 1f, delay: 3f), FromNest(KilnRiver, "Prowler", 5, interval: 0.8f, delay: 6f)),
+                    },
                 },
                 Spans = new[]
                 {
@@ -265,11 +288,14 @@ namespace Game.Editor
                     // at 16, 23 and 29 and the Kilnstrider, the great fire walker, on a plain last wave.
                     Rhythm = HearthRhythm,
                     Bosses = new[] { Boss(HearthWaves, "Kilnstrider"), Boss(HearthEarlyBossWave, "BroodMother", Hard) },
+                    AirRaidScale = HearthRaids,
                     WalkerShare = HearthWalkers,
                     LastBossShare = HearthLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
                 },
+                LastBossRaisedOnPurpose = true,
+                LastBossRaisedReason = "Measured for a player with the expected upgrades: on its formula bar the Kilnstrider fell in under half a minute, and a level boss has to threaten the gates.",
                 Look = AshenLook("C2_07", new Cell(20, 16)),
                 Story = AshenStory("C2_07"),
                 Money = AshenMoney + CrystalMoneyStep * 6,
@@ -338,9 +364,18 @@ namespace Game.Editor
                     Rhythm = ShiftingRhythm,
                     Bosses = new[] { Boss(ShiftingWaves, "RollerKing"), Boss(ShiftingEarlyBossWave, "PackAlpha", Hard) },
                     WalkerShare = ShiftingWalkers,
+                    Crowd = new[] { Crowd(1, ShiftingWaves, Medium, Medium, BatchTwoMediumCrowd) },
                     LastBossShare = ShiftingLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
+                    // rUPG3 (ruling 299, Medium only): mixed packs out of the sand sea while the road's wave is still
+                    // walking (no diggers: the Siftjaw is this level's teaser and walks on its teaser waves only).
+                    Surprises = new[]
+                    {
+                        Surprise(16, Medium, Medium, FromNest(ShiftingSandSea, "Prowler", 5, interval: 0.8f, delay: 3f), FromNest(ShiftingSandSea, "Roller", 3, interval: 1f, delay: 6f)),
+                        Surprise(26, Medium, Medium, FromNest(ShiftingSandSea, "Skitter", 8, interval: 0.4f, delay: 3f), FromNest(ShiftingSandSea, "Prowler", 5, interval: 0.8f, delay: 5f), FromNest(ShiftingSandSea, "Roller", 3, interval: 1f, delay: 8f)),
+                        Surprise(31, Medium, Medium, FromNest(ShiftingSandSea, "Roller", 4, interval: 1f, delay: 3f), FromNest(ShiftingSandSea, "Prowler", 5, interval: 0.8f, delay: 6f)),
+                    },
                 },
                 Look = AshenLook("C2_08", new Cell(10, 16)),
                 Story = AshenStory("C2_08"),
@@ -430,17 +465,21 @@ namespace Game.Editor
                     FlyerInterval = LooseFlyers,
                     AirWaves = new[] { 10, 20, 28, 7, 25, 16 },
                     AirWavesPerDifficulty = new[] { 2, 3, 4, 5 },
+                    AirRaidScale = SinkRaids,
                     AirSprinkleFrom = 1,
                     // Build-up, a heavy wave at 5, a peak at 11, the first sinkhole at 13, the Roller King at 19 (Hard
                     // and Psycho), the second sinkhole at 22, heavy waves at 23 and 29 and the Sandreaver on a plain
                     // last wave.
                     Rhythm = SinkRhythm,
-                    Bosses = new[] { Boss(SinkWaves, "Sandreaver"), Boss(SinkEarlyBossWave, "RollerKing", Hard) },
+                    Bosses = new[] { Boss(SinkWaves, "Sandreaver", 0, SinkBossRoutes), Boss(SinkEarlyBossWave, "RollerKing", Hard) },
                     WalkerShare = SinkWalkers,
+                    Crowd = new[] { Crowd(SinkFirstLeaningRaid, SinkFirstLeaningRaid, Medium, Medium, 1f), Crowd(1, SinkWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = SinkLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
                 },
+                LastBossRaisedOnPurpose = true,
+                LastBossRaisedReason = "One cluster of guns holds both roads here, so the boss needs the larger bar to reach the second gate.",
                 Look = AshenLook("C2_09", new Cell(20, 14)),
                 RewardHeroPerk = "Perk_ChargedSlash",
                 Credit = "A capacitor in the blade's grip, from engineering",
@@ -516,6 +555,7 @@ namespace Game.Editor
                     Rhythm = CrossroadsRhythm,
                     Bosses = new[] { Boss(CrossroadsWaves, "Kilnstrider"), Boss(CrossroadsEarlyBossWave, "Sandreaver", Hard) },
                     WalkerShare = CrossroadsWalkers,
+                    Crowd = new[] { Crowd(1, CrossroadsWaves, Medium, Medium, BatchTwoMediumCrowd) },
                     LastBossShare = CrossroadsLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
                     RoadPlan = CrossroadsRotation(CrossroadsRhythm),
@@ -524,8 +564,12 @@ namespace Game.Editor
                         Surprise(7, FromNest(CrossroadsLavaPool, "Emberbat", 3, interval: 1.3f, delay: 4f)),
                         Surprise(12, FromNest(CrossroadsSandPit, "Dustbat", 4, interval: 1.2f, delay: 4f)),
                         Surprise(18, FromNest(CrossroadsLavaPool, "Emberbat", 4, interval: 1.3f, delay: 4f)),
+                        // rUPG3 (ruling 299, Medium only): walkers come up with the bats (flyers over a ground push).
+                        Surprise(22, Medium, Medium, FromNest(CrossroadsSandPit, "Dustbat", 5, interval: 1.2f, delay: 4f), FromNest(CrossroadsLavaPool, "Emberbat", 4, interval: 1.3f, delay: 7f), FromNest(CrossroadsSandPit, "Siftjaw", 3, interval: 1.2f, delay: 5f)),
                         Surprise(22, FromNest(CrossroadsSandPit, "Dustbat", 5, interval: 1.2f, delay: 4f), FromNest(CrossroadsLavaPool, "Emberbat", 4, interval: 1.3f, delay: 7f)),
+                        Surprise(28, Medium, Medium, FromNest(CrossroadsLavaPool, "Emberbat", 5, interval: 1.3f, delay: 4f), FromNest(CrossroadsLavaPool, "Slagstrider", 3, interval: 1.1f, delay: 6f), FromNest(CrossroadsSandPit, "Prowler", 5, interval: 0.8f, delay: 8f)),
                         Surprise(28, FromNest(CrossroadsLavaPool, "Emberbat", 5, interval: 1.3f, delay: 4f)),
+                        Surprise(32, Medium, Medium, FromNest(CrossroadsSandPit, "Dustbat", 6, interval: 1.2f, delay: 4f), FromNest(CrossroadsLavaPool, "Emberbat", 5, interval: 1.3f, delay: 7f), FromNest(CrossroadsLavaPool, "Slagstrider", 4, interval: 1.1f, delay: 5f), FromNest(CrossroadsSandPit, "Siftjaw", 3, interval: 1.2f, delay: 6f)),
                         Surprise(32, FromNest(CrossroadsSandPit, "Dustbat", 6, interval: 1.2f, delay: 4f), FromNest(CrossroadsLavaPool, "Emberbat", 5, interval: 1.3f, delay: 7f)),
                     },
                 },

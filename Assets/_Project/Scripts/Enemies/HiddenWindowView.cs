@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Game.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,14 +17,10 @@ namespace Game.Enemies
     [RequireComponent(typeof(HiddenWindow))]
     public sealed class HiddenWindowView : MonoBehaviour
     {
-        // Churned earth trailing behind (a mid tone, thinner than before), the pale grit and the dust lip thrown out of it:
-        // all matte, never glowing (the wake is ground, not energy). The mound carries the read on any ground: lit from
-        // above it has a pale crown and a dark flank and casts a shadow, so it stands out on a pale road and on dark ash.
-        private static readonly Color SandSpray = new Color(0.45f, 0.36f, 0.25f, 0.55f);
-        private static readonly Color SandClod = new Color(0.95f, 0.84f, 0.6f, 1f);
-        private static readonly Color DustLip = new Color(0.9f, 0.82f, 0.66f, 0.7f);
-        private static readonly Color MoundEarth = new Color(0.62f, 0.5f, 0.35f, 1f);
-        private static readonly Color MoundRim = new Color(1f, 0.9f, 0.7f);
+        // Churned earth trailing behind (a mid tone), the pale grit and the dust lip thrown out of it: all matte, never
+        // glowing (the wake is ground, not energy). The mound carries the read on any ground: lit from above it has a pale
+        // crown and a dark flank and casts a shadow. Its colours are the continent's ground (DiggerWakeLook).
+        private static readonly DiggerWakeLook Sand = new DiggerWakeLook();
 
         private const float SprayRate = 18f;
         private const float ClodRate = 40f;
@@ -54,7 +51,8 @@ namespace Game.Enemies
         private const float ChurnDepth = 0.08f;
         private const float TurnMinMove = 0.0005f;
 
-        private static Material _moundMaterial;
+        // One matte material per ground, shared by every digger that wears it.
+        private static readonly Dictionary<Color, Material> MoundMaterials = new Dictionary<Color, Material>();
 
         // Clumps of turned earth riding the mound (in the mound's unit space: x and z across, y up the dome), of the heap's
         // own earth: their light and shadow break its face into ground, where a darker colour read as spots on a cap.
@@ -81,6 +79,10 @@ namespace Game.Enemies
         private float _emergeLeft;
         private bool _scripted;
         private bool _wake;
+        private DiggerWakeLook _look = Sand;
+
+        /// <summary>The colours of the ground it digs through; without a call (or with none) it is sand. Call it before the first window.</summary>
+        public void Wear(DiggerWakeLook look) => _look = look ?? Sand;
 
         private void Awake()
         {
@@ -318,12 +320,12 @@ namespace Game.Enemies
             // The plume is the ragged dust puff the crack lines use, low and drifting, big enough to read from the
             // game's camera; the clods are thrown up out of it and fall back.
             _spray = _attachments.Track(ParticleKit.UseSmoke(
-                ParticleKit.Create(field, "SandWakePlume", Vector3.zero, SandSpray, 0.9f, 1.6f, 0.4f * _scale, 0.75f * _scale, 0.1f, 0.5f, -0.02f, MaxSpray, 0.36f * _scale)));
+                ParticleKit.Create(field, "SandWakePlume", Vector3.zero, _look.Spray, 0.9f, 1.6f, 0.4f * _scale, 0.75f * _scale, 0.1f, 0.5f, -0.02f, MaxSpray, 0.36f * _scale)));
             _clods = _attachments.Track(ParticleKit.UseCoveringCell(
-                ParticleKit.Create(field, "SandWakeClods", Vector3.zero, SandClod, 0.5f, 0.9f, 0.16f * _scale, 0.3f * _scale, 1.6f, 3.2f, 1.6f, MaxClods, 0.3f * _scale), MarkerArt.ParticleCell.Mote));
+                ParticleKit.Create(field, "SandWakeClods", Vector3.zero, _look.Clod, 0.5f, 0.9f, 0.16f * _scale, 0.3f * _scale, 1.6f, 3.2f, 1.6f, MaxClods, 0.3f * _scale), MarkerArt.ParticleCell.Mote));
             // The lip: pale dust that rolls off the mound's foot and settles beside it, low and short-lived.
             _lip = _attachments.Track(ParticleKit.UseSmoke(
-                ParticleKit.Create(field, "SandWakeLip", Vector3.zero, DustLip, 0.45f, 0.85f, 0.28f * _scale, 0.5f * _scale, 0.4f, 0.9f, 0.15f, MaxLip, 0.55f * _scale)));
+                ParticleKit.Create(field, "SandWakeLip", Vector3.zero, _look.Lip, 0.45f, 0.85f, 0.28f * _scale, 0.5f * _scale, 0.4f, 0.9f, 0.15f, MaxLip, 0.55f * _scale)));
             _mound = _attachments.Track(BuildMound(field)).transform;
         }
 
@@ -346,7 +348,7 @@ namespace Game.Enemies
         }
 
         // The mound is scaled flat (height under half its width), so a clump stands taller in its local space to stay round.
-        private static void AddClump(Transform mound, Vector4 clump)
+        private void AddClump(Transform mound, Vector4 clump)
         {
             var go = new GameObject("SandWakeClump");
             go.transform.SetParent(mound, false);
@@ -358,16 +360,17 @@ namespace Game.Enemies
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        // One matte earth material for every digger's mound, with a warm pale rim so its outline holds on dark ash.
-        private static Material MoundMaterial()
+        // Matte earth with a pale rim, so the heap's outline holds on dark ground.
+        private Material MoundMaterial()
         {
-            if (_moundMaterial == null)
+            if (!MoundMaterials.TryGetValue(_look.Mound, out Material material) || material == null)
             {
-                _moundMaterial = SurfaceMaterials.SetRim(SurfaceMaterials.Create(MoundEarth, 0f, MoundSmoothness), MoundRim, MoundRimStrength);
-                _moundMaterial.name = "SandWakeMound";
+                material = SurfaceMaterials.SetRim(SurfaceMaterials.Create(_look.Mound, 0f, MoundSmoothness), _look.MoundRim, MoundRimStrength);
+                material.name = "SandWakeMound";
+                MoundMaterials[_look.Mound] = material;
             }
 
-            return _moundMaterial;
+            return material;
         }
     }
 }

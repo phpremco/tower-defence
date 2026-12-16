@@ -32,5 +32,8 @@ namespace Game.Combat
 
         /// <summary>A short cone of pale reagent with cyan steam (the Acid Sprayer, S5).</summary>
         AcidSpray = 9,
+
+        /// <summary>A heavy glob of reagent that bursts without fire or smoke (the Corrosive Blast, C3).</summary>
+        AcidShell = 10,
     }
 }

@@ -58,6 +58,9 @@ namespace Game.Balance
 
         /// <summary>Coins the plan spent on gate repairs by hand, how often, and the gates' health after the last wave (Remco: repairs are a factor).</summary>
         public int RepairSpent;
+
+        /// <summary>Combinations the plan made (C3-F10).</summary>
+        public int Merges;
         public int Repairs;
         public float GateLeft;
 
@@ -296,6 +299,10 @@ namespace Game.Balance
                             break;
                         case PlanStep.Sell:
                             standing.Remove(At(standing, step.Cell));
+                            break;
+                        case PlanStep.Merge:
+                            Combine(level, standing, step, towerIndex);
+                            outcome.Merges++;
                             break;
                         case PlanStep.Mine:
                             mines.Add(Gadget(level, step.Item));
@@ -556,6 +563,15 @@ namespace Game.Balance
                 case PlanStep.Sell:
                     Standing sold = At(standing, step.Cell);
                     return sold != null ? -(int)Math.Round(sold.Spent * level.Towers[sold.Tower].SellRefund) : -1;
+                case PlanStep.Merge:
+                    MergeStats merge = level.Merges.Find(m => m.Id == step.Item);
+                    if (merge == null || Partner(level, standing, step.Cell, merge) == null)
+                    {
+                        return -1;
+                    }
+
+                    towerIndex = level.Towers.FindIndex(t => t.Id == merge.Result.Id);
+                    return towerIndex >= 0 ? merge.Cost : -1;
                 case PlanStep.Mine:
                 case PlanStep.Field:
                 case PlanStep.Decoy:
@@ -564,6 +580,39 @@ namespace Game.Balance
                 default:
                     return -1;
             }
+        }
+
+        // The gun beside this one that the combination takes with it, or null.
+        private static Standing Partner(LevelInput level, List<Standing> standing, Cell cell, MergeStats merge)
+        {
+            Standing kept = At(standing, cell);
+            if (kept == null)
+            {
+                return null;
+            }
+
+            foreach (Cell beside in MergeStats.Neighbours(cell))
+            {
+                Standing partner = At(standing, beside);
+                if (partner != null && merge.Matches(level.Towers[kept.Tower].Id, level.Towers[partner.Tower].Id))
+                {
+                    return partner;
+                }
+            }
+
+            return null;
+        }
+
+        // As the game combines (PlacementController.OnCombine): both guns go, the merged one takes the chosen cell at the lower
+        // of their levels and sells for what both cost; the combination's own price is not part of it.
+        private static void Combine(LevelInput level, List<Standing> standing, PlanStep step, int towerIndex)
+        {
+            Standing kept = At(standing, step.Cell);
+            Standing partner = Partner(level, standing, step.Cell, level.Merges.Find(m => m.Id == step.Item));
+            standing.Remove(partner);
+            kept.Tower = towerIndex;
+            kept.Level = Math.Min(kept.Level, partner.Level);
+            kept.Spent += partner.Spent;
         }
 
         /// <summary>Gates on the trunk (the ones every walker passes), whose health the plan model tracks; zero without gates.</summary>

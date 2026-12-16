@@ -41,5 +41,8 @@ namespace Game.Towers
 
         [Tooltip("The most damage a second the film does on any body, so a boss is not melted. Zero: no ceiling.")]
         [Min(0f)] public float ConditionCap;
+
+        [Tooltip("Merged beam only: most creatures a shot jumps on to after the one it struck at this level (the Arc Laser); zero does not jump.")]
+        [Min(0)] public int Jumps;
     }
 }

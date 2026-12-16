@@ -118,6 +118,27 @@ namespace Game.Balance
         public float HiddenBlastShare;
 
         /// <summary>
+        /// How its pack shelters it from blasts (C3, EnemyDefinition.Huddle): the others of its kind it needs, the cells
+        /// they must be within, and the share of a blast that then lands; no mates for most. Priced by <see cref="HuddleRule"/>.
+        /// </summary>
+        public int HuddleMates;
+        public float HuddleRadius;
+        public float HuddleBlastShare = 1f;
+
+        /// <summary>
+        /// Its threads (C3, EnemyDefinition.Mend): the cells they reach, how many it holds, the most a creature gets back from
+        /// them in its life and the most the weaver gets itself, as shares of a body; no threads for most. Priced by
+        /// <see cref="MendRule"/>.
+        /// </summary>
+        public float MendRadius;
+        public int MendThreads;
+        public float MendSharePerSecond;
+        public float MendLifeShare;
+        public float MendSelfLifeShare;
+
+        public bool Huddles => HuddleMates > 0 && HuddleRadius > 0f;
+
+        /// <summary>
         /// What its own healing is worth while a film is on it (EnemyDefinition / BossDefinition.ConditionHealFactor);
         /// below zero takes <see cref="BalanceRules.ConditionedHealFactor"/>.
         /// </summary>
@@ -128,6 +149,9 @@ namespace Game.Balance
 
         /// <summary>Health plus armour: what a heavy weapon (armour factor one) must deal to kill it; light fire pays more for the armour (<see cref="ArmourMix"/>).</summary>
         public float EffectiveHealth => Health + Armor;
+
+        /// <summary>The same creature to change on its own (a raider with a share of its boss's bar, <see cref="BossRaidFacts"/>); its tables stay shared.</summary>
+        public EnemyStats Copy() => (EnemyStats)MemberwiseClone();
     }
 
     /// <summary>One upgrade level of a tower.</summary>
@@ -156,6 +180,9 @@ namespace Game.Balance
         public float ConditionSeconds;
         public float ConditionCap;
 
+        /// <summary>Creatures a hit jumps on to at this level (C3-F3, TowerLevel.Jumps); zero for every gun that is no merged gun. Set after construction.</summary>
+        public int Jumps;
+
         public TowerLevelStats(int cost, float damage, float range, float interval, float slow = 0f, float healthBonus = 0f, int splashTargets = 0)
         {
             Cost = cost;
@@ -168,6 +195,7 @@ namespace Game.Balance
             ConditionShare = 0f;
             ConditionSeconds = 0f;
             ConditionCap = 0f;
+            Jumps = 0;
         }
 
         public float Dps => Interval > 0f ? Damage / Interval : 0f;
@@ -179,6 +207,9 @@ namespace Game.Balance
         public string Id = string.Empty;
         public int Targets = Layer.Ground;
         public float Splash;
+
+        /// <summary>True when its splash is a blast (DamageRule.Blast), which a huddled pack shelters from; false for a chain and for a single shot.</summary>
+        public bool IsBlast;
 
         /// <summary>Share of the damage that lands on ground and on air-only creatures (a gun that also aims up may hit softer there).</summary>
         public float GroundFactor = 1f;
@@ -214,10 +245,28 @@ namespace Game.Balance
         public bool BlocksGround;
         public bool IsBaseDefence;
         public float SupportRateBonus;
+
+        /// <summary>The shot's own effect (C3-F3, read by <see cref="ShotEffectRule"/>): what a hit on a chilled creature is multiplied by and how long the gun's own hit chills, how far a hit jumps on and the share each jump keeps.</summary>
+        public float ChilledFactor = 1f;
+        public float ChillSeconds;
+        public float JumpRadius;
+        public float JumpShare;
         public TowerLevelStats[] Levels = new TowerLevelStats[0];
 
+        /// <summary>True for a gun that only a combination gives (C3-F10): nobody can buy it, a <see cref="PlanStep.Merge"/> step makes it.</summary>
+        public bool Merged;
+
+        /// <summary>The same gun as a combination's result in a level's input.</summary>
+        public TowerStats AsMerged(float efficiency)
+        {
+            var copy = (TowerStats)MemberwiseClone();
+            copy.Merged = true;
+            copy.Efficiency = efficiency;
+            return copy;
+        }
+
         /// <summary>A gun the player builds: not a support mast, not a gate, not the base's own turret.</summary>
-        public bool IsGun => !IsSupport && !BlocksGround && !IsBaseDefence && Levels.Length > 0;
+        public bool IsGun => !Merged && !IsSupport && !BlocksGround && !IsBaseDefence && Levels.Length > 0;
 
         /// <summary>
         /// Seconds the film of this gun's first level lasts, zero for a gun that lays none (every gun but the Acid
@@ -236,6 +285,21 @@ namespace Game.Balance
         /// <summary>How the blade and the blaster work on armour (HeroWeaponDefinition.ArmourFactor): the blade is heavy, the blaster light.</summary>
         public float BladeArmourFactor = 1f;
         public float GunArmourFactor = 1f;
+
+        /// <summary>How the blaster works on armour with the perks he owns (Armor Piercing); its own factor without one.</summary>
+        public float GunArmourWith(ICollection<string> ownedPerks)
+        {
+            float factor = GunArmourFactor;
+            foreach (HeroPerkStats perk in Perks)
+            {
+                if (ownedPerks != null && perk.RangedArmourShare > factor && ownedPerks.Contains(perk.Id))
+                {
+                    factor = perk.RangedArmourShare;
+                }
+            }
+
+            return factor;
+        }
 
         /// <summary>Share of a blaster shot that lands on a creature in the air (the combat rules' air share of its damage type, round 67).</summary>
         public float GunAirFactor = 1f;
@@ -325,22 +389,33 @@ namespace Game.Balance
 
         /// <summary>
         /// What one cut of the blade is worth in single blows with the owned perks, in a crowd of this many creatures at
-        /// his gate: one, plus the share of every further creature a widened blade (Wide Slash) goes through. One against
-        /// a creature alone, whatever he owns.
+        /// his gate: one, plus the share of every further creature a widened blade (Wide Slash) goes through, plus the share of
+        /// those its charge then jumps to (Arc Blade). One against a creature alone, whatever he owns.
         /// </summary>
         public float BladeBodies(ICollection<string> ownedPerks, float crowd)
         {
             float bodies = 1f;
+            float cut = 1f;
             foreach (HeroPerkStats perk in Perks)
             {
                 if (ownedPerks != null && ownedPerks.Contains(perk.Id) && perk.MeleeTargets > 1)
                 {
                     float others = System.Math.Max(0f, System.Math.Min(perk.MeleeTargets - 1, crowd - 1f));
                     bodies = System.Math.Max(bodies, 1f + others * perk.ExtraTargetShare);
+                    cut = System.Math.Max(cut, 1f + others);
                 }
             }
 
-            return bodies;
+            float arcs = 0f;
+            foreach (HeroPerkStats perk in Perks)
+            {
+                if (ownedPerks != null && perk.ArcTargets > 0 && ownedPerks.Contains(perk.Id))
+                {
+                    arcs = System.Math.Max(arcs, System.Math.Max(0f, System.Math.Min(perk.ArcTargets, crowd - cut)) * perk.ArcShare);
+                }
+            }
+
+            return bodies + arcs;
         }
 
         /// <summary>
@@ -402,6 +477,14 @@ namespace Game.Balance
         public float DroneEnergyPerSecond;
         public int DroneEnergyPerWave;
         public int DroneEnergyCap;
+
+        /// <summary>The same difficulty with another creature health (a run at a health multiple).</summary>
+        public DifficultyStats WithHealth(float health)
+        {
+            var copy = (DifficultyStats)MemberwiseClone();
+            copy.Health = health;
+            return copy;
+        }
 
         /// <summary>That factor for one creature: a plated walker or flyer of a wave takes it, a boss and bare flesh do not.</summary>
         public float PlatedFor(EnemyStats enemy) => !enemy.IsBoss && enemy.Armor > 0f ? PlatedHealth : 1f;
@@ -533,6 +616,30 @@ namespace Game.Balance
         /// </summary>
         public int LeanPath = -1;
         public float LeanShare = WaveLean.Even;
+
+        /// <summary>The same wave with a group list of its own.</summary>
+        public WaveSpec Copy()
+        {
+            var copy = new WaveSpec
+            {
+                Number = Number,
+                StartDelay = StartDelay,
+                HealthMultiplier = HealthMultiplier,
+                BossHealthScale = BossHealthScale,
+                ContinentBossHealth = ContinentBossHealth,
+                BountyShare = BountyShare,
+                CounterCheck = CounterCheck,
+                AirRaid = AirRaid,
+                Pattern = Pattern,
+                Beats = Beats,
+                Surprise = Surprise,
+                Roads = Roads,
+                LeanPath = LeanPath,
+                LeanShare = LeanShare,
+            };
+            copy.Groups.AddRange(Groups);
+            return copy;
+        }
     }
 }
 

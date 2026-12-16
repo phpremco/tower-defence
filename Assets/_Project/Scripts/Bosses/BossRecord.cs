@@ -43,6 +43,12 @@ namespace Game.Bosses
         public bool RoseFromRift { get; internal set; }
         public int BaseCrushes { get; internal set; }
 
+        /// <summary>
+        /// Round FIX1: how often the brain found it standing off its road with no act and sent it back there. A boss whose
+        /// acts all end on the road keeps this at zero; the tests read it to tell a stranded boss from a working one.
+        /// </summary>
+        public int RoadReturns { get; internal set; }
+
         /// <summary>Every tower type it learned, in order (one per phase change).</summary>
         public List<TowerDefinition> Learned { get; } = new List<TowerDefinition>();
 
@@ -67,7 +73,7 @@ namespace Game.Bosses
             EggsLaid = EggsHatched = EggsShot = 0;
             GatesFrozen = GatesShattered = GatesThawed = ArmourCracks = Rage = 0;
             ArmourBroken = false;
-            Volleys = PadsOvergrown = PadsCleaned = SporesShot = Splits = ShardsKilled = BaseCrushes = 0;
+            Volleys = PadsOvergrown = PadsCleaned = SporesShot = Splits = ShardsKilled = BaseCrushes = RoadReturns = 0;
             Uprooted = Rejoined = RoseFromRift = false;
             RejoinedShare = 0f;
             Learned.Clear();

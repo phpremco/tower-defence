@@ -52,6 +52,12 @@ namespace Game.Balance
         public List<GadgetStats> Gadgets = new List<GadgetStats>();
         public List<DroneStats> Drones = new List<DroneStats>();
         public LevelGeometry Geometry;
+
+        /// <summary>The weapon combinations on the level's list; empty on a level without them (C3-F10).</summary>
+        public List<MergeStats> Merges = new List<MergeStats>();
+
+        /// <summary>True for a level on no map node (a proof map): the game counts every combination on its list as known there.</summary>
+        public bool OutsideCampaign;
     }
 
     /// <summary>
@@ -129,7 +135,40 @@ namespace Game.Balance
                 }
             }
 
+            AddMerges(levelIndex, input);
             return input;
+        }
+
+        // C3-F10: the combinations the player can make here, by the game's own rule (Levels.RecipeRules): taught by a level
+        // before this one, and both guns on the build bar. The merged gun joins the level's towers unbuyable, with the mean
+        // of its parents' permanent upgrades (ruling 267) and of their fitted efficiency (no run has measured its own yet).
+        private void AddMerges(int levelIndex, LevelInput input)
+        {
+            foreach (MergeStats merge in Facts[levelIndex].Merges)
+            {
+                TowerStats first = input.Towers.Find(t => t.IsGun && t.Id == merge.First);
+                TowerStats second = input.Towers.Find(t => t.IsGun && t.Id == merge.Second);
+                if (first == null || second == null || !KnowsMerge(levelIndex, merge.Id))
+                {
+                    continue;
+                }
+
+                TowerStats result = merge.Result.AsMerged((first.Efficiency + second.Efficiency) * 0.5f);
+                input.Towers.Add(result);
+                input.Boosts[result.Id] = TowerBoost.Mean(input.BoostOf(first.Id), input.BoostOf(second.Id));
+                input.Merges.Add(new MergeStats { Id = merge.Id, First = merge.First, Second = merge.Second, Result = result, Cost = merge.Cost });
+            }
+        }
+
+        private bool KnowsMerge(int levelIndex, string mergeId)
+        {
+            bool known = Facts[levelIndex].OutsideCampaign;
+            for (int i = 0; i < Levels.Count && !known; i++)
+            {
+                known = Levels[i].RewardRecipeId == mergeId && Progression.OwnsRewardOf(i, levelIndex);
+            }
+
+            return known;
         }
 
         /// <summary>

@@ -9,6 +9,24 @@ namespace Game.Editor
     /// </summary>
     public static partial class LevelSpecs
     {
+        /// <summary>
+        /// Round rC1A (2026-12-16, the expected player: the upgrades a player has after every earlier level of the difficulty,
+        /// as dev mode plays them): the planner window (wins x1.25 / x1.12 / x1.0 on Medium / Hard / Psycho, first loss near
+        /// x1.4 / x1.4 / x1.25) measured these levels soft on some difficulties. Levels 1 to 6 keep one scalar and the
+        /// formula's last boss (RoundC2Tests, RoundM4cTests), so the lever is the crowd (WaveScriptSpec.Crowd): more bodies,
+        /// one difficulty at a time. Easy keeps its crowd. Cells the planner already held inside the window, or lost below it
+        /// (Glass Meadows Medium and Hard, Shard Ridge Hard, Landing Site Psycho), keep their old numbers. Glass Meadows
+        /// Psycho keeps its old crowd too: more bodies there paid more bounty than they cost (crowd 1.55 to 2.8 left the
+        /// planner's gates whole at x1.25), and a Psycho-only health lever needs a walker share this level may not write.
+        /// </summary>
+        public const float ShardRidgeMediumCrowd = 1.2f;
+        public const float FaultLineMediumCrowd = 1.6f;
+        public const float FaultLinePsychoCrowd = 1.75f;
+        public const float QuartzFlatsMediumCrowd = 2.3f;
+        public const float QuartzFlatsHardCrowd = 1.34f;
+        public const float QuartzFlatsPsychoCrowd = 2.1f;
+        public const float CrysiumVeinPsychoCrowd = 2.15f;
+
         private static CampaignLevelSpec[] Crystal01To06 => new[]
         {
             // The first attack: ant crowds up the road and stone crawlers climbing out of the rifts. No sky at all.
@@ -221,6 +239,7 @@ namespace Game.Editor
                     AirSprinkleFrom = 2,
                     Rhythm = "PRPHPRPPHRPPHRPH",
                     Bosses = new[] { Boss(16, "BroodMother"), Boss(10, "CoreWisp", Hard) },
+                    Crowd = new[] { Crowd(1, 16, Medium, Medium, ShardRidgeMediumCrowd) },
                 },
                 Story = new[]
                 {
@@ -300,6 +319,7 @@ namespace Game.Editor
                     AirSprinkleFrom = 2,
                     Rhythm = "PRPPHRPPRHPPRPHP",
                     Bosses = new[] { Boss(16, "StormMatriarch"), Boss(10, "BroodMother", Hard), Boss(5, "CoreWisp", Psycho) },
+                    Crowd = new[] { Crowd(1, 16, Medium, Medium, FaultLineMediumCrowd), Crowd(1, 16, Psycho, Psycho, FaultLinePsychoCrowd) },
                 },
                 RewardHeroPerk = "Perk_QuickReload",
                 Credit = "Field upgrade from engineering",
@@ -369,6 +389,8 @@ namespace Game.Editor
                     AirSprinkleFrom = 2,
                     Rhythm = "PPRPHPRPHPRPPHRPH",
                     Bosses = new[] { Boss(17, "CoreWisp"), Boss(11, "StormMatriarch", Hard), Boss(5, "BroodMother", Psycho) },
+                    // The Core Wisp's wave keeps its crowd: with more bodies it ran longer than a Chrono Field lasts (Round88aFeelTests).
+                    Crowd = new[] { Crowd(1, 16, Medium, Medium, QuartzFlatsMediumCrowd), Crowd(1, 16, Hard, Hard, QuartzFlatsHardCrowd), Crowd(1, 16, Psycho, Psycho, QuartzFlatsPsychoCrowd) },
                     Teasers = new[] { Teaser("Roller", 12, 2), Teaser("Roller", 15, 3) },
                     // Round 82 (Remco): nothing walks out of a rift alone. On Easy and Medium the grammar's default sent
                     // bats with one Cragback, which then walked the road by itself; the level writes those surprises, on
@@ -453,6 +475,8 @@ namespace Game.Editor
                     AirSprinkleFrom = 1,
                     Rhythm = "RPPHRPPRHPRPPHPRPH",
                     Bosses = new[] { Boss(18, "PackAlpha"), Boss(12, "CoreWisp", Hard), Boss(7, "StormMatriarch", Psycho) },
+                    // Wave 16 (a Rush) keeps its crowd: with more bodies its walk-in left the scalar band (WaveFormulaTests.ALevelsScalar_MovesEveryGroundWave).
+                    Crowd = new[] { Crowd(1, 15, Psycho, Psycho, CrysiumVeinPsychoCrowd), Crowd(17, 18, Psycho, Psycho, CrysiumVeinPsychoCrowd) },
                 },
                 Story = new[]
                 {

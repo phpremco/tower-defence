@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_CairnKings",
+  "continent": "NorthernCrown",
+  "game_tris": 2588,
+  "source_tris": 330576,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 310,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.437,
+    "world_per_uv": 10.385918125494475
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 86.5,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 148.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.497,
+    2.971,
+    4.415
+  ],
+  "loose_pieces": {
+    "grounded": 5,
+    "floating": 0
+  }
+}

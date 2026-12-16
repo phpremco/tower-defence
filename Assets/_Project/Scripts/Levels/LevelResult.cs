@@ -27,5 +27,8 @@ namespace Game.Levels
 
         /// <summary>The hero perk unlocked by this clear, or null.</summary>
         public HeroPerkDefinition HeroPerk { get; set; }
+
+        /// <summary>The weapon combination learned by this clear, or null.</summary>
+        public CombineRecipe NewRecipe { get; set; }
     }
 }

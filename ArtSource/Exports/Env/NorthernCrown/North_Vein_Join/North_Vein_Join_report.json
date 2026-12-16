@@ -1,0 +1,41 @@
+{
+  "asset": "North_Vein_Join",
+  "continent": "NorthernCrown",
+  "game_tris": 634,
+  "source_tris": 119088,
+  "texture_size": 256,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 62,
+    "folded_fallback_faces": 4,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.559,
+    "world_per_uv": 2.2155204983374435
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 31.7,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 18.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    2.254,
+    1.675,
+    0.291
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

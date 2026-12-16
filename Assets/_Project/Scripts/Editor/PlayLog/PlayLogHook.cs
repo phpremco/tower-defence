@@ -104,7 +104,14 @@ namespace Game.Editor.PlayLog
             string project = Path.GetDirectoryName(Application.dataPath);
             var file = new PlayLogFile(PlayLogFile.PathFor(project, DateTime.Now, level, difficulty));
             _recorder = new PlayLogRecorder(context, () => Time.time, file.Append);
-            ProgressData progress = Services.TryGet(out ProgressService service) ? service.Data : null;
+            // The log must name the upgrades the level was played with: developer mode's, when it is on.
+            ProgressService service = context.DevKit;
+            if (service == null)
+            {
+                Services.TryGet(out service);
+            }
+
+            ProgressData progress = service?.Data;
             _recorder.Start(level, difficulty, progress?.Upgrades, Application.version);
         }
 

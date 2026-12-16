@@ -20,6 +20,12 @@ namespace Game.Balance
         public const string Sell = "sell";
         public const string Repair = "repair";
 
+        /// <summary>
+        /// Combine two neighbouring guns (C3-F10): the item is the combination's id, the cell the gun that stays, and the
+        /// partner is the first neighbour the combination takes, in the order the game looks for one.
+        /// </summary>
+        public const string Merge = "merge";
+
         /// <summary>Raise the defence gate a level (round 26): its gun at the queue and more health; the item is <see cref="Gates"/>.</summary>
         public const string GateUpgrade = "gate";
 
@@ -58,6 +64,13 @@ namespace Game.Balance
 
         /// <summary>"searched" for a plan the search found, else the obvious family it belongs to (mono, naive, affordable).</summary>
         public string Family = "searched";
+
+        /// <summary>
+        /// True for a player who does not sit on money the plan did not count on: the steps of later waves are taken in their
+        /// order as soon as the purse holds them, then the standing guns are upgraded, and spare energy buys more drones. False,
+        /// which every plan written before it reads as, keeps each step to its wave.
+        /// </summary>
+        public bool SpendsAhead;
         public PlanStep[] Steps = new PlanStep[0];
 
         /// <summary>Which of the game's features the plan leans on, for the acceptance rules (upgrades, gadgets, drones, sells).</summary>

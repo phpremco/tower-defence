@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_WindArch",
+  "continent": "NorthernCrown",
+  "game_tris": 2556,
+  "source_tris": 447536,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 79,
+    "folded_fallback_faces": 44,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.682,
+    "world_per_uv": 9.653668805263628
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 80.4,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 137.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.519,
+    2.316,
+    6.071
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

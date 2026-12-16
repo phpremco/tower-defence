@@ -11,6 +11,9 @@ namespace Game.Balance
         public float Range;
 
         public static TowerBoost None => new TowerBoost { Damage = 1f, Rate = 1f, Range = 1f };
+
+        /// <summary>The upgrades a merged gun carries: the mean of its two parents' (ruling 267).</summary>
+        public static TowerBoost Mean(TowerBoost a, TowerBoost b) => new TowerBoost { Damage = (a.Damage + b.Damage) * 0.5f, Rate = (a.Rate + b.Rate) * 0.5f, Range = (a.Range + b.Range) * 0.5f };
     }
 
     /// <summary>Everything the ledger needs to know about one level as the player meets it.</summary>
@@ -64,6 +67,26 @@ namespace Game.Balance
 
             var copy = (LevelInput)MemberwiseClone();
             copy.ReadsFamilies = reads;
+            return copy;
+        }
+
+        /// <summary>
+        /// The combinations this player can make here (C3-F10): known, offered by the level and with both guns in
+        /// <see cref="Towers"/>. Empty on every level without combinations. The wave ledger never merges (a merged gun is no
+        /// <see cref="TowerStats.IsGun"/>), so a level is sized for the player who does not; the plans may.
+        /// </summary>
+        public List<MergeStats> Merges = new List<MergeStats>();
+
+        /// <summary>The same level for a player who makes no combination (everything else shared, nothing copied).</summary>
+        public LevelInput WithoutMerges()
+        {
+            if (Merges.Count == 0)
+            {
+                return this;
+            }
+
+            var copy = (LevelInput)MemberwiseClone();
+            copy.Merges = new List<MergeStats>();
             return copy;
         }
 
@@ -238,7 +261,8 @@ namespace Game.Balance
                 }
 
                 int index = level.Towers.FindIndex(t => t.Id == towerId);
-                Option option = index >= 0 ? Find(options, index, towerLevel) : null;
+                // A merged gun is on nobody's price list, so it is not among the purchase's options (C3-F10).
+                Option option = index < 0 ? null : level.Towers[index].Merged ? TypicalOption(level, load, rules, index, towerLevel) : Find(options, index, towerLevel);
                 if (option != null)
                 {
                     defence.Stream += option.Stream;
@@ -317,7 +341,7 @@ namespace Game.Balance
 
             // Batch C2-L2: with the Charged Slash owned the blade is still while a cut charges, and the cut lands on the crowd.
             return HeroBladeDps(level) * level.Hero.BladeShare(level.HeroPerks) * level.Hero.BladeBodies(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.BladeArmourFactor)
-                + HeroGunDps(level) * level.Hero.GunBodies(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.GunArmourFactor)
+                + HeroGunDps(level) * level.Hero.GunBodies(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.GunArmourWith(level.HeroPerks))
                 + HeroPulseDps(level, pulseTargets) * Share(armour, level.Hero.PulseArmourFactor)
                 + level.Hero.SlashDps(level.HeroPerks, pulseTargets) * Share(armour, level.Hero.SlashArmourFactor);
         }
@@ -460,6 +484,13 @@ namespace Game.Balance
             }
 
             float sky = field * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor);
+            // C3-F10: a merged gun's own effect; every factor is one for every other gun.
+            float period = stats.Interval / Math.Max(0.01f, boost.Rate);
+            stream *= ShotEffectRule.Break(tower, period, groundHit * load.StreamArmour.Share(tower.ArmourFactor), load.MeanHealth);
+            single *= ShotEffectRule.Break(tower, period, groundHit * load.BossArmour.Share(tower.ArmourFactor), load.BossHealth / Math.Max(1, load.BossCount));
+            sky *= ShotEffectRule.Break(tower, period, airHit * load.AirArmour.Share(tower.ArmourFactor), load.MeanAirHealth);
+            float chain = ShotEffectRule.Chain(tower, towerLevel, load.GroundDensity, load.GroundCount);
+            float queueChain = ShotEffectRule.Chain(tower, towerLevel, float.PositiveInfinity, load.GroundCount);
             float cap = SplashCap(tower, towerLevel, rules);
             // What of the ground the gun reaches at all: everything for a gun that aims at the ground, the creatures of both
             // layers for one that only aims up (WaveLoad.StreamShareFor, the game's CanHit).
@@ -476,12 +507,12 @@ namespace Game.Balance
                 // the gun keeps marked, for the seconds its shots are counted. No blast, no overkill: a film eats what is there.
                 float worth = (efficiency >= 0f ? efficiency : tower.Efficiency) * tower.GroundFactor;
                 float interval = stats.Interval / Math.Max(0.01f, boost.Rate);
-                float bodies = Math.Min(load.GroundCount, ConditionRule.BodiesUnderFilm(stats.ConditionSeconds, interval, load.GroundDensity, cover.GroundPass, load.GroundSpeed));
+                float bodies = Math.Min(load.GroundCount, ConditionRule.BodiesUnderFilm(stats.ConditionSeconds, interval / ConditionRule.BodiesPerShot(tower.Splash, load.GroundDensity, cap), load.GroundDensity, cover.GroundPass, load.GroundSpeed));
                 // With carried creatures on the road the film's share of the stream is the planned wave's (S5 M6d, WaveLoad.FilmBody).
                 float body = load.FilmBody;
                 float bossBody = load.BossCount > 0 ? load.BossArmour.Health / load.BossCount : 0f;
                 filmStream = streamShare * worth * rules.Utilisation * bodies * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, body) * load.StreamArmour.Share(tower.ArmourFactor) * (load.Span + pass + queue);
-                filmSingle = bossShare * worth * (load.BossHealth > 0f ? rules.BossFire : rules.Utilisation) * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, bossBody) * load.BossArmour.Share(tower.ArmourFactor) * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules);
+                filmSingle = bossShare * worth * (load.BossHealth > 0f ? rules.BossFire : rules.Utilisation) * ConditionRule.BossDps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, bossBody, rules.BossFilmDamageFactor) * load.BossArmour.Share(tower.ArmourFactor) * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules);
             }
 
             return new Option
@@ -490,7 +521,7 @@ namespace Game.Balance
                 Level = towerLevel,
                 Cost = stats.Cost,
                 AirOnly = air && !ground,
-                Stream = (streamShare > 0f ? streamShare * stream * load.StreamOverkill(groundHit, tower.ArmourFactor) * ((load.Span + pass) * Splash(tower.Splash, load.GroundDensity, cap) + queue * (tower.Splash > 0f ? cap : 1f)) : 0f) + filmStream,
+                Stream = (streamShare > 0f ? streamShare * stream * load.StreamOverkill(groundHit, tower.ArmourFactor) * ((load.Span + pass) * Splash(tower.Splash, load.GroundDensity, cap) * chain + queue * (tower.Splash > 0f ? cap : 1f) * queueChain) : 0f) + filmStream,
                 Single = (bossShare > 0f ? bossShare * single * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules) : 0f) + filmSingle,
                 Air = air ? sky * Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * Splash(tower.Splash, load.AirDensity, cap) * (load.AirWindow + cover.AirPass / Math.Max(0.01f, load.AirSpeed) + (cover.AirPass > 0f ? load.AirHover * rules.AirHoverCover : 0f)) : 0f,
             };
@@ -511,17 +542,22 @@ namespace Game.Balance
                     continue;
                 }
 
-                TowerBoost boost = level.BoostOf(tower.Id);
                 for (int l = 0; l < tower.Levels.Length; l++)
                 {
-                    float range = tower.Levels[l].Range * boost.Range;
-                    bool airOnly = Layer.Has(tower.Targets, Layer.Air) && !Layer.Has(tower.Targets, Layer.Ground);
-                    SpotCover cover = level.Geometry != null ? level.Geometry.TypicalCover(range, airOnly, tower.Splash > 0f, TypicalSpots) : SpotCover.Ideal(range);
-                    options.Add(Capacity(level, load, rules, t, l, cover));
+                    options.Add(TypicalOption(level, load, rules, t, l));
                 }
             }
 
             return options;
+        }
+
+        private static Option TypicalOption(LevelInput level, WaveLoad load, BalanceRules rules, int towerIndex, int towerLevel)
+        {
+            TowerStats tower = level.Towers[towerIndex];
+            float range = tower.Levels[towerLevel].Range * level.BoostOf(tower.Id).Range;
+            bool airOnly = Layer.Has(tower.Targets, Layer.Air) && !Layer.Has(tower.Targets, Layer.Ground);
+            SpotCover cover = level.Geometry != null ? level.Geometry.TypicalCover(range, airOnly, tower.Splash > 0f, TypicalSpots) : SpotCover.Ideal(range);
+            return Capacity(level, load, rules, towerIndex, towerLevel, cover);
         }
 
         /// <summary>Most creatures one of this tower's blasts hurts at a level: the level's cap, else the tower's, else the rules'.</summary>

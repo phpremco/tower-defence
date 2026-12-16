@@ -15,6 +15,8 @@ namespace Game.Levels
     public sealed class PlacementController : MonoBehaviour
     {
         private const float StickThreshold = 0.5f;
+        // How finely a parking roller's road is looked at for the base's footprint (round FIX1): a tenth of a cell.
+        private const float ParkSampleCells = 0.1f;
         public const int BaseTurretSides = 2;
 
         // C2-F1: the turn that takes a front mount of the base to its mirror on the back.
@@ -1055,6 +1057,12 @@ namespace Game.Levels
             {
                 road = route;
                 next = nextIndex;
+                if (definition.ParkSeconds > 0f)
+                {
+                    // Round FIX1: a roller that parks at its road's end stops on the base's doorstep, not inside the base.
+                    LevelDefinition level = _context.Level;
+                    road = RollerRoad.StopShortOf(route, go.transform.position, nextIndex, point => LevelVisualBuilder.UnderBase(level, point, definition.ParkClearance), level.CellSize * ParkSampleCells);
+                }
             }
 
             var pathObject = go.AddComponent<PathObject>();
@@ -1131,7 +1139,7 @@ namespace Game.Levels
                     continue;
                 }
 
-                foreach (CombineRecipe recipe in _context.Level.Recipes)
+                foreach (CombineRecipe recipe in _context.Recipes)
                 {
                     if (recipe.Matches(selected.Definition, neighbour.Definition))
                     {

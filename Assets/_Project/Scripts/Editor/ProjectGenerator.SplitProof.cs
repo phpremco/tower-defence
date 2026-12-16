@@ -32,7 +32,6 @@ namespace Game.Editor
 
         public static string ApplySplitProofLevel()
         {
-            var report = new StringBuilder();
             CampaignLevelSpec spec = LevelSpecs.SplitProof;
             if (!AssetDatabase.IsValidFolder(SplitProofFolder))
             {
@@ -45,17 +44,24 @@ namespace Game.Editor
                 return "no theme to start the proof map from: " + SplitProofThemeSource;
             }
 
+            return BuildProofLevel(spec, AshenContinent, SplitProofDronesFrom);
+        }
+
+        // A proof map of a continent as assets: built as a campaign level is, into the test levels' folder.
+        private static string BuildProofLevel(CampaignLevelSpec spec, int continent, string dronesFrom)
+        {
+            var report = new StringBuilder();
             GeneratorContext context = ContextFromAssets();
             _levelFolder = SplitProofFolder;
-            _dronesFrom = SplitProofDronesFrom;
+            _dronesFrom = dronesFrom;
             try
             {
-                LevelDefinition level = BuildCampaignLevel(spec, AshenContinent, GadgetsForSale(spec, context), context);
+                LevelDefinition level = BuildCampaignLevel(spec, continent, GadgetsForSale(spec, context), context);
                 BakeTerrain(level);
                 EditorUtility.SetDirty(level);
                 AssetDatabase.SaveAssets();
                 report.Append($"{level.name}: grid {level.GridSize.x}x{level.GridSize.y}, {level.Blockades.Length} gates, {level.Paths.Length} paths, base fronts {BaseFronts.ApproachPaths(level).Count}, {level.SecondLineCells.Length} second-line cells\n");
-                report.Append(WriteSplitProofWaves(level, spec)).Append('\n');
+                report.Append(WriteProofWaves(level, spec, continent)).Append('\n');
                 report.Append(StartMoneyEstimator.WriteMissing(level, AssetDatabase.LoadAssetAtPath<CampaignCatalog>(BalanceStages.CampaignPath).Difficulties)).Append('\n');
                 AssetDatabase.SaveAssets();
                 // Its texts are in the data table (en.data.txt) like a campaign level's; the fields take their keys.
@@ -73,7 +79,7 @@ namespace Game.Editor
         }
 
         // The campaign model as the waves step builds it, with the proof map after the catalog's last level.
-        private static string WriteSplitProofWaves(LevelDefinition level, CampaignLevelSpec spec)
+        private static string WriteProofWaves(LevelDefinition level, CampaignLevelSpec spec, int continent)
         {
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(BalanceStages.CampaignPath);
             var upgrades = AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(BalanceStages.UpgradesPath);
@@ -94,7 +100,7 @@ namespace Game.Editor
                 }
             }
 
-            BalanceLedger.AddLevel(model, level, AshenContinent, campaign.Difficulties);
+            BalanceLedger.AddLevel(model, level, continent, campaign.Difficulties);
             int index = model.IndexOf(spec.Key);
             var calibration = AssetDatabase.LoadAssetAtPath<BalanceCalibration>(BalanceCalibration.AssetPath);
             calibration?.Apply(model);

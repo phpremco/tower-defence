@@ -65,6 +65,9 @@ namespace Game.Economy
         /// <summary>How hard camera kicks are, from 0 (none) to 100 (as designed).</summary>
         public int ScreenShakePercent = 100;
 
+        /// <summary>Developer mode: play levels with the upgrades a player would have there. Read in developer builds only.</summary>
+        public bool DevUpgrades;
+
         /// <summary>Rebound keys and buttons as the Input System's override JSON; empty keeps the default bindings.</summary>
         public string BindingOverrides = string.Empty;
 

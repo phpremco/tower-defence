@@ -797,6 +797,12 @@ namespace Game.Balance
         public float RegrowHeldCells = 4f;
 
         /// <summary>
+        /// C3: how much of the body a weaver's threads could give back (MendRule, at most a life share) a defence lets them
+        /// give: the rest falls with the bodies that die before their budget is spent and with the weaver itself.
+        /// </summary>
+        public float MendTakenShare = 0.6f;
+
+        /// <summary>
         /// The share of the permanent damage upgrade's bonus a film's rate takes (S5 M4b, the curator's ruling of
         /// 2026-11-28): factor = 1 + share x (multiplier - 1). A quarter: at the whole bonus a level 3 sprayer with
         /// every upgrade did 0.73 of the Tesla's work per coin on five late Oozers (under 0.6 asked), and without any
@@ -810,6 +816,9 @@ namespace Game.Balance
 
         /// <summary>What healing is worth under a film in the model (CombatRules.ConditionedHealFactor; a test holds the two equal).</summary>
         public float ConditionedHealFactor;
+
+        /// <summary>What a film's damage is worth on a boss in the model (CombatRules.BossFilmDamageFactor; a test holds the two equal).</summary>
+        public float BossFilmDamageFactor = 0.4f;
 
         /// <summary>
         /// Money one load of the harvest drone is worth. 10 while the drone cost 150 coins; 6 since round 88t, when it

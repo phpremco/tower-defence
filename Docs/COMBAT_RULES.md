@@ -145,7 +145,8 @@ data, hold on every level.
    are left to the boss's own blows. The Storm Matriarch already had her Element Storm (7 cells) and her own bolts now
    reach 4.5 cells by rule 1. The difficulty's structure damage in play (multiplier x factor: 0.45 / 0.45 / 1 / 1.4) scales
    every bite, bolt and pulse once, as before.
-   **Round 88f:** three bolts of 8 every 3 s are what one repair drone mends (8 a second), so a boss held at a gate is
+   **Round 88f:** three bolts of 8 every 3 s are what one repair drone mended (8 a second; 6 since round PT2, so a volley now outruns one
+   drone by a quarter), so a boss held at a gate is
    answered by a crew or a repair; at 14 the volleys were two thirds of all tower wear in the bots' Shard Ridge runs and
    wrecked the three guns beside a held boss in 34 s on Psycho (47 s on Hard).
 4. **A gun takes the difficulty's share of a blow (round 88f).** `DifficultyProfile.TowerDamageFactor` (Easy, Medium,
@@ -342,6 +343,18 @@ roads (`BaseFronts`): a ground path that ends on `SplitBase.FacingEnd` (the main
   road's kill zone. Opt-in only: every map without `SplitBase` is generated, checked and read as before.
 - **Open simplification:** the ledger's base siege (`Leak`) still pools the walkers that reach the base, as on any map.
 
+### A film on a boss (round PT2)
+
+`CombatRules.BossFilmDamageFactor` (0.4) scales the damage of a condition (the Acid Sprayer's film) on **every boss**, level
+bosses and continent bosses; every other creature takes it in full. The heal block is whole on a boss. The game
+(`EnemyDefinition.FilmDamageFactor` into `Afflictions`), the ledger and the role fights (`ConditionRule.BossDps`,
+`BalanceRules.BossFilmDamageFactor`) read the same value; `RoundPT2RulesTests` holds them equal.
+
+Why 0.4: a level 3 sprayer (240 coins) did its ceiling of 150 a second on a boss's body, half of that on its armour, all the
+time and whatever its aim. Other level 3 guns do this against one body for 240 coins: Gun Turret 93, Laser 91, Tesla 75, Cannon 51, Railgun
+26. At 0.4 the film does 60 (68 with the spray's own hits): one more gun, not three. Films never stacked and still do not.
+The popup shows the sum of one second: two pulses of 75 were the "150 per hit"; now two of 30.
+
 ### The Cinder Matriarch's bar and her raid (round C2-F9)
 
 Ashen Reach's continent boss, written before her first fight (plan C2, F9). Hooks for batch C2-L5:
@@ -360,8 +373,12 @@ wave's `FinaleBossHealth`).
   | multiplier | 1.827 | 1.949 | 2.436 | 3.654 |
   | bar | 16249 | 31860 | 57248 | 123208 |
 
-  Level 20 must keep `EnemyHealthScale` 1, or her multipliers are divided by it. Her raid takes the same bar. Nothing
-  moves these before Remco has played her; a C2 scale of its own (balance round) moves them with it.
+  Level 20 must keep `EnemyHealthScale` 1, or her multipliers are divided by it. Her raid takes the same bar.
+- **Round rUPG (2026-12-15): her share above the Gravemaw's bar.** Remco fought her with the expected upgrades and won
+  Medium and Hard with money to spare, so her bar is now the Gravemaw's times `LevelSpecs.MatriarchBarShare`
+  (1 / 1.1 / 1.2 / 1.4): bars 16249 / 35046 / 68698 / 172491. Medium's raid leave is 4205 (12 %), still under the
+  Gravemaw's 4779. Measured with the expected upgrades: Remco's own build order with the unspent money spent kills her
+  on Medium in 139 s (base whole); a battery plan at x1.25 in 170 s.
 - **Her raid** (port of the Gravemaw's, rulings 196-207): the alarm, then she rises out of the largest lava pool in one
   held scene that ends with her roar; from there everything is live. She leaves when her share of the bar is gone
   (damage only, ruling 205): **0.12 on Easy and Medium** (Medium: 3823 of 31860, the Gravemaw's 0.15 is 4779), 0.15 on
@@ -378,6 +395,12 @@ wave's `FinaleBossHealth`).
   strike (round C2-F9b). A tower she found no room or no way to strike is left alone for 12 s, then looked at again from
   where she stands then (it was for the whole fight before). She lays eggs at the nearest lava bank only in her fight (never in a raid), below half
   her bar, 2 clutches 30 s apart (unchanged); no gun need cover the bank, because what hatches walks the road into the guns.
+- **Her finale: the march (round PT2, ruling 261).** In her own fight (never on the raid) she sets out to hunt only 22 s
+  after a smash and only once she has come 12 cells along the road since she last left it, so never two hunts from one
+  spot, and no dive may set her back along the road. At **half her bar** she roars, catches fire and marches: no more hunts and no
+  walks to a lava bank (her clutches drop in her own trail where she stands), pace x1.4, her weight and blows x1.5 on a gate and
+  x0.8 on the base. The price of her rage: her shell stands open, so the molten moments (5 s of every 16 in which nothing
+  hurts her) stop and every hit on her lands x1.5, a film's pulses as well. All values: `HuntPower`, "The finale".
 - **Her body.** Family Fire: the Lava Ball (burn) does half, the Cryo's chill bites x0.7 as on every fire creature.
   A gate takes half her blows (0.5, as the Gravemaw after ruling 211) and walkers do not follow her over a gate.
 - **Slows hold a directed walk.** A boss's hunt or its way back to the road is walked at `Enemy.DirectedSpeed`: its own
@@ -445,7 +468,7 @@ The role tests measure all six the same way.
 | **Cannon** | Splash, anti-armour | Blast: breaks bunched groups and strips armour. Cannot aim up, and its shell lands where a runner was. |
 | **Flak Turret** | Anti-air | The one gun that lands in full on flyers. Cannot hit the ground, except the Wisp and the Core Wisp: a ball of energy on the road is a target of the ground and of the air (round 88a; `TargetLayersExtensions.CanHit`: a gun reaches whatever shares a layer with it). |
 | **Tesla** | Splash | Chain lightning: jumps through a bunched group at short range. A fifth on armour; cannot aim up. |
-| **Railgun** | Anti-armour | Slug: made for armour and bosses, from far away. Slow: wasted on swarms, and half in the air. |
+| **Railgun** | Anti-armour | Slug: made for armour and bosses, from far away. Slow: wasted on swarms; cannot aim up. |
 | **Cryo** | Control | Slows what passes, so every other gun has longer. Its own damage is a token. |
 | **Support** | Booster | The guns around it reach further and fire faster. It fires nothing itself. |
 | **Artillery** (Cannon + Flak) | Splash, anti-armour, anti-air | A big blast for groups and armour that also bursts among flyers. |
@@ -785,4 +808,3 @@ What the matrix shows that is **not** fixed, because it is a design choice:
 - **Win rule, checked** (`WaveClock.IsCleared`, `EnemySpawner.Alive`): a level is won when every wave has started, the
   last one has sent its last creature (held nest spawns included) and nothing lives, whatever sent it (a wave, a nest,
   a brood, a split). `Alive` is now the length of the living list itself and a creature is released once only.
-

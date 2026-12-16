@@ -305,7 +305,9 @@ namespace Game.UI
             string level = tower.CanUpgrade ? Loc.Format("tower_menu.level", tower.LevelIndex + 1) : Loc.Get("tower_menu.level_max");
             // A capped blast says how many creatures it hurts at this level (round 88b): the Cannon's grows with its stars.
             string blast = BlastRead.Label(tower.Definition, tower.LevelIndex);
-            string notes = (reach.Length > 0 ? "  -  " + reach : string.Empty) + (blast.Length > 0 ? "  -  " + blast : string.Empty) + ground;
+            // What a merged gun's shot does beside its damage (C3-F3).
+            string effect = EffectRead.Label(tower.Definition, tower.LevelIndex);
+            string notes = (reach.Length > 0 ? "  -  " + reach : string.Empty) + (blast.Length > 0 ? "  -  " + blast : string.Empty) + (effect.Length > 0 ? "  -  " + effect : string.Empty) + ground;
             _info.text = Loc.Format("tower_menu.info", tower.Definition.DisplayName, level, state, notes) + UpgradePreview(tower);
 
             if (!_wasOpen)

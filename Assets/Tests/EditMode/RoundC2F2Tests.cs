@@ -495,7 +495,9 @@ namespace Game.Tests
                 if (System.Array.Exists(ProjectGenerator.AshenBatchTwo, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))
                     || System.Array.Exists(ProjectGenerator.AshenBatchThree, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))
                     || System.Array.Exists(ProjectGenerator.AshenBatchFour, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))
-                    || System.Array.Exists(ProjectGenerator.AshenBatchFive, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal)))
+                    || System.Array.Exists(ProjectGenerator.AshenBatchFive, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))
+                    || System.Array.Exists(ProjectGenerator.NorthBatchOne, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal)) // ruling 281
+                    || System.Array.Exists(ProjectGenerator.NorthBatchTwo, key => path.EndsWith($"_{key}.asset", System.StringComparison.Ordinal))) // ruling 282
                 {
                     continue;
                 }
@@ -509,7 +511,8 @@ namespace Game.Tests
             foreach (CampaignLevelSpec spec in LevelSpecs.All)
             {
                 if (System.Array.IndexOf(ProjectGenerator.AshenBatchTwo, spec.Key) >= 0 || System.Array.IndexOf(ProjectGenerator.AshenBatchThree, spec.Key) >= 0
-                    || System.Array.IndexOf(ProjectGenerator.AshenBatchFour, spec.Key) >= 0 || System.Array.IndexOf(ProjectGenerator.AshenBatchFive, spec.Key) >= 0)
+                    || System.Array.IndexOf(ProjectGenerator.AshenBatchFour, spec.Key) >= 0 || System.Array.IndexOf(ProjectGenerator.AshenBatchFive, spec.Key) >= 0 || System.Array.IndexOf(ProjectGenerator.NorthBatchOne, spec.Key) >= 0
+                    || System.Array.IndexOf(ProjectGenerator.NorthBatchTwo, spec.Key) >= 0)
                 {
                     continue;
                 }

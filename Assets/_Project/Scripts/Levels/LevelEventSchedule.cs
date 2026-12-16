@@ -222,6 +222,26 @@ namespace Game.Levels
             }
         }
 
+        /// <summary>
+        /// Waves until the next announced squall blanks the preview, counted from this wave (1-based, zero before the
+        /// first); zero when none is near enough to be told. The preview goes blank a wave before the span: what it
+        /// shows is the wave to come.
+        /// </summary>
+        public int WhiteoutCountdown(int waveNumber)
+        {
+            for (int i = 0; i < _events.Count; i++)
+            {
+                LevelEvent e = _events[i];
+                int left = e.FromWave - 1 - waveNumber;
+                if (e.Kind == LevelEventKind.Whiteout && left > 0 && left <= e.WarnWaves)
+                {
+                    return left;
+                }
+            }
+
+            return 0;
+        }
+
         // The squall over the field while this wave runs (zero: before the first): the one that hides this wave or the next.
         private LevelEvent WhiteoutOver(int waveNumber)
         {

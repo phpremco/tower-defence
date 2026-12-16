@@ -290,6 +290,7 @@ namespace Game.Enemies
 
         private Enemy _enemy;
         private EnemyDeathEffectPool _deaths;
+        private ModelArtDefinition _coat;
         private Health _health;
         private Transform _body;
         private Transform _shell;
@@ -403,6 +404,11 @@ namespace Game.Enemies
 
         /// <summary>Gives the view the pool its death animation plays from. Without one the enemy simply disappears.</summary>
         public void Initialize(EnemyDeathEffectPool deaths) => _deaths = deaths;
+
+        /// <summary>The coat the level's continent gives this creature (null wears the definition's own model). Set before its first spawn builds the body.</summary>
+        public void Wear(ModelArtDefinition coat) => _coat = coat;
+
+        private ModelArtDefinition ArtOf(EnemyDefinition definition) => _coat != null ? _coat : definition.Art;
 
         /// <summary>
         /// Shows the creature as if it climbed out long ago: for a cutscene that re-places a creature already on its way
@@ -685,6 +691,12 @@ namespace Game.Enemies
             _model?.SetEmissionSet(string.IsNullOrEmpty(setName) ? null : _model.Art.EmissionSet(setName), ModelQuality.IsLow);
         }
 
+        /// <summary>
+        /// A lasting heat in the cracks between its plates on top of its own glow (an enraged boss whose shell stands open), 0 at
+        /// rest. Cleared when the creature is sent out again.
+        /// </summary>
+        public float Heat { get; set; }
+
         /// <summary>Which cycle the creature travels in (a boss's hunting stride, its enraged walk); Move is its own.</summary>
         public void UseMoveCycle(ModelClipRole role) => _clips?.UseMove(role);
 
@@ -785,6 +797,7 @@ namespace Game.Enemies
             }
 
             _carriedClip = -1;
+            Heat = 0f;
             _lead.Clear();
 
             if (_health != null)
@@ -830,7 +843,8 @@ namespace Game.Enemies
             // The pooled rig still holds its last life's pose; show the fresh one on the first frame, and face the road at once.
             _model?.Player.Wake();
             _model?.Player.Evaluate();
-            _turnSeconds = enemy.Definition.Art != null ? enemy.Definition.Art.TurnSeconds : ProceduralTurnSeconds;
+            ModelArtDefinition art = ArtOf(enemy.Definition);
+            _turnSeconds = art != null ? art.TurnSeconds : ProceduralTurnSeconds;
             _facingYaw = HeadingYaw(_facingYaw);
             _aiming = false;
             _aimTurn = false;
@@ -1039,7 +1053,7 @@ namespace Game.Enemies
         // drift, lunge, flash, frost, trails, bolts) the way it does for a procedural creature.
         private void BuildModelled(Transform body, EnemyDefinition definition)
         {
-            ModelArtDefinition art = definition.Art;
+            ModelArtDefinition art = ArtOf(definition);
             _boss = definition.IsBoss;
             _creatureScale = definition.Scale * art.Scale;
             _bleeds = art.Bleeds;
@@ -1500,10 +1514,7 @@ namespace Game.Enemies
             _body.localScale = BodyScale(grow);
             PoseBrace(dt, _dangle);
             UpdateTrails(position, forward, walking, _enemy.IsHasted, 0f);
-            if (_brace != null)
-            {
-                _model.SetHeat(_brace.Glow * StrikeHeat);
-            }
+            _model.SetHeat(Mathf.Max(Heat, _brace != null ? _brace.Glow * StrikeHeat : 0f));
 
             // A boss is hit many times a second; flashing it white every time is a strobe, so it keeps its own glow.
             bool flash = _flashTime < FlashSeconds && !_boss;
@@ -2141,7 +2152,8 @@ namespace Game.Enemies
             _body = body;
             _bodyRestPosition = body.localPosition;
 
-            if (definition.Art != null && definition.Art.Model != null)
+            ModelArtDefinition art = ArtOf(definition);
+            if (art != null && art.Model != null)
             {
                 BuildModelled(body, definition);
             }
@@ -2510,14 +2522,14 @@ namespace Game.Enemies
 
             if (_model != null)
             {
-                _deaths.PlayModel(enemy.Definition.Art, _body.position, _body.rotation, _creatureScale, new EnemyDeathEffect.Request
+                _deaths.PlayModel(_model.Art, _body.position, _body.rotation, _creatureScale, new EnemyDeathEffect.Request
                 {
                     Centre = _body.position,
                     Momentum = enemy.Heading * (enemy.Definition.Speed * enemy.SpeedMultiplier),
                     Color = enemy.Definition.Color,
                     Blood = enemy.Definition.BloodColor,
                     Size = _creatureScale,
-                    GroundY = DeathGroundY + (enemy.Definition.Art.BodyCentrePivot ? FlyerRestHeight * _creatureScale : 0f),
+                    GroundY = DeathGroundY + (_model.Art.BodyCentrePivot ? FlyerRestHeight * _creatureScale : 0f),
                     Style = enemy.Definition.DeathStyle,
                     Shed = _shed != null ? _shed.Shed : 0,
                     Pose = _model.Player,

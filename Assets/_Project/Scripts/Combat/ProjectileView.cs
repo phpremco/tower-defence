@@ -221,13 +221,14 @@ namespace Game.Combat
                 return;
             }
 
-            bool shell = style == ProjectileStyle.Shell || style == ProjectileStyle.Mortar;
+            bool reagent = style == ProjectileStyle.AcidShell;
+            bool shell = style == ProjectileStyle.Shell || style == ProjectileStyle.Mortar || reagent;
             bool bolt = style == ProjectileStyle.Bolt || style == ProjectileStyle.Flak || shell;
             _boltMesh.gameObject.SetActive(bolt);
             if (bolt)
             {
                 _boltMesh.transform.localScale = Vector3.one * (style == ProjectileStyle.Mortar ? MortarMeshScale : shell ? ShellMeshScale : style == ProjectileStyle.Flak ? FlakMeshScale : 1f);
-                MarkerArt.SetTint(_boltMesh, _block, style == ProjectileStyle.Flak ? FlakHot : shell ? ShellTracer : colour);
+                MarkerArt.SetTint(_boltMesh, _block, style == ProjectileStyle.Flak ? FlakHot : shell && !reagent ? ShellTracer : colour);
             }
 
             bool rail = style == ProjectileStyle.Rail && _slugMesh != null;
@@ -249,7 +250,7 @@ namespace Game.Combat
             _visual.localPosition = Vector3.zero;
             bool flak = style == ProjectileStyle.Flak;
 
-            bool core = style == ProjectileStyle.Shell || style == ProjectileStyle.Frost || style == ProjectileStyle.Mortar;
+            bool core = style == ProjectileStyle.Shell || style == ProjectileStyle.Frost || style == ProjectileStyle.Mortar || style == ProjectileStyle.AcidShell;
             bool painted = _weapon != null && _weapon.Projectile != null;
             _core.gameObject.SetActive(core && !(painted && style == ProjectileStyle.Frost) && !(_boltMesh != null && style != ProjectileStyle.Frost));
             _core.localScale = Vector3.one * (style == ProjectileStyle.Mortar ? 0.3f : style == ProjectileStyle.Shell ? 0.16f : 0.2f);

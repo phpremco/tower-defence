@@ -6,6 +6,7 @@ using Game.Core;
 using Game.Enemies;
 using Game.Levels;
 using Game.Towers;
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,6 +18,10 @@ namespace Game.Tests
     /// </summary>
     public sealed class BossArenaHarness
     {
+        private const float Lethal = 1e9f;
+
+        private bool _defenceRead;
+
         public LevelContext Context { get; private set; }
         public BossArenaDefinition Arena { get; private set; }
         public List<string> Overlaps { get; } = new List<string>();
@@ -80,6 +85,37 @@ namespace Game.Tests
                     Overlaps.Add($"{brain.State}: on {tower.Definition.name} at {cell}");
                 }
             }
+        }
+
+        /// <summary>
+        /// Round MNT1 (ruling 268): the stand-in for the player's guns finishes what still walks once the boss is down (the
+        /// escort its call sends since round 29), so the fight ends on the boss.
+        /// </summary>
+        public void ShootTheEscort()
+        {
+            foreach (Enemy enemy in Object.FindObjectsByType<Enemy>())
+            {
+                if (enemy.IsAlive)
+                {
+                    enemy.Health.TakeDamage(Lethal);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Round MNT1 (ruling 268): read once, the moment the boss is down: the base stands and at least half the guns live.
+        /// So a fight the boss itself won can not pass on what the stand-in does after it.
+        /// </summary>
+        public void CheckTheDefenceStood(List<Tower> guns)
+        {
+            if (_defenceRead)
+            {
+                return;
+            }
+
+            _defenceRead = true;
+            Assert.Greater(Context.BaseHealth.Current, 0f, "the base had fallen when the boss died");
+            Assert.GreaterOrEqual(guns.FindAll(gun => gun.IsAlive).Count * 2, guns.Count, "more than half the guns were gone when the boss died");
         }
 
         /// <summary>Builds towers of the given kinds in turn on free pads beside the road, spread out from a share of the road.</summary>

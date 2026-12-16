@@ -18,6 +18,12 @@ namespace Game.Balance
 
         /// <summary>Selling and rebuilding is a last resort: only Psycho plans may try it (Remco 2026-11-06).</summary>
         public bool AllowSell;
+
+        /// <summary>
+        /// Whether the plans may combine guns where the level offers it (C3-F10); off, the same search for the player who never
+        /// merges, so the two can be laid side by side. Without combinations on the level it changes nothing.
+        /// </summary>
+        public bool AllowMerges = true;
         public int Seed = 1;
         public int Samples = 3000;
         public int Keep = 30;
@@ -25,6 +31,9 @@ namespace Game.Balance
         public int LocalMutations = 24;
         public int SpotsPerType = 6;
         public int ShowPlans = 5;
+
+        /// <summary>Whether the searched strategies may arm for a boss waves ahead (<see cref="StrategySpec.BossLead"/>); off, a search samples what it always did.</summary>
+        public bool BossForesight;
 
         /// <summary>The most kinds of gun one searched strategy may build (<see cref="TowerTypeCap"/>); 0 for no cap.</summary>
         public int MaxTowerTypes;
@@ -82,6 +91,7 @@ namespace Game.Balance
         private const int QueueCellCount = 4;
         private const int MonoUpgradeAfterTowers = 4;
         private const int NaiveSkyEvery = 3;
+        private const int MaxMergePairs = 4;
 
         /// <summary>The best spots per owned tower type with their cover (what the plan files and the README list), without a search.</summary>
         public static Dictionary<string, List<(Cell Cell, SpotCover Cover)>> BestSpots(PlanSearchInput input) => BestSpots(input, new Context(input));
@@ -254,7 +264,7 @@ namespace Game.Balance
                     bool airOnly = Layer.Has(tower.Targets, Layer.Air) && !Layer.Has(tower.Targets, Layer.Ground);
                     (airOnly ? Sky : Ground).Add(tower);
                     List<Cell> ranked = geometry != null ? geometry.Rank(tower.Levels[0].Range, airOnly, tower.Splash > 0f) : new List<Cell>();
-                    Spots[tower.Id] = ranked.GetRange(0, Math.Min(input.SpotsPerType, ranked.Count));
+                    Spots[tower.Id] = ranked.GetRange(0, Math.Min(StrategyExecutor.SpotsFor(input.Level, airOnly, input.SpotsPerType), ranked.Count));
                 }
 
                 Ground.Sort((a, b) => a.Levels[0].Cost.CompareTo(b.Levels[0].Cost));
@@ -444,8 +454,103 @@ namespace Game.Balance
                 }
             }
 
+            plans.AddRange(MergePlans(context));
             return plans;
         }
+
+        // C3-F10: per combination the parents side by side on the best pair of spots, merged at once and then upgraded, pair
+        // after pair, behind one opening gun of each kind.
+        private static List<PlanSpec> MergePlans(Context context)
+        {
+            var plans = new List<PlanSpec>();
+            if (!context.Input.AllowMerges)
+            {
+                return plans;
+            }
+
+            foreach (MergeStats merge in context.Input.Level.Merges)
+            {
+                foreach (TowerStats opener in context.Ground)
+                {
+                    plans.Add(MergePlan(context, merge, opener));
+                }
+            }
+
+            return plans;
+        }
+
+        private static PlanSpec MergePlan(Context context, MergeStats merge, TowerStats opener)
+        {
+            var steps = new List<PlanStep>();
+            var used = new HashSet<long>();
+            if (FirstFree(context.Spots[opener.Id], used, out Cell first))
+            {
+                steps.Add(new PlanStep { Kind = PlanStep.Build, Item = opener.Id, X = first.X, Y = first.Y });
+            }
+
+            var open = new HashSet<long>();
+            foreach (Cell spot in context.NearGate)
+            {
+                open.Add(Key(spot));
+            }
+
+            int wave = 1;
+            int pairs = 0;
+            foreach (Cell spot in context.Spots[merge.First])
+            {
+                if (pairs == MaxMergePairs)
+                {
+                    break;
+                }
+
+                if (used.Contains(Key(spot)) || !FreeBeside(spot, open, used, out Cell beside))
+                {
+                    continue;
+                }
+
+                pairs++;
+                used.Add(Key(spot));
+                used.Add(Key(beside));
+                steps.Add(new PlanStep { Kind = PlanStep.Build, Item = merge.First, X = spot.X, Y = spot.Y, Wave = wave });
+                steps.Add(new PlanStep { Kind = PlanStep.Build, Item = merge.Second, X = beside.X, Y = beside.Y, Wave = wave });
+                steps.Add(new PlanStep { Kind = PlanStep.Merge, Item = merge.Id, X = spot.X, Y = spot.Y, Wave = wave });
+                for (int level = 1; level < merge.Result.Levels.Length; level++)
+                {
+                    wave = Math.Min(context.WaveCount, wave + 1);
+                    steps.Add(new PlanStep { Kind = PlanStep.Upgrade, X = spot.X, Y = spot.Y, Wave = wave });
+                }
+            }
+
+            if (context.Air && context.Sky.Count > 0 && context.FirstAirWave > 0 && FirstFree(context.Spots[context.Sky[0].Id], used, out Cell sky))
+            {
+                steps.Add(new PlanStep { Kind = PlanStep.Build, Item = context.Sky[0].Id, X = sky.X, Y = sky.Y, Wave = Math.Max(1, context.FirstAirWave - 1) });
+            }
+
+            if (context.Harvester != null && context.Input.Level.MineCount > 0)
+            {
+                steps.Add(new PlanStep { Kind = PlanStep.Drone, Item = context.Harvester.Id, Wave = 2 });
+            }
+
+            Order(steps);
+            return new PlanSpec { Level = context.Input.LevelKey, Difficulty = context.Input.Difficulty, Name = $"{merge.Id} pairs behind {opener.Id}", Steps = steps.ToArray() };
+        }
+
+        private static bool FreeBeside(Cell spot, HashSet<long> open, HashSet<long> used, out Cell free)
+        {
+            foreach (Cell beside in MergeStats.Neighbours(spot))
+            {
+                if (open.Contains(Key(beside)) && !used.Contains(Key(beside)))
+                {
+                    free = beside;
+                    return true;
+                }
+            }
+
+            free = default;
+            return false;
+        }
+
+        private static long Key(Cell cell) => ((long)cell.X << 32) ^ (uint)cell.Y;
 
         private static PlanSpec Constructive(Context context, TowerStats primary, TowerStats secondary, bool upgradesFirst, bool repairDrone)
         {

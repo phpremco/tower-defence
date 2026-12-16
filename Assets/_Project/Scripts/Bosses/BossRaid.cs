@@ -52,6 +52,7 @@ namespace Game.Bosses
             _alarmed = true;
             _alarmLeft = _boss.Boss.Raid.AlarmSeconds;
             _context.ComingBoss = _boss;
+            _context.BossApproach = BossApproach.Of(_context.Level, _boss, SpawnSource.Gate, _spot.PathIndex);
             _context.BossWave = true;
             _context.Changed.Raise();
             _context.BossWaveStarted.Raise();

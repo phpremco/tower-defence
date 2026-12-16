@@ -148,7 +148,7 @@ namespace Game.Editor
                 return "environment as the continent's";
             }
 
-            string path = $"{DataRoot}/Levels/Environment_{spec.Key}.asset";
+            string path = $"{FolderOf(theme)}/Environment_{spec.Key}.asset";
             // Always from the continent's set: a second run must not copy the variant over itself and lose a layer
             // the look no longer names.
             EnvironmentSet variant = CopyOf(ContinentSetOf(theme.Environment), path);
@@ -188,11 +188,14 @@ namespace Game.Editor
             return $"environment variant (moss {look.MossCoverage:0.##}, silhouettes {(look.Silhouettes == null ? "kept" : string.Join("/", look.Silhouettes))})";
         }
 
+        // The variant stands beside the theme that wears it: a campaign level's in Levels, a proof map's in TestLevels.
+        private static string FolderOf(VisualTheme theme) => System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(theme)).Replace('\\', '/');
+
         // A theme that wears a level's variant (its own, or the sibling's it was copied from: S5 M6b) is read back to
         // the continent's set the variant was copied from (same prefix: the set of that name in the art folder).
         private static EnvironmentSet ContinentSetOf(EnvironmentSet worn)
         {
-            if (!AssetDatabase.GetAssetPath(worn).StartsWith($"{DataRoot}/Levels/Environment_", StringComparison.Ordinal))
+            if (!worn.name.StartsWith("Environment_", StringComparison.Ordinal))
             {
                 return worn;
             }

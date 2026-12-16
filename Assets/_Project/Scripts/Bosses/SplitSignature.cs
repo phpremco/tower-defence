@@ -137,7 +137,7 @@ namespace Game.Bosses
             Field.Context.BossRumble = 0f;
             _glow.Hide();
             FadeLines();
-            Field.BreakDecor(spot, EntranceBurstRadius);
+            Field.ClearDecor(spot, EntranceBurstRadius, true);
             _brain.Impact(spot, EntranceBurstRadius, Crystal);
             Field.Context.BossImpact.Raise(Boss.ImpactKick);
             Enemy.Place(spot, towardRoad);
@@ -170,7 +170,7 @@ namespace Game.Bosses
         // stands in the flash as the petals fold back; it walks out once the gate stands open.
         private IEnumerator ThroughTheGate(RuinGateView gate, Vector3 spot, Vector3 exit)
         {
-            Field.BreakDecor(spot, EntranceBurstRadius);
+            Field.ClearDecor(spot, EntranceBurstRadius, true);
             // The plinth is wider than the burst: boulders and the burst's own rubble would stand through it and its threshold.
             Field.Decor?.ClearFootprint(gate.transform.position, gate.transform.forward, gate.FootprintHalfSize);
             // Round 55: so is the ground the giant appears on in front of it (the burst's rubble would stand through its legs):

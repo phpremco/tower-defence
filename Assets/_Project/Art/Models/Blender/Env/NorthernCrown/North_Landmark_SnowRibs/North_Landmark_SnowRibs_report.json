@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_SnowRibs",
+  "continent": "NorthernCrown",
+  "game_tris": 2568,
+  "source_tris": 472920,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 105,
+    "folded_fallback_faces": 1917,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.395,
+    "world_per_uv": 12.949634481847061
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 107.9,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 185.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.289,
+    3.236,
+    4.278
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

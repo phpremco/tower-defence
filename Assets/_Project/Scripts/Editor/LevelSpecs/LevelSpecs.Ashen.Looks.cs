@@ -338,16 +338,17 @@ namespace Game.Editor
                         },
                     };
                 case "C2_18":
-                    // Smelter's Hollow: brass-tan crater sand under a low east light, one slag pool glowing at the bottom,
-                    // the company's old crucible on the rim. Browner and duller than the three dune levels, with fire in it.
+                    // Smelter's Hollow: pale bone-white crater sand under a low east light, one slag pool glowing at the bottom,
+                    // the company's old crucible on the rim. C2 balance round: lifted from brass-tan to bone with ash drifts and a
+                    // light dust haze, so it no longer reads as Ember Delta's lava on brown (curator, contact_c2l4).
                     return new LookSpec
                     {
-                        GroundTint = "#E6D2B0", GroundTintLift = 1.1f,
-                        SunPitch = 30f, SunYaw = 70f, Light = "#FFE8CC",
+                        GroundTint = "#F2E8D6", GroundTintLift = 1.3f,
+                        SunPitch = 30f, SunYaw = 70f, Light = "#FFF0DC",
                         Props = new[] { "Rock", "Scree", "Column", "Snowdrift", "Boulder", "Scree" },
                         AmbientDriftX = 0.5f, AmbientDriftZ = 0.2f, AmbientRate = 22f,
-                        MossCoverage = 0.35f, GroundLayer = "Dune", AltLayer = "Cinder", RoadLayer = "RoadSlate",
-                        Mist = "#A08868", MistStrength = 0.9f, SkyMap = "CrystalPlains",
+                        MossCoverage = 0.35f, GroundLayer = "Dune", AltLayer = "AshPlain", RoadLayer = "RoadSlate",
+                        Mist = "#B8AA94", MistStrength = 0.8f, SkyMap = "CrystalPlains",
                         Landmark = new LandmarkSpec
                         {
                             Name = "Old crucible on the rim", Mesh = "Ash_Landmark_Crucible", Cell = landmark, Scale = 1f, ClearCells = 2.8f,

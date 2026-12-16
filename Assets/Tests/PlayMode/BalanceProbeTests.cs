@@ -26,7 +26,7 @@ namespace Game.Tests
     /// campaign, buys no permanent upgrades, drones or gadgets, and writes a per-wave trace to Logs/probe_trace.txt. It must
     /// win every level on Easy and Medium.
     /// </summary>
-    public sealed class BalanceProbeTests
+    public sealed partial class BalanceProbeTests
     {
         private const float TimeoutSeconds = 900f;
         // Every frame advances the game by exactly this (Time.captureDeltaTime), however long the editor took to draw it.
@@ -1514,8 +1514,16 @@ namespace Game.Tests
                 }
             }
 
+            // Ruling 273 (C3-F10): the combinations, only for a strategy with a merge bias on a level that offers one.
+            bool merges = BestMerge(context, spots, towers, owned, ledger, standing, current, purse, reach, run, ref bestValue, ref waitValue, out MergeChoice merge);
             if (waitValue > bestValue * WaitRatio)
             {
+                return;
+            }
+
+            if (merges)
+            {
+                TakeMerge(context, merge, towers, run);
                 return;
             }
 
@@ -3681,6 +3689,12 @@ namespace Game.Tests
             while (run.PlanStep < plan.Steps.Length && plan.Steps[run.PlanStep].Wave <= wave)
             {
                 Game.Balance.PlanStep step = plan.Steps[run.PlanStep];
+                if (run.StepsAhead.Remove(run.PlanStep))
+                {
+                    run.PlanStep++;
+                    continue;
+                }
+
                 var cell = new Vector2Int(step.X, step.Y);
                 Tower at = TowerAt(context, towers, cell);
                 bool done;
@@ -3709,6 +3723,12 @@ namespace Game.Tests
                             Sell(context, towers, at, run);
                         }
 
+                        break;
+                    case Game.Balance.PlanStep.Merge:
+                        CombineRecipe recipe = RecipeById(context, step.Item);
+                        Tower partner = recipe != null && at != null ? PartnerOf(context, towers, at, recipe) : null;
+                        possible = partner != null;
+                        done = possible && TryMerge(context, recipe, at, partner, towers, run);
                         break;
                     case Game.Balance.PlanStep.Drone:
                         Game.Drones.DroneDefinition drone = DroneById(context, step.Item);
@@ -3766,6 +3786,60 @@ namespace Game.Tests
                 }
 
                 run.PlanStep++;
+            }
+
+            if (plan.SpendsAhead)
+            {
+                SpendAhead(context, towers, plan, run);
+            }
+        }
+
+        // The wave's own steps are taken and money is left: the next guns and upgrades of the plan now, in their order, and after
+        // the last one the cheapest upgrade on the field. Mines, fields and repairs stay with the wave they answer.
+        private static void SpendAhead(LevelContext context, List<Tower> towers, Game.Balance.PlanSpec plan, BotRun run)
+        {
+            foreach (Game.Drones.DroneDefinition drone in context.Level.Drones)
+            {
+                if (run.DronesWaiting.Count == 0 && towers.Count >= RepairAfterTowers && context.ActiveDrones(drone) < context.MaxDrones(drone)
+                    && (drone.Kind != Game.Drones.DroneKind.Harvest || context.WaveNumber <= context.WaveCount - NoHarvestLastWaves))
+                {
+                    BuyDrone(context, drone, run);
+                }
+            }
+
+            for (int i = run.PlanStep; i < plan.Steps.Length; i++)
+            {
+                Game.Balance.PlanStep step = plan.Steps[i];
+                bool build = step.Kind == Game.Balance.PlanStep.Build;
+                if (run.StepsAhead.Contains(i) || (!build && step.Kind != Game.Balance.PlanStep.Upgrade))
+                {
+                    continue;
+                }
+
+                var cell = new Vector2Int(step.X, step.Y);
+                Tower at = TowerAt(context, towers, cell);
+                TowerDefinition tower = build ? TowerById(context, step.Item) : null;
+                if (build ? tower == null || at != null : at == null || !at.CanUpgrade)
+                {
+                    continue;
+                }
+
+                if (!context.Wallet.CanAfford(build ? tower.BuildCost : at.NextUpgradeCost) || (build && !TryBuyAt(context, tower, cell, towers, run)))
+                {
+                    return;
+                }
+
+                if (!build)
+                {
+                    Buy(context, at, run);
+                }
+
+                run.StepsAhead.Add(i);
+            }
+
+            for (Tower next = CheapestUpgrade(towers, context.Wallet.Money); next != null; next = CheapestUpgrade(towers, context.Wallet.Money))
+            {
+                Buy(context, next, run);
             }
         }
 

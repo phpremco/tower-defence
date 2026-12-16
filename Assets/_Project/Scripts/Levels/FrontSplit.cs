@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using Game.Balance;
+using Game.Enemies;
 using UnityEngine;
 
 namespace Game.Levels
 {
     /// <summary>
     /// How a wave's walkers are split over the main roads of a level that has more than one entrance (round 88m): the
-    /// numbers behind the per-road rows of the next-wave preview, the pulse at the heavy road's entrance and Dr. Voss's
-    /// call of the first swing. Read from the wave's own data, like <see cref="WavePreview"/>, so it always matches what
+    /// numbers behind the per-road rows of the next-wave preview and Dr. Voss's call of the first swing. Read from the wave's own data, like <see cref="WavePreview"/>, so it always matches what
     /// calling the wave would bring. What comes out of a rift or a pool is not a road's and is left out here: where
     /// those open stays a surprise.
     /// </summary>
@@ -48,7 +48,8 @@ namespace Game.Levels
         /// included; empty for no wave or a level with one road.
         /// </summary>
         /// <param name="routes">Per road of <paramref name="roads"/> the flight route over its gates (<see cref="RoutesOver"/>), or null to leave the flyers out.</param>
-        public static void Collect(WaveDefinition wave, IReadOnlyList<int> roads, DifficultyProfile difficulty, List<RoadShare> into, IReadOnlyList<int> routes = null)
+        /// <param name="offRoadBoss">The wave's boss when it comes up away from the roads (<see cref="BossApproach.IsOffRoad"/>): it is in no road's number.</param>
+        public static void Collect(WaveDefinition wave, IReadOnlyList<int> roads, DifficultyProfile difficulty, List<RoadShare> into, IReadOnlyList<int> routes = null, EnemyDefinition offRoadBoss = null)
         {
             into.Clear();
             if (wave == null || difficulty == null || roads == null || roads.Count < 2)
@@ -66,7 +67,7 @@ namespace Game.Levels
                 for (int g = 0; g < groups.Count; g++)
                 {
                     SpawnGroup group = groups[g];
-                    if (group.Enemy == null || group.Source != SpawnSource.Gate)
+                    if (group.Enemy == null || group.Source != SpawnSource.Gate || group.Enemy == offRoadBoss)
                     {
                         continue;
                     }
@@ -91,7 +92,7 @@ namespace Game.Levels
         /// <summary>
         /// The road a wave leans on as the player is told it (round B9, ruling 193): the wave's own
         /// <see cref="WaveDefinition.LeanPath"/>, but <see cref="WaveDefinition.NoLean"/> for a wave that carries a boss.
-        /// The boss is the news of that wave; a "main push" call beside it says nothing.
+        /// The boss is the news of that wave; a heavy road beside it says nothing.
         /// </summary>
         public static int LeanOf(WaveDefinition wave)
         {

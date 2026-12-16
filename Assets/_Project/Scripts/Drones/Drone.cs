@@ -63,6 +63,8 @@ namespace Game.Drones
         private float _harvestRemaining;
         private int _carried;
         private ITargetable _prey;
+        private float _bearing;
+        private Vector3 _nodePlace;
         private float _cooldown;
         private Vector3 _lastPosition;
         private bool _recharging;
@@ -160,6 +162,7 @@ namespace Game.Drones
             if (Health != null)
             {
                 Health.Died -= OnDied;
+                LeaveAirspace();
             }
         }
 
@@ -305,6 +308,7 @@ namespace Game.Drones
             if (_nodeIndex < 0)
             {
                 _nodeIndex = NearestNode();
+                _nodePlace = _nodeIndex >= 0 ? _world.Airspace.TakePlace(this, _nodeIndex) : Vector3.zero;
                 _harvestRemaining = _definition.HarvestSeconds / _modifiers.TempoMultiplier;
                 if (_nodeIndex < 0)
                 {
@@ -316,7 +320,7 @@ namespace Game.Drones
             }
 
             Vector3 node = _world.ResourceNodes[_nodeIndex];
-            if (FlyTo(Above(node)) > WorkDistance)
+            if (FlyTo(Above(node + _nodePlace)) > WorkDistance)
             {
                 WorkPoint = null;
                 Activity = DroneActivity.Flying;
@@ -332,12 +336,13 @@ namespace Game.Drones
                 // Every trip brings something home: how much, the level's ore decides.
                 _carried = _world.Ore.Dig(_definition.HarvestValue, _modifiers.OutputMultiplier);
                 _nodeIndex = -1;
+                _world.Airspace.LeavePlace(this);
                 WorkPoint = null;
             }
         }
 
         // The enemy furthest along the road is the most urgent one; the drone closes to firing range and hovers
-        // there while it shoots, moving on when the target falls.
+        // there while it shoots, on a station of its own round the target (DroneAirspace), moving on when the target falls.
         private void UpdateAttack()
         {
             WorkPoint = null;
@@ -346,27 +351,34 @@ namespace Game.Drones
             if (_prey == null || !_prey.IsAlive || _retarget <= 0f)
             {
                 _retarget = RetargetSeconds;
-                _prey = _world.Targets.FindBest(transform.position, HuntRange, _definition.Targets);
+                ITargetable next = _world.Targets.FindBest(transform.position, HuntRange, _definition.Targets);
+                if (next != null && next != _prey)
+                {
+                    _bearing = BearingFrom(next.Position);
+                }
+
+                _prey = next;
             }
 
             if (_prey == null)
             {
+                _world.Airspace.Leave(this);
                 Activity = FlyTo(_home) <= WorkDistance ? DroneActivity.Idle : DroneActivity.Flying;
                 return;
             }
 
             Vector3 preyPosition = _prey.Position;
+            float standoff = _definition.Range * StandoffFraction;
+            _bearing = _world.Airspace.Settle(this, preyPosition, standoff, _bearing, _deltaTime);
+            FlyTo(Above(DroneAirspace.On(preyPosition, standoff, _bearing)));
             float distance = FlatDistance(transform.position, preyPosition);
-            if (distance > _definition.Range * StandoffFraction)
-            {
-                FlyTo(Above(preyPosition));
-                Activity = DroneActivity.Flying;
-            }
-            else
+            bool fighting = distance <= _definition.Range;
+            if (fighting)
             {
                 Heading = Flat(preyPosition - transform.position);
-                Activity = DroneActivity.Fighting;
             }
+
+            Activity = fighting ? DroneActivity.Fighting : DroneActivity.Flying;
 
             if (distance <= _definition.Range && _cooldown <= 0f)
             {
@@ -374,6 +386,20 @@ namespace Game.Drones
                 _world.Projectiles.Fire(transform.position, _prey, _definition.Damage * _modifiers.OutputMultiplier, _definition.ProjectileSpeed, 0f, _definition.Targets, 1f, 0f, _definition.ProjectileStyle, _definition.Color, profile: _definition.Profile);
                 Fired?.Invoke(preyPosition);
             }
+        }
+
+        // The side of the prey it is on now, so it flies straight to the near side of the ring.
+        private float BearingFrom(Vector3 prey)
+        {
+            float dx = transform.position.x - prey.x;
+            float dz = transform.position.z - prey.z;
+            return dx * dx + dz * dz > 0.0001f ? Mathf.Atan2(dz, dx) : _bearing;
+        }
+
+        private void LeaveAirspace()
+        {
+            _world.Airspace.Leave(this);
+            _world.Airspace.LeavePlace(this);
         }
 
         // The closest node, or -1 on a level without ore.
@@ -434,6 +460,7 @@ namespace Game.Drones
                 _world.Repairs.Release(this, _repairTarget);
             }
 
+            _world.Airspace.Leave(this);
             WorkPoint = null;
             _repairTarget = null;
             _prey = null;

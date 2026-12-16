@@ -1,0 +1,20 @@
+{
+  "set": "North_VeinRock",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.085,
+    0.079,
+    0.111
+  ],
+  "value_mean": 0.083,
+  "smoothness_mean": 0.34,
+  "height_range_m": 0.0455
+}

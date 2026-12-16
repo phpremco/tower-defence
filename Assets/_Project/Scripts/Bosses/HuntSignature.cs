@@ -17,9 +17,13 @@ namespace Game.Bosses
     /// about a quarter of the towers; without cold on the field she walks the road. Her trail of lava burns the towers it
     /// touches and the walkers less; from her brood phase she lays eggs in the lava pools that hatch unless shot.
     /// Round C2-F9 (the Gravemaw standard): she hunts only a cold tower the player can answer (a gun that shoots ground
-    /// stands near it) and within her reach; else she takes the road on to the base. On a raid (ruling 196) she fights
-    /// as in her fight but lays no eggs, and once she has lost her share of the bar she came up with she makes for the
+    /// stands near it) and within her reach; else she takes the road on to the base. On a raid (ruling 196) she fights as
+    /// above half her bar but lays no eggs, and once she has lost her share of the bar she came up with she makes for the
     /// nearest lava bank and dives away; what she lost stays lost for her fight.
+    /// Round PT2 (Remco: the finale never threatened the base): in her own fight she must come a good way along the road
+    /// between two hunts, and from her march phase (half her bar) she hunts no more: she roars, catches fire and marches on
+    /// the base, faster and through the gates in her way, and drops her eggs in the lava of her own trail as she comes. (The walk
+    /// to a pool bank took half a minute of the finale and led her back to the start of the road.)
     /// </summary>
     public sealed class HuntSignature : IBossSignature, IRaidingSignature
     {
@@ -27,6 +31,7 @@ namespace Game.Bosses
         private const float BurnEverySeconds = 0.25f;
         private const float AuraIntensity = 2.6f;
         private const float SmashBurstRadius = 1.6f;
+        private const float EnrageBurstRadius = 2.6f;
         private const float EggJitter = 0.35f;
         private const float ClutchRetrySeconds = 5f;
         private const float RetryUnreachableSeconds = 12f;
@@ -59,12 +64,18 @@ namespace Game.Bosses
         private float _sinceClutch;
         private float _clutchWait;
         private int _clutches;
+        // Her march on the base: begun, and its roar still to come (she may be on a gate or under the lava when it begins).
+        private bool _marching;
+        private bool _roarDue;
+        private float _leftRoadAt;
+        private RageGlowView _rage;
         private int _mostTowers;
 
         public HuntSignature(ContinentBossBrain brain)
         {
             _brain = brain;
             _aura = TowerAuraView.Create(brain.Field.Effects, "HuntedGlow");
+            _rage = RageGlowView.Create(brain.Field.Effects, "MatriarchRage");
             _brood = BroodKeeper.Create(brain.Field);
             _brood.Shot += () => _brain.Record.EggsShot++;
             _brood.Hatched += () => _brain.Record.EggsHatched++;
@@ -79,6 +90,9 @@ namespace Game.Bosses
 
         /// <summary>The tower she is after right now, or null.</summary>
         public Tower Hunted => _hunted;
+
+        /// <summary>True once she has stopped hunting and marches on the base (round PT2).</summary>
+        public bool Marching => _marching;
 
         /// <summary>Her trail of lava, for the tests.</summary>
         public LavaTrail Trail => _trail;
@@ -97,6 +111,7 @@ namespace Game.Bosses
         // A raid that is over climbs down off the gate it stands on and leaves.
         // Round C2-F9: she does not sit out a gate while a cold tower her hunt may take waits (a repaired gate would hold her
         // there for good), nor once her raid is over.
+        // On her march she stays until the gate breaks.
         public bool WantsOffStructure => RaidOver || _coldWaiting;
 
         public bool TryLeaveGate(Vector3 land) => true;
@@ -121,7 +136,11 @@ namespace Game.Bosses
             _brood.Configure(Hunt.Hatchling, Hunt.HatchlingsPerEgg, Hunt.HatchSeconds);
             _unreachable.Clear();
             _hunted = null;
-            _sinceSmash = Hunt.CooldownSeconds;
+            _sinceSmash = Cooldown;
+            _leftRoadAt = ColdHunt.NeverLeft;
+            _marching = false;
+            _roarDue = false;
+            _rage.Hide();
             _sinceChoose = ChooseEverySeconds;
             _coldWaiting = false;
             _sinceStructureLook = 0f;
@@ -146,14 +165,26 @@ namespace Game.Bosses
         {
             // The brain asks for her first act once she stands on the bank after her rise: from here a raid's seconds count.
             _entered = true;
+            // A hit may have taken her past half her bar since her last step: the turn comes before anything else she would do.
+            LookForTheMarch();
             if (RaidOver)
             {
                 return RaidLeave();
             }
 
+            if (_roarDue)
+            {
+                return Enrage();
+            }
+
             if (BroodDue())
             {
                 return LayEggs();
+            }
+
+            if (_marching)
+            {
+                return null;
             }
 
             _sinceChoose += Time.deltaTime;
@@ -169,6 +200,7 @@ namespace Game.Bosses
 
         public void Always(float deltaTime)
         {
+            LookForTheMarch();
             LookForColdFromStructure(deltaTime);
             ForgetUnreachable(deltaTime);
             _sinceSmash += deltaTime;
@@ -188,7 +220,6 @@ namespace Game.Bosses
                 _trail.Lift();
             }
 
-            _trail.Step(deltaTime);
             _sinceBurn += deltaTime;
             if (_sinceBurn >= BurnEverySeconds)
             {
@@ -202,7 +233,9 @@ namespace Game.Bosses
             _aura.Hide();
             _heatLine?.Fade();
             _heatLine = null;
+            _trail.Lift();
             _trailView.SetEmbers(false);
+            _rage.Hide();
             _hunted = null;
         }
 
@@ -211,7 +244,7 @@ namespace Game.Bosses
         // On a gate or the base she looks out for a cold tower now and then, as on the road.
         private void LookForColdFromStructure(float deltaTime)
         {
-            if (!_brain.OnStructure || _brain.IsRaid)
+            if (!_brain.OnStructure || _brain.IsRaid || _marching)
             {
                 _coldWaiting = false;
                 _sinceStructureLook = 0f;
@@ -242,7 +275,8 @@ namespace Game.Bosses
         {
             Field.Refresh();
             _mostTowers = Mathf.Max(_mostTowers, Field.Towers.Count);
-            if (!ColdHunt.MayHunt(_brain.Record.Smashed.Count, _mostTowers, _sinceSmash, Hunt.CooldownSeconds))
+            if (!ColdHunt.MayHunt(_brain.Record.Smashed.Count, _mostTowers, _sinceSmash, Cooldown)
+                || (!_brain.IsRaid && !ColdHunt.HasAdvanced(_leftRoadAt, Enemy.PathProgress, Hunt.AdvanceCells * Field.Grid.CellSize)))
             {
                 return null;
             }
@@ -327,6 +361,7 @@ namespace Game.Bosses
 
             _brain.State = "Hunting";
             _brain.Record.Hunts++;
+            _leftRoadAt = Enemy.PathProgress;
             _hunted = target;
             Enemy.SetDirected(true);
             yield return Smell(target);
@@ -346,12 +381,12 @@ namespace Game.Bosses
             bool arrived = false;
             View.UseMoveCycle(ModelClipRole.HuntMove);
             Enemy.SetPace(Hunt.HuntPace);
-            yield return _brain.WalkTo(Field.Grid.WorldToCell(spot), true, () => !Huntable(target) || RaidOver, value => arrived = value, "Hunting");
+            yield return _brain.WalkTo(Field.Grid.WorldToCell(spot), true, () => !Huntable(target) || RaidOver || _marching, value => arrived = value, "Hunting");
             View.UseMoveCycle(ModelClipRole.Move);
-            Enemy.SetPace(1f);
-            if (RaidOver)
+            Enemy.SetPace(Stride);
+            if (RaidOver || _marching)
             {
-                // Driven off on her way: she leaves from here (her next act).
+                // Driven off on her way, or past half her bar: she leaves or marches from here (her next act).
                 yield return GiveUp();
                 yield break;
             }
@@ -440,8 +475,50 @@ namespace Game.Bosses
             _heatLine?.Fade();
             _heatLine = null;
             _hunted = null;
-            View.UseMoveCycle(ModelClipRole.Move);
-            Enemy.SetPace(1f);
+            View.UseMoveCycle(_marching ? ModelClipRole.HuntMove : ModelClipRole.Move);
+            Enemy.SetPace(Stride);
+        }
+
+        // ---------------------------------------------------------------- the march
+
+        private float Stride => _marching ? Hunt.MarchPace : 1f;
+
+        private float Cooldown => _brain.IsRaid ? Hunt.CooldownSeconds : Hunt.FinaleCooldownSeconds;
+
+        // The turn is seen wherever she is, so a hunt under way ends and a gate she stands on already takes the harder blows.
+        private void LookForTheMarch()
+        {
+            if (_marching || _brain.IsRaid || Enemy.Health.BarFraction > Hunt.MarchBelow)
+            {
+                return;
+            }
+
+            _marching = true;
+            _roarDue = true;
+            _brain.GateFactor = Hunt.MarchGateFactor;
+            _brain.BaseFactor = Hunt.MarchBaseFactor;
+            Enemy.SetDamageScale(Hunt.MarchDamageTaken);
+            if (Hunt.MarchOpensShell && _brain.TryGetComponent(out BossAbilities powers))
+            {
+                powers.HoldWard();
+            }
+
+            _rage.Follow(_brain.transform, Enemy, View);
+        }
+
+        // She rears and roars where she stands, and from there on it is the road, the gates and the base.
+        private IEnumerator Enrage()
+        {
+            _roarDue = false;
+            Calm();
+            Enemy.SetDirected(true);
+            _brain.Impact(Position, EnrageBurstRadius, Cinders);
+            Field.Context.BossImpact.Raise(Boss.ImpactKick);
+            yield return _brain.Roar();
+            if (_brain.Alive)
+            {
+                yield return _brain.BackToRoad();
+            }
         }
 
         // ---------------------------------------------------------------- the raid's end
@@ -549,6 +626,14 @@ namespace Game.Bosses
             Enemy.SetDirected(true);
             Field.Refresh();
             BossClip lay = BossClip.Of(View, ModelClipRole.LayEggs, Boss.MechanicClipRate);
+            if (lay.Exists && _marching)
+            {
+                Vector3 behind = Position - Enemy.Heading * Hunt.SacBehind;
+                yield return DropEggs(lay, Enemy.Heading, i => new Vector3(behind.x, Field.GroundAt(behind), behind.z) + EggSpread(Enemy.Heading, i));
+                yield return _brain.BackToRoad();
+                yield break;
+            }
+
             if (!lay.Exists || !NearestBank(out TerrainKind kind, out Vector3 spot, out Vector3 facing, out Vector3 over))
             {
                 yield return _brain.BackToRoad();
@@ -563,12 +648,23 @@ namespace Game.Bosses
                 yield break;
             }
 
+            float surface = TerrainLiquidBuilder.SurfaceLevel(kind);
+            yield return DropEggs(lay, facing, i =>
+            {
+                Vector3 drop = EggPoint(over, facing, i);
+                return new Vector3(drop.x, surface, drop.z);
+            });
+            yield return _brain.BackToRoad();
+        }
+
+        // The clutch itself, where she stands: the eggs drop from her sac one by one between the clip's first and last egg.
+        private IEnumerator DropEggs(BossClip lay, Vector3 facing, System.Func<int, Vector3> place)
+        {
             _clutches++;
             _clutchWait = Hunt.ClutchInterval;
             _brain.State = "LayingEggs";
             Enemy.Place(_brain.OnGround(Position), facing);
             View.PlayScripted(ModelClipRole.LayEggs, lay.Rate, true);
-            float surface = TerrainLiquidBuilder.SurfaceLevel(kind);
             int eggs = Mathf.Max(1, Hunt.EggsPerClutch);
             float waited = 0f;
             for (int i = 0; i < eggs && _brain.Alive; i++)
@@ -576,8 +672,8 @@ namespace Game.Bosses
                 float at = eggs > 1 ? Mathf.Lerp(lay.Cue, lay.Moment, i / (float)(eggs - 1)) : lay.Moment;
                 yield return _brain.Wait(at - waited);
                 waited = at;
-                Vector3 drop = EggPoint(over, facing, i, eggs);
-                if (_brood.Lay(Hunt.Egg, Enemy, new Vector3(drop.x, surface, drop.z), facing) != null)
+                Vector3 drop = place(i);
+                if (_brood.Lay(Hunt.Egg, Enemy, drop, facing) != null)
                 {
                     _brain.Record.EggsLaid++;
                     _brain.Impact(drop, 0.5f, Cinders, false);
@@ -586,16 +682,21 @@ namespace Game.Bosses
 
             yield return _brain.Wait(lay.Seconds - waited);
             View.ReleaseScript();
-            yield return _brain.BackToRoad();
         }
 
         // The eggs spread a little across the pool behind her, each on a liquid cell.
-        private Vector3 EggPoint(Vector3 over, Vector3 facing, int index, int count)
+        private Vector3 EggPoint(Vector3 over, Vector3 facing, int index)
         {
-            Vector3 across = Vector3.Cross(Vector3.up, facing);
-            float side = count > 1 ? (index / (float)(count - 1) - 0.5f) * 2f * EggJitter * 2f : 0f;
-            Vector3 point = over + across * side - facing * EggJitter;
+            Vector3 point = over + EggSpread(facing, index) - facing * EggJitter;
             return Field.Climb.KindAt(point) == SurfaceKind.Liquid ? point : over;
+        }
+
+        // How far to her side the egg of this number lies: the clutch side by side behind her.
+        private Vector3 EggSpread(Vector3 facing, int index)
+        {
+            int count = Mathf.Max(1, Hunt.EggsPerClutch);
+            float side = count > 1 ? (index / (float)(count - 1) - 0.5f) * 2f * EggJitter * 2f : 0f;
+            return Vector3.Cross(Vector3.up, facing) * side;
         }
 
         // The nearest liquid cell of any of her pools, wherever she stands.
@@ -604,7 +705,7 @@ namespace Game.Bosses
             kind = TerrainKind.Lava;
             at = Vector3.zero;
             float bestDistance = float.PositiveInfinity;
-            foreach (TerrainKind candidate in ContinentBossBrain.PoolKindsOf(Boss.Dive.Pools))
+            foreach (TerrainKind candidate in PoolEntrance.KindsOf(Boss.Dive.Pools))
             {
                 for (int p = 0; p < Field.Pools.Count(candidate); p++)
                 {
@@ -632,7 +733,7 @@ namespace Game.Bosses
             kind = TerrainKind.Lava;
             spot = facing = over = Vector3.zero;
             float bestDistance = float.PositiveInfinity;
-            foreach (TerrainKind candidate in ContinentBossBrain.PoolKindsOf(Boss.Dive.Pools))
+            foreach (TerrainKind candidate in PoolEntrance.KindsOf(Boss.Dive.Pools))
             {
                 for (int p = 0; p < Field.Pools.Count(candidate); p++)
                 {

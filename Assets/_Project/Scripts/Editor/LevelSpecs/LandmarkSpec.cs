@@ -49,5 +49,8 @@ namespace Game.Editor
 
         /// <summary>The piece's own emission times this; 1 leaves it as modelled.</summary>
         public float EmissionGain = 1f;
+
+        /// <summary>C3: the cells glowing veins run from to this landmark over the ground (VeinLineBuilder); none: no veins.</summary>
+        public Cell[] VeinStarts = new Cell[0];
     }
 }

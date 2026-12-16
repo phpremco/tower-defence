@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_TwinFang",
+  "continent": "NorthernCrown",
+  "game_tris": 2582,
+  "source_tris": 805212,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 100,
+    "folded_fallback_faces": 8,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.623,
+    "world_per_uv": 13.330608786646792
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 111.1,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 190.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.164,
+    3.722,
+    5.957
+  ],
+  "loose_pieces": {
+    "grounded": 3,
+    "floating": 0
+  }
+}

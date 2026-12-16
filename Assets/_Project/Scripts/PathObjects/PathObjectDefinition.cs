@@ -59,6 +59,8 @@ namespace Game.PathObjects
         [SerializeField] [Min(0f)] private float _escortSeconds;
         [Tooltip("Seconds it stays at the end of its road as a turret before it is used up. Zero: used up on arrival.")]
         [SerializeField] [Min(0f)] private float _parkSeconds;
+        [Tooltip("Metres a roller that parks keeps between itself and the base's footprint: its road ends on the base's doorstep, so it never parks inside the base.")]
+        [SerializeField] [Min(0f)] private float _parkClearance = 1f;
 
         [Header("Decoy (the Decoy Beacon); zero for every other kind")]
         [Tooltip("Hit points the walkers have to bite through. A decoy needs them and a lifetime.")]
@@ -117,6 +119,9 @@ namespace Game.PathObjects
         public float PaceRange => _paceRange;
         public float EscortSeconds => _escortSeconds;
         public float ParkSeconds => _parkSeconds;
+
+        /// <summary>Metres a parking roller stops short of the base's footprint (round FIX1).</summary>
+        public float ParkClearance => _parkClearance;
 
         /// <summary>Hit points of a decoy.</summary>
         public float Health => _health;

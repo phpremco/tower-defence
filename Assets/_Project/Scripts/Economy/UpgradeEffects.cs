@@ -11,6 +11,10 @@ namespace Game.Economy
             return Compute(progress, catalog, towerId, includeGlobal: false, UpgradeTiers.Unlimited);
         }
 
+        /// <summary>Modifiers for a merged gun: the mean of what its two parents wear (ruling 267).</summary>
+        public static PlayerModifiers ComputeForMerged(ProgressService progress, UpgradeCatalog catalog, string firstId, string secondId) =>
+            PlayerModifiers.OfMerged(ComputeForTower(progress, catalog, firstId), ComputeForTower(progress, catalog, secondId));
+
         /// <summary>Modifiers that do not belong to a tower or drone: base health, blockade strength and the hero.</summary>
         /// <param name="tierCap">The highest tier open to the player now; it decides whether the blade stands at its top.</param>
         public static PlayerModifiers ComputeGlobal(ProgressService progress, UpgradeCatalog catalog, int tierCap = UpgradeTiers.Unlimited)

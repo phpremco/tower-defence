@@ -87,6 +87,7 @@ namespace Game.Boot
             Services.Register(progress);
             Services.Register(_campaign);
             Services.Register(_upgrades);
+            Services.Register(_unlockTable);
             if (_codex != null)
             {
                 Services.Register(_codex);

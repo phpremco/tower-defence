@@ -69,6 +69,13 @@ namespace Game.Levels
         [Tooltip("The colour of the mark and of what lands; views read it, logic does not.")]
         [ColorUsage(false)] [SerializeField] private Color _color = new Color(1f, 0.95f, 0.62f);
 
+        [Tooltip("Whiteout: how thick the snow falls while the squall hangs (0 none, the fog alone; 1 the heaviest). Views read it, logic does not.")]
+        [SerializeField] [Range(0f, 1f)] private float _snowfall;
+        [Tooltip("Whiteout: for how many waves before the preview goes blank the HUD counts down to it; zero says nothing.")]
+        [SerializeField] [Min(0)] private int _warnWaves;
+        [Tooltip("Whiteout: how much of the squall's fog is left out (0 the full squall, 1 the level's own air), where the snow carries it and creatures must stay readable. Views read it, logic does not.")]
+        [SerializeField] [Range(0f, 1f)] private float _fogThinned;
+
         public LevelEvent()
         {
         }
@@ -91,7 +98,11 @@ namespace Game.Levels
         }
 
         /// <summary>A squall over the waves of a span: their preview is blank.</summary>
-        public static LevelEvent Whiteout(int fromWave, int toWave) => new LevelEvent(LevelEventKind.Whiteout, fromWave, toWave);
+        /// <param name="snowfall">How thick the snow falls meanwhile (0 to 1).</param>
+        /// <param name="warnWaves">For how many waves beforehand the HUD counts down to it.</param>
+        /// <param name="fogThinned">How much of the squall's fog is left out (0 to 1).</param>
+        public static LevelEvent Whiteout(int fromWave, int toWave, float snowfall = 0f, int warnWaves = 0, float fogThinned = 0f) =>
+            new LevelEvent(LevelEventKind.Whiteout, fromWave, toWave) { _snowfall = snowfall, _warnWaves = warnWaves, _fogThinned = fogThinned };
 
         /// <summary>A pod with coins and drone energy that lands on a cell once the wave has sent its last creature out.</summary>
         public static LevelEvent SupplyDrop(int wave, Vector2Int cell, int coins, int energy, float delay = DefaultDropDelay, float seconds = DefaultDropSeconds) =>
@@ -132,6 +143,15 @@ namespace Game.Levels
         public float FeedSeconds => _feedSeconds;
         public float FeedRate => _feedRate;
         public Color Color => _color;
+
+        /// <summary>Whiteout: how thick the snow falls while it hangs (0 to 1).</summary>
+        public float Snowfall => _snowfall;
+
+        /// <summary>Whiteout: the waves before the preview goes blank that count down to it.</summary>
+        public int WarnWaves => _warnWaves;
+
+        /// <summary>Whiteout: how much of the squall's fog is left out (0 to 1).</summary>
+        public float FogThinned => _fogThinned;
 
         /// <summary>Boss cameo: shown as a focus moment, the game held meanwhile.</summary>
         public bool Focus => _focus;

@@ -11,7 +11,8 @@ namespace Game.Hero
         public static readonly HeroPerkModifiers None = new HeroPerkModifiers(1f, 1f);
 
         public HeroPerkModifiers(float rangedIntervalMultiplier, float reloadMultiplier, int meleeTargets = 1, float meleeReachMultiplier = 1f, float extraTargetShare = 1f,
-            int rangedTargets = 1, float rangedExtraShare = 1f, float pierceHalfWidth = NoPierceHalfWidth)
+            int rangedTargets = 1, float rangedExtraShare = 1f, float pierceHalfWidth = NoPierceHalfWidth, float rangedArmourShare = 0f,
+            int arcTargets = 0, float arcRadius = 0f, float arcShare = 0f)
         {
             RangedIntervalMultiplier = rangedIntervalMultiplier;
             ReloadMultiplier = reloadMultiplier;
@@ -21,7 +22,20 @@ namespace Game.Hero
             RangedTargets = rangedTargets;
             RangedExtraShare = rangedExtraShare;
             PierceHalfWidth = pierceHalfWidth;
+            RangedArmourShare = rangedArmourShare;
+            ArcTargets = arcRadius > 0f && arcShare > 0f ? arcTargets : 0;
+            ArcRadius = arcRadius;
+            ArcShare = arcShare;
         }
+
+        /// <summary>Creatures the charge of a cut jumps on to (Arc Blade); zero without such a perk.</summary>
+        public int ArcTargets { get; }
+
+        /// <summary>How far one jump reaches from the creature it leaves.</summary>
+        public float ArcRadius { get; }
+
+        /// <summary>The share of the blade's damage every creature the charge jumps to takes.</summary>
+        public float ArcShare { get; }
 
         /// <summary>Creatures one cut of the blade hits; one without a perk that widens it.</summary>
         public int MeleeTargets { get; }
@@ -41,6 +55,9 @@ namespace Game.Hero
         /// <summary>Half the width of the shot's line of fire, for the creatures behind the first.</summary>
         public float PierceHalfWidth { get; }
 
+        /// <summary>Share of a pistol hit that works on armour at least (Armor Piercing); zero without such a perk.</summary>
+        public float RangedArmourShare { get; }
+
         /// <summary>Scales the time between two shots of the ranged weapon.</summary>
         public float RangedIntervalMultiplier { get; }
 
@@ -57,6 +74,10 @@ namespace Game.Hero
             int shotTargets = 1;
             float shotShare = 1f;
             float shotWidth = NoPierceHalfWidth;
+            float armourShare = 0f;
+            int arcs = 0;
+            float arcRadius = 0f;
+            float arcShare = 0f;
             if (perks != null)
             {
                 foreach (HeroPerkDefinition perk in perks)
@@ -66,6 +87,14 @@ namespace Game.Hero
                         interval *= perk.RangedIntervalMultiplier;
                         reload *= perk.ReloadMultiplier;
                         reach *= perk.MeleeReachMultiplier;
+                        armourShare = System.Math.Max(armourShare, perk.RangedArmourShare);
+                        if (perk.ArcTargets > arcs)
+                        {
+                            arcs = perk.ArcTargets;
+                            arcRadius = perk.ArcRadius;
+                            arcShare = perk.ArcShare;
+                        }
+
                         // The widest cut wins, with its own share for the creatures after the first.
                         if (perk.MeleeTargets > targets)
                         {
@@ -84,7 +113,7 @@ namespace Game.Hero
                 }
             }
 
-            return new HeroPerkModifiers(interval, reload, targets, reach, share, shotTargets, shotShare, shotWidth);
+            return new HeroPerkModifiers(interval, reload, targets, reach, share, shotTargets, shotShare, shotWidth, armourShare, arcs, arcRadius, arcShare);
         }
 
         /// <summary>Seconds per shot of a gun over a whole magazine and its reload: what its damage per second follows.</summary>

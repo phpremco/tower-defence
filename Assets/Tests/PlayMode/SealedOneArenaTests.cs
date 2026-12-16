@@ -25,6 +25,7 @@ namespace Game.Tests
         private const int Towers = 12;
         private const float ExtraSharePerSecond = 0.013f;
         private const float Probe = 100f;
+        private const float HitSlack = 0.01f;
 
         [UnityTest]
         public IEnumerator SealedOne_FoughtToItsRelease_LearnsTheTopWeapon_DrainsOneGatePerPhase()
@@ -80,7 +81,8 @@ namespace Game.Tests
                     }
 
                     mostDrained = Mathf.Max(mostDrained, drained);
-                    if (!halfChecked && context.BossDampened != null && !boss.IsConcealed)
+                    // TEST FIX (round MNT1, ruling 268): its ward (round 29) scales every hit, so not while that stands.
+                    if (!halfChecked && context.BossDampened != null && !boss.IsConcealed && !boss.IsWarded)
                     {
                         halfChecked = true;
                         CheckHalfDamage(boss, built, context.BossDampened);
@@ -91,10 +93,18 @@ namespace Game.Tests
                     {
                         sinceExtra = 0f;
                         // Each phase one weapon type does the most damage, so each phase it learns that type.
-                        int phase = harness.Boss.Boss.PhaseAt(boss.Health.Fraction);
+                        // TEST FIX (round MNT1, ruling 268): its phases read the whole bar, armour and body, since round 86.
+                        int phase = harness.Boss.Boss.PhaseAt(boss.Health.BarFraction);
                         Tower source = SourceOf(built, kinds[phase % kinds.Length]);
                         boss.TakeDamageFrom(boss.Health.Max * ExtraSharePerSecond / boss.DamageScale / ScaleFor(boss, source), source, false);
                     }
+                }
+
+                // TEST FIX (round MNT1, ruling 268): since round 29 the boss calls an escort, which outlives it and then wrecked
+                // the base; the stand-in for the player's guns finishes it as well.
+                if (boss != null && !boss.IsAlive)
+                {
+                    harness.ShootTheEscort();
                 }
 
                 yield return null;
@@ -142,15 +152,20 @@ namespace Game.Tests
                 }
             }
 
-            float before = boss.Health.Current;
+            float before = Bar(boss);
             boss.TakeDamageFrom(Probe, learnedTower, false);
-            float learnedHit = before - boss.Health.Current;
-            before = boss.Health.Current;
+            float learnedHit = before - Bar(boss);
+            before = Bar(boss);
             boss.TakeDamageFrom(Probe, other, false);
-            float otherHit = before - boss.Health.Current;
+            float otherHit = before - Bar(boss);
+            Assert.AreEqual(Probe, otherHit, HitSlack, "a weapon it has not learned did not land in full");
             Assert.AreEqual(otherHit * 0.5f, learnedHit, 0.01f, "the learned weapon did not land half its damage");
             Assert.Greater(learnedHit, 0f, "the learned weapon did nothing: that is immunity");
         }
+
+        // TEST FIX (round MNT1, ruling 268): since round 29 it wears armour, which takes a hit before the body does; read on the
+        // body alone both hits were nothing.
+        private static float Bar(Enemy boss) => boss.Health.Current + boss.Health.Armor;
 
         private static float ScaleFor(Enemy boss, Tower source) => boss.SourceScale != null ? Mathf.Max(0.01f, boss.SourceScale(source)) : 1f;
 

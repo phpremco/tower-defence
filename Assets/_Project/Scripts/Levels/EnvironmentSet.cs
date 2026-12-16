@@ -1,3 +1,5 @@
+using Game.Core;
+using Game.Enemies;
 using UnityEngine;
 
 namespace Game.Levels
@@ -127,6 +129,12 @@ namespace Game.Levels
         [Tooltip("What a smashed decoration piece leaves (Blender round 38), in DecorRemains order from Crystal: crystal, flora, stone.")]
         [SerializeField] private EnvironmentMesh[] _remains = new EnvironmentMesh[0];
 
+        [Header("Creatures")]
+        [Tooltip("Creatures that wear another coat on this continent; everything else wears its own definition's model.")]
+        [SerializeField] private CreatureCoat[] _creatureCoats = new CreatureCoat[0];
+        [Tooltip("The colours of the ground a digger throws up here.")]
+        [SerializeField] private DiggerWakeLook _diggerWake = new DiggerWakeLook();
+
         [Header("Wind")]
         [SerializeField] private Vector3 _windDirection = new Vector3(1f, 0f, 0.4f);
         [Tooltip("Sway of the flora tips in world units (README: about 0.04).")]
@@ -209,6 +217,22 @@ namespace Game.Levels
         public float SwaySpeed => _swaySpeed;
         public float Flutter => _flutter;
 
+        public DiggerWakeLook DiggerWake => _diggerWake;
+
+        /// <summary>The coat the creature wears here, or null when it wears its definition's own model.</summary>
+        public ModelArtDefinition CoatOf(EnemyDefinition enemy)
+        {
+            foreach (CreatureCoat coat in _creatureCoats)
+            {
+                if (coat != null && coat.Enemy == enemy && coat.Art != null)
+                {
+                    return coat.Art;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>The kit piece of that kind, or null when the set has none (the placer then leaves it out).</summary>
         public EnvironmentMesh Piece(EnvironmentPieceKind kind)
         {
@@ -257,6 +281,30 @@ namespace Game.Levels
             foreach (EnvironmentMesh landmark in _landmarks)
             {
                 if (landmark != null && landmark.IsValid && landmark.Name == meshName)
+                {
+                    return landmark;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// A building piece every continent may have in its own make (a bridge tile, a vein): the landmark of that name, or
+        /// the set's own one with the continent's name in front ("North_Causeway_Span"); null when it has neither.
+        /// </summary>
+        public EnvironmentMesh Piece(string pieceName)
+        {
+            EnvironmentMesh exact = Landmark(pieceName);
+            if (exact != null)
+            {
+                return exact;
+            }
+
+            string ending = "_" + pieceName;
+            foreach (EnvironmentMesh landmark in _landmarks)
+            {
+                if (landmark != null && landmark.IsValid && landmark.Name.EndsWith(ending, System.StringComparison.Ordinal))
                 {
                     return landmark;
                 }

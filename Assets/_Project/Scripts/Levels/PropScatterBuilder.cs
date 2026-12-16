@@ -414,7 +414,7 @@ namespace Game.Levels
 
                 Material own = _theme.IsPlain(kind) ? Plain(variant.MaterialFor(_low)) : Glowing(variant.MaterialFor(_low));
                 Material material = far ? Dimmed(own ?? variant.MaterialFor(_low)) : own;
-                _instancer.AddDecor(variant, matrix, _low, material, castShadows: !far, formation: formation);
+                _instancer.AddDecor(variant, matrix, _low, material, castShadows: !far, formation: formation, crushable: !far);
                 if (!PropFactory.IsGlowing(kind) || kind == PropKind.Spike)
                 {
                     return;

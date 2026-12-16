@@ -278,6 +278,36 @@ namespace Game.Editor
                 }
             },
             {
+                // Northern Crown (C3-F0): blue-white snow under a low pale sun, dark slate roads, clear blue ice. The snow is
+                // kept well under white, so pale creatures, our blue guns and the health bars stand out on it.
+                "Snow", (ref Palette p) =>
+                {
+                    p.Background = new Color(0.07f, 0.09f, 0.12f);
+                    p.Ground = new Color(0.5f, 0.56f, 0.64f);
+                    p.GroundLift = 1.8f;
+                    p.Rock = new Color(0.3f, 0.34f, 0.4f);
+                    p.Accent = new Color(0.62f, 0.86f, 1f);
+                    p.Rift = new Color(0.45f, 0.8f, 1f);
+                    p.Light = new Color(0.9f, 0.95f, 1f);
+                    p.LightIntensity = 1.45f;
+                    p.SunPitch = 34f;
+                    p.SunYaw = 150f;
+                    p.Sky = new Color(0.42f, 0.48f, 0.56f);
+                    p.Rim = new Color(0.86f, 0.94f, 1f);
+                    p.Fog = new Color(0.3f, 0.36f, 0.44f);
+                    p.FogDensity = 0.012f;
+                    p.Bloom = 1.25f;
+                    p.Vein = 0.2f;
+                    p.Plant = new Color(0.4f, 0.52f, 0.6f);
+                    p.Contrast = 6f;
+                    p.Saturation = -8f;
+                    p.Props = new[] { PropKind.Snowdrift, PropKind.IceShard, PropKind.Boulder, PropKind.Frond, PropKind.Rock, PropKind.Scree };
+                    p.Ambience = AmbienceKind.Blizzard;
+                    p.AmbientRate = 18f;
+                    p.AmbientRise = -0.3f;
+                }
+            },
+            {
                 "Obsidian", (ref Palette p) =>
                 {
                     p.Background = new Color(0.03f, 0.028f, 0.035f);

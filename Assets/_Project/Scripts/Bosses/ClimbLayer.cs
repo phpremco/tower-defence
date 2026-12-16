@@ -50,6 +50,8 @@ namespace Game.Bosses
         private readonly Dictionary<Vector2Int, float> _heights = new Dictionary<Vector2Int, float>();
         private readonly Dictionary<Vector2Int, float> _decorTops = new Dictionary<Vector2Int, float>();
         private readonly Dictionary<Vector2Int, SurfaceKind> _structures = new Dictionary<Vector2Int, SurfaceKind>();
+        // What lay under the cells each solid formation closed, by the cell it stands on, for when a boss crushes it.
+        private readonly Dictionary<Vector2Int, List<Beneath>> _beneath = new Dictionary<Vector2Int, List<Beneath>>();
         private readonly HashSet<Vector2Int> _nearTower = new HashSet<Vector2Int>();
         private readonly HashSet<Vector2Int> _nearFootprint = new HashSet<Vector2Int>();
 
@@ -99,6 +101,52 @@ namespace Game.Bosses
             }
         }
 
+        private readonly struct Beneath
+        {
+            public Beneath(Vector2Int cell, SurfaceKind kind, float height)
+            {
+                Cell = cell;
+                Kind = kind;
+                Height = height;
+            }
+
+            public Vector2Int Cell { get; }
+            public SurfaceKind Kind { get; }
+            public float Height { get; }
+        }
+
+        // Notes what a cell was before the formation on the centre cell closes it.
+        private void Remember(Vector2Int centre, Vector2Int cell)
+        {
+            if (!_beneath.TryGetValue(centre, out List<Beneath> under))
+            {
+                under = new List<Beneath>();
+                _beneath[centre] = under;
+            }
+
+            under.Add(new Beneath(cell, _ground.TryGetValue(cell, out SurfaceKind kind) ? kind : SurfaceKind.Open, _heights.TryGetValue(cell, out float height) ? height : 0f));
+        }
+
+        /// <summary>The solid formation standing at a point is gone (a boss pressed it into the ground): its cells are what they were without it.</summary>
+        public void Open(Vector3 formation)
+        {
+            Vector2Int centre = Grid.WorldToCell(formation);
+            if (!_beneath.TryGetValue(centre, out List<Beneath> under))
+            {
+                return;
+            }
+
+            _beneath.Remove(centre);
+            // The last one noted first: a cell noted twice ends as it was before either.
+            for (int i = under.Count - 1; i >= 0; i--)
+            {
+                Beneath cell = under[i];
+                _ground[cell.Cell] = cell.Kind;
+                _heights[cell.Cell] = cell.Height;
+                _decorTops.Remove(cell.Cell);
+            }
+        }
+
         private bool IsRoad(Vector2Int cell) => _ground.TryGetValue(cell, out SurfaceKind under) && under == SurfaceKind.Road;
 
         // A spire or column closes every cell its body stands over (it can be wider than a cell), never the road.
@@ -117,11 +165,13 @@ namespace Game.Bosses
                     float dz = at.z - formation.Centre.z;
                     if (Grid.Contains(cell) && !IsRoad(cell) && dx * dx + dz * dz <= reach * reach)
                     {
+                        Remember(centre, cell);
                         _ground[cell] = SurfaceKind.Obstacle;
                     }
                 }
             }
 
+            Remember(centre, centre);
             _ground[centre] = SurfaceKind.Obstacle;
         }
 
@@ -129,6 +179,7 @@ namespace Game.Bosses
         // climb clip by a boss that climbs and walked round by one that does not.
         private void MarkRise(Vector2Int cell, float top)
         {
+            Remember(cell, cell);
             float height = Mathf.Max(top, _heights.TryGetValue(cell, out float h) ? h : 0f);
             _heights[cell] = height;
             if (height >= MaxStepHeight)

@@ -69,6 +69,7 @@ namespace Game.Editor
         // orange, then smoke. Only heavy artillery, path-object blasts, the boss pulse and a boss going down kick the
         // camera, and only briefly (CameraShaker): an everyday hit never shakes it.
         private const string GateBlowVfx = "GateBlow";
+        private const string AcidShellVfx = "AcidShell";
 
         private static readonly VfxSpec[] VfxSpecs =
         {
@@ -82,6 +83,13 @@ namespace Game.Editor
                 Smoke = 2, SmokePerRadius = 1, Shards = 4, ShardsPerRadius = 4, LightIntensity = 6f, LightRange = 5f,
                 Fireball = ExplosionSmall, FireballSize = 1.3f, FireballSizePerRadius = 0.9f, Flash = SparkBurst, FlashSize = 0.5f, FlashSizePerRadius = 0.4f, SmokeSheet = SmokePuff, SmokeSize = 1.1f,
                 Debris = DebrisShards, RingSheet = ShockRing, ShockSheet = ShockDistort, ShockStrength = 0.02f,
+            },
+            // The Corrosive Blast's shell (C3): a splash, no fire. The ring and a wide spray of reagent show how far it wets.
+            new VfxSpec
+            {
+                Name = AcidShellVfx, FlashScale = 0.8f, FlashSeconds = 0.25f, FireShare = 0f, Ring = true, RingScale = 2.4f, RingAlpha = 0.6f, Sparks = 14, SparksPerRadius = 8, SparkSpeed = 4.5f,
+                LightIntensity = 3f, LightRange = 4f, LightSeconds = 0.25f,
+                Flash = SparkBurst, FlashSize = 0.8f, FlashSizePerRadius = 0.7f, RingSheet = ShockRing,
             },
             new VfxSpec
             {
@@ -197,6 +205,7 @@ namespace Game.Editor
             // trail, a cold burst where it lands), in the tower's own colour, so the style has a weapon recipe from the day
             // the enum member lands. Its own sheets (a pale cone, cyan steam) come with the sprayer's look.
             new WeaponSpec { Name = "Acid", Style = ProjectileStyle.AcidSpray, MuzzleRow = RailRow, MuzzleLength = 0.35f, Projectile = PlasmaBolt, ProjectileLength = 0.4f, ProjectileWidth = 0.32f, TrailWidth = 0.14f, TrailSeconds = 0.18f, Impact = "Frost" },
+            new WeaponSpec { Name = AcidShellVfx, Style = ProjectileStyle.AcidShell, MuzzleRow = RailRow, MuzzleLength = 0.7f, MuzzleSeconds = 0.07f, TrailWidth = 0.16f, TrailSeconds = 0.22f, Impact = AcidShellVfx },
         };
 
         private static readonly (string PathObject, string Vfx)[] PathObjectVfx = { ("Mine", "Mine"), ("ExplosiveBarrel", "Barrel"), (LevelSpecs.AshenDecoyId, DecoyBreakVfx) };
@@ -297,9 +306,7 @@ namespace Game.Editor
             styles.arraySize = WeaponSpecs.Length;
             for (int i = 0; i < WeaponSpecs.Length; i++)
             {
-                SerializedProperty entry = styles.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("Style").enumValueIndex = (int)WeaponSpecs[i].Style;
-                entry.FindPropertyRelative("Weapon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WeaponVfxDefinition>(WeaponPath(WeaponSpecs[i].Name));
+                WriteStyle(styles.GetArrayElementAtIndex(i), WeaponSpecs[i]);
             }
 
             lib.ApplyModifiedPropertiesWithoutUndo();
@@ -315,6 +322,12 @@ namespace Game.Editor
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
+        }
+
+        private static void WriteStyle(SerializedProperty entry, WeaponSpec spec)
+        {
+            entry.FindPropertyRelative("Style").enumValueIndex = (int)spec.Style;
+            entry.FindPropertyRelative("Weapon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WeaponVfxDefinition>(WeaponPath(spec.Name));
         }
 
         private static void WriteImpact(ImpactVfxDefinition vfx, VfxSpec spec, IReadOnlyDictionary<string, VfxSheet> sheets)

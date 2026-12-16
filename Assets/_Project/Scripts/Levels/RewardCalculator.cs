@@ -3,6 +3,7 @@ using Game.Core;
 using Game.Economy;
 using Game.Hero;
 using Game.PathObjects;
+using Game.Towers;
 using UnityEngine;
 
 namespace Game.Levels
@@ -22,11 +23,14 @@ namespace Game.Levels
             bool giveWeapon = firstClear && reward.NewTower != null && !progress.IsTowerUnlocked(reward.NewTower.Id);
             HeroPerkDefinition perk = firstClear && reward.HeroPerk != null && !progress.IsHeroPerkUnlocked(reward.HeroPerk.Id) ? reward.HeroPerk : null;
 
+            // Known from the level results themselves (RecipeRules.Owned), so the first clear needs no check of its own.
+            CombineRecipe recipe = firstClear ? reward.NewRecipe : null;
+
             // Points come once per level per difficulty, so replaying cannot farm them; stars can still improve.
             bool earnedBefore = progress.IsCompleted(level.Id, difficulty.name);
 
             PathObjectDefinition[] gadgets = firstClear ? NewGadgets(reward.NewPathObjects, progress) : new PathObjectDefinition[0];
-            bool unlocksAnything = giveWeapon || gadgets.Length > 0 || perk != null;
+            bool unlocksAnything = giveWeapon || gadgets.Length > 0 || perk != null || recipe != null;
             return new LevelResult
             {
                 Won = true,
@@ -36,10 +40,11 @@ namespace Game.Levels
                 ResearchPoints = earnedBefore ? 0 : Mathf.RoundToInt(reward.ResearchPoints * difficulty.RewardMultiplier),
                 PowerCurrency = earnedBefore ? 0 : Mathf.RoundToInt(reward.PowerCurrency * difficulty.PowerCurrencyMultiplier),
                 NewTower = giveWeapon ? reward.NewTower : null,
-                Source = giveWeapon ? reward.Source : UnlockSource.None,
-                Story = giveWeapon && reward.Story != null ? Loc.Get(reward.Story) : null,
+                Source = giveWeapon || recipe != null ? reward.Source : UnlockSource.None,
+                Story = (giveWeapon || recipe != null) && reward.Story != null ? Loc.Get(reward.Story) : null,
                 NewPathObjects = gadgets,
                 HeroPerk = perk,
+                NewRecipe = recipe,
             };
         }
 

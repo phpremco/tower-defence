@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_SeracMaw",
+  "continent": "NorthernCrown",
+  "game_tris": 2514,
+  "source_tris": 455532,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 260,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.474,
+    "world_per_uv": 11.57770830112493
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 165.4,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 96.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.7,
+    3.002,
+    4.794
+  ],
+  "loose_pieces": {
+    "grounded": 8,
+    "floating": 0
+  }
+}

@@ -74,6 +74,7 @@ namespace Game.Balance
             // A capped strategy (TowerTypeCap) is judged as the bot plays it: as a player who owns only its kinds of gun.
             LevelInput level = spec.Types != null && spec.Types.Length > 0 ? input.Level.WithTowers(input.Level.Towers.FindAll(t => !t.IsGun || spec.Allows(t.Id))) : input.Level;
             level = level.WithFamilies(spec.ReadsFamilies);
+            level = input.AllowMerges && spec.MergeBias > 0f ? level : level.WithoutMerges();
             return PlanEvaluator.Evaluate(level, input.Waves, input.Stats, input.Judge, plan, input.Cap, Policy(input, level, spec));
         }
 
@@ -94,9 +95,15 @@ namespace Game.Balance
 
             float reach = tower.Levels[0].Range;
             List<Cell> ranked = level.Geometry.Rank(reach, airOnly, tower.Splash > 0f);
-            List<Cell> spots = ranked.GetRange(0, Math.Min(count, ranked.Count));
+            List<Cell> spots = ranked.GetRange(0, Math.Min(SpotsFor(level, airOnly, count), ranked.Count));
             if (airOnly || !level.Geometry.DefenceGate.HasValue)
             {
+                return spots;
+            }
+
+            if (level.Geometry.IsSplitBase)
+            {
+                AddRearAndDoorPerApproach(level.Geometry, ranked, reach, spots);
                 return spots;
             }
 
@@ -123,6 +130,47 @@ namespace Game.Balance
             AddSpot(spots, rear);
             AddSpot(spots, door);
             return spots;
+        }
+
+        /// <summary>
+        /// How many ranked spots a ground type is offered: <paramref name="count"/>, and on a split centre base (C2-F1) that
+        /// many per door. Its two roads never meet, so no gun stands for both, and the executor's ceiling on new guns (the
+        /// longest spot list) would otherwise hold two defences to the size of one. Every other map, and every sky gun, keeps
+        /// <paramref name="count"/>.
+        /// </summary>
+        public static int SpotsFor(LevelInput level, bool airOnly, int count) =>
+            !airOnly && level.Geometry != null && level.Geometry.IsSplitBase ? count * level.Geometry.Doors().Count : count;
+
+        // C2-F1, a split centre base: a rear spot and a doorstep spot per road that reaches the base, each judged on its own
+        // road (its front's road behind its gate, its own door), where one map-wide pick put both on the same side.
+        private static void AddRearAndDoorPerApproach(LevelGeometry geometry, List<Cell> ranked, float reach, List<Cell> spots)
+        {
+            foreach (LevelGeometry.Door door in geometry.Doors())
+            {
+                int front = geometry.FrontOfPath(door.PathIndex);
+                Cell? rear = null;
+                Cell? doorSpot = null;
+                float rearPass = 0f;
+                float doorPass = 0f;
+                foreach (Cell spot in ranked)
+                {
+                    SpotCover cover = geometry.CoverAt(spot, reach);
+                    if (cover.BehindPass > rearPass && FrontLedger.FrontOf(geometry, spot, reach) == front)
+                    {
+                        rearPass = cover.BehindPass;
+                        rear = spot;
+                    }
+
+                    if (cover.GroundPass > doorPass && geometry.ReachesDoor(spot, reach, door))
+                    {
+                        doorPass = cover.GroundPass;
+                        doorSpot = spot;
+                    }
+                }
+
+                AddSpot(spots, rear);
+                AddSpot(spots, doorSpot);
+            }
         }
 
         private static void AddSpot(List<Cell> spots, Cell? spot)
@@ -175,9 +223,10 @@ namespace Game.Balance
                 }
             }
 
-            foreach (WaveSpec wave in input.Waves)
+            foreach (WaveSpec wave in BossForesight.Of(input.Waves, spec.BossLead))
             {
                 WaveLoad load = WaveLoad.Of(level, wave, input.Stats, input.Judge).SentBy(context.Loads.Count + 1, input.Waves.Count, input.Judge);
+                load.HasBoss &= BossForesight.HasBoss(input.Waves[context.Loads.Count]);
                 context.Loads.Add(load);
                 context.Air |= load.AirHealth > 0f;
             }
@@ -310,6 +359,14 @@ namespace Game.Balance
                     standing.Add((tower, 0, cell));
                     used.Add(Key(cell));
                 }
+                else if (step.Kind == PlanStep.Merge)
+                {
+                    // Both guns go and one stands in the chosen cell; the partner's cell is free again.
+                    int kept = standing.FindIndex(s => s.Cell.X == cell.X && s.Cell.Y == cell.Y);
+                    int partner = PartnerOf(level, standing, kept, level.Merges.Find(m => m.Id == step.Item));
+                    used.Remove(Key(standing[partner].Cell));
+                    standing = Combined(standing, kept, partner, tower);
+                }
                 else
                 {
                     int at = standing.FindIndex(s => s.Cell.X == cell.X && s.Cell.Y == cell.Y);
@@ -421,8 +478,108 @@ namespace Game.Balance
                 }
             }
 
+            MergeSteps(context, standing, used, wave, purse, reach, standing.Count < groundSpots, (now, nowGround, nowAir), ref bestValue, ref waitValue, ref step, ref price, ref tower, ref cell);
             wait = waitValue > bestValue * WaitRatio;
             return step != null;
+        }
+
+        // C3-F10, the combinations: a pair that stands side by side is weighed as one step (both guns for the merged one, at
+        // the combination's price), and the missing half beside a standing gun as a step towards it (the half and the price
+        // together). At a bias of one either wins only when the merged gun is worth more than the two guns it takes.
+        private static void MergeSteps(Context context, List<(int Tower, int Level, Cell Cell)> standing, HashSet<long> used, int wave, int purse, int reach, bool room, (float Now, float Ground, float Air) cover,
+            ref float bestValue, ref float waitValue, ref PlanStep step, ref int price, ref int tower, ref Cell cell)
+        {
+            LevelInput level = context.Level;
+            foreach (MergeStats merge in level.Merges)
+            {
+                int result = level.Towers.FindIndex(t => t.Id == merge.Result.Id);
+                for (int i = 0; i < standing.Count; i++)
+                {
+                    string missing = merge.PartnerOf(level.Towers[standing[i].Tower].Id);
+                    if (missing == null)
+                    {
+                        continue;
+                    }
+
+                    Cell at = standing[i].Cell;
+                    int partner = PartnerOf(level, standing, i, merge);
+                    if (partner >= 0)
+                    {
+                        float worth = Gain(context, Combined(standing, i, partner, result), wave, cover.Now, cover.Ground, cover.Air, context.Spec.MergeBias) / Math.Max(1, merge.Cost);
+                        if (merge.Cost > purse)
+                        {
+                            waitValue = merge.Cost <= reach ? Math.Max(waitValue, worth) : waitValue;
+                        }
+                        else if (worth > bestValue)
+                        {
+                            bestValue = worth;
+                            step = new PlanStep { Kind = PlanStep.Merge, Item = merge.Id, X = at.X, Y = at.Y };
+                            price = merge.Cost;
+                            tower = result;
+                            cell = at;
+                        }
+
+                        continue;
+                    }
+
+                    int half = level.Towers.FindIndex(t => t.IsGun && t.Id == missing);
+                    int cost = half >= 0 ? level.Towers[half].Levels[0].Cost : 0;
+                    if (half < 0 || !room || cost > purse || !FreeBeside(context, used, at, out Cell beside))
+                    {
+                        continue;
+                    }
+
+                    var merged = new List<(int, int, Cell)>(standing);
+                    merged[i] = (result, 0, at);
+                    float value = Gain(context, merged, wave, cover.Now, cover.Ground, cover.Air, context.Spec.MergeBias) / Math.Max(1, cost + merge.Cost);
+                    if (value > bestValue)
+                    {
+                        bestValue = value;
+                        step = new PlanStep { Kind = PlanStep.Build, Item = missing, X = beside.X, Y = beside.Y };
+                        price = cost;
+                        tower = half;
+                        cell = beside;
+                    }
+                }
+            }
+        }
+
+        // The standing gun beside this one that the combination takes with it, or -1 (the game's order of neighbours).
+        private static int PartnerOf(LevelInput level, List<(int Tower, int Level, Cell Cell)> standing, int index, MergeStats merge)
+        {
+            foreach (Cell beside in MergeStats.Neighbours(standing[index].Cell))
+            {
+                int partner = standing.FindIndex(s => s.Cell.X == beside.X && s.Cell.Y == beside.Y);
+                if (partner >= 0 && merge.Matches(level.Towers[standing[index].Tower].Id, level.Towers[standing[partner].Tower].Id))
+                {
+                    return partner;
+                }
+            }
+
+            return -1;
+        }
+
+        private static List<(int Tower, int Level, Cell Cell)> Combined(List<(int Tower, int Level, Cell Cell)> standing, int kept, int partner, int result)
+        {
+            var next = new List<(int Tower, int Level, Cell Cell)>(standing);
+            next[kept] = (result, Math.Min(standing[kept].Level, standing[partner].Level), standing[kept].Cell);
+            next.RemoveAt(partner);
+            return next;
+        }
+
+        private static bool FreeBeside(Context context, HashSet<long> used, Cell cell, out Cell free)
+        {
+            foreach (Cell beside in MergeStats.Neighbours(cell))
+            {
+                if (!used.Contains(Key(beside)) && context.Level.Geometry != null && context.Level.Geometry.Spots.Exists(s => s.X == beside.X && s.Y == beside.Y))
+                {
+                    free = beside;
+                    return true;
+                }
+            }
+
+            free = default;
+            return false;
         }
 
         // The strategy's answer to the threats of the waves at hand: the mean of its weights for the type over the threat shares.
@@ -596,17 +753,22 @@ namespace Game.Balance
             return best;
         }
 
-        private static float Gain(Context context, List<(int, int, Cell)> next, int wave, float now, float nowGround, float nowAir)
+        private static float Gain(Context context, List<(int, int, Cell)> next, int wave, float now, float nowGround, float nowAir, float eager = 1f)
         {
-            float gain = Math.Min(Cover(context, next, wave, true), Cover(context, next, wave, false)) - now;
+            float ground = Eager(Cover(context, next, wave, true), eager);
+            float air = Eager(Cover(context, next, wave, false), eager);
+            float gain = Math.Min(ground, air) - now;
             if (gain > 0f)
             {
                 return gain;
             }
 
-            float side = Math.Max(Lift(Cover(context, next, wave, true), nowGround), Lift(Cover(context, next, wave, false), nowAir));
+            float side = Math.Max(Lift(ground, nowGround), Lift(air, nowAir));
             return side * OtherSideWeight;
         }
+
+        // C3-F10: the cover as a player who likes to combine reads it (StrategySpec.MergeBias); a side without a threat stays one.
+        private static float Eager(float cover, float eager) => cover >= PlanEvaluator.NoThreatCover ? cover : cover * eager;
 
         private static float Lift(float after, float before) => after >= PlanEvaluator.NoThreatCover || before >= PlanEvaluator.NoThreatCover ? 0f : Math.Max(0f, after - before);
 

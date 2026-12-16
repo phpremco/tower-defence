@@ -31,6 +31,24 @@ namespace Game.Enemies
         [Tooltip("Seconds a smashed tower is out until the player has rebuilt it, for the balance ledger.")]
         [SerializeField] [Min(0f)] private float _rebuildSeconds = 12f;
 
+        [Header("The finale (round PT2)")]
+        [Tooltip("Seconds after a smash before she sets out again in her own fight; the raid keeps the cooldown above.")]
+        [SerializeField] [Min(0f)] private float _finaleCooldownSeconds = 22f;
+        [Tooltip("Cells she must have come along the road since she last left it before she hunts again in her own fight: never two hunts on one spot.")]
+        [SerializeField] [Min(0f)] private float _advanceCells = 12f;
+        [Tooltip("Share of her bar at which she stops hunting and marches on the base, enraged, through the gates in her way (never on a raid).")]
+        [SerializeField] [Range(0f, 1f)] private float _marchBelow = 0.5f;
+        [Tooltip("Speed factor of her enraged march.")]
+        [SerializeField] [Min(1f)] private float _marchPace = 1.4f;
+        [Tooltip("Factor on what her weight and blows do to a gate while she marches.")]
+        [SerializeField] [Min(1f)] private float _marchGateFactor = 1.5f;
+        [Tooltip("Factor on what her weight and blows do to the base while she marches.")]
+        [SerializeField] [Min(0f)] private float _marchBaseFactor = 0.8f;
+        [Tooltip("Her shell stays open while she marches: no more molten moments in which nothing hurts her.")]
+        [SerializeField] private bool _marchOpensShell = true;
+        [Tooltip("Share of every hit that lands while she marches: above one for the price of her rage.")]
+        [SerializeField] [Min(1f)] private float _marchDamageTaken = 1.5f;
+
         [Header("Lava trail")]
         [Tooltip("Seconds a patch of its trail glows and burns.")]
         [SerializeField] [Min(0f)] private float _trailSeconds = 6f;
@@ -68,6 +86,14 @@ namespace Game.Enemies
         public float LeaveWalkCells => _leaveWalkCells;
         public float LeapCells => _leapCells;
         public float RebuildSeconds => _rebuildSeconds;
+        public float FinaleCooldownSeconds => _finaleCooldownSeconds;
+        public float AdvanceCells => _advanceCells;
+        public float MarchBelow => _marchBelow;
+        public float MarchPace => _marchPace;
+        public float MarchGateFactor => _marchGateFactor;
+        public float MarchBaseFactor => _marchBaseFactor;
+        public bool MarchOpensShell => _marchOpensShell;
+        public float MarchDamageTaken => _marchDamageTaken;
         public float TrailSeconds => _trailSeconds;
         public float TrailSpacing => _trailSpacing;
         public float TrailRadius => _trailRadius;

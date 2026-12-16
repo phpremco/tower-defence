@@ -626,6 +626,48 @@ namespace Game.Balance
             return result;
         }
 
+        /// <summary>How far into a road its entrance reaches, in gun ranges: a battery there meets the crowd before it spreads.</summary>
+        private const float EntranceReaches = 2f;
+
+        /// <summary>
+        /// The best spots at the mouth of every ground road, best first: the ones with the most of the road's first stretch
+        /// in reach. Measured on The Cinder Matriarch: a player's two batteries there stopped creatures of twice the
+        /// health within a twentieth of the road, while the plans ranked on the whole road all stood at the gates and fell.
+        /// </summary>
+        public List<List<Cell>> EntranceSpots(float reach, int perRoad)
+        {
+            int stretch = (int)Math.Ceiling(EntranceReaches * reach / CellSize);
+            var mouths = new HashSet<long>();
+            var lists = new List<List<Cell>>();
+            foreach (Route route in GroundRoutes)
+            {
+                if (route.Cells.Count <= stretch || !mouths.Add(Key(route.Cells[0])))
+                {
+                    continue;
+                }
+
+                var scored = new List<(Cell Cell, float Score)>();
+                foreach (Cell spot in Spots)
+                {
+                    int held = 0;
+                    foreach (int index in InReach(spot, reach, route))
+                    {
+                        held += index < stretch ? 1 : 0;
+                    }
+
+                    if (held > 0)
+                    {
+                        scored.Add((spot, held));
+                    }
+                }
+
+                SortByScore(scored);
+                lists.Add(scored.GetRange(0, Math.Min(perRoad, scored.Count)).ConvertAll(s => s.Cell));
+            }
+
+            return lists;
+        }
+
         /// <summary>
         /// Round 88k: on a split map a front's ranking starts at its gate, so a spot that guards the queue ranks before
         /// every spot that does not. Measured on Shard Ridge: ranked on road in reach alone, the search stood the main
@@ -732,24 +774,81 @@ namespace Game.Balance
         public List<Cell> Doorstep()
         {
             var cells = new List<Cell>();
-            for (int k = 1; k <= DoorstepCells && MainRoad.Count - k >= 0; k++)
+            foreach (Door door in Doors())
             {
-                cells.Add(MainRoad[MainRoad.Count - k]);
+                cells.AddRange(door.Cells);
             }
 
-            for (int r = 1; r < _roads.Count && MainRoad.Count > 0; r++)
+            return cells;
+        }
+
+        /// <summary>One door of the base: the road (path index) whose walkers stand there and its last cells.</summary>
+        public sealed class Door
+        {
+            public int PathIndex;
+            public readonly List<Cell> Cells = new List<Cell>();
+        }
+
+        private List<Door> _doors;
+
+        /// <summary>
+        /// The base's doors, the main road's first: one on every map, and on a split centre base (C2-F1) one more per road
+        /// that reaches the base on its own side (<see cref="SplitBase.EndsAtBaseApart"/>, the reading <see cref="Doorstep"/>
+        /// always had). Empty without a road.
+        /// </summary>
+        public IReadOnlyList<Door> Doors()
+        {
+            if (_doors != null)
+            {
+                return _doors;
+            }
+
+            _doors = new List<Door>();
+            if (MainRoad.Count == 0)
+            {
+                return _doors;
+            }
+
+            var main = new Door { PathIndex = _roads[0].PathIndex };
+            for (int k = 1; k <= DoorstepCells && MainRoad.Count - k >= 0; k++)
+            {
+                main.Cells.Add(MainRoad[MainRoad.Count - k]);
+            }
+
+            _doors.Add(main);
+            for (int r = 1; r < _roads.Count; r++)
             {
                 List<Cell> walk = LevelShape.Expand(_roads[r].Waypoints);
                 if (SplitBase.EndsAtBaseApart(MainRoad, _roads[0].Waypoints, walk, _roads[r].Waypoints))
                 {
+                    var door = new Door { PathIndex = _roads[r].PathIndex };
                     for (int k = 1; k <= DoorstepCells && walk.Count - k >= 0; k++)
                     {
-                        cells.Add(walk[walk.Count - k]);
+                        door.Cells.Add(walk[walk.Count - k]);
                     }
+
+                    _doors.Add(door);
                 }
             }
 
-            return cells;
+            return _doors;
+        }
+
+        /// <summary>True on a split centre base: the base has more than one door (every other map reads false).</summary>
+        public bool IsSplitBase => Doors().Count > 1;
+
+        /// <summary>True when a gun of this reach at the spot covers a cell of the door.</summary>
+        public bool ReachesDoor(Cell spot, float reach, Door door)
+        {
+            foreach (Cell cell in door.Cells)
+            {
+                if (Reaches(spot, reach, cell))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Road cells of the main road within a few cells before the defence gate (the queue), nearest the gate first.</summary>

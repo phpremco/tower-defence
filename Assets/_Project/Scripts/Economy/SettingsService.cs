@@ -116,6 +116,12 @@ namespace Game.Economy
             MarkChanged();
         }
 
+        public void SetDevUpgrades(bool on)
+        {
+            Data.DevUpgrades = on;
+            MarkChanged();
+        }
+
         public void SetBindingOverrides(string json)
         {
             Data.BindingOverrides = json ?? string.Empty;

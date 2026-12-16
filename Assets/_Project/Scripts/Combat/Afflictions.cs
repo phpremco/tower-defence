@@ -35,9 +35,11 @@ namespace Game.Combat
         private float _regrowDelay;
         private float _pulseSeconds;
         private float _conditionedHealFactor;
+        private float _filmDamageFactor = 1f;
 
         private float _slowFactor = 1f;
         private float _slowRemaining;
+        private float _chillRemaining;
 
         private Condition _condition;
         private object _conditionSource;
@@ -68,6 +70,12 @@ namespace Game.Combat
 
         public bool IsSlowed => _slowRemaining > 0f;
 
+        /// <summary>True while a cold hit holds the creature (<see cref="IChillable"/>); it runs on the slow's own clock.</summary>
+        public bool IsChilled => _chillRemaining > 0f;
+
+        /// <summary>Remembers that a slow came from a cold gun. The slow itself is <see cref="ApplySlow"/>'s.</summary>
+        public void NoteChill(float seconds) => _chillRemaining = _chillRemaining > seconds ? _chillRemaining : seconds;
+
         public bool IsConditioned => _pulsesLeft > 0;
 
         /// <summary>True while a pulse of the film is being dealt: the hit that lands now is the film's, not a weapon's.</summary>
@@ -93,6 +101,16 @@ namespace Game.Combat
         }
 
         /// <summary>
+        /// What a film's damage is worth on the creature: one, or the combat rules' factor on a boss, set after
+        /// <see cref="Reset"/>. It leaves the heal block alone.
+        /// </summary>
+        public float FilmDamageFactor
+        {
+            get => _filmDamageFactor;
+            set => _filmDamageFactor = value < 0f ? 0f : value;
+        }
+
+        /// <summary>
         /// A new life (a pooled creature sent out again): nothing clings to it, and it has its kind's regrowth. Raises
         /// no event: whoever shows the creature starts afresh with it.
         /// </summary>
@@ -106,8 +124,10 @@ namespace Game.Combat
             _regrowDelay = regrowDelay > 0f ? regrowDelay : 0f;
             _pulseSeconds = pulseSeconds > 0f ? pulseSeconds : 0f;
             ConditionedHealFactor = conditionedHealFactor;
+            FilmDamageFactor = 1f;
             _slowFactor = 1f;
             _slowRemaining = 0f;
+            _chillRemaining = 0f;
             _condition = Condition.None;
             _conditionSource = null;
             _pulsesLeft = 0;
@@ -195,6 +215,11 @@ namespace Game.Combat
         /// </summary>
         public float ConsumeSlow(float deltaTime)
         {
+            if (_chillRemaining > 0f)
+            {
+                _chillRemaining -= deltaTime;
+            }
+
             if (_slowRemaining <= 0f)
             {
                 return 1f;
@@ -238,7 +263,7 @@ namespace Game.Combat
             {
                 _pulsesLeft--;
                 _pulseCooldown = Cadence.Rearm(_pulseCooldown, _pulseSeconds);
-                float damage = ConditionRule.PulseDamage(_condition.Share, _condition.Cap, health.Max, _pulseSeconds);
+                float damage = ConditionRule.PulseDamage(_condition.Share, _condition.Cap, health.Max, _pulseSeconds, _filmDamageFactor);
                 IsPulsing = true;
                 Hits.Deal(owner, damage, _condition.Profile, LivingSource(), false);
                 IsPulsing = false;

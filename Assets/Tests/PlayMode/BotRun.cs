@@ -317,6 +317,9 @@ namespace Game.Tests
         /// <summary>Scripted plans: the next step to take, and the steps that could not be taken at all.</summary>
         public int PlanStep;
         public int PlanSkipped;
+
+        /// <summary>Scripted plans that spend ahead: the steps of later waves already taken.</summary>
+        public readonly HashSet<int> StepsAhead = new HashSet<int>();
         public readonly List<string> DronesBought = new List<string>();
 
         /// <summary>Round 88t: the drones of a scripted plan whose step was due before the energy for it was there, in order.</summary>

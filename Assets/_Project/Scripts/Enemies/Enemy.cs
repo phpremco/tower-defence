@@ -10,7 +10,7 @@ namespace Game.Enemies
     /// flyers may stop to strike the gates they pass, trail layers drop a patch every so often, and anything can be
     /// slowed or hurried for a while. Has no knowledge of how it looks.
     /// </summary>
-    public sealed class Enemy : MonoBehaviour, ITargetable, ISourcedTarget, IHitBudget, IFamilyMember, IConditionable
+    public sealed class Enemy : MonoBehaviour, ITargetable, ISourcedTarget, IHitBudget, IFamilyMember, IConditionable, IChillable, IHuddled
     {
         private const float ArrivalDistance = 0.02f;
         private const float MinSpeedFactor = Afflictions.MinSpeedFactor;
@@ -52,6 +52,9 @@ namespace Game.Enemies
 
         // Round 88j: the share of its bite whatever bars the road takes (a level boss lands part of it; the base takes all).
         private float _gateBiteShare = 1f;
+        // C3, the weavers' threads: who mends it now, and what it has had back from threads in this life, in points.
+        private FrostThreads _mender;
+        private float _mended;
         private bool _rolling;
         private float _rollTimer;
         private int _gateStrikesLeft;
@@ -141,6 +144,9 @@ namespace Game.Enemies
 
         /// <summary>True while a chilling hit still holds the creature back.</summary>
         public bool IsSlowed => _afflictions.IsSlowed;
+
+        /// <summary>True while a cold gun's hit holds it (<see cref="IChillable"/>): what the Shatter breaks.</summary>
+        public bool IsChilled => _afflictions.IsChilled;
 
         /// <summary>True while a film is on it (<see cref="IConditionable"/>): it takes the film's pulses and nothing heals it.</summary>
         public bool IsConditioned => _afflictions.IsConditioned;
@@ -323,6 +329,9 @@ namespace Game.Enemies
                 definition.RegrowDelay,
                 rules != null ? rules.ConditionPulseSeconds : CombatRules.DefaultConditionPulseSeconds,
                 definition.ConditionHealFactorOr(rules != null ? rules.ConditionedHealFactor : 0f));
+            _afflictions.FilmDamageFactor = definition.FilmDamageFactor;
+            _mender = null;
+            _mended = 0f;
             _hasteFactor = 1f;
             _hasteRemaining = 0f;
             _rolling = false;
@@ -357,6 +366,71 @@ namespace Game.Enemies
 
         /// <summary>What it is made of, as the combat rules' family table reads it (<see cref="IFamilyMember"/>).</summary>
         public CreatureFamily Family => _definition != null ? _definition.Family : CreatureFamily.None;
+
+        // Filled and read within one call, so every creature shares it.
+        private static readonly System.Collections.Generic.List<ITargetable> PackAround = new System.Collections.Generic.List<ITargetable>(32);
+
+        /// <summary>Share of a blast that lands on it (C3, <see cref="IHuddled"/>): its pack is counted only when a blast asks, never per frame.</summary>
+        public float BlastShare
+        {
+            get
+            {
+                if (_definition == null || !_definition.Huddle.Huddles || !_active)
+                {
+                    return 1f;
+                }
+
+                int mates = 0;
+                _registry.FindInRadius(Position, _definition.Huddle.Radius, Layer, PackAround);
+                foreach (ITargetable other in PackAround)
+                {
+                    mates += other is Enemy mate && mate != this && mate.Definition == _definition ? 1 : 0;
+                }
+
+                PackAround.Clear();
+                return _definition.Huddle.ShareWith(mates);
+            }
+        }
+
+        /// <summary>The weaver whose thread it hangs on (C3, <see cref="FrostThreads"/>), or null.</summary>
+        public FrostThreads Mender => _mender;
+
+        /// <summary>What threads have given it back in this life, in points: never more than the weaver's life share of its body.</summary>
+        public float MendedPoints => _mended;
+
+        /// <summary>
+        /// True when a thread has something to mend on it: it is wounded in the open, no film blocks its healing and its
+        /// budget is not spent. A boss takes no thread: its health is the fight's length.
+        /// </summary>
+        public bool CanBeMended(float lifeShare) =>
+            IsAlive && !_definition.IsBoss && !IsConcealed && Health.Current < Health.Max && Health.HealFactor > 0f && _mended < lifeShare * Health.Max;
+
+        public void TieTo(FrostThreads mender) => _mender = mender;
+
+        /// <summary>Lets go of the thread, if it is this weaver's.</summary>
+        public void Untie(FrostThreads mender)
+        {
+            if (_mender == mender)
+            {
+                _mender = null;
+            }
+        }
+
+        /// <summary>Knits back a share of its maximum body, up to what it lost and what its budget has left; body only, through the door every heal takes.</summary>
+        public void Mend(float share, float lifeShare)
+        {
+            if (!IsAlive)
+            {
+                return;
+            }
+
+            float before = Health.Current;
+            Health.Heal(Mathf.Min(share * Health.Max, lifeShare * Health.Max - _mended));
+            _mended += Health.Current - before;
+        }
+
+        /// <summary>The creatures of its own layer within a radius of it, itself included.</summary>
+        public void FindAround(float radius, System.Collections.Generic.List<ITargetable> results) => _registry.FindInRadius(Position, radius, Layer, results);
 
         // Anything without a source (a mine, the hero, a pulse) counts as a blast: it still reaches a hidden boss in part.
         public void TakeDamage(float amount) => TakeDamageFrom(amount, null, true);
@@ -512,6 +586,14 @@ namespace Game.Enemies
             }
 
             _afflictions.ApplySlow(speedFactor, seconds);
+        }
+
+        public void NoteChill(float seconds)
+        {
+            if (_active)
+            {
+                _afflictions.NoteChill(seconds);
+            }
         }
 
         /// <summary>Speeds the creature up for a while; the strongest haste wins, like slows. Slows still apply on top.</summary>

@@ -248,6 +248,8 @@ namespace Game.Editor
             WriteChargedSlash(context.HeroPerks[ChargedSlashPerkId], AssetDatabase.LoadAssetAtPath<HeroAbilityDefinition>($"{AbilityFolder}/Ability_Shockwave.asset"));
             AddDash(context.HeroPerks);
             WriteDash(context.HeroPerks[LevelSpecs.AshenDashPerkId], context.Hero);
+            AddArmorPiercing(context.HeroPerks);
+            AddArcBlade(context.HeroPerks);
             AssignHeroPerks(context);
         }
 

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Game.Bosses;
 using Game.Enemies;
 using Game.Levels;
@@ -99,6 +100,8 @@ namespace Game.Tests
             }
 
             Assert.IsEmpty(harness.Overlaps, string.Join("\n", harness.Overlaps));
+            // TEST FIX (round MNT1, ruling 268): the pool entrance tells where it rises (an information line, as ruling 249c).
+            LogAssert.Expect(LogType.Log, new Regex(@"^\[Boss\] .* rises from the .* pool"));
             LogAssert.NoUnexpectedReceived();
         }
 

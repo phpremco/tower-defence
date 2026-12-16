@@ -57,6 +57,33 @@ namespace Game.Levels
             return -1;
         }
 
+        /// <summary>
+        /// Round FIX1 (Remco 2026-12-15: back from Ashen Reach the map opened on the next continent): the node the map
+        /// opens on. Back from a level it is that level, so the map shows the continent just played; on a fresh entry, or
+        /// when that level is not an open node of the map (a practice arena), it is the furthest open node.
+        /// </summary>
+        /// <param name="open">Per node of the catalog, whether the map lets it be played.</param>
+        /// <param name="lastPlayed">The level played last in this run of the game, or null.</param>
+        public static int MapStartNode(CampaignCatalog catalog, IReadOnlyList<bool> open, LevelDefinition lastPlayed)
+        {
+            int played = NodeOf(catalog, lastPlayed);
+            if (played >= 0 && played < open.Count && open[played])
+            {
+                return played;
+            }
+
+            int furthest = 0;
+            for (int i = 0; i < open.Count; i++)
+            {
+                if (open[i])
+                {
+                    furthest = i;
+                }
+            }
+
+            return furthest;
+        }
+
         public static bool IsCompleted(CampaignCatalog catalog, int nodeIndex, ProgressService progress)
         {
             LevelDefinition level = catalog.Nodes[nodeIndex].Level;

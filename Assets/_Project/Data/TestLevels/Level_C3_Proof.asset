@@ -1,0 +1,450 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8958006deeb6df4da81c42bf88e3809, type: 3}
+  m_Name: Level_C3_Proof
+  m_EditorClassIdentifier: Game.Levels::Game.Levels.LevelDefinition
+  _displayName: data.level.Level_C3_Proof.displayName
+  _regionName: data.level.Level_C3_Proof.regionName
+  _briefing: data.level.Level_C3_Proof.briefing
+  _gridSize: {x: 40, y: 22}
+  _cellSize: 1
+  _theme: {fileID: 11400000, guid: 661b1f2a39d9d3444a7da29bff3af435, type: 2}
+  _camera:
+    PitchDegrees: 44
+    YawDegrees: 16
+    FitMargin: 0.04
+  _paths:
+  - Name: Road
+    Flying: 0
+    Waypoints:
+    - {x: 0, y: 3}
+    - {x: 29, y: 3}
+    - {x: 29, y: 10}
+    - {x: 9, y: 10}
+    - {x: 9, y: 17}
+    - {x: 39, y: 17}
+  - Name: North air route
+    Flying: 1
+    Waypoints:
+    - {x: 0, y: 21}
+    - {x: 18, y: 20}
+    - {x: 39, y: 17}
+  - Name: South air route
+    Flying: 1
+    Waypoints:
+    - {x: 3, y: 0}
+    - {x: 18, y: 1}
+    - {x: 39, y: 17}
+  _roadWidth: 2
+  _plazaCells: []
+  _blockedCells:
+  - {x: 1, y: 11}
+  - {x: 1, y: 16}
+  - {x: 2, y: 15}
+  - {x: 3, y: 6}
+  - {x: 3, y: 9}
+  - {x: 4, y: 18}
+  - {x: 4, y: 19}
+  - {x: 5, y: 5}
+  - {x: 5, y: 18}
+  - {x: 6, y: 19}
+  - {x: 7, y: 17}
+  - {x: 8, y: 6}
+  - {x: 10, y: 6}
+  - {x: 10, y: 7}
+  - {x: 10, y: 20}
+  - {x: 12, y: 5}
+  - {x: 12, y: 6}
+  - {x: 14, y: 8}
+  - {x: 15, y: 5}
+  - {x: 15, y: 8}
+  - {x: 15, y: 20}
+  - {x: 16, y: 7}
+  - {x: 17, y: 19}
+  - {x: 19, y: 13}
+  - {x: 19, y: 20}
+  - {x: 21, y: 13}
+  - {x: 22, y: 5}
+  - {x: 22, y: 20}
+  - {x: 23, y: 13}
+  - {x: 24, y: 6}
+  - {x: 25, y: 6}
+  - {x: 27, y: 19}
+  - {x: 28, y: 20}
+  - {x: 29, y: 19}
+  - {x: 32, y: 3}
+  - {x: 38, y: 2}
+  _clearedCells:
+  - {x: 18, y: 14}
+  - {x: 18, y: 15}
+  - {x: 18, y: 18}
+  - {x: 19, y: 14}
+  - {x: 19, y: 15}
+  - {x: 19, y: 18}
+  - {x: 19, y: 19}
+  - {x: 20, y: 14}
+  - {x: 20, y: 15}
+  - {x: 20, y: 18}
+  - {x: 20, y: 19}
+  - {x: 20, y: 20}
+  - {x: 21, y: 12}
+  - {x: 21, y: 14}
+  - {x: 21, y: 15}
+  - {x: 21, y: 18}
+  - {x: 21, y: 19}
+  - {x: 21, y: 20}
+  - {x: 21, y: 21}
+  - {x: 22, y: 12}
+  - {x: 22, y: 13}
+  - {x: 22, y: 14}
+  - {x: 22, y: 15}
+  - {x: 22, y: 18}
+  - {x: 22, y: 19}
+  - {x: 22, y: 21}
+  - {x: 23, y: 12}
+  - {x: 23, y: 14}
+  - {x: 23, y: 15}
+  - {x: 23, y: 18}
+  - {x: 23, y: 19}
+  - {x: 23, y: 20}
+  - {x: 23, y: 21}
+  - {x: 24, y: 12}
+  - {x: 24, y: 13}
+  - {x: 24, y: 14}
+  - {x: 24, y: 15}
+  - {x: 24, y: 18}
+  - {x: 24, y: 19}
+  - {x: 24, y: 20}
+  - {x: 24, y: 21}
+  - {x: 25, y: 12}
+  - {x: 25, y: 14}
+  - {x: 25, y: 15}
+  - {x: 25, y: 18}
+  - {x: 25, y: 19}
+  - {x: 25, y: 20}
+  - {x: 25, y: 21}
+  - {x: 26, y: 12}
+  - {x: 26, y: 13}
+  - {x: 26, y: 14}
+  - {x: 26, y: 15}
+  - {x: 26, y: 18}
+  - {x: 26, y: 19}
+  - {x: 26, y: 20}
+  - {x: 26, y: 21}
+  - {x: 27, y: 12}
+  - {x: 27, y: 13}
+  - {x: 27, y: 14}
+  - {x: 27, y: 15}
+  - {x: 27, y: 18}
+  - {x: 27, y: 20}
+  - {x: 27, y: 21}
+  - {x: 28, y: 12}
+  - {x: 28, y: 13}
+  - {x: 28, y: 14}
+  - {x: 28, y: 15}
+  - {x: 28, y: 18}
+  - {x: 28, y: 19}
+  - {x: 28, y: 21}
+  - {x: 29, y: 12}
+  - {x: 29, y: 13}
+  - {x: 29, y: 15}
+  - {x: 29, y: 18}
+  - {x: 29, y: 20}
+  - {x: 29, y: 21}
+  - {x: 30, y: 12}
+  - {x: 30, y: 13}
+  - {x: 30, y: 15}
+  - {x: 30, y: 18}
+  - {x: 30, y: 19}
+  - {x: 30, y: 20}
+  - {x: 30, y: 21}
+  - {x: 31, y: 12}
+  - {x: 31, y: 13}
+  - {x: 31, y: 15}
+  - {x: 31, y: 18}
+  - {x: 31, y: 19}
+  - {x: 31, y: 20}
+  - {x: 31, y: 21}
+  - {x: 32, y: 12}
+  - {x: 32, y: 13}
+  - {x: 32, y: 15}
+  - {x: 32, y: 18}
+  - {x: 32, y: 19}
+  - {x: 32, y: 20}
+  - {x: 32, y: 21}
+  - {x: 33, y: 12}
+  - {x: 33, y: 13}
+  - {x: 33, y: 21}
+  - {x: 34, y: 12}
+  - {x: 34, y: 13}
+  - {x: 34, y: 21}
+  - {x: 35, y: 12}
+  - {x: 35, y: 13}
+  - {x: 35, y: 21}
+  - {x: 36, y: 12}
+  - {x: 36, y: 13}
+  - {x: 36, y: 14}
+  - {x: 36, y: 15}
+  - {x: 36, y: 18}
+  - {x: 36, y: 19}
+  - {x: 36, y: 20}
+  - {x: 36, y: 21}
+  - {x: 37, y: 12}
+  - {x: 37, y: 13}
+  - {x: 37, y: 14}
+  - {x: 37, y: 15}
+  - {x: 37, y: 18}
+  - {x: 37, y: 19}
+  - {x: 37, y: 20}
+  - {x: 37, y: 21}
+  - {x: 38, y: 12}
+  - {x: 38, y: 13}
+  - {x: 38, y: 14}
+  - {x: 38, y: 15}
+  - {x: 38, y: 18}
+  - {x: 38, y: 19}
+  - {x: 38, y: 20}
+  - {x: 38, y: 21}
+  - {x: 39, y: 12}
+  - {x: 39, y: 13}
+  - {x: 39, y: 14}
+  - {x: 39, y: 15}
+  - {x: 39, y: 18}
+  - {x: 39, y: 19}
+  - {x: 39, y: 20}
+  - {x: 39, y: 21}
+  - {x: 32, y: 7}
+  - {x: 32, y: 8}
+  - {x: 32, y: 9}
+  - {x: 33, y: 6}
+  - {x: 33, y: 7}
+  - {x: 33, y: 8}
+  - {x: 33, y: 9}
+  - {x: 33, y: 10}
+  - {x: 34, y: 6}
+  - {x: 34, y: 7}
+  - {x: 34, y: 8}
+  - {x: 34, y: 9}
+  - {x: 34, y: 10}
+  - {x: 35, y: 6}
+  - {x: 35, y: 7}
+  - {x: 35, y: 8}
+  - {x: 35, y: 9}
+  - {x: 35, y: 10}
+  - {x: 36, y: 7}
+  - {x: 36, y: 8}
+  - {x: 36, y: 9}
+  _secondLineCells:
+  - {x: 29, y: 14}
+  - {x: 30, y: 14}
+  - {x: 31, y: 14}
+  - {x: 32, y: 14}
+  - {x: 33, y: 14}
+  - {x: 33, y: 15}
+  - {x: 33, y: 18}
+  - {x: 33, y: 19}
+  - {x: 33, y: 20}
+  - {x: 34, y: 14}
+  - {x: 34, y: 19}
+  - {x: 34, y: 20}
+  - {x: 35, y: 14}
+  - {x: 35, y: 19}
+  - {x: 35, y: 20}
+  - {x: 35, y: 18}
+  - {x: 35, y: 15}
+  - {x: 34, y: 18}
+  - {x: 34, y: 15}
+  _blockades:
+  - Cell: {x: 25, y: 10}
+    Blockade: {fileID: 11400000, guid: 95566cc2a4c32e74aa13274b8b3d1894, type: 2}
+  - Cell: {x: 18, y: 10}
+    Blockade: {fileID: 11400000, guid: 95566cc2a4c32e74aa13274b8b3d1894, type: 2}
+  - Cell: {x: 14, y: 17}
+    Blockade: {fileID: 11400000, guid: 95566cc2a4c32e74aa13274b8b3d1894, type: 2}
+  _terrain:
+  - Cell: {x: 4, y: 8}
+    Kind: 7
+  - Cell: {x: 4, y: 9}
+    Kind: 7
+  - Cell: {x: 4, y: 12}
+    Kind: 7
+  - Cell: {x: 5, y: 6}
+    Kind: 7
+  - Cell: {x: 5, y: 7}
+    Kind: 7
+  - Cell: {x: 5, y: 8}
+    Kind: 7
+  - Cell: {x: 5, y: 9}
+    Kind: 7
+  - Cell: {x: 5, y: 10}
+    Kind: 7
+  - Cell: {x: 5, y: 11}
+    Kind: 7
+  - Cell: {x: 5, y: 12}
+    Kind: 7
+  - Cell: {x: 5, y: 13}
+    Kind: 7
+  - Cell: {x: 5, y: 14}
+    Kind: 7
+  - Cell: {x: 6, y: 6}
+    Kind: 7
+  - Cell: {x: 6, y: 7}
+    Kind: 7
+  - Cell: {x: 6, y: 8}
+    Kind: 7
+  - Cell: {x: 6, y: 9}
+    Kind: 7
+  - Cell: {x: 6, y: 10}
+    Kind: 7
+  - Cell: {x: 6, y: 11}
+    Kind: 7
+  - Cell: {x: 6, y: 12}
+    Kind: 7
+  - Cell: {x: 6, y: 13}
+    Kind: 7
+  - Cell: {x: 6, y: 14}
+    Kind: 7
+  - Cell: {x: 7, y: 7}
+    Kind: 7
+  - Cell: {x: 7, y: 8}
+    Kind: 7
+  - Cell: {x: 7, y: 10}
+    Kind: 7
+  - Cell: {x: 7, y: 11}
+    Kind: 7
+  - Cell: {x: 7, y: 12}
+    Kind: 7
+  - Cell: {x: 7, y: 14}
+    Kind: 7
+  - Cell: {x: 14, y: 13}
+    Kind: 5
+  - Cell: {x: 14, y: 14}
+    Kind: 5
+  - Cell: {x: 15, y: 13}
+    Kind: 5
+  - Cell: {x: 15, y: 14}
+    Kind: 5
+  - Cell: {x: 16, y: 13}
+    Kind: 5
+  - Cell: {x: 16, y: 14}
+    Kind: 5
+  - Cell: {x: 17, y: 13}
+    Kind: 5
+  - Cell: {x: 17, y: 14}
+    Kind: 5
+  - Cell: {x: 18, y: 13}
+    Kind: 5
+  _slopeCells: []
+  _terrainRules: {fileID: 11400000, guid: 0ac737044b0451f4e98e9986a9f69eac, type: 2}
+  _mineCells:
+  - {x: 18, y: 19}
+  - {x: 20, y: 13}
+  - {x: 25, y: 13}
+  _burrowSpots: []
+  _burrowRocks: []
+  _landmarks:
+  - Mesh: North_Landmark_FrozenFall
+    Cell: {x: 34, y: 8}
+    Scale: 1
+    Yaw: 0
+    ClearCells: 2.5
+    FlowAtlas:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    FlowSpeed: 0
+    Glow: {r: 1, g: 1, b: 1, a: 1}
+    GlowStrength: 0
+    GlowRadius: 3
+    GlowRing: 0
+    EmissionGain: 1
+  _spans: []
+  _floodedCells: []
+  _bossEntrance:
+    Kind: 0
+    Cell: {x: 0, y: 0}
+    Footprint: []
+  _bossRaid:
+    Wave: 0
+    PathIndex: 0
+  _nests: []
+  _surprisePaths: 
+  _mainNests: 
+  _spawnOrigins: {fileID: 0}
+  _terrainAlbedo: {fileID: 2800000, guid: a63c41b5cf944f94390afe606fd4677b, type: 3}
+  _terrainEmission: {fileID: 2800000, guid: fce05a841dba5d048b20403d16260f91, type: 3}
+  _enemyHealthMultiplier: 1
+  _expectedUpgradeBonus: 0.66
+  _balanceTargetScale:
+  - 1
+  _baseTurret: {fileID: 11400000, guid: dcb0d44c348a74f4ca381bfdc547b2f6, type: 2}
+  _hero: {fileID: 11400000, guid: 0ed3ab7e3122f3e4393e6f77b086b291, type: 2}
+  _repairDrone: {fileID: 11400000, guid: 36b196f4ee3be4142b2bef6ffb8bdcf5, type: 2}
+  _harvestDrone: {fileID: 11400000, guid: 369a11c383f30ee44bc444c28fda4318, type: 2}
+  _attackDrone: {fileID: 11400000, guid: fb56937d94918464f8d78565425ee115, type: 2}
+  _recipes:
+  - {fileID: 11400000, guid: 01c4156e560f6694991c6cf81083d4e4, type: 2}
+  - {fileID: 11400000, guid: caa54abd74c1ef14c94795d4dc71e756, type: 2}
+  _pathObjects:
+  - {fileID: 11400000, guid: a45e44668f4551d47aa88a90cbcf8b62, type: 2}
+  - {fileID: 11400000, guid: ad32ed5b399e7b649bb629f157969cdc, type: 2}
+  - {fileID: 11400000, guid: 0a2ff893e70c1a249b2f79da2deca428, type: 2}
+  - {fileID: 11400000, guid: 6c5ec85bf02c5f1488b5606a37bcb40a, type: 2}
+  - {fileID: 11400000, guid: 4a62b0c2f8dfe0347b6dd42a57f12566, type: 2}
+  _availableTowers:
+  - {fileID: 11400000, guid: 589375802fefa14488ea57e1bc93bc10, type: 2}
+  - {fileID: 11400000, guid: f755ec9b0222db747aef50ec72d16ee6, type: 2}
+  - {fileID: 11400000, guid: f69753d29cadbce43960e80e6a300c68, type: 2}
+  - {fileID: 11400000, guid: 5f0a1ed8305cb7345b7d18570f93c7c9, type: 2}
+  - {fileID: 11400000, guid: cbdd54e31020e61479d683dd6a20d387, type: 2}
+  - {fileID: 11400000, guid: 82a00c164693f9942b9a5e3166c50eef, type: 2}
+  - {fileID: 11400000, guid: 7f300edcf84abb94f97c8a6e18eec0c3, type: 2}
+  - {fileID: 11400000, guid: c2ebacdbbbddfee4588a8abdae16dfd3, type: 2}
+  _startingMoney: 1000
+  _startMoney:
+  - Difficulty: {fileID: 11400000, guid: 0e05aedba53370946a70e2508e12c4e9, type: 2}
+    Money: 720
+  - Difficulty: {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}
+    Money: 900
+  - Difficulty: {fileID: 11400000, guid: 6de3e0655bb4a7d48bde2842156a2f73, type: 2}
+    Money: 920
+  - Difficulty: {fileID: 11400000, guid: 2d7d67a99b6a2364e84932a937d2a887, type: 2}
+    Money: 2300
+  _startEnergy:
+  - Difficulty: {fileID: 11400000, guid: 0e05aedba53370946a70e2508e12c4e9, type: 2}
+    Energy: 70
+  - Difficulty: {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}
+    Energy: 70
+  - Difficulty: {fileID: 11400000, guid: 6de3e0655bb4a7d48bde2842156a2f73, type: 2}
+    Energy: 70
+  - Difficulty: {fileID: 11400000, guid: 2d7d67a99b6a2364e84932a937d2a887, type: 2}
+    Energy: 70
+  _events: []
+  _routes: []
+  _baseHealth: 600
+  _waves: {fileID: 11400000, guid: 1c598ea4b0a093a45848e554f8e88857, type: 2}
+  _reward:
+    ResearchPoints: 0
+    PowerCurrency: 0
+    NewTower: {fileID: 0}
+    Source: 1
+    Story: data.level.Level_C3_Proof.reward.story
+    Credit: data.level.Level_C3_Proof.reward.credit
+    NewPathObjects: []
+    HeroPerk: {fileID: 11400000, guid: 9516c005320dcce4296ea5686ef88049, type: 2}
+    NewRecipe: {fileID: 0}
+  _starBaseHealthFractions:
+  - 0.5
+  - 0.9
+  _story: []

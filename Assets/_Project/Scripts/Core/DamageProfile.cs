@@ -36,13 +36,23 @@ namespace Game.Core
 
         /// <param name="chill">What the weapon's slow is multiplied by per <see cref="CreatureFamily"/> (the rules' named chill exceptions), or null for one on every family.</param>
         public DamageProfile(float armour, float air, float[] families, bool bypassesArmour, float[] chill)
+            : this(armour, air, families, bypassesArmour, chill, false)
+        {
+        }
+
+        /// <param name="blast">True for a damage type whose splash is a pressure wave (the rule table's Blast): a huddled pack shelters from it.</param>
+        public DamageProfile(float armour, float air, float[] families, bool bypassesArmour, float[] chill, bool blast)
         {
             Armour = armour;
             Air = air;
             _families = families;
             BypassesArmour = bypassesArmour;
             _chill = chill;
+            IsBlast = blast;
         }
+
+        /// <summary>True when a splash of this weapon is a blast, which a huddle shelters from (C3, <c>Game.Combat.HuddleSpec</c>).</summary>
+        public bool IsBlast { get; }
 
         /// <summary>
         /// Share of a hit that works on a creature's armour while it has any (Health.TakeDamage). Not read for a profile
@@ -61,6 +71,10 @@ namespace Game.Core
 
         /// <summary>The share that lands on a target of this layer: anything that touches the ground takes the hit in full.</summary>
         public float Against(TargetLayers layer) => (layer & TargetLayers.Ground) != 0 ? 1f : Air;
+
+        /// <summary>The same weapon with rounds that work on armour at this share at least (Armor Piercing, C3); a weapon that already does better, or that bypasses armour, is left as it is.</summary>
+        public DamageProfile WithArmourAtLeast(float share) =>
+            BypassesArmour || share <= Armour ? this : new DamageProfile(share, Air, _families, false, _chill, IsBlast);
 
         /// <summary>What a hit is multiplied by on a creature of this family; one for a family the damage type has no row for.</summary>
         public float Against(CreatureFamily family)

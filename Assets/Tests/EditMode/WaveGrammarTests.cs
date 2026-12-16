@@ -787,12 +787,13 @@ namespace Game.Tests
             // S5 M4b (2026-11-28): the creatures of levels 11 to 20 joined the list (a script that names a creature
             // the list lacks composes no group for it, and its written surprise reads as none).
             // Batch C2-L2: Ashen Reach's creatures of levels 6 to 10 joined the list.
-            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler", "Bulwark", "Stinger", "Lichenhide", "FireLarva", "Slagstrider", "Siftjaw" })
+            // Ruling 281, batch C3-L1: the Northern Crown's Shiverling, Shardback and Frostbat joined it too.
+            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler", "Bulwark", "Stinger", "Lichenhide", "FireLarva", "Slagstrider", "Siftjaw", "Shiverling", "Shardback", "Hoarweaver" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 20f };
             }
 
-            foreach (string id in new[] { "Shalebat", "Skyray", "Tidebat", "Dustbat", "Mossbat", "Emberbat" })
+            foreach (string id in new[] { "Shalebat", "Skyray", "Tidebat", "Dustbat", "Mossbat", "Emberbat", "Frostbat" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 40f, Flies = true, Layer = Layer.Air };
             }

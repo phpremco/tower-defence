@@ -16,5 +16,7 @@ namespace Game.Core
         Energy = 1,
         /// <summary>A body that lives in fire (the Slagstrider, C2): a burn barely warms it and cold bites it harder.</summary>
         Fire = 2,
+        /// <summary>A body grown out of ice (the Shardback and the Shiverling, C3): the cracks it already has swallow half of a blast.</summary>
+        Ice = 3,
     }
 }

@@ -455,15 +455,19 @@ namespace Game.Balance
                 single *= load.BossFamilyLift(tower);
             }
 
-            air = sky ? field * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor) * Ledger.Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * splash : 0f;
+            // C3-F10: a merged gun's own effect on a queue and on a boss; one for every other gun.
+            float period = stats.Interval / Math.Max(0.01f, boost.Rate);
+            stream *= ShotEffectRule.Chain(tower, towerLevel, float.PositiveInfinity, load.GroundCount) * ShotEffectRule.Break(tower, period, groundHit * load.StreamArmour.Share(tower.ArmourFactor), load.MeanHealth);
+            single *= ShotEffectRule.Break(tower, period, groundHit * load.BossArmour.Share(tower.ArmourFactor), load.BossHealth / Math.Max(1, load.BossCount));
+            air = sky ? field * ShotEffectRule.Break(tower, period, airHit * load.AirArmour.Share(tower.ArmourFactor), load.MeanAirHealth) * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor) * Ledger.Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * splash : 0f;
             if (stats.ConditionShare > 0f && Layer.Has(tower.Targets, Layer.Ground))
             {
                 // S5 3.4: a queue stands in the film gun's reach, so it keeps as many bodies marked as it fires shots in one film's length.
-                float bodies = Math.Min(load.GroundCount, stats.ConditionSeconds * boost.Rate / Math.Max(0.01f, stats.Interval));
+                float bodies = Math.Min(load.GroundCount, stats.ConditionSeconds * boost.Rate / Math.Max(0.01f, stats.Interval) * ConditionRule.BodiesPerShot(tower.Splash, float.PositiveInfinity, splash));
                 float body = load.GroundCount > 0 ? load.StreamArmour.Health / load.GroundCount : 0f;
                 float bossBody = load.BossCount > 0 ? load.BossArmour.Health / load.BossCount : 0f;
                 stream += load.StreamShareFor(tower.Targets) * efficiency * tower.GroundFactor * bodies * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, body) * load.StreamArmour.Share(tower.ArmourFactor);
-                single += load.BossShareFor(tower.Targets) * efficiency * tower.GroundFactor * ConditionRule.Dps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, bossBody) * load.BossArmour.Share(tower.ArmourFactor);
+                single += load.BossShareFor(tower.Targets) * efficiency * tower.GroundFactor * ConditionRule.BossDps(stats.ConditionShare * ConditionRule.UpgradeFactor(boost.Damage, rules.FilmUpgradeShare), stats.ConditionCap, bossBody, rules.BossFilmDamageFactor) * load.BossArmour.Share(tower.ArmourFactor);
             }
         }
 
@@ -493,7 +497,7 @@ namespace Game.Balance
             // group's armour lets each of them land (round 24); against flyers at the base the blaster only.
             float heroGround = state.HeroUp ? Ledger.HeroDps(level, load.StreamArmour, attackers) : 0f;
             float heroBoss = state.HeroUp ? Ledger.HeroDps(level, load.BossArmour, bossAttackers) : 0f;
-            float heroAir = state.HeroUp && level.Hero != null ? Ledger.HeroGunDps(level) * level.Hero.GunAirFactor * load.AirArmour.Share(level.Hero.GunArmourFactor) : 0f;
+            float heroAir = state.HeroUp && level.Hero != null ? Ledger.HeroGunDps(level) * level.Hero.GunAirFactor * load.AirArmour.Share(level.Hero.GunArmourWith(level.HeroPerks)) : 0f;
 
             if (state.FrontGate != null && guards.FrontStream != null)
             {

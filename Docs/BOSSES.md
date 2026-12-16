@@ -45,7 +45,12 @@ All bosses are big, glowing, slow, with a readable head and weapon, and killable
   - **The limits:**
     - at most 6 s under per dive;
     - each pool can be used once per phase;
+    - a swim never carries a boss more than 10 % of its road nearer to the base (`DivePower.MaxRoadGain`, round MNT1, ruling 268; shared by every
+      boss, raiders included), nor far back along it: it is cover beside the road, not a way round the guns and the gates. A pool whose way out
+      lies further is left alone. The **Cinder Matriarch's** swim to a cold gun (`TryPlanDiveTowards`) is exempt on purpose: that shortcut is her
+      hunt itself, it ends at the gun she goes for and is limited by the hunt's own rules (a nearer bank, once per pool per phase, a quarter of the guns at most);
     - the boss never vanishes for long, and its health bar stays visible on the HUD.
+      Its phase name and phase marks read the whole bar, armour and body together, as the phases themselves do: a mark the armour reaches first stands on the armour row (`PhaseMark`).
   - **The counterplay:**
     - towers near the banks;
     - slowing fields at the exit;
@@ -649,3 +654,25 @@ spire shots are staged walks (the boss's own off-road walk sent past the piece).
 
 **Known:** on narrow strips a climbing boss still vaults a group of tall boulders with its long Climb_Up/Climb_Down pair
 (existing behaviour); it can no longer land across an obstacle.
+
+## Round PT2: where a boss comes from, a body that clears its way, the Matriarch's finale (2026-12-13)
+
+**Where it comes from.** `BossApproach.Of(level, wave)` is the one answer to "where does this wave's boss come from": a road, a
+pool (lava, water, ice, bog, quicksand), the ground away from the roads, or a burrow on its own road. The spawner's wave data only
+names the road it fights on; the Matriarch moves herself to her pool (`PoolEntrance`, the one rule for brain, omen and HUD).
+The preview shows a line of its own for a boss that does not walk in (`BossArrivalRow`, "Boss rises from the lava", with an arrow), leaves an
+off-road boss out of the road rows, and the alarm's marker and approach sound take the same point. The yellow MAIN PUSH ring on the road
+(`FrontLeanMarkerView`) is gone; the road rows of the preview still show the heavy road.
+
+**Its body clears its way.** Crystals and plants already broke. Solid loose decoration (boulders, spires, rises from 0.35 m;
+`EnvironmentInstancer.Crush`) now sinks into the ground under rubble when a continent boss's body gets to it, on the road and off it, on every
+level: three circles of its full half width along its length, every 0.2 s. A formation that closed a cell opens it for the next
+walk (`ClimbLayer.Open`). Not crushed: the kit's cliffs, banks and landmarks (they are the shape of the level and stay closed to
+its walk), and solids while a climbing boss is on a ridge.
+
+**The Matriarch's finale** (numbers in Docs/COMBAT_RULES.md): above half her bar she hunts, but never twice from one spot; at half she
+roars, the cracks between her plates stand open and white-hot (`RageGlowView`, `EnemyView.Heat`), fire pools under her, and she
+marches on the base through the gates. Her eggs drop in her own trail.
+
+**Her trail goes out by itself.** The view ages the trail (`LavaTrailView.Update`), not the creature: a trail whose boss had died or was pooled
+kept its last patches for good.

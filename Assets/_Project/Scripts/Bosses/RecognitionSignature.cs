@@ -252,7 +252,7 @@ namespace Game.Bosses
 
             yield return _brain.Wait(rise.Moment);
             Field.Context.BossRumble = 0f;
-            Field.BreakDecor(rift, RiftBurstRadius);
+            Field.ClearDecor(rift, RiftBurstRadius, true);
             _brain.Impact(rift, RiftBurstRadius, Violet);
             Field.Context.BossImpact.Raise(Boss.ImpactKick);
             Enemy.SetConcealed(false);

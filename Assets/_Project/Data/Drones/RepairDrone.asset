@@ -22,7 +22,7 @@ MonoBehaviour:
   _cost: 100
   _energyCost: 100
   _maxActive: 3
-  _repairPerSecond: 8
+  _repairPerSecond: 6
   _repairPauseSeconds: 3.5
   _harvestSeconds: 4
   _harvestValue: 0

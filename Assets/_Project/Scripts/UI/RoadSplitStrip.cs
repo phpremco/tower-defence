@@ -10,7 +10,7 @@ namespace Game.UI
     /// The per-road rows at the end of the next-wave preview (round 88m), on a level whose roads have entrances of their
     /// own: one row a road with an arrow that points from the middle of the field to that road's entrance, a bar as long
     /// as the road's share of the wave's walkers by health (round 88n; by head count before) and their number. The row of the road the wave leans on wears the
-    /// heavy colour, the same as the pulse at its entrance (<see cref="FrontLeanMarkerView"/>). Round 88n: a row ends
+    /// heavy colour. Round 88n: a row ends
     /// with a wing and the number of flyers on the flight route that crosses that road's gates, so a raid's row says
     /// which front it flies over; the rows are as tall as a line of readable text so they read at 720p, and the strip
     /// hangs under the creature chips instead of taking their room on the top bar. It draws <see cref="FrontSplit"/>
@@ -38,6 +38,7 @@ namespace Game.UI
         private const float GroundWidth = CountLeft + CountWidth + Inset;
         private const float WingLeft = GroundWidth;
         private const float AirWidth = WingLeft + WingSize + FlyerCountWidth + Inset;
+        private static readonly Color Heavy = new Color(1f, 0.9f, 0.42f);
         private static readonly Color Plain = new Color(0.62f, 0.78f, 0.98f);
         private static readonly Color Sky = new Color(0.55f, 0.95f, 0.95f);
         private static readonly Color Track = new Color(0.02f, 0.05f, 0.1f, 0.9f);
@@ -98,9 +99,10 @@ namespace Game.UI
         public bool ShowsFlyers => Width > GroundWidth;
 
         /// <summary>Reads the wave's split; the strip shows for any wave on a level with roads of its own.</summary>
-        public void Show(WaveDefinition wave)
+        /// <param name="approach">How the wave's boss comes: one that comes up away from the roads is in no row.</param>
+        public void Show(WaveDefinition wave, BossApproach approach = default)
         {
-            FrontSplit.Collect(HasRoads ? wave : null, _roads, _context.Difficulty, _shares, _routes);
+            FrontSplit.Collect(HasRoads ? wave : null, _roads, _context.Difficulty, _shares, _routes, approach.IsOffRoad ? approach.Boss : null);
             bool visible = _shares.Count > 0;
             _root.gameObject.SetActive(visible);
             if (!visible)
@@ -120,7 +122,7 @@ namespace Game.UI
             for (int i = 0; i < _rows.Length; i++)
             {
                 RoadShare share = _shares[i];
-                Color colour = share.Heavy ? FrontLeanMarkerView.Heavy : Plain;
+                Color colour = share.Heavy ? Heavy : Plain;
                 Row row = _rows[i];
                 row.Root.sizeDelta = new Vector2(Width, row.Root.sizeDelta.y);
                 row.ArrowImage.color = colour;
@@ -131,7 +133,7 @@ namespace Game.UI
 
                 // The route with the most flyers of a raid that leans wears the heavy colour, like its road.
                 bool show = share.Flyers > 0;
-                Color sky = wave.AirRaid && share.Heavy && share.Flyers == mostFlyers ? FrontLeanMarkerView.Heavy : Sky;
+                Color sky = wave.AirRaid && share.Heavy && share.Flyers == mostFlyers ? Heavy : Sky;
                 row.Wing.gameObject.SetActive(show);
                 row.Flyers.gameObject.SetActive(show);
                 row.Wing.color = sky;
@@ -159,11 +161,16 @@ namespace Game.UI
         private Vector2 Direction(Camera camera, int road)
         {
             LevelDefinition level = _context.Level;
-            Vector3 entrance = FrontSplit.EntranceOf(level, road);
+            return ScreenDirection(level, camera, FrontSplit.EntranceOf(level, road));
+        }
+
+        /// <summary>From the middle of the field to a point of it, as the camera shows it (by the grid without a camera).</summary>
+        public static Vector2 ScreenDirection(LevelDefinition level, Camera camera, Vector3 point)
+        {
             Vector3 middle = level.Grid.CellToWorld(new Vector2Int(level.GridSize.x / 2, level.GridSize.y / 2));
             Vector2 direction = camera != null
-                ? (Vector2)(camera.WorldToScreenPoint(entrance) - camera.WorldToScreenPoint(middle))
-                : new Vector2(entrance.x - middle.x, entrance.z - middle.z);
+                ? (Vector2)(camera.WorldToScreenPoint(point) - camera.WorldToScreenPoint(middle))
+                : new Vector2(point.x - middle.x, point.z - middle.z);
             return direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.left;
         }
 

@@ -1,0 +1,20 @@
+{
+  "set": "North_SnowField",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.797,
+    0.818,
+    0.846
+  ],
+  "value_mean": 0.815,
+  "smoothness_mean": 0.122,
+  "height_range_m": 0.0527
+}

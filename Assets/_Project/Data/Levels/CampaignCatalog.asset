@@ -256,6 +256,106 @@ MonoBehaviour:
     Latitude: 6.15
     Region: 1
     Level: {fileID: 11400000, guid: ec4f8a0183e8df241b4708b38936c7a6, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.40.displayName
+    Longitude: 33.22
+    Latitude: 41.31
+    Region: 2
+    Level: {fileID: 11400000, guid: 26fe07715625049469551e1ec20d90a1, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.41.displayName
+    Longitude: 33.93
+    Latitude: 51.86
+    Region: 2
+    Level: {fileID: 11400000, guid: 324e0ba0bc41172449d995de7b5186fb, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.42.displayName
+    Longitude: 46.58
+    Latitude: 56.78
+    Region: 2
+    Level: {fileID: 11400000, guid: d4860df91e7322b4ba8634a1f4b17eb9, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.43.displayName
+    Longitude: 65.57
+    Latitude: 56.07
+    Region: 2
+    Level: {fileID: 11400000, guid: e46a57cc6a3e87947b61e4da29e67aef, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.44.displayName
+    Longitude: 76.82
+    Latitude: 53.96
+    Region: 2
+    Level: {fileID: 11400000, guid: 1f387ad345d52bb40862de226097f458, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.45.displayName
+    Longitude: 82.44
+    Latitude: 62.4
+    Region: 2
+    Level: {fileID: 11400000, guid: 67112266a25df4543ba3c256c885bfd5, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.46.displayName
+    Longitude: 99.32
+    Latitude: 56.78
+    Region: 2
+    Level: {fileID: 11400000, guid: d4c8eaf187b1f77438126c1d57a6d39f, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.47.displayName
+    Longitude: 110.57
+    Latitude: 56.78
+    Region: 2
+    Level: {fileID: 11400000, guid: 83f6eb3bddd9d5847b9c649d183fdcad, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.48.displayName
+    Longitude: 100.02
+    Latitude: 64.51
+    Region: 2
+    Level: {fileID: 11400000, guid: 63d18099e186cbb4a9010d8d376dc5fa, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.49.displayName
+    Longitude: 84.55
+    Latitude: 68.73
+    Region: 2
+    Level: {fileID: 11400000, guid: a2cf8033c2d5efc4683b09f3e1c4c81e, type: 2}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.50.displayName
+    Longitude: 66.27
+    Latitude: 68.73
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.51.displayName
+    Longitude: 39.55
+    Latitude: 65.21
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.52.displayName
+    Longitude: 24.79
+    Latitude: 61.7
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.53.displayName
+    Longitude: 7.91
+    Latitude: 62.4
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.54.displayName
+    Longitude: 2.29
+    Latitude: 72.95
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.55.displayName
+    Longitude: -2.64
+    Latitude: 83.5
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.56.displayName
+    Longitude: 85.25
+    Latitude: 86.31
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.57.displayName
+    Longitude: 118.3
+    Latitude: 76.46
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.58.displayName
+    Longitude: 117.6
+    Latitude: 68.73
+    Region: 2
+    Level: {fileID: 0}
+  - _displayName: data.campaignCatalog.CampaignCatalog.nodes.59.displayName
+    Longitude: 100.02
+    Latitude: 72.25
+    Region: 2
+    Level: {fileID: 0}
   _difficulties:
   - {fileID: 11400000, guid: 0e05aedba53370946a70e2508e12c4e9, type: 2}
   - {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}

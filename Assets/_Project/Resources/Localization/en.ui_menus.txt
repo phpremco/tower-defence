@@ -10,6 +10,11 @@ menu.quit = Quit
 menu.credits = Credits
 menu.version = Version {0}
 
+# Developer mode (editor and development builds only)
+dev.toggle_on = Dev mode: ON
+dev.toggle_off = Dev mode: OFF
+dev.badge = DEV MODE: expected upgrades for this level
+
 # World map
 map.title_planet = Choose a region
 map.title_region = Choose a level
@@ -60,6 +65,8 @@ result.base_fallen = The base has fallen.\nUpgrade your defences and try again.
 result.source_alien_tech = Stolen alien technology
 result.source_home_intel = Intel from the home planet
 result.new_weapon = New weapon: {0}
+result.new_combination = New combination: {0}
+result.combination_how = {0} + {1}: build them side by side, open one and choose {2}.
 result.play_again = Play again
 result.upgrades = Upgrades
 result.back_to_map = Back to map
@@ -127,6 +134,7 @@ codex.recipe_splash =    Splash {0}
 codex.recipe_splash_targets =  (hits up to {0} creatures)
 codex.recipe_splash_targets_grow =  (hits up to {0} creatures, {1} at the top level)
 codex.recipe_slows =    Slows to {0}%
+codex.recipe_effect_grows =   >  {0} at level {1}
 codex.recipe_gain = Gain: {0}
 codex.targets_both = ground and air
 codex.targets_air = air only

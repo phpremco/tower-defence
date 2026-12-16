@@ -103,6 +103,26 @@ namespace Game.Boot
             yield return 1f;
         }
 
+        // The weapon combinations the player knows from the levels beaten (C3-F1). The debug unlock knows them all; a level
+        // opened ahead of the save knows those of the levels before it; a level outside the campaign offers its own list.
+        private static List<CombineRecipe> OfferedRecipes(LevelDefinition level, List<TowerDefinition> towers, ProgressService progress, bool unlockAll, bool openedAhead)
+        {
+            Services.TryGet(out CampaignCatalog campaign);
+            if (unlockAll || CampaignRules.NodeOf(campaign, level) < 0)
+            {
+                return RecipeRules.Offered(level, null, towers);
+            }
+
+            var known = new HashSet<CombineRecipe>();
+            RecipeRules.Owned(campaign, progress, known);
+            if (openedAhead)
+            {
+                RecipeRules.TaughtBefore(campaign, level, known);
+            }
+
+            return RecipeRules.Offered(level, known, towers);
+        }
+
         // The perks the hero can earn that the player has unlocked (the debug switch unlocks them all, like the weapons).
         private static List<HeroPerkDefinition> UnlockedPerks(HeroDefinition hero, ProgressService progress, bool unlockAll)
         {
@@ -123,6 +143,17 @@ namespace Game.Boot
             return perks;
         }
 
+        // Developer mode: the expected player of this level instead of the save's upgrades, or null when it is off.
+        private static ProgressService DevKit(LevelDefinition level, DifficultyProfile difficulty, UpgradeCatalog upgrades)
+        {
+            if (!ExpectedPlayerKit.IsOn || !Services.TryGet(out CampaignCatalog campaign) || !Services.TryGet(out UnlockTable unlocks))
+            {
+                return null;
+            }
+
+            return ExpectedPlayerKit.Create(campaign, upgrades, unlocks.StartingTowerIds, level, difficulty);
+        }
+
         private void BuildGameplay(LevelDefinition level, DifficultyProfile difficulty, WaveDefinition[] waves, PlaytestSettings debug, Dictionary<int, GameObject> routes, bool briefing, IReadOnlyList<Game.PathObjects.PathObjectDefinition> loadout, int startingMoney)
         {
             bool unlockAll = debug != null && debug.UnlockAllWeapons;
@@ -134,13 +165,25 @@ namespace Game.Boot
 
             ProgressService progress = Services.Get<ProgressService>();
             var upgrades = Services.Get<UpgradeCatalog>();
+            // What the level is played with. Rewards, story and creatures met always go to the player's own progress.
+            ProgressService devKit = DevKit(level, difficulty, upgrades);
+            ProgressService kit = devKit ?? progress;
             // The tier cap decides whether the blade stands at its top; without a campaign (a bare test level) nothing is capped.
-            int tierCap = Services.TryGet(out CampaignCatalog tierCatalog) ? CampaignRules.UpgradeTierCap(tierCatalog, upgrades, progress) : UpgradeTiers.Unlimited;
-            PlayerModifiers global = UpgradeEffects.ComputeGlobal(progress, upgrades, tierCap);
+            int tierCap = Services.TryGet(out CampaignCatalog tierCatalog) ? CampaignRules.UpgradeTierCap(tierCatalog, upgrades, kit) : UpgradeTiers.Unlimited;
+            PlayerModifiers global = UpgradeEffects.ComputeGlobal(kit, upgrades, tierCap);
             var towerModifiers = new Dictionary<string, PlayerModifiers>();
             foreach (TowerDefinition tower in level.AvailableTowers)
             {
-                towerModifiers[tower.Id] = UpgradeEffects.ComputeForTower(progress, upgrades, tower.Id);
+                towerModifiers[tower.Id] = UpgradeEffects.ComputeForTower(kit, upgrades, tower.Id);
+            }
+
+            // A merged gun wears the upgrades of the two guns it is made of (ruling 267).
+            foreach (CombineRecipe recipe in level.Recipes)
+            {
+                if (recipe != null && recipe.Result != null)
+                {
+                    towerModifiers[recipe.Result.Id] = UpgradeEffects.ComputeForMerged(kit, upgrades, recipe.First.Id, recipe.Second.Id);
+                }
             }
 
             // Blockades are not bought, so they only take the global upgrades (blockade strength).
@@ -160,7 +203,7 @@ namespace Game.Boot
             var towers = new List<TowerDefinition>();
             foreach (TowerDefinition tower in level.AvailableTowers)
             {
-                if (unlockAll || jumped.Contains(tower.Id) || progress.IsTowerUnlocked(tower.Id))
+                if (unlockAll || jumped.Contains(tower.Id) || kit.IsTowerUnlocked(tower.Id))
                 {
                     towers.Add(tower);
                 }
@@ -176,18 +219,21 @@ namespace Game.Boot
             int money = startingMoney >= 0 ? startingMoney : StartMoneyRule.For(level, difficulty);
             var wallet = new Wallet(money, infiniteMoney, difficulty.IncomeMultiplier);
             var baseHealth = new Health(level.BaseHealth + global.BaseHealthBonus);
+            List<CombineRecipe> recipes = OfferedRecipes(level, towers, kit, unlockAll, debug != null && debug.OpenAllLevels);
             var context = new LevelContext(level, difficulty, wallet, baseHealth, targets, structures, projectiles, level.AvailableTowers, towers, towerModifiers, waves.Length, fastForward);
             context.BriefingPending = briefing && level.Briefing.Length > 0;
             LevelSession session = Services.Get<LevelSession>();
             context.Practice = session.Practice;
             context.BossIntros = briefing || session.BossIntros;
             context.GlobalModifiers = global;
-            context.HeroPerks = UnlockedPerks(level.Hero, progress, unlockAll);
+            context.DevKit = devKit;
+            context.SetRecipes(recipes);
+            context.HeroPerks = UnlockedPerks(level.Hero, kit, unlockAll);
             foreach (Game.Drones.DroneDefinition drone in new[] { level.RepairDrone, level.HarvestDrone, level.AttackDrone })
             {
                 if (drone != null)
                 {
-                    context.SetDroneModifiers(drone.name, UpgradeEffects.ComputeForDrone(progress, upgrades, drone.name));
+                    context.SetDroneModifiers(drone.name, UpgradeEffects.ComputeForDrone(kit, upgrades, drone.name));
                 }
             }
 
@@ -226,6 +272,7 @@ namespace Game.Boot
             // S5: a squall, a supply pod, and the seal of a road that opens or closes (views only; each listens to the
             // schedule the level controller has just made).
             controllers.AddComponent<LevelWeatherView>().Initialize(context);
+            controllers.AddComponent<SquallSnowView>().Initialize(context);
             controllers.AddComponent<SupplyDropView>().Initialize(context);
             controllers.AddComponent<RouteSealView>().Initialize(context);
             controllers.AddComponent<RouteCrustView>().Initialize(context);

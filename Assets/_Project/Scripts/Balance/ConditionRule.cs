@@ -31,9 +31,16 @@ namespace Game.Balance
             return cap > 0f && dps > cap ? cap : dps;
         }
 
+        /// <summary>
+        /// Damage a second of a film on a boss (round PT2): the film's own, ceiling and all, times the one factor for every
+        /// boss (CombatRules.BossFilmDamageFactor), so a film gun is about another gun of its price on it and no more.
+        /// </summary>
+        public static float BossDps(float share, float cap, float maxBody, float bossFactor) => Dps(share, cap, maxBody) * bossFactor;
+
         /// <summary>The damage of one pulse of the film: its damage a second over the pulse's length.</summary>
-        public static float PulseDamage(float share, float cap, float maxBody, float pulseSeconds) =>
-            Dps(share, cap, maxBody) * Math.Max(0f, pulseSeconds);
+        /// <param name="factor">What the film's damage is worth on this body: one, or the boss factor on a boss.</param>
+        public static float PulseDamage(float share, float cap, float maxBody, float pulseSeconds, float factor = 1f) =>
+            Dps(share, cap, maxBody) * factor * Math.Max(0f, pulseSeconds);
 
         /// <summary>
         /// Pulses a film of this length lands: the game counts a condition in whole pulses, never in seconds, so the
@@ -71,6 +78,16 @@ namespace Game.Balance
             float onTheRoad = Math.Max(0f, perCell) * (Math.Max(0f, cellsInReach) + Math.Max(0f, speed) * filmSeconds);
             return Math.Min(filmSeconds / shotInterval, Math.Max(1f, onTheRoad));
         }
+
+        /// <summary>
+        /// Bodies one shot of a film gun wets: one, or for a shell that bursts (C3-B1, the Corrosive Blast) the creatures
+        /// of the stream that stand inside its blast, at most as many as the blast hurts.
+        /// </summary>
+        /// <param name="splash">The blast's radius in cells; zero for a gun without one.</param>
+        /// <param name="perCell">Creatures per cell of road; a queue has no end of them.</param>
+        /// <param name="splashCap">The most creatures one blast of the gun hurts (Ledger.SplashCap).</param>
+        public static float BodiesPerShot(float splash, float perCell, float splashCap) =>
+            splash <= 0f ? 1f : Math.Max(1f, Math.Min(splashCap, perCell * 2f * splash));
 
         /// <summary>Body a regrower knits back a second while it is left alone; nothing under a heal block.</summary>
         /// <param name="regrowShare">Share of the maximum body per second (EnemyDefinition's regrowth).</param>

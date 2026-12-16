@@ -1,0 +1,20 @@
+{
+  "set": "North_ThreadSnow",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.531,
+    0.484,
+    0.56
+  ],
+  "value_mean": 0.499,
+  "smoothness_mean": 0.151,
+  "height_range_m": 0.0449
+}

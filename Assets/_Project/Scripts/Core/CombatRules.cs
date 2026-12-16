@@ -51,9 +51,15 @@ namespace Game.Core
         /// <summary>Seconds between two pulses of a film until an asset says otherwise; a creature built without rules (a test fixture) reads it too.</summary>
         public const float DefaultConditionPulseSeconds = 0.5f;
 
+        /// <summary>What a film's damage is worth on a boss until an asset says otherwise.</summary>
+        public const float DefaultBossFilmDamageFactor = 0.4f;
+
         [Header("Conditions (S5): a film that keeps eating")]
         [Tooltip("What healing is worth on a creature while a film is on it. Zero: nothing heals it, the film's headline. A boss may carry its own (BossDefinition).")]
         [SerializeField] [Range(0f, 1f)] private float _conditionedHealFactor;
+
+        [Tooltip("What a film's damage is worth on a boss (round PT2): its ceiling alone would make one film gun several guns. The heal block is not touched.")]
+        [SerializeField] [Range(0f, 1f)] private float _bossFilmDamageFactor = DefaultBossFilmDamageFactor;
 
         [Tooltip("Seconds between two pulses of a film. A film is counted in whole pulses, so it does the same damage at any frame length.")]
         [SerializeField] [Min(0.05f)] private float _conditionPulseSeconds = DefaultConditionPulseSeconds;
@@ -100,6 +106,9 @@ namespace Game.Core
 
         /// <summary>What healing is worth on a creature under a film (S5 3.4); zero blocks it.</summary>
         public float ConditionedHealFactor => _conditionedHealFactor;
+
+        /// <summary>What a film's damage is worth on a boss (round PT2); its heal block works in full on every body.</summary>
+        public float BossFilmDamageFactor => _bossFilmDamageFactor;
 
         /// <summary>Seconds between two pulses of a film.</summary>
         public float ConditionPulseSeconds => _conditionPulseSeconds;
@@ -196,7 +205,7 @@ namespace Game.Core
                 }
             }
 
-            return new DamageProfile(armour, air, FamilyFactors(type), rule.BypassesArmour, ChillFactors(weapon));
+            return new DamageProfile(armour, air, FamilyFactors(type), rule.BypassesArmour, ChillFactors(weapon), rule.Blast);
         }
 
         // The weapon's chill factor per family by the family's number, or null for a weapon without a chill exception.

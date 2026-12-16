@@ -1,4 +1,5 @@
-﻿using Game.Core;
+﻿using Game.Combat;
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Enemies
@@ -34,6 +35,14 @@ namespace Game.Enemies
         [Header("Hidden window (C2): it goes out of every gun's aim for a set time")]
         [Tooltip("Open, telegraph and hidden seconds, the share of a blast that still reaches it, and the stagger inside a pack. All zero: it never hides. Any hidden time makes it a Hidden creature in the balance ledger (lost fire time).")]
         [SerializeField] private HiddenWindowSpec _hidden;
+
+        [Header("Huddle (C3): its pack shelters it from blasts")]
+        [Tooltip("The radius in which its own kind counts, how many of them it takes, and the share of a blast that still lands. All zero: it never huddles.")]
+        [SerializeField] private HuddleSpec _huddle;
+
+        [Header("Threads (C3): it mends the creatures beside it")]
+        [Tooltip("Reach, threads at a time, the share of its body a tied creature gets back a second and the most it ever gets, and the weaver's own share per thread. All zero: it mends nobody. Bosses take no thread; a film blocks it.")]
+        [SerializeField] private MendSpec _mend;
 
         [Header("Fire walker (C2)")]
         [Tooltip("Seconds its burning trail glows behind it. A view only: the trail hurts nothing. Zero: no trail.")]
@@ -158,6 +167,12 @@ namespace Game.Enemies
 
         /// <summary>Its hidden window (open, telegraph, hidden); <see cref="HiddenWindowSpec.Hides"/> is false for most.</summary>
         public HiddenWindowSpec Hidden => _hidden;
+
+        /// <summary>How its pack shelters it from blasts; <see cref="HuddleSpec.Huddles"/> is false for most.</summary>
+        public HuddleSpec Huddle => _huddle;
+
+        /// <summary>How it mends the creatures beside it; <see cref="MendSpec.Mends"/> is false for most.</summary>
+        public MendSpec Mend => _mend;
 
         /// <summary>Seconds its burning trail glows behind it (a view, it hurts nothing); zero for most.</summary>
         public float BurnTrailSeconds => _burnTrailSeconds;
@@ -328,6 +343,21 @@ namespace Game.Enemies
         public float ConditionHealFactorOr(float rulesValue) =>
             _boss != null ? _boss.ConditionHealFactorOr(rulesValue) : BossDefinition.HealFactorOr(_conditionHealFactor, rulesValue);
 
+        /// <summary>What a film's damage is worth on this creature (round PT2): the combat rules' factor on a boss, in full on every other.</summary>
+        public float FilmDamageFactor
+        {
+            get
+            {
+                if (!IsBoss)
+                {
+                    return 1f;
+                }
+
+                CombatRules rules = Rules;
+                return rules != null ? rules.BossFilmDamageFactor : CombatRules.DefaultBossFilmDamageFactor;
+            }
+        }
+
         /// <summary>The raw field, for the balance model (BalanceLedger): below zero is "the rules' value".</summary>
         public float OwnConditionHealFactor => _boss != null ? _boss.ConditionHealFactorOr(BossDefinition.RulesHealFactor) : _conditionHealFactor;
 
@@ -432,6 +462,16 @@ namespace Game.Enemies
             if (_regrowPerSecond <= 0f && _regrowDelay > 0f)
             {
                 Debug.LogWarning($"EnemyDefinition '{name}' has a regrowth delay but regrows nothing.", this);
+            }
+
+            if (_huddle.Huddles != (_huddle.Mates > 0 || _huddle.Radius > 0f || _huddle.BlastShare > 0f))
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' has a huddle that never forms: it needs a radius and a number of mates.", this);
+            }
+
+            if (!_mend.Mends && (_mend.Radius > 0f || _mend.Threads > 0 || _mend.SharePerSecond > 0f))
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' has threads that mend nothing: they need a reach, a number, a share a second and a life share.", this);
             }
 
             if (!_hidden.Hides && (_hidden.OpenSeconds > 0f || _hidden.WarnSeconds > 0f))

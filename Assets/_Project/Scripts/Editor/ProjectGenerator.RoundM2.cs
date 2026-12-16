@@ -60,7 +60,7 @@ namespace Game.Editor
         private static TowerDefinition CreateAcidSprayer()
         {
             TowerDefinition tower = CreateTower(AcidSprayerId, "Acid Sprayer", TargetLayers.Ground, SpraySpeed, 0f, ReagentYellow, AcidSprayerLevels(), SprayerHealth,
-                roleLine: "Stops them healing. The film keeps eating: a share of the body every second, so it bites the big ones and is wasted on swarms. Half on armour; cannot aim up.",
+                roleLine: "Stops them healing. The film keeps eating: a share of the body every second, so it bites the big ones and is wasted on swarms. Bosses shrug off most of it. Half on armour; cannot aim up.",
                 roles: new[] { TowerRole.Corrosion });
             SetShape(tower, "_shape", (int)TowerShape.AcidSprayer);
             SetShape(tower, "_projectileStyle", (int)ProjectileStyle.AcidSpray);

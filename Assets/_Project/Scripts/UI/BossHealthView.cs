@@ -31,6 +31,8 @@ namespace Game.UI
         private static readonly Color MarkerColor = new Color(1f, 0.92f, 0.75f, 0.95f);
         private const float MarkerWidth = 3f;
         private const float MarkerOverhang = 4f;
+        // The armour row lies close between the name and the health row: its mark may not reach either.
+        private const float ArmorMarkerOverhang = 1f;
         // Larger than the 60 of round 4c: the learned weapon must read at a glance beside the bar.
         private const float IconSize = 92f;
         private const float IconInset = 6f;
@@ -194,7 +196,7 @@ namespace Game.UI
                 _lookForBrain = true;
                 _raidPercent = -1;
                 _label.text = enemy.Definition.DisplayName.ToUpperInvariant();
-                MarkPhases(enemy.Definition.Boss);
+                MarkPhases(enemy);
             }
         }
 
@@ -278,9 +280,11 @@ namespace Game.UI
             }
         }
 
-        // A thin mark on the health bar where each later phase begins, so the player sees the next change coming.
-        private void MarkPhases(BossDefinition boss)
+        // A thin mark where each later phase begins, so the player sees the next change coming. A boss reads its phases on the
+        // whole bar, armour and body together, and the armour goes first: an early mark stands on the armour row.
+        private void MarkPhases(Enemy enemy)
         {
+            BossDefinition boss = enemy.Definition.Boss;
             foreach (GameObject marker in _markers)
             {
                 Destroy(marker);
@@ -294,15 +298,16 @@ namespace Game.UI
 
             for (int i = 1; i < boss.Phases.Length; i++)
             {
+                bool onArmour = PhaseMark.Place(boss.Phases[i].StartsAt, enemy.Health.Max, enemy.Health.ArmorMax, out float at);
                 var image = new GameObject("Phase" + i, typeof(RectTransform)).AddComponent<Image>();
-                image.transform.SetParent(_healthRow, false);
+                image.transform.SetParent(onArmour ? _armorRow.transform : _healthRow, false);
                 image.color = MarkerColor;
                 image.raycastTarget = false;
                 RectTransform rect = image.rectTransform;
-                rect.anchorMin = new Vector2(boss.Phases[i].StartsAt, 0f);
-                rect.anchorMax = new Vector2(boss.Phases[i].StartsAt, 1f);
+                rect.anchorMin = new Vector2(at, 0f);
+                rect.anchorMax = new Vector2(at, 1f);
                 rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.sizeDelta = new Vector2(MarkerWidth, MarkerOverhang * 2f);
+                rect.sizeDelta = new Vector2(MarkerWidth, (onArmour ? ArmorMarkerOverhang : MarkerOverhang) * 2f);
                 rect.anchoredPosition = Vector2.zero;
                 _markers.Add(image.gameObject);
             }
@@ -317,7 +322,7 @@ namespace Game.UI
                 return;
             }
 
-            int phase = boss.PhaseAt(_boss.Health.Fraction);
+            int phase = boss.PhaseAt(_boss.Health.BarFraction);
             if (phase != _phase)
             {
                 _phase = phase;

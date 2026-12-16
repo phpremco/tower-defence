@@ -14,6 +14,15 @@ namespace Game.Editor
     public static partial class LevelSpecs
     {
         public const int AshenFinaleWaves = 56;
+        /// <summary>Ruling 299: her level's Medium crowd (see LevelSpecs.AshfallMediumCrowd).</summary>
+        public const float MatriarchMediumCrowd = 1.35f;
+
+        /// <summary>The crowd grows after her first raid (wave 8), so the opening and the first sky guns stay as measured.</summary>
+        public const int MatriarchCrowdFrom = 9;
+
+        /// <summary>Medium's rush on this wave keeps the whole-budget crowd: at x1.35 its cheapest troop runs into the largest group
+        /// size, and the capped share would toughen the wave unevenly with the level's scalar (WaveFormulaTests.ALevelsScalar).</summary>
+        public const int MatriarchCappedRush = 51;
 
         /// <summary>Half-way, as the Gravemaw's raid on wave 30 of 60 (ruling 196): she breaks out once and dives away when driven off.</summary>
         public const int AshenFinaleRaidWave = 28;
@@ -33,23 +42,40 @@ namespace Game.Editor
         // The nest of Matriarch's Caldera, counted from 1: the vent pool by the start of the roads.
         private const int MatriarchVent = 1;
 
-        /// <summary>The walkers per difficulty (Easy to Psycho): first values, between Black Glass Mesa's and Ember Delta's.</summary>
-        public static readonly float[] MatriarchWalkers = { 1f, 1f, 1.25f, 1.45f };
+        /// <summary>
+        /// The walkers per difficulty (Easy to Psycho), measured for a player who arrives with the expected upgrades (round
+        /// rUPG: Remco won Medium and Hard with the money unspent). Medium: his own build order loses unless the pile is
+        /// spent, a thought-out plan wins at x1.25 and loses at x1.4. Psycho stops at x3: its Sandreaver is never weaker than
+        /// the toughest walker it follows (<c>WaveSolver.BossMultiple</c>), and at x4.1 it took the base with her raid.
+        /// </summary>
+        public static readonly float[] MatriarchWalkers = { 1.3f, 1.64f, 2.5f, 3f };
+
+        /// <summary>
+        /// The raids' crowd against the walkers' health: a flyer is as tough as the walkers, and only the sky guns meet it, so
+        /// fewer fly. About as many on every difficulty from Medium up, so a raid is never thinner on a harder one.
+        /// </summary>
+        public static readonly float[] MatriarchRaids = { 0.7f, 0.6f, 0.6f, 0.6f };
+
+        /// <summary>
+        /// Her bar over the Gravemaw's per difficulty: both bars were set for a player without upgrades, and hers is the one
+        /// Remco has fought with them. Psycho's player has the money for every gun on the field, so hers grows most there.
+        /// </summary>
+        public static readonly float[] MatriarchBarShare = { 1f, 1.1f, 1.2f, 1.4f };
 
         // Build-up, a calm stretch round her raid (27 to 29 plain, so the player can turn every gun on her), then climbs of
         // rushes and heavy waves to her fight on a plain last wave.
         private const string MatriarchRhythm = "PPRPHP" + "PRPRHP" + "RPRPHP" + "PRPRHP" + "RPPPPR" + "PRPHPP" + "RPRPHP" + "PRPRHP" + "RPRPHP" + "PP";
 
         /// <summary>
-        /// The bar rule (Docs/COMBAT_RULES.md, "The Cinder Matriarch's bar", written in round C2-F9 before any fight): her bar
-        /// on each difficulty is the Gravemaw's current bar on it (ruling 236: Medium x2 of its old human bar 15930), because
-        /// both finales stand at the same place on the boss formula (<c>WaveFormula.BossBar</c> reads a level's place in its
-        /// continent, and Ashen Reach runs on Crystal Plains' curve). In the Gravemaw's form, body plus armour times the
-        /// profile's health and boss share times her own multiplier, which is therefore the Gravemaw's multiplier times the
-        /// ratio of the two book bars: Easy 16249, Medium 31860, Hard 57248, Psycho 123208. Her raid takes the same bar.
-        /// If the C2 balance round gives Ashen Reach a scale of its own, her multipliers follow it; nothing else moves them
-        /// before Remco has played her. A fresh array each read: a static field here could be set before the Gravemaw's,
-        /// which another part of this class holds.
+        /// The bar rule (Docs/COMBAT_RULES.md, "The Cinder Matriarch's bar", written in round C2-F9 before any fight): her bar on
+        /// each difficulty is the Gravemaw's current bar on it (ruling 236: Medium x2 of its old human bar 15930) times
+        /// <see cref="MatriarchBarShare"/>, because both finales stand at the same place on the boss formula
+        /// (<c>WaveFormula.BossBar</c> reads a level's place in its continent, and Ashen Reach runs on Crystal Plains' curve). In
+        /// the Gravemaw's form, body plus armour times the profile's health and boss share times her own multiplier, which is
+        /// therefore the Gravemaw's multiplier times the ratio of the two book bars and her share: Easy 16249, Medium 35046, Hard
+        /// 68698, Psycho 172491. Her raid takes the same bar. If Ashen Reach gets a scale of its own, her multipliers follow it.
+        /// A fresh array each read: a static field here could be set before the Gravemaw's, which another part of this class
+        /// holds.
         /// </summary>
         public static float[] AshenFinaleBoss
         {
@@ -58,7 +84,7 @@ namespace Game.Editor
                 var bar = new float[DrillFinaleBoss.Length];
                 for (int i = 0; i < bar.Length; i++)
                 {
-                    bar[i] = DrillFinaleBoss[i] * GravemawBookBar / MatriarchBookBar;
+                    bar[i] = DrillFinaleBoss[i] * GravemawBookBar / MatriarchBookBar * MatriarchBarShare[i];
                 }
 
                 return bar;
@@ -141,10 +167,12 @@ namespace Game.Editor
                     // 31's ground gains nothing from a lean on Medium (Round88nTests, the thin stream).
                     AirWaves = new[] { 8, 16, 22, 50, 31, 46, 12, 38 },
                     AirWavesPerDifficulty = new[] { 3, 4, 6, 7 },
+                    AirRaidScale = MatriarchRaids,
                     AirSprinkleFrom = 1,
                     Rhythm = MatriarchRhythm,
                     Bosses = new[] { Boss(AshenFinaleWaves, "CinderMatriarch"), Boss(MatriarchEarlyBossWave, "Sandreaver", Hard, new[] { BossRoute.SecondRoad }) },
                     WalkerShare = MatriarchWalkers,
+                    Crowd = new[] { Crowd(MatriarchCappedRush, MatriarchCappedRush, Medium, Medium, 1f), Crowd(MatriarchCrowdFrom, AshenFinaleWaves, Medium, Medium, MatriarchMediumCrowd) },
                     FinaleBossHealth = AshenFinaleBoss,
                     EarlyBossShare = DraftEarlyBoss,
                     // Larva swarms out of the vent by the roads' start (in front of every gate), wave by wave so they come on

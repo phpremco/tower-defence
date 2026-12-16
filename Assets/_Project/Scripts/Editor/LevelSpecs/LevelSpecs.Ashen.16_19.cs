@@ -46,22 +46,26 @@ namespace Game.Editor
         public const int MesaGlassFirstSinkhole = 14;
         public const int MesaGlassSecondSinkhole = 28;
 
+        /// <summary>Medium's rush on this wave keeps the whole-budget crowd (as LevelSpecs.MatriarchCappedRush).</summary>
+        public const int MesaGlassCappedRush = 46;
+
         // The nests of Black Glass Mesa, counted from 1: the glass fissure, then the two sinkholes.
         private const int MesaGlassFissure = 1;
         private const int MesaGlassOuterHole = 2;
         private const int MesaGlassInnerHole = 3;
 
-        /// <summary>The walkers per difficulty (Easy to Psycho): first values, Hard above one (batches C2-L2 and C2-L3).</summary>
-        public static readonly float[] RingWalkers = { 1f, 1f, 2.5f, 2.7f };
-        public static readonly float[] DeltaWalkers = { 1f, 1f, 1.7f, 1.9f };
-        public static readonly float[] HollowWalkers = { 1f, 1f, 2f, 2.2f };
-        public static readonly float[] MesaGlassWalkers = { 1f, 1f, 1.35f, 1.55f };
+        /// <summary>The walkers per difficulty (Easy to Psycho), measured for the expected player (rUPG3, as
+        /// LevelSpecs.QuotaWalkers); the last boss's share moved by the same factor.</summary>
+        public static readonly float[] RingWalkers = { 2.9f, 2.9f, 4.19f, 6.47f };
+        public static readonly float[] DeltaWalkers = { 1.75f, 1.75f, 4.9f, 5.03f };
+        public static readonly float[] HollowWalkers = { 1.88f, 1.88f, 2.68f, 4.71f };
+        public static readonly float[] MesaGlassWalkers = { 1.42f, 1.42f, 3.55f, 4.15f };
 
         /// <summary>The last boss's share of its formula bar per difficulty: the boss ladder's lever (WaveFormulaTests).</summary>
-        public static readonly float[] RingLastBoss = { 1f, 1.15f, 1f, 1.19f };
-        public static readonly float[] DeltaLastBoss = { 1f, 1.11f, 1f, 1.15f };
-        public static readonly float[] HollowLastBoss = { 1f, 1.07f, 1f, 1.11f };
-        public static readonly float[] MesaGlassLastBoss = { 1f, 1.04f, 1f, 1.07f };
+        public static readonly float[] RingLastBoss = { 2.9f, 3.34f, 2.82f, 2.85f };
+        public static readonly float[] DeltaLastBoss = { 1.75f, 1.94f, 2.88f, 3.04f };
+        public static readonly float[] HollowLastBoss = { 1.88f, 2.01f, 1.7f, 2.38f };
+        public static readonly float[] MesaGlassLastBoss = { 1.42f, 1.48f, 2.63f, 2.87f };
 
         // "Longer and faster": one more rush in most six-wave runs than levels 11 to 15 wrote.
         private const string RingRhythm = "PPRPHP" + "PRPRHP" + "RPPRHP" + "PRPRHP" + "RPPHPR" + "PRPRHP" + "RPPPHP" + "PP";
@@ -157,6 +161,7 @@ namespace Game.Editor
                     Rhythm = RingRhythm,
                     Bosses = new[] { Boss(RingWaves, "HiveQueen"), Boss(RingEarlyBossWave, "Sandreaver", Hard, new[] { BossRoute.SecondRoad }) },
                     WalkerShare = RingWalkers,
+                    Crowd = new[] { Crowd(1, RingWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = RingLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
                 },
@@ -238,6 +243,7 @@ namespace Game.Editor
                     Rhythm = DeltaRhythm,
                     Bosses = new[] { Boss(DeltaWaves, "Kilnstrider"), Boss(DeltaEarlyBossWave, "RollerKing", Hard) },
                     WalkerShare = DeltaWalkers,
+                    Crowd = new[] { Crowd(1, DeltaWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = DeltaLastBoss,
                     EarlyBossShare = DraftEarlyBoss,
                     RoadPlan = DeltaRoads(),
@@ -343,6 +349,7 @@ namespace Game.Editor
                     Rhythm = HollowRhythm,
                     Bosses = new[] { Boss(HollowWaves, "Sandreaver"), Boss(HollowEarlyBossWave, "SkySovereign", Hard) },
                     WalkerShare = HollowWalkers,
+                    Crowd = new[] { Crowd(1, HollowWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = HollowLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,
@@ -438,6 +445,7 @@ namespace Game.Editor
                     Rhythm = MesaGlassRhythm,
                     Bosses = new[] { Boss(MesaGlassWaves, "CrystalWarlord"), Boss(MesaGlassEarlyBossWave, "Kilnstrider", Hard, new[] { BossRoute.SecondRoad }) },
                     WalkerShare = MesaGlassWalkers,
+                    Crowd = new[] { Crowd(MesaGlassCappedRush, MesaGlassCappedRush, Medium, Medium, 1f), Crowd(1, MesaGlassWaves, Medium, Medium, BatchThreeMediumCrowd) },
                     LastBossShare = MesaGlassLastBoss,
                     AuthoredShare = AuthoredEscortShare,
                     EarlyBossShare = DraftEarlyBoss,

@@ -227,8 +227,11 @@ namespace Game.Bosses
             _embers.Emit(2);
         }
 
+        // Round PT2: whatever draws the trail ages it. The creature that laid it aged it before, and stopped the moment it
+        // died or was pooled: its last patches then lay glowing on the road for the rest of the level.
         private void Update()
         {
+            _trail.Step(Time.deltaTime);
             if (_marked)
             {
                 RebuildRibbon();

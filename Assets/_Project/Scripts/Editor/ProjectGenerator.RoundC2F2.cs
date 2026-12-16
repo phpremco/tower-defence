@@ -58,7 +58,7 @@ namespace Game.Editor
         private const float SiftjawVoicePitch = 0.8f;
 
         private const string SlagstriderTip = "Slagstriders walk through lava and shrug off the Lava Ball. They run fast on a soft body: a Laser Turret keeps up with them.";
-        private const string SiftjawTip = "A Siftjaw under the sand cannot be aimed at. Blasts still reach it at half strength, and it has to come up at a gate.";
+        private const string SiftjawTip = "A Siftjaw under the ground cannot be aimed at. Blasts still reach it at half strength, and it has to come up at a gate.";
 
         private static readonly Color SlagDark = new Color(0.28f, 0.2f, 0.18f);
         private static readonly Color SlagGlow = new Color(1f, 0.45f, 0.1f);
@@ -87,7 +87,7 @@ namespace Game.Editor
         private static EnemyDefinition CreateSiftjaw() => CreateEnemy(new Creature
         {
             Id = SiftjawId,
-            Description = "Digger with a shovel jaw. It dives under the sand and no gun can aim at it there: watch the wake. Blasts still reach it at half, and it must come up at a gate.",
+            Description = "Digger with a shovel jaw. It dives under the ground and no gun can aim at it there: watch the wake. Blasts still reach it at half, and it must come up at a gate.",
             Layer = TargetLayers.Ground, Health = SiftjawBody, Speed = SiftjawSpeed, BaseDamage = 2,
             Attack = AttackStyle.Bite, BlockadeDamage = 9f, AttackRange = 2.2f, AttackInterval = 1.1f,
             Color = DuneHide, Eyes = new Color(1f, 0.8f, 0.35f), Accent = new Color(1f, 0.7f, 0.3f), Blood = RollerOchre,
@@ -118,7 +118,7 @@ namespace Game.Editor
             return CreateEnemy(new Creature
             {
                 Id = SandreaverId, BodyHalfWidth = 1.3f,
-                Description = "The great digger: it goes under mid-road and the guns fall silent, and where it surfaces the ground heaves. Blasts reach it under the sand at half.",
+                Description = "The great digger: it goes under mid-road and the guns fall silent, and where it surfaces the ground heaves. Blasts reach it under the ground at half.",
                 Layer = TargetLayers.Ground, Health = SandreaverBody, Speed = 0.7f, BaseDamage = 12, Boss = true,
                 // C2-L2: as the Kilnstrider: the ground it heaves reaches the guns beside the road.
                 Attack = AttackStyle.Shockwave, AttackDamage = SandreaverHeave, BlockadeDamage = 70f, AttackRange = 2.2f, AttackInterval = 1.2f,
@@ -135,7 +135,7 @@ namespace Game.Editor
             Say(voss, "Fire won't hurt it much, so save the Lava Ball. It is fast but soft: the Laser Turret's beam keeps up with it, and the Gun Turret's rate wears it down."));
 
         private static ScanHint SiftjawScan(SpeakerDefinition voss) => Scan(SiftjawId, SiftjawScanId,
-            Say(voss, "It dug in and my scan lost it. Under the sand no gun can lock on. Watch the wake: that is where it is."),
+            Say(voss, "It dug in and my scan lost it. Under the ground no gun can lock on. Watch the wake: that is where it is."),
             Say(voss, "A blast still reaches it down there, at half strength: Cannon shells on the wake. And it has to surface at a gate, so hold it there."));
 
         /// <summary>

@@ -250,6 +250,7 @@ namespace Game.Levels
             _context.WaveStarted.Raise();
             if (boss != null)
             {
+                _context.BossApproach = BossApproach.Of(_context.Level, wave);
                 _context.BossWaveStarted.Raise();
             }
         }

@@ -421,6 +421,11 @@ namespace Game.Hero
                         WideSlashView.Create(transform.parent, _hero, _bladeColour);
                     }
 
+                    if (_hero.Perks.ArcTargets > 0)
+                    {
+                        ArcBladeView.Create(transform.parent, _hero, _bladeColour);
+                    }
+
                     _blade.SetActive(false);
                 }
             }

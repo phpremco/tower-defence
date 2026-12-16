@@ -42,7 +42,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.8
         Nest: 0
-      _healthMultiplier: 0.841
+      _healthMultiplier: 1.262
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -68,7 +68,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.2
         Nest: 0
-      _healthMultiplier: 0.877
+      _healthMultiplier: 1.315
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -110,7 +110,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.005
+      _healthMultiplier: 1.507
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -152,7 +152,7 @@ MonoBehaviour:
         Delay: 10.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.952
+      _healthMultiplier: 1.428
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -178,7 +178,7 @@ MonoBehaviour:
         Delay: 16.5
         Stagger: 0.7
         Nest: 0
-      _healthMultiplier: 1.141
+      _healthMultiplier: 1.711
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -228,7 +228,7 @@ MonoBehaviour:
         Delay: 10.5
         Stagger: 0.099999905
         Nest: 0
-      _healthMultiplier: 1.034
+      _healthMultiplier: 1.551
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -278,7 +278,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 5
         Nest: 0
-      _healthMultiplier: 1.077
+      _healthMultiplier: 1.616
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -344,7 +344,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0.6
         Nest: 0
-      _healthMultiplier: 1.235
+      _healthMultiplier: 1.852
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -402,7 +402,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 5
         Nest: 0
-      _healthMultiplier: 1.17
+      _healthMultiplier: 1.754
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -452,7 +452,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 1.6
         Nest: 0
-      _healthMultiplier: 1.828
+      _healthMultiplier: 2.742
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -494,7 +494,7 @@ MonoBehaviour:
         Delay: 19
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.972
+      _healthMultiplier: 2.958
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -568,7 +568,7 @@ MonoBehaviour:
         Delay: 12
         Stagger: 0.5
         Nest: 0
-      _healthMultiplier: 1.323
+      _healthMultiplier: 1.985
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -682,7 +682,7 @@ MonoBehaviour:
         Delay: 18.48
         Stagger: 0.020001411
         Nest: 0
-      _healthMultiplier: 1.5175276
+      _healthMultiplier: 2.2752564
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -772,7 +772,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 1.94
+      _healthMultiplier: 2.91
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -846,7 +846,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 1.6
         Nest: 0
-      _healthMultiplier: 1.498
+      _healthMultiplier: 2.246
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -944,7 +944,7 @@ MonoBehaviour:
         Delay: 11
         Stagger: 3.1000004
         Nest: 0
-      _healthMultiplier: 1.56
+      _healthMultiplier: 2.341
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1018,7 +1018,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 1.12
         Nest: 0
-      _healthMultiplier: 1.87
+      _healthMultiplier: 2.805
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1116,7 +1116,7 @@ MonoBehaviour:
         Delay: 20
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 2.288
+      _healthMultiplier: 3.431
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1174,7 +1174,7 @@ MonoBehaviour:
         Delay: 16
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 2.649
+      _healthMultiplier: 3.973
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1304,7 +1304,7 @@ MonoBehaviour:
         Delay: 12.8
         Stagger: 4.6000004
         Nest: 0
-      _healthMultiplier: 1.84
+      _healthMultiplier: 2.76
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1418,7 +1418,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 1.6
         Nest: 0
-      _healthMultiplier: 1.917
+      _healthMultiplier: 2.876
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1516,7 +1516,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 1.12
         Nest: 0
-      _healthMultiplier: 2.298
+      _healthMultiplier: 3.446
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1670,7 +1670,7 @@ MonoBehaviour:
         Delay: 28.9
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 2.082
+      _healthMultiplier: 3.123
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1800,7 +1800,7 @@ MonoBehaviour:
         Delay: 38.32
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.3857846
+      _healthMultiplier: 3.5809753
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -1970,7 +1970,7 @@ MonoBehaviour:
         Delay: 16.8
         Stagger: 0.19999981
         Nest: 0
-      _healthMultiplier: 2.261
+      _healthMultiplier: 3.391
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2116,8 +2116,8 @@ MonoBehaviour:
         Delay: 49.819996
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.296
-      _bossHealthScale: 1.134
+      _healthMultiplier: 1.943
+      _bossHealthScale: 1.23
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -2152,7 +2152,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.8
         Nest: 0
-      _healthMultiplier: 1.118
+      _healthMultiplier: 1.676
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2178,7 +2178,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.2
         Nest: 0
-      _healthMultiplier: 1.165
+      _healthMultiplier: 1.747
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2220,7 +2220,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.335
+      _healthMultiplier: 2.002
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2262,7 +2262,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 1
         Nest: 0
-      _healthMultiplier: 1.265
+      _healthMultiplier: 1.897
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2288,7 +2288,7 @@ MonoBehaviour:
         Delay: 16.5
         Stagger: 0.7
         Nest: 0
-      _healthMultiplier: 1.515
+      _healthMultiplier: 2.273
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2338,7 +2338,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.373
+      _healthMultiplier: 2.06
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2388,7 +2388,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 1.6
         Nest: 0
-      _healthMultiplier: 1.431
+      _healthMultiplier: 2.146
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2454,7 +2454,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0.6
         Nest: 0
-      _healthMultiplier: 1.64
+      _healthMultiplier: 2.46
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2470,14 +2470,6 @@ MonoBehaviour:
         Source: 0
         Interval: 0.8
         Delay: 0
-        Stagger: 0
-        Nest: 0
-      - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 1
-        PathIndex: 2
-        Source: 0
-        Interval: 0.8
-        Delay: 2.5
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
@@ -2512,7 +2504,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.331
+      _healthMultiplier: 3.496
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2578,7 +2570,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.619
+      _healthMultiplier: 2.429
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2628,7 +2620,7 @@ MonoBehaviour:
         Delay: 19
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.619
+      _healthMultiplier: 3.929
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2710,7 +2702,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.758
+      _healthMultiplier: 2.637
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2824,7 +2816,7 @@ MonoBehaviour:
         Delay: 18.166668
         Stagger: 0.72909164
         Nest: 0
-      _healthMultiplier: 2.015434
+      _healthMultiplier: 3.0226336
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -2922,7 +2914,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.577
+      _healthMultiplier: 3.866
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3004,7 +2996,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.989
+      _healthMultiplier: 2.984
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3110,7 +3102,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.073
+      _healthMultiplier: 3.11
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3184,7 +3176,7 @@ MonoBehaviour:
         Delay: 21
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 2.484
+      _healthMultiplier: 3.726
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3195,7 +3187,7 @@ MonoBehaviour:
       _spawnJitter: 0.45
       _groups:
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 3
+        Count: 2
         PathIndex: 2
         Source: 0
         Interval: 0.8
@@ -3203,7 +3195,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 2
+        Count: 1
         PathIndex: 1
         Source: 0
         Interval: 0.8
@@ -3258,7 +3250,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.377
+      _healthMultiplier: 5.065
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3364,7 +3356,7 @@ MonoBehaviour:
         Delay: 18.918787
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 3.353
+      _healthMultiplier: 5.029
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3494,7 +3486,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.444
+      _healthMultiplier: 3.666
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3505,7 +3497,7 @@ MonoBehaviour:
       _spawnJitter: 0.45
       _groups:
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 4
+        Count: 2
         PathIndex: 1
         Source: 0
         Interval: 0.8
@@ -3513,7 +3505,7 @@ MonoBehaviour:
         Stagger: 0
         Nest: 0
       - Enemy: {fileID: 11400000, guid: 892c4a380bece3a478c63202c6d940c9, type: 2}
-        Count: 3
+        Count: 2
         PathIndex: 2
         Source: 0
         Interval: 0.8
@@ -3592,7 +3584,7 @@ MonoBehaviour:
         Delay: 11
         Stagger: 5.6000004
         Nest: 0
-      _healthMultiplier: 3.821
+      _healthMultiplier: 5.731
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3674,7 +3666,7 @@ MonoBehaviour:
         Delay: 23.463861
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 3.052
+      _healthMultiplier: 4.578
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3844,7 +3836,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.766
+      _healthMultiplier: 4.149
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -3966,7 +3958,7 @@ MonoBehaviour:
         Delay: 36.86402
         Stagger: 0.15165901
         Nest: 0
-      _healthMultiplier: 3.1718524
+      _healthMultiplier: 4.753182
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4112,7 +4104,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.003
+      _healthMultiplier: 4.505
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4266,8 +4258,8 @@ MonoBehaviour:
         Delay: 51
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.721
-      _bossHealthScale: 1.133
+      _healthMultiplier: 2.582
+      _bossHealthScale: 1.224
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -4302,7 +4294,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.8
         Nest: 0
-      _healthMultiplier: 0.938
+      _healthMultiplier: 3.003
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4328,7 +4320,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.2
         Nest: 0
-      _healthMultiplier: 0.978
+      _healthMultiplier: 3.129
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4362,7 +4354,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 4.08
         Nest: 0
-      _healthMultiplier: 1.121
+      _healthMultiplier: 3.587
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4404,7 +4396,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 1
         Nest: 0
-      _healthMultiplier: 1.062
+      _healthMultiplier: 3.398
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4430,7 +4422,7 @@ MonoBehaviour:
         Delay: 16.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.273
+      _healthMultiplier: 4.072
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4472,7 +4464,7 @@ MonoBehaviour:
         Delay: 10.333333
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.422
+      _healthMultiplier: 4.549
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4530,7 +4522,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.202
+      _healthMultiplier: 3.845
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4596,7 +4588,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0.6
         Nest: 0
-      _healthMultiplier: 1.377
+      _healthMultiplier: 4.407
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4662,7 +4654,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 1.6
         Nest: 0
-      _healthMultiplier: 1.609
+      _healthMultiplier: 5.147
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4736,7 +4728,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.36
+      _healthMultiplier: 4.351
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4786,7 +4778,7 @@ MonoBehaviour:
         Delay: 19
         Stagger: 1.12
         Nest: 0
-      _healthMultiplier: 2.199
+      _healthMultiplier: 7.038
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4868,7 +4860,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.476
+      _healthMultiplier: 4.724
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -4982,7 +4974,7 @@ MonoBehaviour:
         Delay: 16.98
         Stagger: 0.42000103
         Nest: 0
-      _healthMultiplier: 1.6924678
+      _healthMultiplier: 5.4148617
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5056,8 +5048,8 @@ MonoBehaviour:
         Delay: 27.2
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 0.882
-      _bossHealthScale: 0.957
+      _healthMultiplier: 2.821
+      _bossHealthScale: 0.61
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -5130,7 +5122,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.336
+      _healthMultiplier: 4.276
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5244,7 +5236,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.35
+      _healthMultiplier: 7.52
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5326,7 +5318,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 2.9647062
         Nest: 0
-      _healthMultiplier: 2.086
+      _healthMultiplier: 6.675
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5408,7 +5400,7 @@ MonoBehaviour:
         Delay: 12.357143
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.33
+      _healthMultiplier: 7.457
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5530,7 +5522,7 @@ MonoBehaviour:
         Delay: 19.4
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 2.8158207
+      _healthMultiplier: 9.009597
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5644,7 +5636,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.052
+      _healthMultiplier: 6.568
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5758,7 +5750,7 @@ MonoBehaviour:
         Delay: 20.921429
         Stagger: 0.4411764
         Nest: 0
-      _healthMultiplier: 2.637
+      _healthMultiplier: 8.438
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -5856,7 +5848,7 @@ MonoBehaviour:
         Delay: 22
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 2.563
+      _healthMultiplier: 8.201
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6026,7 +6018,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.322
+      _healthMultiplier: 7.431
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6148,7 +6140,7 @@ MonoBehaviour:
         Delay: 36.78
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.6615977
+      _healthMultiplier: 8.518033
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6294,7 +6286,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.522
+      _healthMultiplier: 8.069
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6472,8 +6464,8 @@ MonoBehaviour:
         Delay: 52.500004
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.445
-      _bossHealthScale: 1.512
+      _healthMultiplier: 4.625
+      _bossHealthScale: 0.709
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -6508,7 +6500,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 6.8
         Nest: 0
-      _healthMultiplier: 1.321
+      _healthMultiplier: 3.964
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6534,7 +6526,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 3.2
         Nest: 0
-      _healthMultiplier: 1.377
+      _healthMultiplier: 4.131
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6568,7 +6560,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 4.08
         Nest: 0
-      _healthMultiplier: 1.578
+      _healthMultiplier: 4.735
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6602,7 +6594,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.495
+      _healthMultiplier: 4.486
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6628,7 +6620,7 @@ MonoBehaviour:
         Delay: 16.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.792
+      _healthMultiplier: 5.376
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6670,7 +6662,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 1
         Nest: 0
-      _healthMultiplier: 2.435
+      _healthMultiplier: 7.306
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6736,7 +6728,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.692
+      _healthMultiplier: 5.076
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6802,7 +6794,7 @@ MonoBehaviour:
         Delay: 2.5
         Stagger: 0.6
         Nest: 0
-      _healthMultiplier: 1.939
+      _healthMultiplier: 5.818
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6860,7 +6852,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 1.6
         Nest: 0
-      _healthMultiplier: 2.756
+      _healthMultiplier: 8.267
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6942,7 +6934,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.914
+      _healthMultiplier: 5.743
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -6992,7 +6984,7 @@ MonoBehaviour:
         Delay: 19
         Stagger: 1.12
         Nest: 0
-      _healthMultiplier: 3.097
+      _healthMultiplier: 9.291
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7074,7 +7066,7 @@ MonoBehaviour:
         Delay: 5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.079
+      _healthMultiplier: 6.236
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7180,7 +7172,7 @@ MonoBehaviour:
         Delay: 17.88
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.382912
+      _healthMultiplier: 7.1487355
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7254,8 +7246,8 @@ MonoBehaviour:
         Delay: 25.7
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 1.242
-      _bossHealthScale: 0.726
+      _healthMultiplier: 3.725
+      _bossHealthScale: 0.61
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0
@@ -7320,7 +7312,7 @@ MonoBehaviour:
         Delay: 0
         Stagger: 5
         Nest: 0
-      _healthMultiplier: 2.823
+      _healthMultiplier: 8.468
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7402,7 +7394,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.309
+      _healthMultiplier: 9.927
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7484,7 +7476,7 @@ MonoBehaviour:
         Delay: 21.5
         Stagger: 1.12
         Nest: 0
-      _healthMultiplier: 2.937
+      _healthMultiplier: 8.812
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7590,7 +7582,7 @@ MonoBehaviour:
         Delay: 10.8
         Stagger: 5.0526314
         Nest: 0
-      _healthMultiplier: 3.992
+      _healthMultiplier: 11.977
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7704,7 +7696,7 @@ MonoBehaviour:
         Delay: 21.633528
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 3.9649777
+      _healthMultiplier: 11.893796
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7842,7 +7834,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.89
+      _healthMultiplier: 8.67
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -7956,7 +7948,7 @@ MonoBehaviour:
         Delay: 11.6
         Stagger: 1.5
         Nest: 0
-      _healthMultiplier: 4.517
+      _healthMultiplier: 13.552
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8054,7 +8046,7 @@ MonoBehaviour:
         Delay: 21.35
         Stagger: 0
         Nest: 1
-      _healthMultiplier: 3.609
+      _healthMultiplier: 10.827
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8216,7 +8208,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.27
+      _healthMultiplier: 9.81
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8346,7 +8338,7 @@ MonoBehaviour:
         Delay: 34.812958
         Stagger: 0.22748184
         Nest: 0
-      _healthMultiplier: 3.7464633
+      _healthMultiplier: 11.243987
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8500,7 +8492,7 @@ MonoBehaviour:
         Delay: 7.5
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 3.551
+      _healthMultiplier: 10.653
       _bossHealthScale: 1
       _continentBossHealth: 0
       _counterCheck: 0
@@ -8678,8 +8670,8 @@ MonoBehaviour:
         Delay: 44
         Stagger: 0
         Nest: 0
-      _healthMultiplier: 2.035
-      _bossHealthScale: 0.963
+      _healthMultiplier: 6.105
+      _bossHealthScale: 0.709
       _continentBossHealth: 0
       _counterCheck: 0
       _airRaid: 0

@@ -7,6 +7,7 @@ using Game.Enemies;
 using Game.Levels;
 using Game.Towers;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -14,7 +15,7 @@ using UnityEngine.TestTools;
 namespace Game.Tests
 {
     /// <summary>
-    /// Fights Gravemaw in the developer boss arena, sped up, to its death: it enters through the colony rig and smashes it,
+    /// Fights Gravemaw on his own level with the arena's wave, sped up, to its death: it enters at the start of the road,
     /// dives under at each of its three thresholds, throws towers that survive the throw, and its body never stands on a
     /// tower's or a living gate's footprint except when it climbs onto a structure by design. Nothing may log an error.
     /// </summary>
@@ -25,6 +26,9 @@ namespace Game.Tests
         // at each threshold, which tower had hurt it most and so which burrow it planned (an intermittent "Burrowed: on ...").
         private const float StepSeconds = 1f / 15f;
         private const int Seed = 1;
+        // TEST FIX (round MNT1, ruling 268): his own level, not the arena's. There the second road is too short for a lane switch
+        // (ruling 193), so every burrow was called off and no tower was ever thrown.
+        private const string LevelPath = "Assets/_Project/Data/Levels/Level_C1_20.asset";
         private const string ArgPath = "Tools/PlayTest/gravemaw_arg.txt";
         private const float TimeoutSeconds = 240f;
         private const int Towers = 10;
@@ -42,7 +46,7 @@ namespace Game.Tests
             BossArenaDefinition arena = catalog.BossArena;
             Assert.IsNotNull(arena, "no boss arena on the campaign");
             EnemyDefinition gravemaw = arena.Bosses[0];
-            Services.Register(new LevelSession(arena.Level, arena.Difficulty, false, null, arena.WavesFor(gravemaw), arena.StartingMoney, Setting("seed", Seed)));
+            Services.Register(new LevelSession(AssetDatabase.LoadAssetAtPath<LevelDefinition>(LevelPath), arena.Difficulty, false, null, arena.WavesFor(gravemaw), arena.StartingMoney, Setting("seed", Seed)));
             SceneManager.LoadScene(SceneNames.Level);
             yield return null;
             yield return null;
@@ -104,6 +108,7 @@ namespace Game.Tests
             Assert.IsNotNull(brain, "Gravemaw never came");
             Assert.AreEqual(LevelOutcome.Won, context.Outcome, $"the fight did not end in a win (last state {brain.State}, health {boss.Health.Fraction:0.00})");
             Assert.AreEqual(3, brain.Burrows, "it dives under at 75, 50 and 25 percent");
+            Assert.Greater(brain.Record.WentUnder, 0, "every burrow was called off: none was a dive");
             Assert.Greater(brain.Thrown.Count, 0, "it never threw a tower");
             foreach (Tower thrown in brain.Thrown)
             {
@@ -112,7 +117,9 @@ namespace Game.Tests
 
             Assert.IsEmpty(overlaps, string.Join("\n", overlaps));
             ColonyRigView rig = Object.FindAnyObjectByType<ColonyRigView>();
-            Assert.IsTrue(rig == null || rig.Smashed, "the colony rig was not smashed by the entrance");
+            // TEST FIX (round MNT1, ruling 268): he comes in at the road's start now (ruling 196), so the rig stays up.
+            Assert.IsNotNull(rig, "no colony rig on his own level: the next line proves nothing");
+            Assert.AreEqual(gravemaw.Boss.Arrival == BossArrival.ColonyRig, rig.Smashed, "the rig falls when he enters through it, and only then");
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -194,25 +201,29 @@ namespace Game.Tests
                 }
             }
 
-            Vector2Int middle = level.MainRoad[level.MainRoad.Length / 3];
-            spots.Sort((a, b) => Vector2Int.Distance(a, middle).CompareTo(Vector2Int.Distance(b, middle)));
+            // TEST FIX (round MNT1, ruling 268): since round B9 (ruling 193) a burrow is a switch to another road with a gun that answers it, so
+            // the guns stand along every ground road, evenly over its first half, instead of round one place on the first.
+            var roads = new List<int>();
+            FrontSplit.Roads(level, roads);
             var built = new List<Tower>();
             var used = new List<Vector2Int>();
-            foreach (Vector2Int cell in spots)
+            for (int i = 0; i < count; i++)
             {
-                if (built.Count >= count)
+                int perRoad = count / roads.Count;
+                var line = new RoadLine(level.Road.Route(roads[i % roads.Count]));
+                Vector3 at = line.At(line.Length * 0.5f * (i / roads.Count + 1) / perRoad, out _);
+                Vector2Int near = level.Grid.WorldToCell(at);
+                spots.Sort((a, b) => Vector2Int.Distance(a, near).CompareTo(Vector2Int.Distance(b, near)));
+                int free = spots.FindIndex(s => !used.Exists(u => Vector2Int.Distance(u, s) < 2.5f));
+                if (free < 0)
                 {
                     break;
                 }
 
-                if (used.Exists(u => Vector2Int.Distance(u, cell) < 2.5f))
-                {
-                    continue;
-                }
-
-                TowerDefinition kind = context.AvailableTowers[built.Count % context.AvailableTowers.Count];
-                built.Add((Tower)create.Invoke(placement, new object[] { kind, cell, false }));
-                used.Add(cell);
+                // The kind goes by the place on the road, so every road has the same guns.
+                TowerDefinition kind = context.AvailableTowers[i / roads.Count % context.AvailableTowers.Count];
+                built.Add((Tower)create.Invoke(placement, new object[] { kind, spots[free], false }));
+                used.Add(spots[free]);
             }
 
             return built;

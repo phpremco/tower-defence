@@ -33,6 +33,11 @@ namespace Game.Editor
             { "Towers/StormRifle", DamageType.Arc },
             { "Towers/Railgun", DamageType.Piercing },
             { "Towers/AcidSprayer", DamageType.Acid },
+            // C3-F3: a merged gun keeps the damage of the parent whose shot it fires.
+            { "Towers/Shatter", DamageType.Piercing },
+            { "Towers/ArcLaser", DamageType.Beam },
+            // C3-B1: the Corrosive Blast's shell is a burst of reagent, not of shrapnel: ice and a huddle do not stop it.
+            { "Towers/CorrosiveBlast", DamageType.Acid },
             { "Hero/Weapon_Blaster", DamageType.Bullet },
             { "Hero/Weapon_EnergySword", DamageType.Blade },
             { "Hero/Abilities/Ability_Shockwave", DamageType.Explosive },
@@ -51,7 +56,7 @@ namespace Game.Editor
         // damage never reaches the sky; no weapon of that type may aim up.
         private static readonly DamageRule[] DamageRules =
         {
-            Rule(DamageType.Explosive, 1f, 1f, "A blast strips armour point for point and bursts among flyers. (A shell still cannot be aimed up: that is the Cannon's targets, not its damage.)"),
+            Blast(DamageType.Explosive, 1f, 1f, "A blast strips armour point for point and bursts among flyers. (A shell still cannot be aimed up: that is the Cannon's targets, not its damage.)"),
             Rule(DamageType.Bullet, 0.2f, 0.2f, "Light fire only chips armour, and a gun not made for the sky lands a fifth up there: enough to finish a straggler, never an air defence."),
             // Round 87 (Remco: the Laser is "weak against armour and against single big targets/bosses"): a tenth, half the bullet's share.
             Rule(DamageType.Beam, 0.1f, 0.2f, "A beam glances off plates, and a pulse this small barely marks them; it spreads out over the distance to a flyer."),
@@ -129,11 +134,20 @@ namespace Game.Editor
                 Type = DamageType.Burn, Family = CreatureFamily.Fire, Factor = FireBurnFactor,
                 Reason = "A body that lives in fire is barely warmed by more of it: a burn lands at half.",
             },
+            // Ruling 276, measured in batch C3-L1: at half (the first value) a row of Cannons alone still won every level of it.
+            new FamilyRule
+            {
+                Type = DamageType.Explosive, Family = CreatureFamily.Ice, Factor = IceBlastFactor,
+                Reason = "Frozen tissue cracks and takes the blast with it: a quarter of it reaches the body.",
+            },
         };
 
         /// <summary>C2-F2: what a burn is worth on a fire body, and how much harder the cold guns' slow bites it (0.7: seven tenths of the speed the slow would leave).</summary>
         public const float FireBurnFactor = 0.5f;
         public const float FireChillFactor = 0.7f;
+
+        /// <summary>What a blast is worth on an ice body (Northern Crown).</summary>
+        public const float IceBlastFactor = 0.25f;
 
         // The chill table (C2-F2, "Cryo bites fire", Voss: "Fight fire with cold"): the named weapons whose slow works
         // on a family at another strength. The factor multiplies the speed the slow leaves, so under one it bites
@@ -168,6 +182,13 @@ namespace Game.Editor
             // C2-F9: the queen of the lava. The Lava Ball lands on her at half (a burn barely warms her) and the Cryo's slow
             // bites deeper (QUESTIONS_REMCO 4: resisted, not immune; Cryo slows her).
             { "CinderMatriarch", CreatureFamily.Fire },
+            // C3-F2a: the ice creatures of the Northern Crown that walk. The Frostbat and the Frost Warden are not listed: the
+            // sky gun's airburst is of the explosive type, and the family must not take the only answer to the bats.
+            { "Shardback", CreatureFamily.Ice },
+            { ShiverlingId, CreatureFamily.Ice },
+            { HoarweaverId, CreatureFamily.Ice },
+            { HoarMatronId, CreatureFamily.Ice },
+            { FloebreakerId, CreatureFamily.Ice },
         };
 
         private static CreatureFamily FamilyOf(string creature) =>
@@ -230,6 +251,10 @@ namespace Game.Editor
         private static DamageRule Rule(DamageType type, float armour, float air, string reason) =>
             new DamageRule { Type = type, Armour = armour, Air = air, Reason = reason };
 
+        // A type whose area hits are blasts: what a huddled pack shelters from (HuddleSpec).
+        private static DamageRule Blast(DamageType type, float armour, float air, string reason) =>
+            new DamageRule { Type = type, Armour = armour, Air = air, Blast = true, Reason = reason };
+
         // A type whose hits go through an armour pool onto the body; its armour share is written as one and never read.
         private static DamageRule Bypass(DamageType type, float air, string reason) =>
             new DamageRule { Type = type, Armour = 1f, BypassesArmour = true, Air = air, Reason = reason };
@@ -252,6 +277,7 @@ namespace Game.Editor
                 row.FindPropertyRelative("Armour").floatValue = DamageRules[i].Armour;
                 row.FindPropertyRelative("BypassesArmour").boolValue = DamageRules[i].BypassesArmour;
                 row.FindPropertyRelative("Air").floatValue = DamageRules[i].Air;
+                row.FindPropertyRelative("Blast").boolValue = DamageRules[i].Blast;
                 row.FindPropertyRelative("Reason").stringValue = DamageRules[i].Reason;
             }
 

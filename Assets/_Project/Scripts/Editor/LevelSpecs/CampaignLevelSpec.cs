@@ -22,6 +22,15 @@ namespace Game.Editor
         public LayoutSpec Layout = new LayoutSpec();
         public WaveScriptSpec Waves = new WaveScriptSpec();
 
+        /// <summary>
+        /// Ruling 279: the level's last boss carries a larger bar than its place on the boss ladder asks for, on purpose, so
+        /// the next level is not held to it (WaveFormulaTests). Read by the tests only; it changes no wave and no asset.
+        /// </summary>
+        public bool LastBossRaisedOnPurpose;
+
+        /// <summary>Why the last boss is raised; required when <see cref="LastBossRaisedOnPurpose"/> is set.</summary>
+        public string LastBossRaisedReason = string.Empty;
+
         /// <summary>The element whose colours tint the continent palette for this level (Water, Wood, Sand, Fire or Crystal).</summary>
         public string Tint = "Crystal";
 
@@ -33,6 +42,18 @@ namespace Game.Editor
 
         /// <summary>Hero perk id (asset name) granted on the first clear, or null.</summary>
         public string RewardHeroPerk;
+
+        /// <summary>
+        /// Weapon combination (recipe id) taught on the first clear, or null. It is offered from the level after the one
+        /// that teaches it, like a gadget (C3-F1).
+        /// </summary>
+        public string RewardRecipe;
+
+        /// <summary>
+        /// Recipe ids the level offers beside those the levels before it taught. Empty on every campaign level; a test map
+        /// outside the campaign names its own here.
+        /// </summary>
+        public string[] Recipes = new string[0];
 
         /// <summary>Where the reward comes from in the story: a <c>Game.Levels.UnlockSource</c> name.</summary>
         public string Source = "None";

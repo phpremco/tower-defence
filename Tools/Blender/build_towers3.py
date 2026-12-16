@@ -1,7 +1,7 @@
 """Round 18: the five continent-3 combo hybrids from the script (Docs/STORY.md, continent 3; see
 ArtSource/DESIGN_NOTES.md, round 18). Each hybrid merges two parent towers and must show both:
 
-- Shatter         = Cryo Turret + Railgun     (rails on a frosted coolant cylinder, Cryo canisters and vane crown)
+- Shatter         = Cryo Turret + Railgun     (rails on a frosted coolant cylinder, a crown and a muzzle collar of clear ice)
 - ArcLaser        = Laser + Tesla Coil        (fork yoke and lens, Tesla coils round the emitter, arc prongs)
 - CorrosiveBlast  = Cannon + Acid Sprayer     (wedge hull and box brake, the acid tank and sight glass on the back)
 - StormFlak       = Flak + Tesla Coil         (elevated twin guns and shield, coil jackets, a coil spire on the back)
@@ -60,6 +60,18 @@ class Spec3(t2.Spec2):
     def __init__(self):
         super().__init__()
         self.accent = GL3[self.accent_name]
+
+
+# Clear ice (C3-A2, ruling 278): a pale glassy body with a light of its own, under the bloom's threshold, so the crystals
+# keep their facets and read as ice in the dark of Crystal Plains and on the snow alike.
+ICE = tk.Look((0.74, 0.9, 1.0), "ceramic", rough=0.16, wear=0.0, emit=(0.45, 0.8, 1.0), glow=0.3, grad=0.9)
+
+
+def ice_crystal(k, base, direction, height, r, bone, on, lod=True):
+    """A hexagonal ice crystal: a straight body, hardly wider at its shoulder, and a blunt point."""
+    d = V(*direction).normalized()
+    k.lathe("IceCrystal", [(0, 0), (r * 0.94, 0), (r, height * 0.68), (r * 0.12, height), (0, height)], tk.frame(base, z=d), ICE, bone, on,
+            sides=6, bevel=0.0, lod=lod)
 
 
 def thermite_patch(corners, r_out, r_in, n=3):
@@ -131,7 +143,7 @@ def horizontal_coils(k, on, start, axis, n, step, r, look, bone, disc_r=None, tu
 # -------------------------------------------------------------------------------------------------------------
 
 class Shatter(Spec3):
-    """The Railgun's rails and plasma channel on the Cryo's frosted coolant cylinder, Cryo canisters and vane crown."""
+    """The Railgun's rails and plasma channel on the Cryo's frosted coolant cylinder, under a crown of clear ice crystals."""
     name = "Shatter"
     accent_name = "shatter"
     recoil = 0.06
@@ -141,6 +153,16 @@ class Shatter(Spec3):
     strip_clip = "Fire_1"
     LEN = {"T1": 0.46, "T2": 0.56, "T3": 0.66}
     COLLARS = {"T1": 3, "T2": 4, "T3": 5}
+    # The crown: foot (x, y), how far it leans sideways and back, height, radius. Every level grows it taller and wider.
+    CROWN = {
+        "T1": [(0.0, 0.13, 0.05, 0.25, 0.34, 0.05), (-0.075, 0.12, -0.55, 0.3, 0.25, 0.04), (0.078, 0.13, 0.6, 0.2, 0.21, 0.036)],
+        "T2": [(0.015, 0.13, 0.08, 0.28, 0.42, 0.056), (-0.07, 0.12, -0.5, 0.25, 0.32, 0.046), (0.085, 0.12, 0.55, 0.2, 0.28, 0.042),
+               (-0.02, 0.18, -0.2, 0.9, 0.24, 0.038), (0.06, 0.18, 0.5, 0.95, 0.2, 0.034)],
+        "T3": [(0.0, 0.13, 0.03, 0.25, 0.52, 0.064), (-0.08, 0.12, -0.42, 0.22, 0.42, 0.052), (0.085, 0.12, 0.45, 0.2, 0.38, 0.05),
+               (-0.04, 0.185, -0.3, 0.85, 0.32, 0.042), (0.06, 0.185, 0.4, 0.9, 0.28, 0.04), (-0.12, 0.13, -1.1, 0.35, 0.28, 0.038),
+               (0.122, 0.13, 1.15, 0.35, 0.25, 0.036)],
+    }
+    SHARDS = {"T1": 0.1, "T2": 0.12, "T3": 0.15}
     CANS = {"T1": [(-1, 0.06)], "T2": [(-1, 0.07), (1, 0.07), (-1, -0.03)], "T3": [(-1, 0.09), (-1, -0.01), (1, 0.09)]}
 
     def pieces(self, k):
@@ -153,11 +175,12 @@ class Shatter(Spec3):
             k.block("Hull", (w, 0.34, 0.11), tk.frame((0, 0.03, 0.32)), tk.BLUE, "Yaw", on, taper=(0.88, 0.84), shift=(0, 0.012), bevel=0.01)
             k.block("TopArmour", (w * 0.82, 0.26, 0.024), tk.frame((0, 0.05, 0.386)), FROST.but(panel=0.08, bolts=True), "Yaw", on, taper=(0.9, 0.85))
             k.block("Glacis", (w * 0.86, 0.022, 0.09), tk.frame((0, -0.125, 0.318), rot=(-40, 0, 0)), tk.WHITE.but(panel=0.08), "Yaw", on)
-            cw = 0.22 if v == "T1" else 0.24
-            k.block("CapBlock", (cw, 0.1, 0.09), tk.frame((0, 0.165, 0.44)), tk.WHITE.but(panel=0.07), "Yaw", on, bevel=0.008)
+            # C3-A2: where the Railgun carries its capacitor block, the Shatter grows a crown of clear ice out of a cold bed.
+            k.block("IceBed", (w * 0.8, 0.14, 0.05), tk.frame((0, 0.135, 0.41)), tk.GUNMETAL, "Yaw", on, taper=(0.86, 0.8))
             for i in range(3):
-                k.block("CapSlit", (0.05, 0.006, 0.012), tk.frame(((i - 1) * 0.065, 0.216, 0.445)), self.glow(1.6), "Yaw", on, bevel=0.0)
-            k.block("CapFoot", (cw * 0.9, 0.08, 0.03), tk.frame((0, 0.165, 0.39)), tk.GUNMETAL, "Yaw", on)
+                k.block("BedSlit", (0.05, 0.006, 0.012), tk.frame(((i - 1) * 0.065, 0.203, 0.405)), self.glow(1.6), "Yaw", on, bevel=0.0)
+            for x, y, lean_x, lean_y, height, r in self.CROWN[v]:
+                ice_crystal(k, V(x, y, 0.42), (lean_x, lean_y, 1.0), height, r, "Yaw", on)
             # The Cryo's coolant canisters on the hull sides (1, 3, 4), piped into the coolant cylinder.
             for s, y in self.CANS[v]:
                 b = V(s * 0.2, y, 0.28)
@@ -165,10 +188,6 @@ class Shatter(Spec3):
                 k.lathe("CanisterCap", [(0, 0), (0.03, 0), (0.024, 0.02), (0, 0.028)], tk.frame(b + UP * 0.16), G3("frost", 1.6), "Yaw", on, sides=12,
                         bevel=0.0)
                 rod(k, "CanPipe", b + UP * 0.12 - V(s * 0.02, 0, 0), V(s * 0.1, y * 0.5, 0.4), 0.008, tk.RUBBER, "Yaw", on, lod=False)
-        # T3: the Railgun's heavy drum with the hazard band at the back.
-        k.cyl("Drum", V(-0.13, 0.225, 0.47), V(0.13, 0.225, 0.47), 0.066, look=tk.GUNMETAL.but(rings=0.04), bone="Yaw", on=["T3"], sides=16)
-        k.torus("DrumHazard", V(0, 0.225, 0.47), XAX, 0.067, 0.01, tk.HAZARD, "Yaw", ["T3"], seg=16, sides=4)
-
         for v, half in (("T1", 0.085), ("T2", 0.09), ("T3", 0.1)):
             k.block("Breech", (half * 2, 0.16, 0.085), tk.frame((0, -0.04, z)), tk.GUNMETAL, "Pitch", [v], bevel=0.008)
             k.cyl("Trunnion", (-half - 0.025, -0.03, z), (half + 0.025, -0.03, z), 0.03, look=tk.DARK, bone="Pitch", on=[v], sides=12)
@@ -200,16 +219,12 @@ class Shatter(Spec3):
             c = b0 + FWD * (0.06 + i * (L - 0.13) / max(n - 1, 1)) + V(0, 0, 0.004)
             square_collar(k, "Collar", c, FWD, 0.059, 0.074, 0.026, tk.GUNMETAL, "Barrel_1", on)
             k.block("CollarStud", (0.016, 0.014, 0.008), tk.frame(c + V(0, 0, 0.054)), self.glow(1.7), "Barrel_1", on, bevel=0.0, lod=False)
-        # The Cryo's vane flaps as the muzzle crown (four on T1/T2, larger on T3) instead of the Railgun's crown.
-        tip = b0 + FWD * (L - 0.005) + V(0, 0, 0.004)
-        vl = 0.075 if v != "T3" else 0.1
-        for a in (45, 135, 225, 315):
+        # C3-A2: a collar of ice shards round the muzzle, where the Cryo has its vanes; they point the way the slug goes.
+        tip = b0 + FWD * (L - 0.06) + V(0, 0, 0.004)
+        size = self.SHARDS[v]
+        for a in range(30, 390, 60):
             dd = V(math.cos(math.radians(a)), 0, math.sin(math.radians(a)))
-            c = tip + dd * 0.07
-            m = tk.frame(c, z=dd, y=FWD) @ tk.frame(rot=(-25, 0, 0))
-            k.block("Vane", (0.05, vl, 0.01), m, PLAIN, "Barrel_1", on, bevel=0.002)
-            k.block("VaneTip", (0.052, 0.014, 0.012), tk.frame(c + FWD * (vl * 0.45) + dd * (vl * 0.2), z=dd, y=FWD) @ tk.frame(rot=(-25, 0, 0)),
-                    G3("frost", 1.5), "Barrel_1", on, bevel=0.0, lod=False)
+            ice_crystal(k, tip + dd * 0.05, dd * 0.75 + FWD, size, size * 0.2, "Barrel_1", on)
         if v in ("T2", "T3"):
             k.block("Brace", (0.05, L * 0.45, 0.03), tk.frame(b0 + FWD * (L * 0.7) - V(0, 0, 0.04)), tk.GUNMETAL, "Barrel_1", on)
         if v == "T3":

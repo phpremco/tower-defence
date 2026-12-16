@@ -1,0 +1,192 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 023ba537cfb0204418cc131eb4b17c0f, type: 3}
+  m_Name: Floebreaker
+  m_EditorClassIdentifier: Game.Core::Game.Core.ModelArtDefinition
+  _model: {fileID: 919132149155446097, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+  _lod1: {fileID: 919132149155446097, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+  _material: {fileID: 2100000, guid: d8332db266730f140b2672671deb7518, type: 2}
+  _lowMaterial: {fileID: 2100000, guid: 5cd409dc31c5a734987719053c6c2140, type: 2}
+  _secondMaterial: {fileID: 0}
+  _lowSecondMaterial: {fileID: 0}
+  _parts:
+  - _object: Floebreaker_Face
+    _material: {fileID: 2100000, guid: 3b342bada57ea684db89668736a5835c, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: ae2fe257ba0e1a24aa962efb901b4f8a, type: 2}
+    _castShadows: 1
+  - _object: Floebreaker_Claws
+    _material: {fileID: 2100000, guid: 09f08d85b51f04b4c8853f09cccb688f, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: bc49ea98d06d3fd4a9bdcb360e50789c, type: 2}
+    _castShadows: 1
+  _scale: 0.6
+  _yaw: 180
+  _bodyCentrePivot: 0
+  _height: 2.3575525
+  _lodScreenHeight: 0.09
+  _upperBodyBone: 
+  _displayExposure: 1
+  _turnSeconds: 0.08
+  _deathFade: {x: 0.33333334, y: 1.1333334}
+  _embers: 0
+  _bleeds: 1
+  _shedBones:
+  - Shard_1
+  - Shard_2
+  - Shard_3
+  - Shard_4
+  - Shard_5
+  - Shard_6
+  _vents: {fileID: 0}
+  _beamSockets: []
+  _emissionSets: []
+  _deathEmissionSet: 
+  _clips:
+  - _role: 0
+    _clip: {fileID: -6962711701762536665, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+    _farClip: {fileID: -291932431201866228, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+    _distancePerLoop: 1.6
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 1
+    _clip: {fileID: 5839973438269783448, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+    _farClip: {fileID: -2459319583360923251, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 2
+    _clip: {fileID: 7079538191383387229, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+    _farClip: {fileID: 8934578392655538148, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 0.6
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 3
+    _clip: {fileID: 3747832210594078948, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+    _farClip: {fileID: -4252697069384260053, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 4
+    _clip: {fileID: 8486667348633770861, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+    _farClip: {fileID: -4916564872319715819, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0.33333334
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 5
+    _clip: {fileID: -3972999226251065126, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+    _farClip: {fileID: -6285825662436795254, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0.6
+    _trigger: Pulse
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 37
+    _clip: {fileID: -3231346531807592602, guid: 4086cc7dd2335424c993954e7fa43d85, type: 3}
+    _farClip: {fileID: 5330492503615173444, guid: 216d2fcc4e5d0f74e949ff20f14ceef3, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0.1
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []

@@ -302,20 +302,27 @@ namespace Game.Editor
             }
 
             // Extra parts (an ice armour, eyes, teeth, claws) wear their own maps: the detail families the round-45 pass
-            // lists for the part, else the second slot's. A baked skin has no maps for them, so they keep the export's own
-            // and take the row's tint instead.
+            // lists for the part, else the second slot's. A baked skin that brings maps for the part wears those (round
+            // C3-A2); without them the part keeps the export's own and takes the row's tint instead.
             var parts = new List<ModelPart>(entry.ExtraParts.Length);
             foreach (string part in entry.ExtraParts)
             {
                 string prefix = $"{entry.Asset}_{part}";
+                string partMaps = folder;
+                if (entry.Skin != null && File.Exists($"{maps}/{entry.MapPrefix}_{part}_Albedo.png"))
+                {
+                    prefix = $"{entry.MapPrefix}_{part}";
+                    partMaps = maps;
+                }
+
                 List<BlenderReport.Detail> partDetails = report.PartDetails(part);
                 if (partDetails.Count == 0)
                 {
                     partDetails = DetailsOfPart(details, 1);
                 }
 
-                Material partHigh = BuildMaterial(entry, prefix, partDetails, folder, $"{entry.Id}_{part}", false);
-                Material partLow = BuildMaterial(entry, prefix, partDetails, $"{folder}/{BlenderSync.LowFolder}", $"{entry.Id}_{part}_Low", true);
+                Material partHigh = BuildMaterial(entry, prefix, partDetails, partMaps, $"{entry.Id}_{part}", false);
+                Material partLow = BuildMaterial(entry, prefix, partDetails, $"{partMaps}/{BlenderSync.LowFolder}", $"{entry.Id}_{part}_Low", true);
                 foreach (Material material in new[] { partHigh, partLow })
                 {
                     if (System.Array.IndexOf(entry.IceParts, part) >= 0)
@@ -330,6 +337,8 @@ namespace Game.Editor
             }
 
             List<ClipRow> clips = CollectClips(entry, report, $"{folder}/{entry.Asset}.fbx", lod1 != null ? $"{folder}/{entry.Asset}_LOD1.fbx" : null);
+            // LoadAllAssetsAtPath hands them over in an order that differs per editor session: a repeat must write the same file.
+            clips.Sort((a, b) => a.Role != b.Role ? a.Role.CompareTo(b.Role) : string.CompareOrdinal(a.Clip.name, b.Clip.name));
 
             var art = LoadOrCreate<ModelArtDefinition>($"{ArtDataFolder}/{entry.Id}.asset");
             var so = new SerializedObject(art);

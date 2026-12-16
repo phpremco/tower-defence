@@ -1,0 +1,20 @@
+{
+  "set": "North_FloeIce",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 4.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.407,
+    0.547,
+    0.648
+  ],
+  "value_mean": 0.525,
+  "smoothness_mean": 0.409,
+  "height_range_m": 0.0357
+}

@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_SlateFin",
+  "continent": "NorthernCrown",
+  "game_tris": 1146,
+  "source_tris": 77360,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 65,
+    "folded_fallback_faces": 743,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.58,
+    "world_per_uv": 2.4463372540350554
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 20.4,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 34.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.97,
+    0.863,
+    1.553
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

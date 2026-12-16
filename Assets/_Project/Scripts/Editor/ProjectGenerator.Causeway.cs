@@ -28,6 +28,11 @@ namespace Game.Editor
                 return $"Level_{key} is missing";
             }
 
+            return ApplyCausewayWater(level);
+        }
+
+        private static string ApplyCausewayWater(LevelDefinition level)
+        {
             Vector2Int[] flooded = CausewayShoulders(level);
             var so = new SerializedObject(level);
             WriteCells(so.FindProperty("_floodedCells"), flooded);

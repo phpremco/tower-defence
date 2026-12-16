@@ -392,6 +392,7 @@ MonoBehaviour:
     GlowRadius: 2.8
     GlowRing: 0
     EmissionGain: 1.3
+    VeinStarts: []
   _spans: []
   _floodedCells: []
   _bossEntrance:
@@ -419,10 +420,10 @@ MonoBehaviour:
   _enemyHealthMultiplier: 1
   _expectedUpgradeBonus: 0.59
   _balanceTargetScale:
-  - 1.8
-  - 1.8
-  - 2.43
-  - 2.7899997
+  - 2.5559998
+  - 2.5559998
+  - 6.39
+  - 7.47
   _baseTurret: {fileID: 11400000, guid: dcb0d44c348a74f4ca381bfdc547b2f6, type: 2}
   _hero: {fileID: 11400000, guid: 0ed3ab7e3122f3e4393e6f77b086b291, type: 2}
   _repairDrone: {fileID: 11400000, guid: 36b196f4ee3be4142b2bef6ffb8bdcf5, type: 2}
@@ -476,6 +477,7 @@ MonoBehaviour:
     Credit: 
     NewPathObjects: []
     HeroPerk: {fileID: 0}
+    NewRecipe: {fileID: 0}
   _starBaseHealthFractions:
   - 0.5
   - 0.9

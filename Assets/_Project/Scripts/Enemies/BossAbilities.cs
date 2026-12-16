@@ -43,6 +43,7 @@ namespace Game.Enemies
         private Action<EnemyDefinition, Enemy, float, float> _spawnEscort;
         private EscortSettings _escort;
         private bool _broodHeld;
+        private bool _wardHeld;
         private EnemyDefinition _escortHeavy;
         private float _escortHealthScale = 1f;
         private float _escortRoad;
@@ -138,7 +139,8 @@ namespace Game.Enemies
             point = default;
             if (_laserIndex >= 0)
             {
-                point = _laserTarget.Position;
+                // Sold or combined this frame: the beam still ends where the gun stood, and the next step stops it.
+                point = IsGone(_laserTarget) ? LaserEnd - Vector3.up * TargetHeight : _laserTarget.Position;
                 return true;
             }
 
@@ -216,6 +218,13 @@ namespace Game.Enemies
         /// <summary>Ruling 207: a raider kept as its own wave's boss calls its brood from here on.</summary>
         public void ReleaseBrood() => _broodHeld = false;
 
+        /// <summary>No more wards until it is sent out again, and the one that is up drops (an enraged boss whose shell stays open).</summary>
+        public void HoldWard()
+        {
+            _wardHeld = true;
+            DropWard();
+        }
+
         /// <summary>The brood of the walk under way; the lab and the tests read what it sent.</summary>
         public EscortBrood Brood => _brood;
 
@@ -269,6 +278,7 @@ namespace Game.Enemies
             // A pooled boss sent out again has no staged walk until the spawner stages the new one.
             _brood.Stop();
             _broodHeld = false;
+            _wardHeld = false;
             StopLaser();
         }
 
@@ -308,7 +318,7 @@ namespace Game.Enemies
                     continue;
                 }
 
-                if (_broodHeld && _abilities[i].Kind == BossAbilityKind.Spawn)
+                if ((_broodHeld && _abilities[i].Kind == BossAbilityKind.Spawn) || (_wardHeld && _abilities[i].Kind == BossAbilityKind.Ward))
                 {
                     continue;
                 }
@@ -410,7 +420,7 @@ namespace Game.Enemies
         // Measured flat, as the search (StructureRegistry.FindNearest) measures it, so a flyer's height never drops a target it found.
         private bool InReach(IStructure target, float range)
         {
-            if (target == null || !target.IsAlive)
+            if (IsGone(target) || !target.IsAlive)
             {
                 return false;
             }
@@ -515,6 +525,12 @@ namespace Game.Enemies
         {
             BossAbilityDefinition ability = _abilities[_laserIndex];
             _laserElapsed += dt;
+            if (IsGone(_laserTarget))
+            {
+                StopLaser();
+                return;
+            }
+
             Vector3 aim = _laserTarget.Position;
             float reach = ability.Range * HoldRangeFactor;
             bool lost = !_laserTarget.IsAlive || (aim - _enemy.Position).sqrMagnitude > reach * reach;
@@ -528,6 +544,9 @@ namespace Game.Enemies
             LaserEnd = aim + Vector3.up * TargetHeight;
             _laserTarget.TakeDamage(ability.Damage * _damageMultiplier * dt);
         }
+
+        // A gun the player sells or combines under the beam is destroyed, not wrecked; through the interface it reads as there.
+        private static bool IsGone(IStructure target) => target == null || (target is UnityEngine.Object engineObject && engineObject == null);
 
         private void DropWard()
         {

@@ -35,13 +35,13 @@ namespace Game.Levels
         /// <summary>Lays the causeway; returns how many bridge tiles were placed.</summary>
         public static int Build(LevelDefinition level, EnvironmentSet set, EnvironmentInstancer instancer, bool low)
         {
-            EnvironmentMesh span = set != null ? set.Landmark(SpanName) : null;
+            EnvironmentMesh span = set != null ? set.Piece(SpanName) : null;
             if (span == null || instancer == null)
             {
                 return 0;
             }
 
-            EnvironmentMesh head = set.Landmark(HeadName);
+            EnvironmentMesh head = set.Piece(HeadName);
             RoadCorridor road = level.Road;
             float cell = level.CellSize;
             var done = new HashSet<Vector2Int>();
@@ -140,7 +140,7 @@ namespace Game.Levels
         }
 
         // The pieces are modelled with Blender's +x along the bridge, which the import turns into the model's -x.
-        private static Matrix4x4 Frame(Vector3 position, Vector3 along, float widthScale)
+        internal static Matrix4x4 Frame(Vector3 position, Vector3 along, float widthScale)
         {
             Quaternion facing = Quaternion.LookRotation(Vector3.Cross(-along, Vector3.up), Vector3.up);
             return Matrix4x4.TRS(position, facing, new Vector3(1f, 1f, widthScale));

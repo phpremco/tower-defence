@@ -33,6 +33,9 @@ namespace Game.Hero
         private const int MaxSlashTargets = 8;
         private readonly ITargetable[] _slashed = new ITargetable[MaxSlashTargets];
 
+        // Where the charge of one cut struck, in order (Arc Blade); reused, so a cut allocates nothing.
+        private readonly List<Vector3> _arcPoints = new List<Vector3>(MaxSlashTargets);
+
         // The most creatures one pistol shot can pass through, whatever a perk asks, and the creatures in its reach.
         private const int MaxShotTargets = 8;
         private readonly ITargetable[] _pierced = new ITargetable[MaxShotTargets];
@@ -144,6 +147,9 @@ namespace Game.Hero
 
         /// <summary>Raised after a cut of a widened blade (Wide Slash) with the number of creatures it went through. Views only.</summary>
         public event Action<int> Slashed;
+
+        /// <summary>Raised after a cut whose charge ran on (Arc Blade) with the places it struck in order, the body it left first. Views only.</summary>
+        public event Action<IReadOnlyList<Vector3>> Arced;
 
         /// <summary>
         /// Raised with the weapon when the hero takes it in hand to fight (the first strike of an engagement, or a change of
@@ -691,7 +697,7 @@ namespace Game.Hero
             // Without a tower as source his blow counts as a blast, as it did before: it still reaches a hidden boss in part.
             // The line of fire is taken before the hit: a creature it kills may leave the field at once.
             Vector3 aim = target.Position;
-            Hits.Deal(target, weapon.Damage * _damageMultiplier, weapon.Profile);
+            Hits.Deal(target, weapon.Damage * _damageMultiplier, ranged ? PistolProfile(weapon) : weapon.Profile);
             Struck?.Invoke(target.Position, weapon);
             if (ranged)
             {
@@ -699,7 +705,7 @@ namespace Game.Hero
             }
             else
             {
-                SlashOthers(weapon, target);
+                ArcOn(weapon, aim, SlashOthers(weapon, target));
             }
 
             _strikeCooldown = Cadence.Rearm(_strikeCooldown, ranged ? RangedInterval : weapon.AttackInterval);
@@ -714,15 +720,15 @@ namespace Game.Hero
 
         // Wide Slash: the same cut goes on through the next creatures nearest their goal within his reach, each at the
         // perk's share of the blade. The registry passes over the ones already cut, so nothing is sorted or allocated.
-        private void SlashOthers(HeroWeaponDefinition blade, ITargetable first)
+        private int SlashOthers(HeroWeaponDefinition blade, ITargetable first)
         {
+            _slashed[0] = first;
             int wanted = Mathf.Min(_perks.MeleeTargets, _slashed.Length);
             if (wanted <= 1)
             {
-                return;
+                return 1;
             }
 
-            _slashed[0] = first;
             int bodies = 1;
             float damage = blade.Damage * _damageMultiplier * _perks.ExtraTargetShare;
             while (bodies < wanted)
@@ -737,9 +743,63 @@ namespace Game.Hero
                 _slashed[bodies++] = next;
             }
 
-            System.Array.Clear(_slashed, 0, bodies);
             Slashed?.Invoke(bodies);
+            return bodies;
         }
+
+        // Arc Blade: the charge in the cut runs on from the creature he aimed at, each jump to the nearest one within its
+        // reach that neither the blade nor the charge has struck yet. Blade damage all the way, at the perk's share. The
+        // first body's place was taken before the blow: a creature it killed may have left the field.
+        private void ArcOn(HeroWeaponDefinition blade, Vector3 from, int struck)
+        {
+            if (_perks.ArcTargets > 0)
+            {
+                _arcPoints.Clear();
+                _arcPoints.Add(from);
+                float damage = blade.Damage * _damageMultiplier * _perks.ArcShare;
+                for (int jump = 0; jump < _perks.ArcTargets && struck < _slashed.Length; jump++)
+                {
+                    ITargetable next = NearestUnstruck(_arcPoints[_arcPoints.Count - 1], blade.Targets, struck);
+                    if (next == null)
+                    {
+                        break;
+                    }
+
+                    _arcPoints.Add(next.Position);
+                    _slashed[struck++] = next;
+                    Hits.Deal(next, damage, blade.Profile);
+                }
+
+                if (_arcPoints.Count > 1)
+                {
+                    Arced?.Invoke(_arcPoints);
+                }
+            }
+
+            System.Array.Clear(_slashed, 0, _slashed.Length);
+        }
+
+        private ITargetable NearestUnstruck(Vector3 from, TargetLayers mask, int struck)
+        {
+            _targets.FindInRadius(from, _perks.ArcRadius, mask, _inReach);
+            ITargetable nearest = null;
+            float best = float.MaxValue;
+            for (int i = 0; i < _inReach.Count; i++)
+            {
+                ITargetable candidate = _inReach[i];
+                float distance = (candidate.Position - from).sqrMagnitude;
+                if (distance < best && candidate.IsAlive && !_targets.IsConcealed(candidate) && Array.IndexOf(_slashed, candidate, 0, struck) < 0)
+                {
+                    best = distance;
+                    nearest = candidate;
+                }
+            }
+
+            return nearest;
+        }
+
+        // What the pistol's rounds are worth with the perks he owns (Armor Piercing).
+        private DamageProfile PistolProfile(HeroWeaponDefinition gun) => gun.Profile.WithArmourAtLeast(_perks.RangedArmourShare);
 
         // Crysium Rounds: the shot goes on through the creatures behind the one it was aimed at, the nearest behind first,
         // each at the perk's share of the pistol. Only what the gun could aim at counts: a hidden creature is not hit. The
@@ -764,7 +824,7 @@ namespace Game.Hero
                     break;
                 }
 
-                Hits.Deal(next, damage, gun.Profile);
+                Hits.Deal(next, damage, PistolProfile(gun));
                 _pierced[bodies++] = next;
             }
 

@@ -77,6 +77,7 @@ namespace Game.UI
         private Text _detailText;
         private readonly List<ModelPreview> _previews = new List<ModelPreview>();
         private readonly List<EnemyDefinition> _shownEnemies = new List<EnemyDefinition>();
+        private readonly List<CombineRecipe> _shownRecipes = new List<CombineRecipe>();
         private readonly HashSet<EnemyDefinition> _levelEnemies = new HashSet<EnemyDefinition>();
         private System.Action _closed;
         private readonly List<Text> _operators = new List<Text>();
@@ -156,7 +157,8 @@ namespace Game.UI
                 LevelRoster.Collect(_context.Level, _context.Difficulty, _levelEnemies);
             }
 
-            ShowPage(_page);
+            ListShownRecipes();
+            ShowPage(_shownRecipes.Count > 0 ? _page : Page.Enemies);
         }
 
         /// <summary>
@@ -292,6 +294,9 @@ namespace Game.UI
             BuildDetail(rect, top);
         }
 
+        private static void PlaceTab(Button tab, int index) =>
+            tab.GetComponent<RectTransform>().anchoredPosition = new Vector2(Padding + 320f + index * (TabWidth + 16f), -Padding);
+
         private Button Tab(RectTransform parent, string label, int index, UnityEngine.Events.UnityAction onClick)
         {
             Button tab = UiKit.CreateButton(parent, label, onClick);
@@ -300,7 +305,7 @@ namespace Game.UI
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = new Vector2(Padding + 320f + index * (TabWidth + 16f), -Padding);
+            PlaceTab(tab, index);
             rect.sizeDelta = new Vector2(TabWidth, TabHeight);
             tab.GetComponentInChildren<Text>().fontSize = TabSize;
             return tab;
@@ -385,6 +390,10 @@ namespace Game.UI
         private void ShowPage(Page page)
         {
             _page = page;
+            // Nobody reads of combinations before the first one is learned: the page and its tab wait until then.
+            bool recipesKnown = _shownRecipes.Count > 0;
+            _recipesTab.gameObject.SetActive(recipesKnown);
+            PlaceTab(_enemiesTab, recipesKnown ? 1 : 0);
             _recipesTab.interactable = page != Page.Recipes;
             _enemiesTab.interactable = page != Page.Enemies;
             foreach (Button row in _rows)
@@ -394,7 +403,7 @@ namespace Game.UI
 
             _rows.Clear();
             ListShownEnemies();
-            int count = page == Page.Recipes ? _catalog.Recipes.Count : _shownEnemies.Count;
+            int count = page == Page.Recipes ? _shownRecipes.Count : _shownEnemies.Count;
             for (int i = 0; i < count; i++)
             {
                 int index = i;
@@ -402,7 +411,7 @@ namespace Game.UI
                 string note;
                 if (page == Page.Recipes)
                 {
-                    CombineRecipe recipe = _catalog.Recipes[i];
+                    CombineRecipe recipe = _shownRecipes[i];
                     name = recipe.Result.DisplayName;
                     note = $"{recipe.First.DisplayName} + {recipe.Second.DisplayName}";
                 }
@@ -432,7 +441,7 @@ namespace Game.UI
             Button first = _rows.Count > 0 ? _rows[0] : null;
             Button otherTab = page == Page.Recipes ? _enemiesTab : _recipesTab;
             Button shownTab = page == Page.Recipes ? _recipesTab : _enemiesTab;
-            _close.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = first, selectOnLeft = otherTab };
+            _close.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = first, selectOnLeft = otherTab.gameObject.activeSelf ? otherTab : null };
             otherTab.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = _close, selectOnDown = first };
             shownTab.navigation = new Navigation { mode = Navigation.Mode.None };
 
@@ -489,6 +498,31 @@ namespace Game.UI
             LevelRoster.Filter(_catalog.Enemies, _context != null ? _levelEnemies : null, seen, _shownEnemies);
         }
 
+        // The combinations the player knows from the levels beaten, and those this level offers (a level opened ahead of the
+        // save and the debug unlock teach more than the save does), in the catalog's order.
+        private void ListShownRecipes()
+        {
+            _shownRecipes.Clear();
+            var known = new HashSet<CombineRecipe>();
+            if (Services.TryGet(out ProgressService progress) && Services.TryGet(out CampaignCatalog campaign))
+            {
+                RecipeRules.Owned(campaign, progress, known);
+            }
+
+            if (_context != null)
+            {
+                known.UnionWith(_context.Recipes);
+            }
+
+            foreach (CombineRecipe recipe in _catalog.Recipes)
+            {
+                if (recipe != null && known.Contains(recipe))
+                {
+                    _shownRecipes.Add(recipe);
+                }
+            }
+        }
+
         private void Show(int index)
         {
             if (index == _selected)
@@ -500,7 +534,7 @@ namespace Game.UI
             ScrollTo(index);
             if (_page == Page.Recipes)
             {
-                ShowRecipe(_catalog.Recipes[index]);
+                ShowRecipe(_shownRecipes[index]);
             }
             else
             {
@@ -595,6 +629,17 @@ namespace Game.UI
             if (r.SlowFactor < 1f)
             {
                 _builder.Append(Loc.Format("codex.recipe_slows", Mathf.RoundToInt(r.SlowFactor * 100f)));
+            }
+
+            string effect = EffectRead.Label(r, 0);
+            if (effect.Length > 0)
+            {
+                _builder.Append('\n').Append(effect);
+                string more = EffectRead.Label(r, r.MaxLevelIndex);
+                if (more != effect)
+                {
+                    _builder.Append(Loc.Format("codex.recipe_effect_grows", more, r.MaxLevelIndex + 1));
+                }
             }
 
             _builder.Append("\n\n").Append(Loc.Format("codex.recipe_gain", Gain(a, b, r)));

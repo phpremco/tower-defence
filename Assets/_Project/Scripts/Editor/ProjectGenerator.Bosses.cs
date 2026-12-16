@@ -175,7 +175,7 @@ namespace Game.Editor
             {
                 Id = "CinderMatriarch",
                 Creature = Titan("CinderMatriarch", "The queen of the lava, and she hates the cold.", 10400f, 1800f, 0.4f, new Color(0.8f, 0.25f, 0.08f), new Color(1f, 0.6f, 0.2f)),
-                Phases = new[] { new BossPhase("Hunting", 1f), new BossPhase("Brood", 0.5f) },
+                Phases = new[] { new BossPhase("Hunting", 1f), new BossPhase("Enraged", 0.5f) },
                 Signature = BossSignature.HuntTheCold,
                 Arrival = BossArrival.Pool,
                 Pools = PoolKinds.Lava,
@@ -526,6 +526,7 @@ namespace Game.Editor
             if (hunts)
             {
                 WriteBrood(so, spec);
+                WriteMarch(so);
             }
 
             WriteRaidShares(so, spec);

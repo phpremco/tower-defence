@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_RelayMast",
+  "continent": "NorthernCrown",
+  "game_tris": 3196,
+  "source_tris": 452932,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 199,
+    "folded_fallback_faces": 4,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.508,
+    "world_per_uv": 10.449471636928143
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 149.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 87.1,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.121,
+    2.98,
+    4.396
+  ],
+  "loose_pieces": {
+    "grounded": 2,
+    "floating": 0
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "asset": "Shiverling",
+  "game_tris": 3797,
+  "source_tris": 249464,
+  "bones": 16,
+  "texture_size": 1024,
+  "low_texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 24,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 1895,
+    "uv_coverage": 0.584,
+    "world_per_uv": 0.8494890985622547
+  },
+  "detail": {
+    "chitin": {
+      "map": "Detail_Chitin_Normal.png",
+      "tiling": 14.2,
+      "mask": "B"
+    },
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 10.6,
+      "mask": "A"
+    }
+  },
+  "actions": {
+    "Walk": 42,
+    "Idle": 60,
+    "Hit": 12,
+    "Death": 36,
+    "Strike": 24
+  },
+  "lod1": {
+    "fbx": "Shiverling_LOD1.fbx",
+    "tris": 1697,
+    "bones": 12
+  },
+  "round36": {
+    "Strike": {
+      "frames": 24,
+      "loop": false,
+      "impact_frame": 10,
+      "anticipation_frames": [
+        0,
+        5
+      ],
+      "contact_frames": [
+        10,
+        12
+      ],
+      "settled_by_frame": 23,
+      "starts_and_ends_on": "Idle frame 0",
+      "body_bone": "Thorax",
+      "body_travel_at_impact": {
+        "forward": 0.07,
+        "up": -0.008
+      },
+      "root_moves": false,
+      "feet_planted": true,
+      "unity": "catalog row BlenderClipSpec(\"Strike\", ModelClipRole.Attack, 10)"
+    }
+  },
+  "walk_distance_per_loop": 1.32,
+  "gait": {
+    "gait": "tripod run, one leg after the other: left, right, hind",
+    "duty_factor": 0.62,
+    "cycles_per_loop": 3,
+    "frames_per_cycle": 14,
+    "distance_per_cycle_model": 0.44,
+    "enemy_speed_assumed": 1.6,
+    "unity_model_scale": 0.63,
+    "unity_rate_wanted": 2.69,
+    "foot_slide_model_max": 0.0001,
+    "max_planted_foot_height_model": 0.0
+  },
+  "r46_detail": {
+    "parts": {
+      "Face": {
+        "object": "Shiverling_Face",
+        "material": "Shiverling_Face_Mat",
+        "maps": "Shiverling_Face_*.png (1024, Low 512)",
+        "tris": 292,
+        "lod1_object": "Shiverling_Face_LOD1",
+        "lod1_tris": 60,
+        "source_tris": 42232,
+        "uv": {
+          "islands": 26,
+          "closed_islands_cut": 2,
+          "folded_fallback_faces": 17,
+          "mirrored_faces": 146,
+          "uv_coverage": 0.734,
+          "world_per_uv": 0.14546018769730898
+        },
+        "symmetry_error": 0.003838
+      },
+      "Claws": {
+        "object": "Shiverling_Claws",
+        "material": "Shiverling_Claws_Mat",
+        "maps": "Shiverling_Claws_*.png (1024, Low 512)",
+        "tris": 198,
+        "lod1_object": "Shiverling_Claws_LOD1",
+        "lod1_tris": 90,
+        "source_tris": 23956,
+        "uv": {
+          "islands": 9,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 12,
+          "mirrored_faces": 94,
+          "uv_coverage": 0.547,
+          "world_per_uv": 0.12492388705699423
+        },
+        "symmetry_error": 0.0
+      }
+    },
+    "body_tris": 3797,
+    "extra_tris": 490,
+    "extra_share": 0.129,
+    "body_lod1_tris": 1697,
+    "extra_lod1_tris": 150,
+    "extra_lod1_share": 0.088,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle",
+      "Strike",
+      "Walk"
+    ],
+    "unity": "ExtraParts { \"Face\", \"Claws\" }: objects Shiverling_<Part> (+ _LOD1 in Shiverling_LOD1.fbx), maps Shiverling_<Part>_*.png (+ Low/)",
+    "body_maps": "unchanged",
+    "note": "ember eyes and shear teeth on the two halves, hooks on the fins' saw edge, ice-pick talons"
+  }
+}

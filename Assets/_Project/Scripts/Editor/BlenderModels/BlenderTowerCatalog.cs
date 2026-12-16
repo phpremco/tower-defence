@@ -78,6 +78,10 @@ namespace Game.Editor
                 new BlenderTowerEntry("Artillery", "Tower_Artillery", plain) { Aim = TowerAimMode.YawOnly, Debris = "Debris_Cannon" },
                 new BlenderTowerEntry("StormRifle", "Tower_StormRifle", plain) { Debris = "Debris_Gun" },
                 new BlenderTowerEntry("CryoBeam", "Tower_CryoBeam", plain) { Debris = "Debris_Laser" },
+                // C3-F3: the merged guns of Northern Crown; the Shatter's frozen rails brighten before the slug, as the Railgun's do.
+                new BlenderTowerEntry("Shatter", "Tower_Shatter", plain) { ChargeGlow = 2.5f, Debris = "Debris_Gun" },
+                new BlenderTowerEntry("ArcLaser", "Tower_ArcLaser", plain) { Debris = "Debris_Laser" },
+                new BlenderTowerEntry("CorrosiveBlast", "Tower_CorrosiveBlast", plain) { Debris = "Debris_Cannon" },
                 // S5 3.4: the sprayer, recoloured to the pale reagent yellow (D4).
                 new BlenderTowerEntry("AcidSprayer", "Tower_Acid", paths) { Debris = "Debris_Cannon" },
                 // Built ahead of its tower: no definition wears it yet.

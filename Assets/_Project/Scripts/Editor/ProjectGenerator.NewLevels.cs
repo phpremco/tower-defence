@@ -63,6 +63,8 @@ namespace Game.Editor
             CreateAshenDialogues11To15(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"), Speaker("Nti"));
             CreateAshenDialogues16To19(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"), Speaker("Nti"));
             CreateAshenDialogue20(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateNorthDialogues01To05(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateNorthDialogues06To10(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"), Speaker("Nti"));
             GenerateScanHints();
             foreach (LevelDefinition level in made)
             {
@@ -112,6 +114,7 @@ namespace Game.Editor
                     Pulse = Tower("PulseRifle"), Cannon = Tower("Cannon"), Laser = Tower("Laser"), Cryo = Tower("Cryo"), Rocket = Tower("Rocket"),
                     Tesla = Tower("Tesla"), Railgun = Tower("Railgun"), Support = Tower("Support"), AcidSprayer = Tower("AcidSprayer"),
                     Artillery = Tower("Artillery"), StormRifle = Tower("StormRifle"), CryoBeam = Tower("CryoBeam"),
+                    Shatter = Tower(ShatterId), ArcLaser = Tower(ArcLaserId), CorrosiveBlast = Tower(CorrosiveBlastId),
                 },
             };
             context.Pulse = context.Roster.Pulse;
@@ -177,6 +180,12 @@ namespace Game.Editor
         {
             string path = $"{DataRoot}/Levels/Theme_{spec.Key}.asset";
             if (AssetDatabase.LoadAssetAtPath<VisualTheme>(path) != null)
+            {
+                return;
+            }
+
+            // C3-F0: Northern Crown starts from its own snow and ice, not from the ash of the level before it.
+            if (spec.Key.StartsWith(NorthKey + "_", System.StringComparison.Ordinal) && SeedNorthTheme(path))
             {
                 return;
             }

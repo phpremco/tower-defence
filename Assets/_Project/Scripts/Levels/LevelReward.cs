@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Game.Levels
 {
     /// <summary>
-    /// What finishing a level gives. Points are scaled by the difficulty profile; the weapon, the gadgets and the hero
-    /// perk are given on the first clear only.
+    /// What finishing a level gives. Points are scaled by the difficulty profile; the weapon, the weapon combination, the
+    /// gadgets and the hero perk are given on the first clear only.
     /// </summary>
     [Serializable]
     public struct LevelReward
@@ -27,5 +27,11 @@ namespace Game.Levels
 
         /// <summary>A hero perk unlocked from now on, or null.</summary>
         public HeroPerkDefinition HeroPerk;
+
+        /// <summary>
+        /// A weapon combination the player knows from now on, or null. No save field keeps it: the player owns the
+        /// combinations of the levels that are beaten (<see cref="RecipeRules.Owned"/>).
+        /// </summary>
+        public CombineRecipe NewRecipe;
     }
 }

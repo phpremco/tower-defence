@@ -39,6 +39,18 @@ namespace Game.Hero
         [Tooltip("Half the width of the line of fire, in world units: how far beside the shot's line a creature may stand and still be hit.")]
         [SerializeField] [Min(0.05f)] private float _pierceHalfWidth = 0.5f;
 
+        [Tooltip("Share of a pistol hit that works on armour (Armor Piercing), where it is more than the combat rules give the pistol. Zero: the rules' own share.")]
+        [SerializeField] [Range(0f, 1f)] private float _rangedArmourShare;
+
+        [Tooltip("Arc Blade: creatures the cut's charge jumps on to after the ones the blade itself struck. Zero: no jump.")]
+        [SerializeField] [Min(0)] private int _arcTargets;
+
+        [Tooltip("Arc Blade: how far one jump reaches, in cells, from the creature it leaves.")]
+        [SerializeField] [Min(0f)] private float _arcRadius;
+
+        [Tooltip("Arc Blade: the share of the blade's damage every creature the charge jumps to takes.")]
+        [SerializeField] [Range(0f, 1f)] private float _arcShare;
+
         public string Id => name;
         public string DisplayName => Loc.Get(_displayName);
         public HeroPerkSlot Slot => _slot;
@@ -51,6 +63,10 @@ namespace Game.Hero
         public int RangedTargets => _rangedTargets;
         public float RangedExtraShare => _rangedExtraShare;
         public float PierceHalfWidth => _pierceHalfWidth;
+        public float RangedArmourShare => _rangedArmourShare;
+        public int ArcTargets => _arcTargets;
+        public float ArcRadius => _arcRadius;
+        public float ArcShare => _arcShare;
 
         private void OnValidate()
         {

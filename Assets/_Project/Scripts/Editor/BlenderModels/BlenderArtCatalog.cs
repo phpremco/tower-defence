@@ -132,6 +132,10 @@ namespace Game.Editor
             { "StormMatriarch", "BatBoss" },
             { "SkySovereign", "RayBoss" },
             { "Shardback", "Shardback" },
+            { "Shiverling", "Shiverling" },
+            { "Hoarweaver", "Hoarweaver" },
+            { "HoarMatron", "HoarMatron" },
+            { "Floebreaker", "Floebreaker" },
             { "Mireleech", "Mireleech" },
             // The continent bosses (Docs/BOSSES.md); only Gravemaw is placed so far, the others are Codex data.
             { "Gravemaw", "Gravemaw" },
@@ -338,6 +342,38 @@ namespace Game.Editor
                 {
                     ExtraParts = FaceClaws,
                     Clips = new[] { new BlenderClipSpec("Burrow", ModelClipRole.Burrow, 24), new BlenderClipSpec("Emerge", ModelClipRole.Emerge, 8) },
+                },
+                // Round C3-A2 (rC3ART): the Siftjaw of the Northern Crown, worn through the continent's creature skins.
+                new BlenderArtEntry("Siftjaw_Winter", "Siftjaw", "Winter")
+                {
+                    ExtraParts = FaceClaws,
+                    Clips = new[] { new BlenderClipSpec("Burrow", ModelClipRole.Burrow, 24), new BlenderClipSpec("Emerge", ModelClipRole.Emerge, 8) },
+                },
+                // Round C3-A2 (rC3ART): the huddling swarm animal of the ice.
+                new BlenderArtEntry("Shiverling", "Shiverling") { ExtraParts = FaceClaws, Brightness = 1.6f, Emission = 3.5f, Rim = 0.9f, Clips = new[] { strike } },
+                // Round C3-B1 (rC3ART): the weaver that mends its pack, and the two level bosses of Northern Crown's middle. The
+                // weaver's green is the only green light in a pack: it says whom to shoot first.
+                new BlenderArtEntry("Hoarweaver", "Hoarweaver")
+                {
+                    ExtraParts = FaceClaws,
+                    Emission = 2.5f,
+                    Clips = new[] { new BlenderClipSpec("Weave", ModelClipRole.Power, 18), strike },
+                },
+                new BlenderArtEntry("HoarMatron", "HoarMatron")
+                {
+                    ExtraParts = FaceClaws,
+                    Scale = BossFactor,
+                    Emission = 2.5f,
+                    BeamSockets = new[] { "Spindle" },
+                    Clips = new[] { new BlenderClipSpec("Weave", ModelClipRole.Power, 18, "Volley"), strike },
+                },
+                new BlenderArtEntry("Floebreaker", "Floebreaker")
+                {
+                    ExtraParts = FaceClaws,
+                    Scale = BossFactor,
+                    Emission = 2f,
+                    ShedBonesKey = "shard_bones_in_shed_order",
+                    Clips = new[] { new BlenderClipSpec("Ram", ModelClipRole.Power, 18, "Pulse"), new BlenderClipSpec("Shatter", ModelClipRole.Shatter, 3), strike },
                 },
                 new BlenderArtEntry("Surgefin", "Surgefin") { ExtraParts = FaceClaws, Clips = new[] { new BlenderClipSpec("Emerge", ModelClipRole.Emerge, 10) } },
                 new BlenderArtEntry("FireLarva", "FireLarva") { Embers = true },

@@ -1,0 +1,15 @@
+{
+  "skin": "Siftjaw Winter",
+  "mesh": "unchanged (Siftjaw.fbx, same UVs)",
+  "texture_size": 1024,
+  "low_texture_size": 512,
+  "parts": [
+    "Face",
+    "Claws"
+  ],
+  "glow": [
+    1.0,
+    0.38,
+    0.14
+  ]
+}

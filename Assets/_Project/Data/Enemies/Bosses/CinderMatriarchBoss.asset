@@ -72,6 +72,14 @@ MonoBehaviour:
     _leaveWalkCells: 12
     _leapCells: 4
     _rebuildSeconds: 12
+    _finaleCooldownSeconds: 22
+    _advanceCells: 12
+    _marchBelow: 0.5
+    _marchPace: 1.4
+    _marchGateFactor: 1.5
+    _marchBaseFactor: 0.8
+    _marchOpensShell: 1
+    _marchDamageTaken: 1.5
     _trailSeconds: 6
     _trailSpacing: 0.6
     _trailRadius: 0.7

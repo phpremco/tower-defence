@@ -1,0 +1,136 @@
+{
+  "asset": "Floebreaker",
+  "base_species": "Shardback",
+  "game_tris": 14000,
+  "source_tris": 1133524,
+  "bones": 23,
+  "texture_size": 2048,
+  "low_texture_size": 1024,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 1577,
+    "folded_fallback_faces": 99,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.168,
+    "world_per_uv": 4.630822927532504
+  },
+  "detail": {
+    "chitin": {
+      "map": "Detail_Chitin_Normal.png",
+      "tiling": 77.2,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 66.2,
+      "mask": "A"
+    }
+  },
+  "actions": {
+    "Walk": 72,
+    "Idle": 72,
+    "Hit": 12,
+    "Death": 40,
+    "Shatter": 40,
+    "Strike": 24,
+    "Ram": 40
+  },
+  "unity_scale": 0.85,
+  "model_scale": 2.5,
+  "scale_keyed_bones": [
+    "Shard_1",
+    "Shard_2",
+    "Shard_3",
+    "Shard_4",
+    "Shard_5",
+    "Shard_6"
+  ],
+  "shard_bones_in_shed_order": [
+    "Shard_1",
+    "Shard_2",
+    "Shard_3",
+    "Shard_4",
+    "Shard_5",
+    "Shard_6"
+  ],
+  "strike_impact_frame": 10,
+  "ram_impact_frame": 18,
+  "shatter_burst_frames": {
+    "Shard_1": 3,
+    "Shard_2": 8,
+    "Shard_3": 13,
+    "Shard_4": 18,
+    "Shard_5": 23,
+    "Shard_6": 28
+  },
+  "walk_distance_per_loop": 1.6,
+  "unity_rate_wanted": 0.79,
+  "lod1": {
+    "fbx": "Floebreaker_LOD1.fbx",
+    "tris": 6000,
+    "bones": 15
+  },
+  "r46_detail": {
+    "parts": {
+      "Face": {
+        "object": "Floebreaker_Face",
+        "material": "Floebreaker_Face_Mat",
+        "maps": "Floebreaker_Face_*.png (1024, Low 512)",
+        "tris": 1190,
+        "lod1_object": "Floebreaker_Face_LOD1",
+        "lod1_tris": 300,
+        "source_tris": 154024,
+        "uv": {
+          "islands": 14,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 0,
+          "mirrored_faces": 592,
+          "uv_coverage": 0.618,
+          "world_per_uv": 0.7235082193344861
+        },
+        "symmetry_error": 0.104295
+      },
+      "Claws": {
+        "object": "Floebreaker_Claws",
+        "material": "Floebreaker_Claws_Mat",
+        "maps": "Floebreaker_Claws_*.png (1024, Low 512)",
+        "tris": 752,
+        "lod1_object": "Floebreaker_Claws_LOD1",
+        "lod1_tris": 279,
+        "source_tris": 63104,
+        "uv": {
+          "islands": 16,
+          "closed_islands_cut": 0,
+          "folded_fallback_faces": 0,
+          "mirrored_faces": 360,
+          "uv_coverage": 0.548,
+          "world_per_uv": 0.4739914992983312
+        },
+        "symmetry_error": 0.0
+      }
+    },
+    "body_tris": 13898,
+    "extra_tris": 1942,
+    "extra_share": 0.14,
+    "body_lod1_tris": 6000,
+    "extra_lod1_tris": 579,
+    "extra_lod1_share": 0.097,
+    "clips": [
+      "Death",
+      "Hit",
+      "Idle",
+      "Ram",
+      "Shatter",
+      "Strike",
+      "Walk"
+    ],
+    "unity": "ExtraParts { \"Face\", \"Claws\" }: objects Floebreaker_<Part> (+ _LOD1 in Floebreaker_LOD1.fbx), maps Floebreaker_<Part>_*.png (+ Low/)",
+    "body_maps": "unchanged",
+    "note": "amber slit eyes over the bow, horn teeth on its edge, talons"
+  }
+}

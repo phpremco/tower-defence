@@ -49,6 +49,24 @@ namespace Game.Levels
         // Decoration a boss smashes when its body overlaps it (DecorContact.Breakable), with its reach and its remains.
         private readonly List<(Batch Batch, Matrix4x4 Matrix, float Radius, DecorRemains Remains)> _breakable = new List<(Batch, Matrix4x4, float, DecorRemains)>();
 
+        // The solid pieces of the natural decoration (boulders, spires, rises) a wide boss presses into the ground when its body
+        // gets to them (round PT2): the kit's cliffs, banks and landmarks are the shape of the level and are not among them.
+        private const float CrushMinHeight = 0.35f;
+        private const float CrushTouch = 0.75f;
+        private readonly List<Crushable> _crushable = new List<Crushable>();
+        private readonly SinkingPieces _sinking = new SinkingPieces();
+
+        private sealed class Crushable
+        {
+            public Batch Batch;
+            public Matrix4x4 Matrix;
+            public Bounds Bounds;
+            public bool Formation;
+            public Transform Attachment;
+
+            public float Reach => Mathf.Max(Bounds.extents.x, Bounds.extents.z);
+        }
+
         // The remains are added after Finish, one group per mesh and square of the map.
         private readonly Dictionary<(Mesh, Vector2Int), Batch> _remainsLookup = new Dictionary<(Mesh, Vector2Int), Batch>();
         private EnvironmentSet _remainsSet;
@@ -151,7 +169,8 @@ namespace Game.Levels
         /// <summary>Adds a piece of decoration (rock, plant, cliff, scatter, silhouette): as <see cref="Add"/>, and logged when a test asks.</summary>
         /// The piece's <see cref="EnvironmentMesh.Contact"/> says what a boss does with it.
         /// <param name="formation">True for the formation standing on a blocked cell of the field, which the climb layer reads.</param>
-        public void AddDecor(EnvironmentMesh model, Matrix4x4 matrix, bool low, Material material = null, bool castShadows = true, bool formation = false)
+        /// <param name="crushable">True for loose natural decoration: a solid piece of it gives way to a boss's body (<see cref="Crush"/>).</param>
+        public void AddDecor(EnvironmentMesh model, Matrix4x4 matrix, bool low, Material material = null, bool castShadows = true, bool formation = false, bool crushable = false)
         {
             _lastBatch = null;
             Add(model, matrix, low, material, castShadows);
@@ -171,6 +190,10 @@ namespace Game.Levels
                 _breakable.Add((_lastBatch, _lastMatrix, reach, model.Remains));
                 _brittle.Add(new Brittle { Batch = _lastBatch, Matrix = _lastMatrix, Bounds = _lastBounds, Formation = formation });
             }
+            else if (crushable && _lastBounds.size.y >= CrushMinHeight)
+            {
+                _crushable.Add(new Crushable { Batch = _lastBatch, Matrix = _lastMatrix, Bounds = _lastBounds, Formation = formation });
+            }
 
             if (DecorLog != null && model != null && model.IsValid)
             {
@@ -178,12 +201,16 @@ namespace Game.Levels
             }
         }
 
-        /// <summary>Ties an object (a glow pool, a light) to the brittle piece added last, so it goes when that piece is left out.</summary>
+        /// <summary>Ties an object (a glow pool, a light) to the piece a boss can break or crush that was added last, so it goes when that piece goes.</summary>
         public void AttachToLast(Transform attachment)
         {
             if (_brittle.Count > 0 && _brittle[_brittle.Count - 1].Batch == _lastBatch && _brittle[_brittle.Count - 1].Matrix == _lastMatrix)
             {
                 _brittle[_brittle.Count - 1].Attachment = attachment;
+            }
+            else if (_crushable.Count > 0 && _crushable[_crushable.Count - 1].Batch == _lastBatch && _crushable[_crushable.Count - 1].Matrix == _lastMatrix)
+            {
+                _crushable[_crushable.Count - 1].Attachment = attachment;
             }
         }
 
@@ -426,6 +453,12 @@ namespace Game.Levels
             int count = 0;
             for (int i = _breakable.Count - 1; i >= 0; i--)
             {
+                if (i >= _breakable.Count)
+                {
+                    // Two pieces on one spot went together.
+                    continue;
+                }
+
                 (Batch batch, Matrix4x4 matrix, float reach, DecorRemains remains) = _breakable[i];
                 Vector3 at = matrix.GetPosition();
                 float dx = at.x - centre.x;
@@ -436,14 +469,74 @@ namespace Game.Levels
                     continue;
                 }
 
-                _breakable.RemoveAt(i);
-                Remove(batch, matrix);
+                // With its glow pool and light: nothing keeps glowing where the piece stood.
+                Forget(batch, matrix);
                 LayRemains(remains, matrix, reach);
                 broken?.Add(new BrokenDecor(at, reach, remains));
                 count++;
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Presses every solid piece of the loose decoration that a body of <paramref name="radius"/> at a point touches into
+        /// the ground (round PT2: a boss walked through boulders and spires): it sinks away under rubble, and a piece that
+        /// stood on a blocked cell is added to <paramref name="opened"/>, as its ground is free from now on. Returns how many.
+        /// </summary>
+        public int Crush(Vector3 centre, float radius, List<BrokenDecor> broken, List<Vector3> opened)
+        {
+            int count = 0;
+            for (int i = _crushable.Count - 1; i >= 0; i--)
+            {
+                if (i >= _crushable.Count)
+                {
+                    continue;
+                }
+
+                Crushable piece = _crushable[i];
+                Vector3 at = piece.Bounds.center;
+                float dx = at.x - centre.x;
+                float dz = at.z - centre.z;
+                float touch = radius + piece.Reach * CrushTouch;
+                if (dx * dx + dz * dz > touch * touch)
+                {
+                    continue;
+                }
+
+                _sinking.Add(piece.Batch.Mesh, piece.Batch.Material, piece.Matrix, piece.Bounds);
+                Forget(piece.Batch, piece.Matrix);
+                LayRemains(DecorRemains.Stone, piece.Matrix, piece.Reach);
+                broken?.Add(new BrokenDecor(new Vector3(at.x, piece.Bounds.min.y, at.z), piece.Reach, DecorRemains.Stone));
+                if (piece.Formation)
+                {
+                    opened?.Add(at);
+                }
+
+                count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>How many solid pieces can still be crushed, for probes and tests.</summary>
+        public int CrushableCount => _crushable.Count;
+
+        /// <summary>True when a solid piece a boss should have crushed stands within <paramref name="radius"/> of a point (plan, its own reach counted), for tests.</summary>
+        public bool TouchesCrushable(Vector3 centre, float radius)
+        {
+            foreach (Crushable piece in _crushable)
+            {
+                float dx = piece.Bounds.center.x - centre.x;
+                float dz = piece.Bounds.center.z - centre.z;
+                float touch = radius + piece.Reach * CrushTouch;
+                if (dx * dx + dz * dz <= touch * touch)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -483,7 +576,7 @@ namespace Game.Levels
             return count;
         }
 
-        // Drops a piece from its group and from the breakable and brittle lists (its glow pool goes with it).
+        // Drops a piece from its group and from the lists a boss breaks and crushes from (its glow pool goes with it).
         private void Forget(Batch batch, Matrix4x4 matrix)
         {
             Remove(batch, matrix);
@@ -502,6 +595,22 @@ namespace Game.Levels
                 }
 
                 _brittle.RemoveAt(i);
+            }
+
+            for (int i = _crushable.Count - 1; i >= 0; i--)
+            {
+                Crushable piece = _crushable[i];
+                if (piece.Batch != batch || piece.Matrix != matrix)
+                {
+                    continue;
+                }
+
+                if (piece.Attachment != null)
+                {
+                    Destroy(piece.Attachment.gameObject);
+                }
+
+                _crushable.RemoveAt(i);
             }
         }
 
@@ -610,6 +719,7 @@ namespace Game.Levels
             }
 
             int layer = gameObject.layer;
+            _sinking.Draw(Time.deltaTime, layer);
             for (int i = 0; i < _batches.Count; i++)
             {
                 Batch batch = _batches[i];

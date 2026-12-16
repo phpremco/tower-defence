@@ -36,7 +36,7 @@ namespace Game.Tests
         // ---------------------------------------------------------------- the bar rule
 
         [Test]
-        public void HerBar_OnEveryDifficulty_IsTheGravemawsBar_InItsForm()
+        public void HerBar_OnEveryDifficulty_IsTheGravemawsBar_TimesHerShare()
         {
             EnemyDefinition matriarch = Enemy("CinderMatriarch");
             EnemyDefinition gravemaw = Enemy("Gravemaw");
@@ -47,11 +47,12 @@ namespace Game.Tests
             for (int d = 0; d < Difficulties.Length; d++)
             {
                 DifficultyProfile difficulty = Difficulty(Difficulties[d]);
-                float his = Bar(gravemaw, difficulty, LevelSpecs.DrillFinaleBoss[d]);
-                Assert.AreEqual(his, Bar(matriarch, difficulty, hers[d]), his * 1e-4f, Difficulties[d] + ": her bar is the Gravemaw's");
+                // TEST FIX (round rUPG, ruling 287): her bar follows the expected upgrades, a share above his that her spec names.
+                float his = Bar(gravemaw, difficulty, LevelSpecs.DrillFinaleBoss[d]) * LevelSpecs.MatriarchBarShare[d];
+                Assert.AreEqual(his, Bar(matriarch, difficulty, hers[d]), his * 1e-4f, Difficulties[d] + ": her bar is the Gravemaw's times her share");
             }
 
-            Assert.AreEqual(31860f, Bar(matriarch, Difficulty("Medium"), hers[1]), 1f, "Medium: x2 of the Gravemaw's old human bar 15930 (ruling 236)");
+            Assert.AreEqual(35046f, Bar(matriarch, Difficulty("Medium"), hers[1]), 1f, "Medium: x1.1 of the Gravemaw's 31860");
             for (int d = 1; d < Difficulties.Length; d++)
             {
                 Assert.Greater(Bar(matriarch, Difficulty(Difficulties[d]), hers[d]), Bar(matriarch, Difficulty(Difficulties[d - 1]), hers[d - 1]), "a harder difficulty never has a smaller bar");
@@ -85,8 +86,9 @@ namespace Game.Tests
             DifficultyProfile medium = Difficulty("Medium");
             float hers = Bar(Enemy("CinderMatriarch"), medium, LevelSpecs.AshenFinaleBoss[1]) * matriarch.Raid.BarShareOn("Medium");
             float his = Bar(Enemy("Gravemaw"), medium, LevelSpecs.DrillFinaleBoss[1]) * gravemaw.Raid.BarShareOn("Medium");
-            Assert.AreEqual(3823f, hers, 2f, "Medium: she leaves after 3823 points");
-            Assert.Less(hers, his * 0.85f, "a clear margin under the Gravemaw's 4779 that Remco missed by 21");
+            // TEST FIX (round rUPG, ruling 287): 12 % of her larger bar; his 4779 was set for a player without upgrades.
+            Assert.AreEqual(4205f, hers, 2f, "Medium: she leaves after 4205 points");
+            Assert.Less(hers, his * 0.9f, "a clear margin under the Gravemaw's 4779");
         }
 
         [Test]

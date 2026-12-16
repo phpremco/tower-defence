@@ -84,6 +84,49 @@ namespace Game.PathObjects
             return leader;
         }
 
+        /// <summary>
+        /// Round FIX1 (Remco 2026-12-15, C2_01: "the R.A.T. sits in the base"): a roller's road ends at the base, and the
+        /// last stretch of the main road runs under the base model, so a roller that parks at its road's end parked inside
+        /// the base. This cuts the road where it first comes onto the covered ground, at the last free point before it:
+        /// the waypoints before that point are kept as they are and that point becomes the last one. A road that never
+        /// reaches covered ground is returned as it is; one that starts on it ends where the roller stands.
+        /// </summary>
+        /// <param name="route">The road's waypoints.</param>
+        /// <param name="start">Where the roller stands.</param>
+        /// <param name="next">The waypoint it heads for first.</param>
+        /// <param name="covered">True for a ground point the roller must not stand on (the base's footprint and its margin).</param>
+        /// <param name="step">How far apart the road is looked at, in metres.</param>
+        public static Vector3[] StopShortOf(Vector3[] route, Vector3 start, int next, System.Func<Vector3, bool> covered, float step)
+        {
+            if (route == null || route.Length == 0 || covered == null || step <= 0f)
+            {
+                return route;
+            }
+
+            Vector3 from = start;
+            for (int i = Mathf.Max(0, next); i < route.Length; i++)
+            {
+                Vector3 to = route[i];
+                int samples = Mathf.Max(1, Mathf.CeilToInt(Flat(to - from).magnitude / step));
+                for (int s = i == next ? 0 : 1; s <= samples; s++)
+                {
+                    if (!covered(Vector3.Lerp(from, to, s / (float)samples)))
+                    {
+                        continue;
+                    }
+
+                    var cut = new Vector3[i + 1];
+                    System.Array.Copy(route, cut, i);
+                    cut[i] = s == 0 ? from : Vector3.Lerp(from, to, (s - 1) / (float)samples);
+                    return cut;
+                }
+
+                from = to;
+            }
+
+            return route;
+        }
+
         private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }
 }

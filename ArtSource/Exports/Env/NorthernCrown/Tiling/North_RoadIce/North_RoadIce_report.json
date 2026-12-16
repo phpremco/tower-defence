@@ -1,0 +1,20 @@
+{
+  "set": "North_RoadIce",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 2.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.209,
+    0.247,
+    0.294
+  ],
+  "value_mean": 0.242,
+  "smoothness_mean": 0.396,
+  "height_range_m": 0.0187
+}

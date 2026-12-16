@@ -97,6 +97,19 @@ namespace Game.Balance
         /// </summary>
         public float GateUpgradeBias;
 
+        /// <summary>
+        /// How eagerly the player combines guns (C3-F10): the cover with the merged gun counts this many times when the step, or
+        /// the second gun that makes it possible, is weighed. 1 combines only when the merged gun is worth more than its two
+        /// parents, 1.3 also when it is somewhat weaker; 0, which every strategy written before reads as, never combines.
+        /// </summary>
+        public float MergeBias;
+
+        /// <summary>
+        /// Waves before a boss in which the strategy already arms against it (<see cref="BossForesight"/>); 0, which is
+        /// what every strategy written before it reads as, judges the wave at hand and the next one only.
+        /// </summary>
+        public int BossLead;
+
         /// <summary>Selling a gun for a sky gun the preview calls for: a last resort, Psycho only for searched strategies (Remco).</summary>
         public bool AllowSell;
 
@@ -200,7 +213,8 @@ namespace Game.Balance
                 || Timing(RepairDroneWear, 1f, 0.15f) != Timing(other.RepairDroneWear, 1f, 0.15f)
                 || (FieldCoverBelow <= 0f) != (other.FieldCoverBelow <= 0f)
                 || (AttackDroneAfterTowers <= 0) != (other.AttackDroneAfterTowers <= 0)
-                || (GateUpgradeBias <= 0f) != (other.GateUpgradeBias <= 0f);
+                || (GateUpgradeBias <= 0f) != (other.GateUpgradeBias <= 0f)
+                || (MergeBias <= 0f) != (other.MergeBias <= 0f);
             differences += timingDiffers ? 1 : 0;
             return differences >= 2;
         }
@@ -242,6 +256,11 @@ namespace Game.Balance
             text.Append("  Repair drone: ").Append(RepairDroneWear < 1f ? string.Format(CultureInfo.InvariantCulture, "once a gun or gate has lost {0:P0} of its health", RepairDroneWear) : "never").Append(".\n");
             text.Append("  Attack drone: ").Append(AttackDroneAfterTowers > 0 ? string.Format(CultureInfo.InvariantCulture, "once {0} guns stand", AttackDroneAfterTowers) : "never").Append(".\n");
             text.Append("  Gate upgrades: ").Append(GateUpgradeBias > 0f ? string.Format(CultureInfo.InvariantCulture, "the defence gate's gun and health, weighed at {0:0.00}x against a tower step", GateUpgradeBias) : "never").Append(".\n");
+            if (MergeBias > 0f)
+            {
+                text.Append(string.Format(CultureInfo.InvariantCulture, "  Combinations: two guns that combine stand side by side and merge, the merged gun counted at {0:0.00}x.\n", MergeBias));
+            }
+
             text.Append("  Sky guns: saved for from the wave whose income covers one before a raid the standing sky guns cannot hold; a splash gun before the first crowd wave.\n");
             text.Append("  Repairs: the gate when it would fall in the coming wave or a hit point is cheaper to restore than to stop with a gun; wrecks scrapped.\n");
             text.Append(AllowSell ? "  Selling: the weakest ground gun may go for a sky gun the preview asks for (Psycho).\n" : "  Selling: never.\n");

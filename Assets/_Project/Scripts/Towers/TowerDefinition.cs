@@ -76,6 +76,15 @@ namespace Game.Towers
 
         [SerializeField] [Min(0f)] private float _slowSeconds;
 
+        [Tooltip("Merged gun only (the Shatter): what a hit is worth on a creature a cold gun already holds. One changes nothing.")]
+        [SerializeField] [Min(1f)] private float _chilledFactor = 1f;
+
+        [Tooltip("Merged beam only (the Arc Laser): how far one jump reaches from the creature it leaves, in cells.")]
+        [SerializeField] [Min(0f)] private float _jumpRadius;
+
+        [Tooltip("Merged beam only: what each jump keeps of the hit before it.")]
+        [SerializeField] [Range(0f, 1f)] private float _jumpShare;
+
         /// <summary>A support tower does no damage. It boosts the range and fire rate of towers within its range.</summary>
         [SerializeField] private bool _isSupport;
 
@@ -138,6 +147,16 @@ namespace Game.Towers
 
             TowerLevel level = _levels[levelIndex];
             return new Condition(level.ConditionShare, level.ConditionSeconds, level.ConditionCap, Profile);
+        }
+
+        /// <summary>
+        /// What a shot of this tower does beside its damage at a level (C3-F3), or <see cref="ShotEffect.None"/>: the one
+        /// reader for the game (Tower), the role matrix and the balance model (BalanceLedger.Stats).
+        /// </summary>
+        public ShotEffect EffectAt(int levelIndex)
+        {
+            int jumps = _levels != null && levelIndex >= 0 && levelIndex < _levels.Length ? _levels[levelIndex].Jumps : 0;
+            return new ShotEffect(_chilledFactor, jumps, _jumpRadius, _jumpShare);
         }
 
         /// <summary>True when the tower lays a film at any level: it aims at the creature that wears none yet.</summary>
@@ -259,6 +278,12 @@ namespace Game.Towers
                 Debug.LogWarning($"TowerDefinition '{name}': {blast}", this);
             }
 
+            string effect = EffectProblem();
+            if (effect != null)
+            {
+                Debug.LogWarning($"TowerDefinition '{name}': {effect}", this);
+            }
+
             string step = StepProblem();
             if (step != null)
             {
@@ -312,6 +337,33 @@ namespace Game.Towers
         }
 
         /// <summary>
+        /// Null when the merged gun's effect makes sense, otherwise what is wrong: a jump needs a reach and a share, only a
+        /// single-target shot jumps, and an upgrade never takes a jump away.
+        /// </summary>
+        public string EffectProblem()
+        {
+            for (int i = 0; _levels != null && i < _levels.Length; i++)
+            {
+                if (_levels[i].Jumps > 0 && (_jumpRadius <= 0f || _jumpShare <= 0f))
+                {
+                    return $"level {i + 1} jumps without a reach or a share.";
+                }
+
+                if (_levels[i].Jumps > 0 && _splashRadius > 0f)
+                {
+                    return "jumps and bursts: a blast already takes the creatures around it.";
+                }
+
+                if (i > 0 && _levels[i].Jumps < _levels[i - 1].Jumps)
+                {
+                    return $"jumps on to fewer creatures at level {i + 1} than at level {i}.";
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Null when the blast caps per level make sense, otherwise what is wrong: only a splash gun has a cap, and an upgrade
         /// never makes a blast hurt fewer creatures (zero, the whole radius, counts as the most).
         /// </summary>
@@ -339,6 +391,7 @@ namespace Game.Towers
         /// Null when every upgrade step has a name and changes the one thing it says (round 67), otherwise what is wrong.
         /// The blast's cap per level (SplashTargets) is not a step of its own: it grows with the stars beside the named thing
         /// and the tower menu lists it next to it (TowerStepText).
+        /// Nor are the creatures a merged beam jumps on to (Jumps, C3-F3), listed the same way.
         /// Neither is the health a star adds (HealthBonus, round 88g: every gun grows tougher with every star).
         /// A refit (gates, the base's turret) may change several things.
         /// </summary>

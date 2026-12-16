@@ -2,6 +2,7 @@
 using Game.Core;
 using Game.Enemies;
 using Game.Levels;
+using Game.Towers;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -183,19 +184,23 @@ namespace Game.UI
                 rewards += "\n" + unlocks;
             }
 
-            float rewardHeight = result.NewTower == null ? RewardHeightAlone : RewardHeight;
+            float rewardHeight = PicturedGun(result) == null ? RewardHeightAlone : RewardHeight;
             Text rewardText = UiKit.CreateFixedText(rect, rewards, twoLines ? UnlockLineSize : 40, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, RewardTop), new Vector2(PanelWidth - 2f * TextInset, rewardHeight));
             // Long notices wrap first and only then shrink, never below a size the display font still reads at.
             rewardText.resizeTextMinSize = Mathf.Min(rewardText.resizeTextMaxSize, RewardMinSize);
             rewardText.color = result.RewardsAlreadyEarned ? Muted : Color.white;
 
-            if (result.NewTower != null)
+            if (PicturedGun(result) != null)
             {
                 BuildNewWeapon(rect, result);
             }
 
             return null;
         }
+
+        // The gun this win shows with a picture: the new weapon, or else the gun a new combination makes.
+        private static TowerDefinition PicturedGun(LevelResult result) =>
+            result.NewTower != null ? result.NewTower : result.NewRecipe != null ? result.NewRecipe.Result : null;
 
         // One line for the unlocks that have no picture of their own: new gadgets for the loadout and a commander perk.
         private string UnlockLine(LevelResult result)
@@ -219,8 +224,14 @@ namespace Game.UI
                 parts.Add(Loc.Format("result.hero_learns", hero, result.HeroPerk.DisplayName));
             }
 
+            // The picture is the weapon's when a level gives both, so the combination is named here.
+            if (result.NewRecipe != null && result.NewTower != null)
+            {
+                parts.Add(Loc.Format("result.new_combination", result.NewRecipe.Result.DisplayName));
+            }
+
             // The weapon panel shows the credit under its heading; without a weapon it closes this line.
-            if (parts.Count > 0 && result.NewTower == null && !string.IsNullOrEmpty(result.Credit))
+            if (parts.Count > 0 && PicturedGun(result) == null && !string.IsNullOrEmpty(result.Credit))
             {
                 parts.Add($"({result.Credit})");
             }
@@ -271,19 +282,32 @@ namespace Game.UI
             frameRect.sizeDelta = new Vector2(PreviewSize, PreviewSize * 0.78f);
 
             ModelPreview preview = ModelPreview.Create(frameRect, new Vector2(PreviewSize, PreviewSize * 0.78f));
-            preview.ShowTower(result.NewTower);
+            preview.ShowTower(PicturedGun(result));
 
             string source = !string.IsNullOrEmpty(result.Credit) ? result.Credit
                 : result.Source == UnlockSource.StolenAlienTech ? Loc.Get("result.source_alien_tech") : Loc.Get("result.source_home_intel");
-            Text heading = UiKit.CreateFixedText(rect, Loc.Format("result.new_weapon", result.NewTower.DisplayName), 44, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(60f + PreviewSize + 40f, -470f), new Vector2(PanelWidth - PreviewSize - 140f, 60f));
+            Text heading = UiKit.CreateFixedText(rect, result.NewTower != null ? Loc.Format("result.new_weapon", result.NewTower.DisplayName) : Loc.Format("result.new_combination", result.NewRecipe.Result.DisplayName), 44, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(60f + PreviewSize + 40f, -470f), new Vector2(PanelWidth - PreviewSize - 140f, 60f));
             heading.color = Gold;
             UiKit.CreateFixedText(rect, source, 30, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(60f + PreviewSize + 40f, -535f), new Vector2(PanelWidth - PreviewSize - 140f, 40f)).color = Muted;
-            if (!string.IsNullOrEmpty(result.Story))
+            string told = Told(result);
+            if (!string.IsNullOrEmpty(told))
             {
                 // Room for three lines above the buttons, whatever the story says; the box shrinks the text if it must.
-                Text story = UiKit.CreateFixedText(rect, result.Story, 26, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(60f + PreviewSize + 40f, -580f), new Vector2(PanelWidth - PreviewSize - 140f, 130f));
+                Text story = UiKit.CreateFixedText(rect, told, 26, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(60f + PreviewSize + 40f, -580f), new Vector2(PanelWidth - PreviewSize - 140f, 130f));
                 story.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
+        }
+
+        // A combination says first which two guns it takes and how, then how it was found.
+        private static string Told(LevelResult result)
+        {
+            if (result.NewTower != null)
+            {
+                return result.Story;
+            }
+
+            string how = Loc.Format("result.combination_how", result.NewRecipe.First.DisplayName, result.NewRecipe.Second.DisplayName, result.NewRecipe.Result.DisplayName);
+            return string.IsNullOrEmpty(result.Story) ? how : how + "\n" + result.Story;
         }
 
         private void BuildButtons(RectTransform rect, bool won)

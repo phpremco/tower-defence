@@ -18,6 +18,9 @@ namespace Game.Core
         [Tooltip("Share of a hit that lands on a creature in the air. Zero: this kind of damage never reaches the sky (no weapon of the type may aim up).")]
         [Range(0f, 1f)] public float Air;
 
+        [Tooltip("True: a splash of this type is a blast, a pressure wave from one point. A huddled pack shelters from it (HuddleSpec); an arc that jumps or a cloud does not press and is taken in full.")]
+        public bool Blast;
+
         [Tooltip("One line for the rules page: why the row is what it is.")]
         public string Reason;
     }

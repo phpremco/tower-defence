@@ -21,7 +21,22 @@ MonoBehaviour:
   _reward: 24
   _baseDamage: 4
   _element: 5
-  _family: 0
+  _family: 3
+  _regrowPerSecond: 0
+  _regrowDelay: 0
+  _hidden:
+    OpenSeconds: 0
+    WarnSeconds: 0
+    HiddenSeconds: 0
+    BlastShare: 0
+    Stagger: 0
+  _huddle:
+    Radius: 0
+    Mates: 0
+    BlastShare: 0
+  _burnTrailSeconds: 0
+  _burnTrailWidth: 0.35
+  _wadesLava: 0
   _attackStyle: 1
   _attackDamage: 4
   _blockadeDamage: 14
@@ -51,6 +66,7 @@ MonoBehaviour:
   _isBoss: 0
   _abilities: []
   _boss: {fileID: 0}
+  _conditionHealFactor: -1
   _color: {r: 0.55, g: 0.75, b: 0.9, a: 1}
   _eyeColor: {r: 0.85, g: 1, b: 1, a: 1}
   _accentColor: {r: 0.8, g: 0.95, b: 1, a: 1}

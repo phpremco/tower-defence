@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Railgun
   m_EditorClassIdentifier: Game.Towers::Game.Towers.TowerDefinition
   _displayName: data.tower.Railgun.displayName
-  _targets: 3
+  _targets: 1
   _levels:
   - Cost: 220
     Damage: 40

@@ -72,6 +72,14 @@ namespace Game.Levels
                 RegrowDelay = enemy.RegrowDelay,
                 HiddenShare = enemy.Hidden.HiddenShare,
                 HiddenBlastShare = enemy.Hidden.BlastShare,
+                HuddleMates = enemy.Huddle.Huddles ? enemy.Huddle.Mates : 0,
+                HuddleRadius = enemy.Huddle.Radius,
+                HuddleBlastShare = enemy.Huddle.Huddles ? enemy.Huddle.BlastShare : 1f,
+                MendRadius = enemy.Mend.Mends ? enemy.Mend.Radius : 0f,
+                MendThreads = enemy.Mend.Mends ? enemy.Mend.Threads : 0,
+                MendSharePerSecond = enemy.Mend.Mends ? enemy.Mend.SharePerSecond : 0f,
+                MendLifeShare = enemy.Mend.Mends ? enemy.Mend.LifeShare : 0f,
+                MendSelfLifeShare = enemy.Mend.Mends ? enemy.Mend.SelfLifeShare : 0f,
                 ArmourRegrowPerSecond = enemy.IsBoss ? ArmourRegrowOf(enemy.Abilities) : 0f,
                 ConditionHealFactor = enemy.OwnConditionHealFactor,
                 Speed = enemy.AverageSpeed,
@@ -200,14 +208,17 @@ namespace Game.Levels
                 levels[i] = new TowerLevelStats(level.Cost, level.Damage, level.Range, level.FireInterval, level.SlowFactor, level.HealthBonus, tower.SplashTargetsAt(i))
                 {
                     ConditionShare = level.ConditionShare, ConditionSeconds = level.ConditionSeconds, ConditionCap = level.ConditionCap,
+                    Jumps = tower.EffectAt(i).Jumps,
                 };
             }
 
+            ShotEffect effect = tower.EffectAt(0);
             return new TowerStats
             {
                 Id = tower.Id,
                 Targets = (int)tower.Targets,
                 Splash = tower.SplashRadius,
+                IsBlast = tower.SplashRadius > 0f && tower.Profile.IsBlast,
                 AirFactor = tower.Profile.Air,
                 ArmourFactor = Hits.ArmourFactorOf(tower.Profile),
                 FamilyFactors = FamilyFactorsOf(tower.Profile),
@@ -216,6 +227,10 @@ namespace Game.Levels
                 IsSupport = tower.IsSupport,
                 BlocksGround = tower.BlocksGroundEnemies,
                 IsBaseDefence = tower.IsBaseDefence,
+                ChilledFactor = effect.ChilledFactor,
+                ChillSeconds = effect.ChilledFactor > 1f ? tower.SlowSeconds : 0f,
+                JumpRadius = effect.JumpRadius,
+                JumpShare = effect.JumpShare,
                 Levels = levels,
             };
         }
@@ -635,8 +650,26 @@ namespace Game.Levels
         /// C2-F1: a level that is on no map node joins the model after the catalog's levels, read as a campaign level is
         /// (the split-base proof map, whose waves are composed as if it came after the last level of its continent).
         /// </summary>
-        public static void AddLevel(CampaignModel model, LevelDefinition level, int continent, IReadOnlyList<DifficultyProfile> difficulties) =>
+        public static void AddLevel(CampaignModel model, LevelDefinition level, int continent, IReadOnlyList<DifficultyProfile> difficulties)
+        {
             Add(model, level, continent, difficulties);
+            model.Facts[model.Facts.Count - 1].OutsideCampaign = true;
+        }
+
+        // The combinations on a level's list (C3-F10); the model decides per player which of them count (CampaignModel.InputFor).
+        private static List<MergeStats> Merges(LevelDefinition level)
+        {
+            var merges = new List<MergeStats>();
+            foreach (CombineRecipe recipe in level.Recipes)
+            {
+                if (recipe != null && recipe.First != null && recipe.Second != null && recipe.Result != null)
+                {
+                    merges.Add(new MergeStats { Id = recipe.name, First = recipe.First.Id, Second = recipe.Second.Id, Result = Stats(recipe.Result), Cost = recipe.Cost });
+                }
+            }
+
+            return merges;
+        }
 
         private static void Add(CampaignModel model, LevelDefinition level, int continent, IReadOnlyList<DifficultyProfile> difficulties)
         {
@@ -658,6 +691,7 @@ namespace Game.Levels
                 Key = level.name.StartsWith("Level_") ? level.name.Substring(6) : level.name,
                 RewardTowerId = level.Reward.NewTower != null ? level.Reward.NewTower.Id : string.Empty,
                 RewardHeroPerkId = level.Reward.HeroPerk != null ? level.Reward.HeroPerk.Id : string.Empty,
+                RewardRecipeId = level.Reward.NewRecipe != null ? level.Reward.NewRecipe.name : string.Empty,
                 Research = level.Reward.ResearchPoints,
                 Power = level.Reward.PowerCurrency,
                 TargetScale = level.BalanceTargetScale,
@@ -695,6 +729,7 @@ namespace Game.Levels
                 Gadgets = Gadgets(level),
                 Drones = Drones(level),
                 Geometry = Geometry(level),
+                Merges = Merges(level),
             });
             if (level.HarvestDrone != null)
             {
@@ -760,7 +795,7 @@ namespace Game.Levels
                 {
                     if (perk != null)
                     {
-                        model.Hero.Perks.Add(new HeroPerkStats { Id = perk.Id, IntervalMultiplier = perk.RangedIntervalMultiplier, ReloadMultiplier = perk.ReloadMultiplier, MeleeTargets = perk.MeleeTargets, ExtraTargetShare = perk.ExtraTargetShare, RangedTargets = perk.RangedTargets, RangedExtraShare = perk.RangedExtraShare });
+                        model.Hero.Perks.Add(new HeroPerkStats { Id = perk.Id, IntervalMultiplier = perk.RangedIntervalMultiplier, ReloadMultiplier = perk.ReloadMultiplier, MeleeTargets = perk.MeleeTargets, ExtraTargetShare = perk.ExtraTargetShare, RangedTargets = perk.RangedTargets, RangedExtraShare = perk.RangedExtraShare, RangedArmourShare = perk.RangedArmourShare, ArcTargets = perk.ArcTargets, ArcShare = perk.ArcShare });
                     }
                 }
             }

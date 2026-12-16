@@ -49,7 +49,10 @@ namespace Game.Editor
         }
 
         // The continent's mist, always from Crystal Plains' sheets, so a second run writes the same alphas.
-        private static MistDefinition WriteAshenMist()
+        private static MistDefinition WriteAshenMist() => WriteContinentMist(AshenMistPath, AshenMistColour, AshenMistStrength);
+
+        // A continent's own mist: Crystal Plains' sheets in its colour, each sheet this much of its alpha.
+        private static MistDefinition WriteContinentMist(string path, string hexColour, float strength)
         {
             var source = AssetDatabase.LoadAssetAtPath<MistDefinition>(AshenMistSource);
             if (source == null)
@@ -57,14 +60,14 @@ namespace Game.Editor
                 return null;
             }
 
-            MistDefinition mist = CopyOf(source, AshenMistPath);
-            ColorUtility.TryParseHtmlString(AshenMistColour, out Color colour);
+            MistDefinition mist = CopyOf(source, path);
+            ColorUtility.TryParseHtmlString(hexColour, out Color colour);
             var so = new SerializedObject(mist);
             so.FindProperty("_colour").colorValue = colour;
             SerializedProperty layers = so.FindProperty("_layers");
             for (int i = 0; i < layers.arraySize; i++)
             {
-                layers.GetArrayElementAtIndex(i).FindPropertyRelative("_alpha").floatValue = Mathf.Clamp01(source.Layers[i].Alpha * AshenMistStrength);
+                layers.GetArrayElementAtIndex(i).FindPropertyRelative("_alpha").floatValue = Mathf.Clamp01(source.Layers[i].Alpha * strength);
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();

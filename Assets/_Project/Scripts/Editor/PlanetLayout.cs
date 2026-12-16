@@ -36,7 +36,21 @@ namespace Game.Editor
             new GlobePoint(69.79f, 2.64f), new GlobePoint(63.46f, 3.34f), new GlobePoint(57.13f, 4.04f), new GlobePoint(49.39f, 6.15f),
         };
 
-        private static readonly Dictionary<string, GlobePoint[]> ByContinent = new Dictionary<string, GlobePoint[]> { { "C1", CrystalPlains }, { "C2", AshenReach } };
+        // Round C3-F0: Northern Crown's route, walked over the painted maps by the same guided walk (Planet_S69_Regions and
+        // _Height, seed 3301, in a plane round the region's middle because the region holds the pole): on its land at least
+        // 2.8 degrees from any sea, 6.16 to 10.92 degrees a step, at most 26.2 degrees from the middle. It lands on the
+        // southern tip that faces Ashen Reach's last coast, crosses the south from west to east, runs back along the valley
+        // under the mountains, rounds the pole and ends inside the eastern range, where the Warden's lake lies.
+        private static readonly GlobePoint[] NorthernCrown =
+        {
+            new GlobePoint(33.22f, 41.31f), new GlobePoint(33.93f, 51.86f), new GlobePoint(46.58f, 56.78f), new GlobePoint(65.57f, 56.07f),
+            new GlobePoint(76.82f, 53.96f), new GlobePoint(82.44f, 62.4f), new GlobePoint(99.32f, 56.78f), new GlobePoint(110.57f, 56.78f),
+            new GlobePoint(100.02f, 64.51f), new GlobePoint(84.55f, 68.73f), new GlobePoint(66.27f, 68.73f), new GlobePoint(39.55f, 65.21f),
+            new GlobePoint(24.79f, 61.7f), new GlobePoint(7.91f, 62.4f), new GlobePoint(2.29f, 72.95f), new GlobePoint(-2.64f, 83.5f),
+            new GlobePoint(85.25f, 86.31f), new GlobePoint(118.3f, 76.46f), new GlobePoint(117.6f, 68.73f), new GlobePoint(100.02f, 72.25f),
+        };
+
+        private static readonly Dictionary<string, GlobePoint[]> ByContinent = new Dictionary<string, GlobePoint[]> { { "C1", CrystalPlains }, { "C2", AshenReach }, { "C3", NorthernCrown } };
 
         /// <summary>The painted sites of a continent by key (C1 ...), or null when its route is not painted yet.</summary>
         public static GlobePoint[] Sites(string continentKey) => ByContinent.TryGetValue(continentKey, out GlobePoint[] sites) ? (GlobePoint[])sites.Clone() : null;

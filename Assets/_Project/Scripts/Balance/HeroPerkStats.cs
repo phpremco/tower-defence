@@ -14,5 +14,12 @@ namespace Game.Balance
         /// <summary>Crysium Rounds: the creatures one pistol shot passes through and the share of its damage each after the first takes.</summary>
         public int RangedTargets = 1;
         public float RangedExtraShare = 1f;
+
+        /// <summary>Armor Piercing: the share of a pistol hit that works on armour at least; zero leaves the pistol's own.</summary>
+        public float RangedArmourShare;
+
+        /// <summary>Arc Blade: the creatures the charge of one cut jumps on to and the share of the blade's damage each takes.</summary>
+        public int ArcTargets;
+        public float ArcShare;
     }
 }

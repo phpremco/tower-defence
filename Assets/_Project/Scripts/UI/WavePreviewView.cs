@@ -11,7 +11,8 @@ namespace Game.UI
     /// The next-wave preview in the HUD's top strip (round 78), to the right of the wave line: one chip per creature type of
     /// the wave that starts next (the one a call would bring), with its picture on the left and, beside it, a wing badge on
     /// flyers, a plate badge on armoured creatures and how many come. A boss shows as the boss marker and the word, on a red
-    /// chip, not as its picture, so the creature itself stays a surprise; where the creatures come from is never shown. A wave with many types narrows the
+    /// chip, not as its picture, so the creature itself stays a surprise. Where the creatures come from is not shown, but a
+    /// boss that does not walk in gets a line that says how it comes (round PT2, <see cref="BossArrivalRow"/>). A wave with many types narrows the
     /// chips (the marks and the number slide over the picture) before anything is left out. On a level whose roads have
     /// entrances of their own the strip ends with the wave's split per road (round 88m, <see cref="RoadSplitStrip"/>). It draws
     /// <see cref="WavePreview"/> as it is, reads the level's shared state and takes no input (nothing to hover or select).
@@ -71,6 +72,7 @@ namespace Game.UI
         private Text _label;
         private Chip[] _chips;
         private RoadSplitStrip _roads;
+        private BossArrivalRow _arrival;
         private float _rightReserve;
         private float _labelWidth;
         private WaveDefinition _shownWave;
@@ -109,6 +111,9 @@ namespace Game.UI
         /// <summary>The wave's split per road at the end of the strip (round 88m), for tests and stills.</summary>
         public RoadSplitStrip Roads => _roads;
 
+        /// <summary>The line that tells how the wave's boss comes when it does not walk in (round PT2), for tests and stills.</summary>
+        public BossArrivalRow Arrival => _arrival;
+
         /// <param name="waveLine">The wave text the strip stands to the right of.</param>
         /// <param name="barHeight">Height of the top strip the chips are centred in.</param>
         /// <param name="rightReserve">Width kept free at the right edge of the safe area (the icon row).</param>
@@ -141,6 +146,7 @@ namespace Game.UI
             }
 
             _roads = new RoadSplitStrip(context, _root, font, camera);
+            _arrival = new BossArrivalRow(context.Level, _root, font, camera);
             Prewarm();
             Refresh();
         }
@@ -168,7 +174,9 @@ namespace Game.UI
                 _shownHidden = hidden;
                 _shownAny = true;
                 WavePreview.Collect(seen, _context.Difficulty, _entries);
-                _roads.Show(seen);
+                BossApproach approach = BossApproach.Of(_context.Level, seen);
+                _roads.Show(seen, approach);
+                _arrival.Show(approach);
                 Layout();
                 return;
             }
@@ -262,7 +270,9 @@ namespace Game.UI
 
             // Round 88n: the road rows hang under the chips, from the first chip on, so the chips keep the bar's width
             // (at the end of the bar the rows folded every creature of a boss wave into one "+5" chip).
-            _roads.Place(withLabel ? _labelWidth + LabelGap : 0f, -(ChipHeight + RoadsGap));
+            float under = withLabel ? _labelWidth + LabelGap : 0f;
+            _roads.Place(under, -(ChipHeight + RoadsGap));
+            _arrival.Place(under, -(ChipHeight + RoadsGap + (_roads.Visible ? RoadSplitStrip.Height + RoadsGap : 0f)));
         }
 
         // A squall hides the next wave: the label and one chip that says so, nothing else.

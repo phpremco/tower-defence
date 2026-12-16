@@ -330,7 +330,7 @@ probe bot measured, `[Probe] ... wear gates / guns, repairs bought`):
 | C1_05 Quartz Flats | 209 (Easy), guns 18 | +40 / +68 / +97 | |
 | C1_06 Crysium Vein | | +6 / +22 / +50 (far nodes) | 40-54 gun-biters |
 
-A repair drone (120) mends 8 HP a second for free; mending by hand costs 0.3 a health point, so it pays for itself after
+A repair drone (100) mends 6 HP a second for free (8 until round PT2); mending by hand costs 0.3 a health point, so it pays for itself after
 400 HP of wear. A harvester (150) brings 10 ore a trip; a trip is two flights between base and node plus 4 s of mining.
 The attack drone (180, 12 DPS, flies) is poor DPS per coin (a sixth of a gun) but goes where the towers are not.
 

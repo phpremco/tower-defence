@@ -62,6 +62,7 @@ namespace Game.Bosses
         // A new life starts with no trail; the old one is not left burning where the last creature died.
         private void OnInitialized(Enemy enemy) => Wipe();
 
+        // What it laid last cools where it lies (the trail's view goes on without the creature).
         private void OnDeactivated(Enemy enemy) => _trail.Lift();
 
         private void Wipe()
@@ -72,8 +73,6 @@ namespace Game.Bosses
 
         private void Update()
         {
-            float dt = Time.deltaTime;
-            _trail.Step(dt);
             if (_enemy == null || !_enemy.IsAlive)
             {
                 return;

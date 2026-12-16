@@ -29,6 +29,20 @@
 
         public static PlayerModifiers None => new PlayerModifiers(1f, 1f, 1f, 1f, 0, 1f);
 
+        /// <summary>
+        /// What a merged gun wears (ruling 267): the mean of its two parents' tower bonuses, so two fully upgraded parents
+        /// make a fully upgraded gun and one of them makes half of that. It has no upgrades of its own.
+        /// </summary>
+        public static PlayerModifiers OfMerged(PlayerModifiers first, PlayerModifiers second) => new PlayerModifiers(
+            Mean(first.TowerDamageMultiplier, second.TowerDamageMultiplier),
+            Mean(first.TowerRangeMultiplier, second.TowerRangeMultiplier),
+            Mean(first.TowerFireRateMultiplier, second.TowerFireRateMultiplier),
+            Mean(first.TowerHealthMultiplier, second.TowerHealthMultiplier),
+            0,
+            1f);
+
+        private static float Mean(float a, float b) => (a + b) * 0.5f;
+
         public float TowerDamageMultiplier { get; }
         public float TowerRangeMultiplier { get; }
         public float TowerFireRateMultiplier { get; }

@@ -1,0 +1,20 @@
+{
+  "set": "North_Sastrugi",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.28,
+    0.321,
+    0.344
+  ],
+  "value_mean": 0.314,
+  "smoothness_mean": 0.622,
+  "height_range_m": 0.0321
+}

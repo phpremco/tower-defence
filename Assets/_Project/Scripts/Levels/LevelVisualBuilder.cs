@@ -141,6 +141,7 @@ namespace Game.Levels
                 EnvironmentKitBuilder.Build(level, set, field, instancer, ModelQuality.IsLow);
                 CausewayBuilder.Build(level, set, instancer, ModelQuality.IsLow);
                 LandmarkBuilder.Build(level, set, field, instancer, parent, ModelQuality.IsLow);
+                VeinLineBuilder.Build(level, set, field, instancer, ModelQuality.IsLow);
                 // Round 39: no crystal, plant or small rock standing buried in a boulder, spire, cliff or terrace.
                 instancer.LeaveOutBuriedBrittle();
             }
@@ -410,6 +411,29 @@ namespace Game.Levels
             }
 
             return level.Road.CentreOf(baseCell) + level.Road.DirectionAt(baseCell) * (BaseSetBackCells * level.CellSize);
+        }
+
+        /// <summary>
+        /// True when a ground point lies under the base standing on this level, grown by <paramref name="margin"/>: the
+        /// imported model's footprint, or the procedural outpost's reach (round FIX1, where a parking roller stops).
+        /// </summary>
+        public static bool UnderBase(LevelDefinition level, Vector3 point, float margin)
+        {
+            if (level.MainRoad.Length == 0)
+            {
+                return false;
+            }
+
+            Vector3 centre = BasePosition(level);
+            BaseArtDefinition art = level.Theme != null ? level.Theme.BaseArt : null;
+            if (art != null)
+            {
+                return art.Covers(point, centre, BaseFacing(level), margin);
+            }
+
+            float reach = (level.Theme != null ? level.Theme.BaseFootprint : 0f) + margin;
+            Vector3 off = point - centre;
+            return off.x * off.x + off.z * off.z <= reach * reach;
         }
 
         /// <summary>How the base stands: its back to the end of the road, its front (+Z) towards the creatures coming down it.</summary>

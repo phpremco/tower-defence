@@ -169,7 +169,7 @@ namespace Game.Levels
             float ground = groundAt(spot.x, spot.y);
             float yaw = TerrainNoise.Hash(seed, index, 75) * 360f;
             float scale = AccentScaleMin + TerrainNoise.Hash(seed, index, 76) * AccentScaleSpread;
-            instancer.AddDecor(accent, Matrix4x4.TRS(new Vector3(spot.x, ground, spot.y), Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale), low);
+            instancer.AddDecor(accent, Matrix4x4.TRS(new Vector3(spot.x, ground, spot.y), Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale), low, crushable: true);
         }
 
         private static void Place(CombinedBank combined, List<EnvironmentMesh> variants, LiquidShape pool, Transform parent, bool low)

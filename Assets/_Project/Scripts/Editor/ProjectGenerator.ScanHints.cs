@@ -95,6 +95,14 @@ namespace Game.Editor
                 SiftjawScan(voss),
                 // C2-F3 (ruling 221): the slug, before any Ashen Reach level sends it.
                 OozerScan(voss),
+                // C3-L1: the ice bats, and the two creatures Northern Crown introduces on a level's own row.
+                Scan("Frostbat", "Dlg_Scan_Frostbat",
+                    Say(voss, "Bats again, out of the ice this time. They are small and cold, and the ice nest keeps making more."),
+                    Say(voss, "Air only. Put a Flak Turret beside the ice nest and it takes them as they rise.")),
+                ScanOn(ShardbackId, LevelSpecs.NorthShardbackDialogue),
+                ScanOn(ShiverlingId, LevelSpecs.NorthShiverlingDialogue),
+                // C3-L2: the weaver, on Cairnfield's own row.
+                ScanOn(HoarweaverId, LevelSpecs.NorthWeaverDialogue),
             };
 
             var story = AssetDatabase.LoadAssetAtPath<StoryDefinition>(StoryAssetPath);
@@ -179,6 +187,10 @@ namespace Game.Editor
             (SlagstriderScanId, SlagstriderTip),
             (SiftjawScanId, SiftjawTip),
             (OozerScanId, OozerTip),
+            ("Dlg_Scan_Frostbat", "Frostbats rise from ice nests and spit at the turrets they pass. A Flak Turret beside the nest takes them as they rise."),
+            (LevelSpecs.NorthShardbackDialogue, "Shardbacks wear layers of ice: light rounds and beams barely scratch them. One heavy Railgun hit does, or acid that eats the armour first."),
+            (LevelSpecs.NorthShiverlingDialogue, "Shiverlings huddle, and a huddled pack shrugs off blasts. Chains and beams don't care: use a Tesla or a Laser Turret."),
+            (LevelSpecs.NorthWeaverDialogue, "Hoarweavers mend every creature close to them, and themselves. Aim every gun at the weaver first, or spread acid over the whole group."),
             ("Dlg_L17_Larva", "Fire Larvae come in long files, nose to tail. A Laser Turret keeps up; a Lava Ball rolls through the whole file."),
             ("Dlg_Scan_Emberbat", "Emberbats rise out of lava vents and spit at turrets. A Flak Turret near the vent catches them as they rise."),
             (GateUpgradeTipId, "A gate under attack can be upgraded during the level: it gets tougher and grows a turret of its own."),
@@ -219,14 +231,14 @@ namespace Game.Editor
 
         // Round 88m (Remco approved the lean; proposed lines in Voss's voice): on a map of fronts the waves lean on one
         // road for a few waves and then swing to the other. The first swing in a save gets this call when its countdown
-        // starts (LevelStoryListener, FrontSplit.IsSwing), while the preview shows the split and the heavy entrance pulses.
+        // starts (LevelStoryListener, FrontSplit.IsSwing), while the preview shows the split.
         public const string FrontSwingWarningId = "Dlg_Warn_FrontSwing";
 
         private static DialogueDefinition CreateFrontSwingWarning(SpeakerDefinition voss) =>
             CreateDialogue(FrontSwingWarningId,
                 Say(voss, "Hold on. The next push is shifting: most of them are coming up the other road this time."),
-                Say(voss, "They lean on one front for a few waves, then swing. The Next strip shows how many take each road, and the heavy entrance pulses."),
-                Say(voss, "Check it before every wave. Put Spencer and your next coins where the main push goes."));
+                Say(voss, "They lean on one front for a few waves, then swing. The Next strip shows how many take each road, the heavy one in yellow."),
+                Say(voss, "Check it before every wave. Put Spencer and your next coins on the road most of them take."));
 
         /// <summary>Round 88m without the full generator: the story's hints again (the call of the first swing is new).</summary>
         public static string ApplyRound88mStory()

@@ -21,6 +21,8 @@ namespace Game.Enemies
         [SerializeField] [Min(0.2f)] private float _swimSpeed = 2.4f;
         [Tooltip("How close the road must pass a pool's bank for the boss to take it.")]
         [SerializeField] [Min(0.5f)] private float _reach = 2.5f;
+        [Tooltip("Most of the road a swim may take it further towards the base, as a share of the road. A pool that would carry it further (past the guns and the gates) is left alone.")]
+        [SerializeField] [Range(0f, 1f)] private float _maxRoadGain = 0.1f;
         [Tooltip("Damage to every structure near the bank where it bursts out.")]
         [SerializeField] [Min(0f)] private float _burstDamage = 30f;
         [SerializeField] [Min(0.5f)] private float _burstRadius = 2.4f;
@@ -34,6 +36,7 @@ namespace Game.Enemies
         public float RegenPerSecond => _regenPerSecond;
         public float SwimSpeed => _swimSpeed;
         public float Reach => _reach;
+        public float MaxRoadGain => _maxRoadGain;
         public float BurstDamage => _burstDamage;
         public float BurstRadius => _burstRadius;
         public Color WakeGlow => _wakeGlow;

@@ -4,19 +4,19 @@ namespace Game.Editor
 {
     /// <summary>
     /// Every campaign level as a spec, one partial file per continent (<c>LevelSpecs.Crystal.cs</c>, <c>LevelSpecs.Ashen.cs</c>,
-    /// later the other four). A continent's index here is its region index on the globe, and its specs are its levels in
+    /// <c>LevelSpecs.North.cs</c>, later the other three). A continent's index here is its region index on the globe, and its specs are its levels in
     /// play order; a continent holds twenty levels, and the ones without a spec yet show as "coming soon".
     /// </summary>
     public static partial class LevelSpecs
     {
         /// <summary>The continents in campaign order, each with its level specs in play order.</summary>
-        public static CampaignLevelSpec[][] Continents => new[] { Crystal, Ashen };
+        public static CampaignLevelSpec[][] Continents => new[] { Crystal, Ashen, North };
 
         /// <summary>The towers each continent sells, by id; the build bar hides the ones not unlocked yet.</summary>
-        public static string[][] Rosters => new[] { CrystalRoster, AshenRoster };
+        public static string[][] Rosters => new[] { CrystalRoster, AshenRoster, NorthRoster };
 
         /// <summary>Per continent, the towers whose research upgrades are budgeted before the tower itself exists.</summary>
-        public static PlannedUpgradeTower[][] Planned => new[] { CrystalPlanned, AshenPlanned };
+        public static PlannedUpgradeTower[][] Planned => new[] { CrystalPlanned, AshenPlanned, NorthPlanned };
 
         /// <summary>
         /// The first continent whose roster has the tower or whose budget plans for it, or -1 for a tower out of the campaign.
@@ -50,6 +50,44 @@ namespace Game.Editor
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The recipe ids a level offers (C3-F1): those the levels before it taught, in campaign order (the script's N-1
+        /// rule, as for gadgets), and those its own spec names. A level that is not in the campaign offers only its own.
+        /// </summary>
+        public static List<string> RecipesOffered(IEnumerable<CampaignLevelSpec> campaign, CampaignLevelSpec level)
+        {
+            var taught = new List<string>();
+            bool inCampaign = false;
+            foreach (CampaignLevelSpec earlier in campaign)
+            {
+                if (earlier.Key == level.Key)
+                {
+                    inCampaign = true;
+                    break;
+                }
+
+                if (!string.IsNullOrEmpty(earlier.RewardRecipe) && !taught.Contains(earlier.RewardRecipe))
+                {
+                    taught.Add(earlier.RewardRecipe);
+                }
+            }
+
+            if (!inCampaign)
+            {
+                taught.Clear();
+            }
+
+            foreach (string own in level.Recipes)
+            {
+                if (!taught.Contains(own))
+                {
+                    taught.Add(own);
+                }
+            }
+
+            return taught;
         }
 
         public static CampaignLevelSpec ByKey(string key)

@@ -71,8 +71,18 @@ namespace Game.Editor
         /// 0.85 or 0.7 of its bar and waves 13-18 at 0.7 of their crowd changed nothing. Psycho 1.1: the sensible bot
         /// still wins no seed (waves 17-21), one searched plan every seed with 89 to 95 % of the base.
         /// </summary>
-        public static readonly float[] NarrowsWalkers = { 1f, 1f, 1.33f, 1.38f };
+        public static readonly float[] NarrowsWalkers = { 1.13f, 1.13f, 1.78f, 1.5f }; // Round rC1A, the expected player (were 1 / 1 / 1.33 / 1.38): see NarrowsMediumCrowd.
         public static readonly float[] CausewayWalkers = { 1f, 1f, 0.85f, 1.1f };
+
+        /// <summary>
+        /// Round rC1A (2026-12-16, the expected player, measured by the planner window): Whistling Narrows' Medium gets more
+        /// bodies on top of its walkers. Psycho's walkers stop at 1.5, where the Roller King's floor (it follows the walkers)
+        /// still stands under Prism Causeway's Pack Alpha (WaveFormulaTests.TheLastBoss_GrowsWithTheLevel; levels before
+        /// Basalt Gate write no last-boss share), and the rest comes as bodies. Medium's walkers stop at 1.13, so Hard's
+        /// Roller King stays a plain difficulty step over Medium's (RoundBTests).
+        /// </summary>
+        public const float NarrowsMediumCrowd = 1.8f;
+        public const float NarrowsPsychoCrowd = 1.8f;
 
         /// <summary>
         /// S5 round C4: the early boss of the long levels 7 and 8 per difficulty (WaveScriptSpec.EarlyBossShare).
@@ -207,6 +217,7 @@ namespace Game.Editor
                     // packs it walked in with; on this share of its bar it falls inside the first pair's kill zone.
                     // S5 round C4: wave 12 on the long level; the shares of the long level are NarrowsEarlyBoss.
                     WalkerShare = NarrowsWalkers,
+                    Crowd = new[] { Crowd(1, NarrowsWaves, Medium, Medium, NarrowsMediumCrowd), Crowd(1, NarrowsWaves, Psycho, Psycho, NarrowsPsychoCrowd) },
                     EarlyBossShare = NarrowsEarlyBoss,
                     // The level's surprise (S5 1.5, the first of the continent's two "a nest opens behind the gates"):
                     // in wave 15 (9 on the short level) the rift behind the first pair of gates opens and Rollers pour out of it, past the

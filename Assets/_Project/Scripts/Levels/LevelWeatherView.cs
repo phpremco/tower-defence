@@ -33,6 +33,9 @@ namespace Game.Levels
         private float _blend;
         private float _target;
 
+        // The share of the squall's fog this squall brings (LevelEvent.FogThinned); kept while it lifts.
+        private float _weight = 1f;
+
         public void Initialize(LevelContext context)
         {
             _schedule = context.Events;
@@ -40,6 +43,7 @@ namespace Game.Levels
             // A squall over the first wave hangs before the level starts; the fog is taken in the first Update, once
             // the scene's own lighting has been set up.
             _target = _schedule.Whiteout != null ? 1f : 0f;
+            _weight = _schedule.Whiteout != null ? 1f - _schedule.Whiteout.FogThinned : 1f;
             enabled = _target > 0f;
         }
 
@@ -56,6 +60,7 @@ namespace Game.Levels
         private void OnWhiteoutChanged(LevelEvent squall, bool on)
         {
             _target = on ? 1f : 0f;
+            _weight = 1f - squall.FogThinned;
             enabled = true;
         }
 
@@ -80,7 +85,7 @@ namespace Game.Levels
                 return;
             }
 
-            float eased = Mathf.SmoothStep(0f, 1f, _blend);
+            float eased = Mathf.SmoothStep(0f, 1f, _blend) * _weight;
             RenderSettings.fog = true;
             RenderSettings.fogDensity = Mathf.Lerp(_clearDensity, Mathf.Max(MinSquallFog, _clearDensity * FogFactor), eased);
             RenderSettings.fogColor = Color.Lerp(_clearColour, SquallColour, eased * PaleShare);
