@@ -95,12 +95,14 @@ namespace Game.Tests
         public void CampaignLevels_EachHaveOneApproach_ButTheSplitMaps()
         {
             // Ruling 244 (batch C2-L4): the levels whose spec splits the base have two approaches, read from the spec.
-            var split = new HashSet<string>();
+            // C3-H4 (F6 three doors): plus one door when the third road ends beside the base.
+            var split = new Dictionary<string, int>();
             foreach (CampaignLevelSpec spec in LevelSpecs.All)
             {
                 if (spec.Layout.Forward != null && spec.Layout.Forward.SplitBase)
                 {
-                    split.Add("Level_" + spec.Key);
+                    RoadLayout layout = RoadGenerator.Build(spec.Layout, 0);
+                    split.Add("Level_" + spec.Key, 2 + (SplitBase.EndsBeside(layout.Road, spec.Layout.Forward.ThirdRoad, layout.RoadWidth) ? 1 : 0));
                 }
             }
 
@@ -109,7 +111,7 @@ namespace Game.Tests
             foreach (string guid in guids)
             {
                 LevelDefinition level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                Assert.AreEqual(split.Contains(level.name) ? 2 : 1, BaseFronts.ApproachPaths(level).Count, level.name);
+                Assert.AreEqual(split.TryGetValue(level.name, out int doors) ? doors : 1, BaseFronts.ApproachPaths(level).Count, level.name);
             }
         }
     }

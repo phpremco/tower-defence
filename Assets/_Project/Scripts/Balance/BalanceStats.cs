@@ -136,6 +136,11 @@ namespace Game.Balance
         public float MendLifeShare;
         public float MendSelfLifeShare;
 
+        /// <summary>Share of every hit that comes through its clear ice (C3-F7, EnemyDefinition.Seal); one for most. Priced by <see cref="SealRule"/>.</summary>
+        public float SealShare = 1f;
+
+        public bool IsSealed => SealShare > 0f && SealShare < 1f;
+
         public bool Huddles => HuddleMates > 0 && HuddleRadius > 0f;
 
         /// <summary>
@@ -246,12 +251,18 @@ namespace Game.Balance
         public bool IsBaseDefence;
         public float SupportRateBonus;
 
+        /// <summary>True for a gun whose hits chill: one half of Thermal Shock (<see cref="SealRule"/>).</summary>
+        public bool Chills;
+
         /// <summary>The shot's own effect (C3-F3, read by <see cref="ShotEffectRule"/>): what a hit on a chilled creature is multiplied by and how long the gun's own hit chills, how far a hit jumps on and the share each jump keeps.</summary>
         public float ChilledFactor = 1f;
         public float ChillSeconds;
         public float JumpRadius;
         public float JumpShare;
         public TowerLevelStats[] Levels = new TowerLevelStats[0];
+
+        /// <summary>True for a gun that aims up and nowhere else (the Flak Turret, the Storm Flak).</summary>
+        public bool AimsUpOnly => Balance.Layer.Has(Targets, Balance.Layer.Air) && !Balance.Layer.Has(Targets, Balance.Layer.Ground);
 
         /// <summary>True for a gun that only a combination gives (C3-F10): nobody can buy it, a <see cref="PlanStep.Merge"/> step makes it.</summary>
         public bool Merged;
@@ -670,6 +681,9 @@ namespace Game.Balance
 
         /// <summary>Seconds it stays on the road once laid (PathObjectDefinition.Lifetime); zero stays until it is used up.</summary>
         public float Lifetime;
+
+        /// <summary>True for one that burns what it rolls over (PathObjectDefinition.Burns): the other half of Thermal Shock.</summary>
+        public bool Burns;
 
         /// <summary>Hit points of a decoy (PathObjectDefinition.Health); zero for every other gadget.</summary>
         public float Health;

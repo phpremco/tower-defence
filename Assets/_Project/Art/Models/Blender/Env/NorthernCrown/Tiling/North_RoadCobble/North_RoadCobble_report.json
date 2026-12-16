@@ -1,0 +1,20 @@
+{
+  "set": "North_RoadCobble",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 3.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.506,
+    0.485,
+    0.454
+  ],
+  "value_mean": 0.487,
+  "smoothness_mean": 0.347,
+  "height_range_m": 0.0226
+}

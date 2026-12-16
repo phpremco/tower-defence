@@ -313,7 +313,11 @@ namespace Game.Balance
                 return layout;
             }
 
-            if (forward.ThirdRoad.Length > 1 && !JoinThird(layout, forward))
+            if (forward.SplitBase && SplitBase.EndsBeside(layout.Road, forward.ThirdRoad, layout.RoadWidth))
+            {
+                layout.ThirdRoad = forward.ThirdRoad;
+            }
+            else if (forward.ThirdRoad.Length > 1 && !JoinThird(layout, forward))
             {
                 layout.Problem = $"the third road ends at {forward.ThirdRoad[forward.ThirdRoad.Length - 1]}, which is not on the main road's last leg (or the map is flipped or has its base in the middle)";
                 return layout;

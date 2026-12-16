@@ -457,9 +457,9 @@ namespace Game.Balance
 
             // C3-F10: a merged gun's own effect on a queue and on a boss; one for every other gun.
             float period = stats.Interval / Math.Max(0.01f, boost.Rate);
-            stream *= ShotEffectRule.Chain(tower, towerLevel, float.PositiveInfinity, load.GroundCount) * ShotEffectRule.Break(tower, period, groundHit * load.StreamArmour.Share(tower.ArmourFactor), load.MeanHealth);
+            stream *= ShotEffectRule.Chain(tower, towerLevel, float.PositiveInfinity, load.GroundCount * load.StreamShareFor(tower.Targets)) * ShotEffectRule.Break(tower, period, groundHit * load.StreamArmour.Share(tower.ArmourFactor), load.MeanHealth);
             single *= ShotEffectRule.Break(tower, period, groundHit * load.BossArmour.Share(tower.ArmourFactor), load.BossHealth / Math.Max(1, load.BossCount));
-            air = sky ? field * ShotEffectRule.Break(tower, period, airHit * load.AirArmour.Share(tower.ArmourFactor), load.MeanAirHealth) * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor) * Ledger.Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * splash : 0f;
+            air = sky ? field * ShotEffectRule.Break(tower, period, airHit * load.AirArmour.Share(tower.ArmourFactor), load.MeanAirHealth) * tower.AirFactor * load.AirArmour.Share(tower.ArmourFactor) * Ledger.Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * splash * ShotEffectRule.Chain(tower, towerLevel, float.PositiveInfinity, load.AirCount) : 0f;
             if (stats.ConditionShare > 0f && Layer.Has(tower.Targets, Layer.Ground))
             {
                 // S5 3.4: a queue stands in the film gun's reach, so it keeps as many bodies marked as it fires shots in one film's length.

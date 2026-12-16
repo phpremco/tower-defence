@@ -65,6 +65,7 @@ controls.action.sell = Sell tower
 controls.action.hero_post = {0}: next post
 controls.action.hero_ability1 = {0}: shockwave
 controls.action.hero_ability2 = {0}: repair
+controls.action.hero_ability3 = {0}: overclock (gamepad: hold)
 controls.action.overview = Overview (hold)
 controls.action.codex = Codex (on a scan; may share a button)
 controls.cursor = Move the cursor

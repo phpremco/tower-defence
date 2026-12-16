@@ -398,16 +398,16 @@ namespace Game.Levels
 
         /// <summary>
         /// Where the base stands: a little past the end of the main road, so the hero post stays clear. C2-F1: a split
-        /// centre base stands halfway between the ends of its two roads, on the rung between them (<see cref="BaseFronts"/>).
+        /// centre base stands halfway between the ends of the two roads that face each other, on the rung between them (<see cref="BaseFronts"/>).
         /// </summary>
         public static Vector3 BasePosition(LevelDefinition level)
         {
             Vector2Int[] road = level.MainRoad;
             Vector2Int baseCell = road[road.Length - 1];
-            List<int> approaches = BaseFronts.ApproachPaths(level);
-            if (approaches.Count > 1)
+            int facing = BaseFronts.FacingPath(level.Paths, level.RoadWidth);
+            if (facing >= 0)
             {
-                return (level.Road.CentreOf(baseCell) + level.Road.CentreOf(BaseFronts.EndOf(level, approaches[1]))) * 0.5f;
+                return (level.Road.CentreOf(baseCell) + level.Road.CentreOf(BaseFronts.EndOf(level, facing))) * 0.5f;
             }
 
             return level.Road.CentreOf(baseCell) + level.Road.DirectionAt(baseCell) * (BaseSetBackCells * level.CellSize);

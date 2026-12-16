@@ -38,6 +38,8 @@ namespace Game.Editor
             { "Towers/ArcLaser", DamageType.Beam },
             // C3-B1: the Corrosive Blast's shell is a burst of reagent, not of shrapnel: ice and a huddle do not stop it.
             { "Towers/CorrosiveBlast", DamageType.Acid },
+            // C3-F5: the Storm Flak's shell does not burst, it carries the coil's charge up (see CombatExceptions for the air).
+            { "Towers/StormFlak", DamageType.Arc },
             { "Hero/Weapon_Blaster", DamageType.Bullet },
             { "Hero/Weapon_EnergySword", DamageType.Blade },
             { "Hero/Abilities/Ability_Shockwave", DamageType.Explosive },
@@ -189,6 +191,7 @@ namespace Game.Editor
             { HoarweaverId, CreatureFamily.Ice },
             { HoarMatronId, CreatureFamily.Ice },
             { FloebreakerId, CreatureFamily.Ice },
+            { GlazebackId, CreatureFamily.Ice },
         };
 
         private static CreatureFamily FamilyOf(string creature) =>
@@ -201,6 +204,11 @@ namespace Game.Editor
             {
                 Weapon = "Rocket", Trait = EnemyTraits.Armoured, Factor = 0.5f,
                 Reason = "The Flak's airburst is fragments, not a shell: it is the air specialist and no anti-armour gun (Remco 2026-11-15). No armoured flyer exists today.",
+            },
+            new CombatException
+            {
+                Weapon = "StormFlak", Trait = EnemyTraits.Airborne, Factor = 1f,
+                Reason = "Lightning thins out on its way up, but the Storm Flak's charge rides a shell and is let go at the flyer: a sky gun lands in full (C3-F5). On armour it stays an arc, a fifth.",
             },
         };
 

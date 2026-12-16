@@ -11,13 +11,14 @@ namespace Game.UI
 {
     /// <summary>
     /// Opens when the player clicks a spot where the hero can stand. If the hero is there, the panel is its card:
-    /// name, where it is and its health bar, with a button for the next post and the two abilities (the repair
+    /// name, where it is and its health bar, with a button for the next post and his abilities (the repair
     /// shows what it costs and is disabled when the player cannot pay). If the hero is elsewhere, the panel is the
     /// post's name over a single "move here" icon. Keys and gamepad buttons are shortcuts for the same actions.
     /// </summary>
     public sealed class HeroPanelView : MonoBehaviour
     {
-        private const float FullWidth = 600f;
+        // Room for the post and two abilities; a third one makes the panel a column wider.
+        private const float MinFullWidth = 600f;
         private const float FullHeight = 250f;
         private const float PromptWidth = 340f;
         private const float PromptHeight = 180f;
@@ -57,6 +58,7 @@ namespace Game.UI
 
         /// <summary>The open hero menu, for the HUD keep-out.</summary>
         public RectTransform Panel => _panel;
+        private float _fullWidth = MinFullWidth;
         private Text _header;
         private Text _state;
         private RectTransform _healthBar;
@@ -91,11 +93,12 @@ namespace Game.UI
             _panel.anchorMin = new Vector2(0.5f, 0.5f);
             _panel.anchorMax = new Vector2(0.5f, 0.5f);
 
+            _fullWidth = Mathf.Max(MinFullWidth, (1 + CountAbilities()) * ColumnWidth);
             UiKit.CreatePanel(_panel, "Backdrop", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Backdrop);
             _header = CreateText("Header", TextAnchor.MiddleCenter, UiKit.ReadableSize, -Padding, HeaderHeight);
             _header.color = HeaderColor;
             _state = CreateText("State", TextAnchor.MiddleCenter, UiKit.ReadableSize, -Padding - HeaderHeight, StateHeight);
-            _healthFill = HeroPanelStyle.CreateHealthBar(_panel, new Vector2(Padding, -Padding - HeaderHeight - StateHeight - BarGap), new Vector2(FullWidth - Padding * 2f, BarHeight));
+            _healthFill = HeroPanelStyle.CreateHealthBar(_panel, new Vector2(Padding, -Padding - HeaderHeight - StateHeight - BarGap), new Vector2(_fullWidth - Padding * 2f, BarHeight));
             _healthBar = _healthFill.transform.parent.GetComponent<RectTransform>();
 
             _postButton = CreateAction(IconFactory.Get(IconType.Hero), PostTint, OnPostPressed, out _postLabel);
@@ -129,6 +132,21 @@ namespace Game.UI
             _hero.Changed -= Refresh;
             _context.Changed.Unsubscribe(Refresh);
             _context.Wallet.Changed -= OnMoneyChanged;
+        }
+
+        // The slots that hold an ability now; one whose perk he does not own is empty.
+        private int CountAbilities()
+        {
+            int count = 0;
+            for (int i = 0; i < _hero.Abilities.Count; i++)
+            {
+                if (_hero.Abilities[i] != null)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private void OnMoneyChanged(int _) => Refresh();
@@ -198,7 +216,7 @@ namespace Game.UI
             rect.anchorMax = Top;
             rect.pivot = Top;
             rect.anchoredPosition = new Vector2(0f, top);
-            rect.sizeDelta = new Vector2(FullWidth - Padding * 2f, height);
+            rect.sizeDelta = new Vector2(_fullWidth - Padding * 2f, height);
             return text;
         }
 
@@ -400,8 +418,8 @@ namespace Game.UI
 
         private void RefreshFull()
         {
-            _panel.sizeDelta = new Vector2(FullWidth, FullHeight);
-            _header.rectTransform.sizeDelta = new Vector2(FullWidth - Padding * 2f, HeaderHeight);
+            _panel.sizeDelta = new Vector2(_fullWidth, FullHeight);
+            _header.rectTransform.sizeDelta = new Vector2(_fullWidth - Padding * 2f, HeaderHeight);
             _header.text = _hero.Definition.DisplayName;
             _state.gameObject.SetActive(true);
             _healthBar.gameObject.SetActive(true);

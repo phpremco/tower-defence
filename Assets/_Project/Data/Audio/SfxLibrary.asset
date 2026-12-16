@@ -445,4 +445,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0e4ed5d0dc1bca8438f104a40f14fc6a, type: 2}
   - {fileID: 11400000, guid: bb3e6509ad3d7374b935211c1dd1be08, type: 2}
   - {fileID: 11400000, guid: a1c4c5510a46a1941a2e203303ad59d0, type: 2}
+  - {fileID: 11400000, guid: c80febd146b951d44a64d17057f81da8, type: 2}
   _dialogue: {fileID: 11400000, guid: 3815bb18cf70dc9409e13ba640cb3c6e, type: 2}

@@ -1,0 +1,20 @@
+{
+  "set": "North_RoadGale",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 4.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.545,
+    0.5,
+    0.433
+  ],
+  "value_mean": 0.505,
+  "smoothness_mean": 0.16,
+  "height_range_m": 0.0139
+}

@@ -1,0 +1,21 @@
+{
+  "set": "North_KilnSnow",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Emission",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.483,
+    0.477,
+    0.484
+  ],
+  "value_mean": 0.479,
+  "smoothness_mean": 0.194,
+  "height_range_m": 0.0651
+}

@@ -24,7 +24,7 @@ namespace Game.Editor
         /// <summary>
         /// The continent's weapon combinations in the order they are taught (Docs/STORY.md, "Combo's van wapens"). Each level
         /// that teaches one copies its texts and names it in <see cref="CampaignLevelSpec.RewardRecipe"/>; every level after it
-        /// offers it. The last combination (Storm Flak) joins this list in its own round.
+        /// offers it.
         /// </summary>
         public static readonly RecipeSpec[] NorthRecipes =
         {
@@ -52,6 +52,14 @@ namespace Game.Editor
                 Credit = "Mixed and cased by Dr. Voss",
                 RewardStory = "One weaver dies and two others put it back. Dr. Voss has filled a cannon shell with reagent: it bursts over the whole group, and whatever it wets stops healing.",
             },
+            new RecipeSpec
+            {
+                Id = "StormFlak", First = "Rocket", Second = "Tesla", Result = "StormFlak", Cost = 160,
+                RewardLevel = "C3_11", DebutLevel = "C3_12",
+                Source = "HomePlanetIntel",
+                Credit = "Wired together by Dr. Voss",
+                RewardStory = "A flak burst beside a running Tesla Coil lit the whole sky. Dr. Voss has put the coil in the shell: it strikes one flyer, and the charge runs on through the flock.",
+            },
         };
 
         // The start money goes on where Ashen Reach stopped (its last level: forty steps into the campaign).
@@ -64,6 +72,7 @@ namespace Game.Editor
             {
                 var all = new System.Collections.Generic.List<CampaignLevelSpec>(North01To05);
                 all.AddRange(North06To10);
+                all.AddRange(North11To15);
                 return all.ToArray();
             }
         }

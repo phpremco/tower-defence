@@ -128,7 +128,7 @@ namespace Game.Balance
 
         /// <summary>
         /// C2-F1: the roads that reach the base on a side of their own, as the creatures walk them: the main road, and on a
-        /// split map every side road that ends facing it (<see cref="SplitBase.EndsFacing"/>). One entry on every other map:
+        /// split map every side road that ends facing it or beside it (<see cref="SplitBase.HasOwnDoor"/>). One entry on every other map:
         /// there the side roads join the main road and the base has one front.
         /// </summary>
         public List<Cell[]> Approaches
@@ -143,7 +143,7 @@ namespace Game.Balance
 
                 foreach (Cell[] side in SideRoads)
                 {
-                    if (SplitBase.EndsFacing(Road, side, RoadWidth))
+                    if (SplitBase.HasOwnDoor(Road, side, RoadWidth))
                     {
                         roads.Add(side);
                     }

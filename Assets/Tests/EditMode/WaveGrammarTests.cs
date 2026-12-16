@@ -788,7 +788,7 @@ namespace Game.Tests
             // the list lacks composes no group for it, and its written surprise reads as none).
             // Batch C2-L2: Ashen Reach's creatures of levels 6 to 10 joined the list.
             // Ruling 281, batch C3-L1: the Northern Crown's Shiverling, Shardback and Frostbat joined it too.
-            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler", "Bulwark", "Stinger", "Lichenhide", "FireLarva", "Slagstrider", "Siftjaw", "Shiverling", "Shardback", "Hoarweaver" })
+            foreach (string id in new[] { "Skitter", "Cragback", "Wisp", "Roller", "Prowler", "Bulwark", "Stinger", "Lichenhide", "FireLarva", "Slagstrider", "Siftjaw", "Shiverling", "Shardback", "Hoarweaver", "Glazeback" })
             {
                 enemies[id] = new EnemyStats { Id = id, Health = 20f };
             }

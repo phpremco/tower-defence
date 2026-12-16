@@ -65,6 +65,7 @@ namespace Game.Editor
             CreateAshenDialogue20(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             CreateNorthDialogues01To05(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             CreateNorthDialogues06To10(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"), Speaker("Nti"));
+            CreateNorthDialogues11To15(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             GenerateScanHints();
             foreach (LevelDefinition level in made)
             {
@@ -114,7 +115,7 @@ namespace Game.Editor
                     Pulse = Tower("PulseRifle"), Cannon = Tower("Cannon"), Laser = Tower("Laser"), Cryo = Tower("Cryo"), Rocket = Tower("Rocket"),
                     Tesla = Tower("Tesla"), Railgun = Tower("Railgun"), Support = Tower("Support"), AcidSprayer = Tower("AcidSprayer"),
                     Artillery = Tower("Artillery"), StormRifle = Tower("StormRifle"), CryoBeam = Tower("CryoBeam"),
-                    Shatter = Tower(ShatterId), ArcLaser = Tower(ArcLaserId), CorrosiveBlast = Tower(CorrosiveBlastId),
+                    Shatter = Tower(ShatterId), ArcLaser = Tower(ArcLaserId), CorrosiveBlast = Tower(CorrosiveBlastId), StormFlak = Tower(StormFlakId),
                 },
             };
             context.Pulse = context.Roster.Pulse;

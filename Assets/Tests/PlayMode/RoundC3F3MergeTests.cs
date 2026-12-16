@@ -108,6 +108,38 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheStormFlak_RunsOnThroughAFlock_AndLeavesTheRoadAlone()
+        {
+            yield return Load(Wave("Skyray", 8, 0.5f, 4f));
+            Build("StormFlak", CellBesideTheRoad());
+            yield return Until(() =>
+            {
+                foreach (LineRenderer line in Object.FindObjectsByType<LineRenderer>())
+                {
+                    if (line.enabled && line.name == "JumpArc" && line.positionCount >= 2)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }, "an arc from flyer to flyer");
+
+            yield return Load(Wave("Bulwark", 1, 1f, 1f));
+            Enemy walker = null;
+            _context.EnemySpawned.Subscribe(enemy => walker = enemy);
+            Build("StormFlak", CellBesideTheRoad());
+            yield return Until(() => walker != null, "a walker on the road");
+            float full = walker.Health.Current;
+            for (float waited = 0f; waited < 6f; waited += Time.deltaTime)
+            {
+                yield return null;
+            }
+
+            Assert.AreEqual(full, walker.Health.Current, 0.001f, "it never fires at the ground");
+        }
+
+        [UnityTest]
         public IEnumerator TheShatter_BreaksABodyItsOwnColdHolds()
         {
             yield return Load(Wave("Bulwark", 1, 1f, 1f));

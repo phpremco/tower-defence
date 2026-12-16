@@ -808,6 +808,11 @@ namespace Game.UI
                 _builder.Append(Loc.Format("codex.enemy_rages", enemy.RageSpeedMultiplier.ToString("0.0"))).Append('\n');
             }
 
+            if (enemy.Seal.Seals)
+            {
+                _builder.Append(Loc.Format("codex.enemy_sealed", Mathf.RoundToInt(enemy.Seal.DamageShare * 100f))).Append('\n');
+            }
+
             if (enemy.Element != Element.None)
             {
                 _builder.Append(Loc.Format("codex.enemy_element", enemy.Element)).Append('\n');

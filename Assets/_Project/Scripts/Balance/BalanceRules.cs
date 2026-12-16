@@ -803,6 +803,12 @@ namespace Game.Balance
         public float MendTakenShare = 0.6f;
 
         /// <summary>
+        /// C3-F7: how much of a sealed creature's ice a defence still shoots at where the level sells cold and fire (SealRule):
+        /// the time before the two meet, and the creatures they miss. A first value.
+        /// </summary>
+        public float SealTakenShare = 0.4f;
+
+        /// <summary>
         /// The share of the permanent damage upgrade's bonus a film's rate takes (S5 M4b, the curator's ruling of
         /// 2026-11-28): factor = 1 + share x (multiplier - 1). A quarter: at the whole bonus a level 3 sprayer with
         /// every upgrade did 0.73 of the Tesla's work per coin on five late Oozers (under 0.6 asked), and without any

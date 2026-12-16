@@ -103,6 +103,8 @@ namespace Game.Editor
                 ScanOn(ShiverlingId, LevelSpecs.NorthShiverlingDialogue),
                 // C3-L2: the weaver, on Cairnfield's own row.
                 ScanOn(HoarweaverId, LevelSpecs.NorthWeaverDialogue),
+                // C3-H4: the sealed Shardback, on Black Ice Narrows' own row.
+                ScanOn(GlazebackId, LevelSpecs.NorthGlazeDialogue),
             };
 
             var story = AssetDatabase.LoadAssetAtPath<StoryDefinition>(StoryAssetPath);
@@ -191,6 +193,12 @@ namespace Game.Editor
             (LevelSpecs.NorthShardbackDialogue, "Shardbacks wear layers of ice: light rounds and beams barely scratch them. One heavy Railgun hit does, or acid that eats the armour first."),
             (LevelSpecs.NorthShiverlingDialogue, "Shiverlings huddle, and a huddled pack shrugs off blasts. Chains and beams don't care: use a Tesla or a Laser Turret."),
             (LevelSpecs.NorthWeaverDialogue, "Hoarweavers mend every creature close to them, and themselves. Aim every gun at the weaver first, or spread acid over the whole group."),
+            (LevelSpecs.NorthGlazeDialogue, "Glazebacks are sealed in clear ice and take only a third of every hit. Chill one with a Cryo, then send a Lava Ball over it: the ice breaks and stays off."),
+            ("Dlg_C3_11_Flock", "Small flyers come wing to wing. Build the Flak Turrets in pairs, on both roads, before the raid: a raid chooses its own road."),
+            ("Dlg_C3_12_Roost", "A roost empties in one wave when it wakes. The roads and the sky are two different fights: keep money for both."),
+            ("Dlg_C3_13_Split", "Fire creatures do not care about a Lava Ball, and ice creatures hardly notice a blast. Mix your guns on every road."),
+            ("Dlg_C3_14_Sides", "A base with three doors has no back. Three modest groups of guns hold longer than one strong one."),
+            ("Dlg_C3_15_Ice", "The edge of the ice glows before a road closes. Guns sold before it breaks pay for guns where the next road opens."),
             ("Dlg_L17_Larva", "Fire Larvae come in long files, nose to tail. A Laser Turret keeps up; a Lava Ball rolls through the whole file."),
             ("Dlg_Scan_Emberbat", "Emberbats rise out of lava vents and spit at turrets. A Flak Turret near the vent catches them as they rise."),
             (GateUpgradeTipId, "A gate under attack can be upgraded during the level: it gets tougher and grows a turret of its own."),

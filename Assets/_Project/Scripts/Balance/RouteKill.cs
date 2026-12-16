@@ -264,7 +264,7 @@ namespace Game.Balance
                     rate *= Ledger.Splash(gun.Spec.Tower.Splash, arrivals / speed, gun.SplashCap);
                 }
 
-                rate *= group.Flies ? 1f : ShotEffectRule.Chain(gun.Spec.Tower, gun.Spec.Level, arrivals / speed, load.GroundCount);
+                rate *= ShotEffectRule.Chain(gun.Spec.Tower, gun.Spec.Level, arrivals / speed, group.Flies ? load.AirCount : load.GroundCount * load.StreamShareFor(gun.Spec.Tower.Targets));
             }
 
             float perCreature = rate * seconds / cells;

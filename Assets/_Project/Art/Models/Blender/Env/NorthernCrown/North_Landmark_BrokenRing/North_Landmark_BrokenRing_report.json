@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_BrokenRing",
+  "continent": "NorthernCrown",
+  "game_tris": 2568,
+  "source_tris": 366332,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 375,
+    "folded_fallback_faces": 2,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.336,
+    "world_per_uv": 12.531643282144307
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 104.4,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 179.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.352,
+    2.783,
+    5.272
+  ],
+  "loose_pieces": {
+    "grounded": 5,
+    "floating": 0
+  }
+}

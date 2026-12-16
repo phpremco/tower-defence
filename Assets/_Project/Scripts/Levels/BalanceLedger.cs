@@ -75,6 +75,7 @@ namespace Game.Levels
                 HuddleMates = enemy.Huddle.Huddles ? enemy.Huddle.Mates : 0,
                 HuddleRadius = enemy.Huddle.Radius,
                 HuddleBlastShare = enemy.Huddle.Huddles ? enemy.Huddle.BlastShare : 1f,
+                SealShare = enemy.Seal.Seals ? enemy.Seal.DamageShare : 1f,
                 MendRadius = enemy.Mend.Mends ? enemy.Mend.Radius : 0f,
                 MendThreads = enemy.Mend.Mends ? enemy.Mend.Threads : 0,
                 MendSharePerSecond = enemy.Mend.Mends ? enemy.Mend.SharePerSecond : 0f,
@@ -227,6 +228,7 @@ namespace Game.Levels
                 IsSupport = tower.IsSupport,
                 BlocksGround = tower.BlocksGroundEnemies,
                 IsBaseDefence = tower.IsBaseDefence,
+                Chills = tower.SlowFactor < 1f,
                 ChilledFactor = effect.ChilledFactor,
                 ChillSeconds = effect.ChilledFactor > 1f ? tower.SlowSeconds : 0f,
                 JumpRadius = effect.JumpRadius,
@@ -508,6 +510,7 @@ namespace Game.Levels
                     SlowFactor = item.SlowFactor,
                     Lifetime = item.Lifetime,
                     Health = item.Health,
+                    Burns = item.Burns,
                 });
             }
 

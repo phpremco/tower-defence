@@ -82,6 +82,8 @@ namespace Game.Editor
                 new BlenderTowerEntry("Shatter", "Tower_Shatter", plain) { ChargeGlow = 2.5f, Debris = "Debris_Gun" },
                 new BlenderTowerEntry("ArcLaser", "Tower_ArcLaser", plain) { Debris = "Debris_Laser" },
                 new BlenderTowerEntry("CorrosiveBlast", "Tower_CorrosiveBlast", plain) { Debris = "Debris_Cannon" },
+                // C3-F5: built on the Flak's mount, so its barrels keep their modelled elevation too.
+                new BlenderTowerEntry("StormFlak", "Tower_StormFlak", plain) { Aim = TowerAimMode.YawOnly, Debris = "Debris_Flak" },
                 // S5 3.4: the sprayer, recoloured to the pale reagent yellow (D4).
                 new BlenderTowerEntry("AcidSprayer", "Tower_Acid", paths) { Debris = "Debris_Cannon" },
                 // Built ahead of its tower: no definition wears it yet.

@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_SplitKiln",
+  "continent": "NorthernCrown",
+  "game_tris": 2594,
+  "source_tris": 463020,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 236,
+    "folded_fallback_faces": 78,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.469,
+    "world_per_uv": 11.616112083524497
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 96.8,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 165.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.435,
+    4.057,
+    4.597
+  ],
+  "loose_pieces": {
+    "grounded": 7,
+    "floating": 0
+  }
+}

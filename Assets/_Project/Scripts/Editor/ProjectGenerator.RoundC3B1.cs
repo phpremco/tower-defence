@@ -95,6 +95,7 @@ namespace Game.Editor
             b.Hoarweaver = CreateHoarweaver();
             b.HoarMatron = CreateHoarMatron();
             b.Floebreaker = CreateFloebreaker();
+            b.Glazeback = CreateGlazeback();
         }
 
         private static EnemyDefinition CreateHoarweaver() => CreateEnemy(new Creature

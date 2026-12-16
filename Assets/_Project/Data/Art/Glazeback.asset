@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 023ba537cfb0204418cc131eb4b17c0f, type: 3}
+  m_Name: Glazeback
+  m_EditorClassIdentifier: Game.Core::Game.Core.ModelArtDefinition
+  _model: {fileID: 919132149155446097, guid: f8e18c72f26c5834f82470a326a1d0d4, type: 3}
+  _lod1: {fileID: 919132149155446097, guid: 65ee24a14e062d04ca30108278ab07e8, type: 3}
+  _material: {fileID: 2100000, guid: 2242e8a9ae49b0247ba8b033737393bd, type: 2}
+  _lowMaterial: {fileID: 2100000, guid: 47a2b0a7121d92345abf040981cad95a, type: 2}
+  _secondMaterial: {fileID: 0}
+  _lowSecondMaterial: {fileID: 0}
+  _parts:
+  - _object: Shardback_Face
+    _material: {fileID: 2100000, guid: d700a084c59074f48b27a22f218f032c, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: b22a378c916256945882ad470ab1db9a, type: 2}
+    _castShadows: 1
+  - _object: Shardback_Claws
+    _material: {fileID: 2100000, guid: 2daa7ac235c8bec46b8bd199d84a1a17, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: fbc31eb09eea679459f20623860f5c54, type: 2}
+    _castShadows: 1
+  _scale: 1.4
+  _yaw: 180
+  _bodyCentrePivot: 0
+  _height: 0.78781044
+  _lodScreenHeight: 0.05
+  _upperBodyBone: 
+  _displayExposure: 1
+  _turnSeconds: 0.08
+  _deathFade: {x: 0.33333334, y: 1.1333334}
+  _embers: 0
+  _bleeds: 1
+  _shedBones:
+  - Shard_1
+  - Shard_2
+  - Shard_3
+  - Shard_4
+  - Shard_5
+  - Shard_6
+  _vents: {fileID: 0}
+  _beamSockets: []
+  _emissionSets: []
+  _deathEmissionSet: 
+  _clips:
+  - _role: 0
+    _clip: {fileID: -1755512359142477183, guid: f8e18c72f26c5834f82470a326a1d0d4, type: 3}
+    _farClip: {fileID: 4483610966064400507, guid: 65ee24a14e062d04ca30108278ab07e8, type: 3}
+    _distancePerLoop: 0.64
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 1
+    _clip: {fileID: 8885301739113683619, guid: f8e18c72f26c5834f82470a326a1d0d4, type: 3}
+    _farClip: {fileID: 5198787766900193840, guid: 65ee24a14e062d04ca30108278ab07e8, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 2
+    _clip: {fileID: 2836510145632691218, guid: f8e18c72f26c5834f82470a326a1d0d4, type: 3}
+    _farClip: {fileID: 857576883563469084, guid: 65ee24a14e062d04ca30108278ab07e8, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 0.6
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 3
+    _clip: {fileID: -8575854692834947807, guid: f8e18c72f26c5834f82470a326a1d0d4, type: 3}
+    _farClip: {fileID: -3229322118462119042, guid: 65ee24a14e062d04ca30108278ab07e8, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 4
+    _clip: {fileID: 1749894125637036557, guid: f8e18c72f26c5834f82470a326a1d0d4, type: 3}
+    _farClip: {fileID: -1737916404485004466, guid: 65ee24a14e062d04ca30108278ab07e8, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0.33333334
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []
+  - _role: 37
+    _clip: {fileID: 6211055001447644073, guid: f8e18c72f26c5834f82470a326a1d0d4, type: 3}
+    _farClip: {fileID: -7070393196300781159, guid: 65ee24a14e062d04ca30108278ab07e8, type: 3}
+    _distancePerLoop: 0
+    _eventSeconds: 0.1
+    _trigger: 
+    _socket: 
+    _socketOffset: {x: 0, y: 0, z: 0}
+    _weight: 1
+    _upperBody: 0
+    _endOffset: {x: 0, y: 0}
+    _cueSeconds: 0
+    _anchorForward: 0
+    _momentSeconds: []
+    _burden: []
+    _travel: []
+    _footfallSeconds: []
+    _sustain: {x: 0, y: 0}
+    _blendSeconds: 0
+    _barTops: []

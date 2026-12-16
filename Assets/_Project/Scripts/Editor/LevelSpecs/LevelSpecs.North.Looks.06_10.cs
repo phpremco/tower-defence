@@ -60,7 +60,7 @@ namespace Game.Editor
                         Landmark = NorthMark("Relay mast", "RelayMast", landmark),
                     };
                 default:
-                    return null;
+                    return NorthLook11To15(key, landmark);
             }
         }
 

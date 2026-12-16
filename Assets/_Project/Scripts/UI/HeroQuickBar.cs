@@ -209,7 +209,7 @@ namespace Game.UI
                 ability.Button.interactable = ready && affordable;
                 // The badge on the icon names the button; without a glyph the key is printed in front of the name.
                 string key = _abilityGlyphs[i].enabled ? string.Empty : HeroAbilityHud.KeyFor(ability.Slot, _input);
-                ability.Label.text = HeroAbilityHud.Label(ability.State, key);
+                ability.Label.text = HeroAbilityHud.Label(ability.State, key, HeroAbilityHud.IsHeldButton(ability.Slot, _input));
                 ability.Label.color = !ready ? DimColor : affordable ? TextColor : Unaffordable;
             }
 
@@ -234,8 +234,7 @@ namespace Game.UI
         {
             for (int i = 0; i < _abilities.Count; i++)
             {
-                GameAction action = _abilities[i].Slot == 0 ? GameAction.HeroAbility1 : GameAction.HeroAbility2;
-                PromptGlyphs.Show(_abilityGlyphs[i], PromptGlyphs.For(action));
+                PromptGlyphs.Show(_abilityGlyphs[i], PromptGlyphs.For(HeroAbilityHud.ActionOf(_abilities[i].Slot)));
             }
 
             PromptGlyphs.Show(_postGlyph, PromptGlyphs.For(GameAction.HeroPost));

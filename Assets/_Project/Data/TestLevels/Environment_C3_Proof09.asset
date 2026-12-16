@@ -1772,6 +1772,126 @@ MonoBehaviour:
       e33: 1
     _contact: 0
     _remains: 0
+  - _name: North_Landmark_PageStone
+    _mesh: {fileID: -3755624719103767876, guid: 013049d4487c0f84a8e41464564c5cfc, type: 3}
+    _material: {fileID: 2100000, guid: c88fa8c2301f6754aa47d94c434f94a5, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: bb77fe29f3605454288845fcb9541ad7, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_RoostTree
+    _mesh: {fileID: -2718060915677706354, guid: cda920f14b7e1024c91ad80c322d2de4, type: 3}
+    _material: {fileID: 2100000, guid: 5ac3f6d76b2eabe49a062e8ec9ce7e18, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 8b1017822611fd94d8073869d8a20e37, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_SplitKiln
+    _mesh: {fileID: 1168311945954900294, guid: 4c9e6c8681f3a3d43a44d1b72d247afd, type: 3}
+    _material: {fileID: 2100000, guid: f2e70c233d5a28a4990312f1da5e4cc9, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: c6b7701cd8a1db342ad435b050df21ff, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_BrokenRing
+    _mesh: {fileID: -5276931439176736945, guid: d454283a80f28f646be0acff5a139183, type: 3}
+    _material: {fileID: 2100000, guid: f6f47dc6a069565428aa9eb454d393b0, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: a516cfaf4f1c28a4abea5668b93f3203, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_IceJam
+    _mesh: {fileID: 5987631857216240264, guid: 385957119e1bcaa44bfceae136ef91ee, type: 3}
+    _material: {fileID: 2100000, guid: f6bac8b4caa7d1d4aa093b89a41969de, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 2c5e3cd71cc9a8f468a8911abedd6e98, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
   _remains:
   - _name: Remains_Crystal
     _mesh: {fileID: 3707033296802642100, guid: 6db3a4136157e7d40a046ab9a4663989, type: 3}

@@ -30,6 +30,7 @@ namespace Game.Platform
         private const string HeroPostAction = "HeroPost";
         private const string HeroAbility1Action = "HeroAbility1";
         private const string HeroAbility2Action = "HeroAbility2";
+        private const string HeroAbility3Action = "HeroAbility3";
         private const string OverviewAction = "Overview";
         private const string CodexAction = "Codex";
         private const string GamepadLayout = "Gamepad";
@@ -42,6 +43,7 @@ namespace Game.Platform
         private readonly InputAction _heroPost;
         private readonly InputAction _heroAbility1;
         private readonly InputAction _heroAbility2;
+        private readonly InputAction _heroAbility3;
         private readonly InputAction _move;
         private readonly InputAction _pan;
         private readonly InputAction _zoom;
@@ -107,13 +109,14 @@ namespace Game.Platform
             _heroPost = _map.FindAction(HeroPostAction, true);
             _heroAbility1 = _map.FindAction(HeroAbility1Action, true);
             _heroAbility2 = _map.FindAction(HeroAbility2Action, true);
+            _heroAbility3 = _map.FindAction(HeroAbility3Action, true);
             _overview = _map.FindAction(OverviewAction, true);
             _codex = _map.FindAction(CodexAction, true);
 
             _byGameAction = new[]
             {
                 _confirm, _cancel, _pause, _speed, _nextTower, _previousTower, _callWave, _upgrade, _repair, _sell, _heroPost,
-                _heroAbility1, _heroAbility2, _overview, _codex,
+                _heroAbility1, _heroAbility2, _overview, _codex, _heroAbility3,
             };
             _prompts = new string[_byGameAction.Length, DeviceKinds];
             _paths = new string[_byGameAction.Length, DeviceKinds];
@@ -125,6 +128,7 @@ namespace Game.Platform
             _heroPost.performed += OnHeroPost;
             _heroAbility1.performed += OnHeroAbility1;
             _heroAbility2.performed += OnHeroAbility2;
+            _heroAbility3.performed += OnHeroAbility3;
             _confirm.performed += OnConfirm;
             _cancel.performed += OnCancel;
             _pause.performed += OnPause;
@@ -182,6 +186,7 @@ namespace Game.Platform
             _heroPost.performed -= OnHeroPost;
             _heroAbility1.performed -= OnHeroAbility1;
             _heroAbility2.performed -= OnHeroAbility2;
+            _heroAbility3.performed -= OnHeroAbility3;
             _confirm.performed -= OnConfirm;
             _cancel.performed -= OnCancel;
             _pause.performed -= OnPause;
@@ -449,11 +454,13 @@ namespace Game.Platform
         private void OnHeroPost(InputAction.CallbackContext _) => HeroPostPressed?.Invoke();
 
         public bool HeroAbilityHeld(int slot) =>
-            slot == 0 ? _heroAbility1.IsPressed() : slot == 1 && _heroAbility2.IsPressed();
+            slot == 0 ? _heroAbility1.IsPressed() : slot == 1 ? _heroAbility2.IsPressed() : slot == 2 && _heroAbility3.IsPressed();
 
         private void OnHeroAbility1(InputAction.CallbackContext _) => HeroAbilityPressed?.Invoke(0);
 
         private void OnHeroAbility2(InputAction.CallbackContext _) => HeroAbilityPressed?.Invoke(1);
+
+        private void OnHeroAbility3(InputAction.CallbackContext _) => HeroAbilityPressed?.Invoke(2);
 
         private void OnCodex(InputAction.CallbackContext _) => CodexPressed?.Invoke();
     }

@@ -309,8 +309,9 @@ namespace Game.Balance
                 int sky = 0;
                 foreach ((int, int, Cell) stands in standing)
                 {
-                    ground += context.Sky.Contains(stands.Item1) ? 0 : 1;
-                    sky += context.Sky.Contains(stands.Item1) ? 1 : 0;
+                    bool aimsUp = IsSkyGun(context.Level, context.Sky, stands.Item1);
+                    ground += aimsUp ? 0 : 1;
+                    sky += aimsUp ? 1 : 0;
                 }
 
                 float groundCover = Cover(context, standing, wave, true);
@@ -742,6 +743,11 @@ namespace Game.Balance
             return 0;
         }
 
+        // A gun of the sky list (what the level sells), or a merged gun that aims up only: nobody can buy that one, so the list
+        // leaves it out, but where it stands it defends the sky (C3-F5).
+        private static bool IsSkyGun(LevelInput level, List<int> sky, int tower) =>
+            sky.Contains(tower) || level.Towers[tower].Merged && level.Towers[tower].AimsUpOnly;
+
         private static int CheapestSky(Context context)
         {
             int best = context.Sky[0];
@@ -820,7 +826,7 @@ namespace Game.Balance
                 Ledger.Option option = Ledger.Capacity(level, load, rules, t, l, PlanEvaluator.CoverOf(level, cell, range));
                 stream += option.Stream;
                 single += option.Single;
-                air += sky.Contains(t) ? option.Air : 0f;
+                air += IsSkyGun(level, sky, t) ? option.Air : 0f;
                 if (split)
                 {
                     float[] weights = geometry.FrontWeights(cell, range);
@@ -838,7 +844,7 @@ namespace Game.Balance
 
         private static float Quality(Context context, int tower, Cell cell)
         {
-            if (context.Sky.Contains(tower))
+            if (IsSkyGun(context.Level, context.Sky, tower))
             {
                 return 1f;
             }

@@ -90,7 +90,8 @@ namespace Game.Tests
             {
                 var enemy = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 bool ice = enemy.name == ProjectGenerator.ShardbackId || enemy.name == ProjectGenerator.ShiverlingId
-                    || enemy.name == ProjectGenerator.HoarweaverId || enemy.name == ProjectGenerator.HoarMatronId || enemy.name == ProjectGenerator.FloebreakerId;
+                    || enemy.name == ProjectGenerator.HoarweaverId || enemy.name == ProjectGenerator.HoarMatronId || enemy.name == ProjectGenerator.FloebreakerId
+                    || enemy.name == ProjectGenerator.GlazebackId;
                 Assert.AreEqual(ice, enemy.Family == CreatureFamily.Ice, enemy.name);
                 Assert.AreEqual(enemy.name == ProjectGenerator.ShiverlingId, enemy.Huddle.Huddles, enemy.name + ": who huddles");
             }

@@ -26,7 +26,7 @@ namespace Game.Tests
         private const float BigBody = 1000f;
         private const float Hit = 10f;
 
-        private static readonly string[] Merged = { ProjectGenerator.ShatterId, ProjectGenerator.ArcLaserId };
+        private static readonly string[] Merged = { ProjectGenerator.ShatterId, ProjectGenerator.ArcLaserId, ProjectGenerator.StormFlakId };
 
         private static TowerDefinition Tower(string id) => AssetDatabase.LoadAssetAtPath<TowerDefinition>($"{TowerFolder}/{id}.asset");
 
@@ -123,6 +123,7 @@ namespace Game.Tests
         // The two fights the story names: heavy creatures for the Shatter, long streams for the Arc Laser. Both parents fire at once.
         [TestCase(ProjectGenerator.ShatterId, "Railgun", "Cryo", EnemyTraits.Tough)]
         [TestCase(ProjectGenerator.ArcLaserId, "Laser", "Tesla", EnemyTraits.Swarm)]
+        [TestCase(ProjectGenerator.StormFlakId, "Rocket", "Tesla", EnemyTraits.Airborne)]
         public void InItsOwnFight_AMergedGun_IsWorthMoreThanItsCoins_OverItsTwoParents(string id, string first, string second, EnemyTraits trait)
         {
             CombatRules rules = RoleMatrix.Rules();

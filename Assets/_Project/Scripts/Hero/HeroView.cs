@@ -553,7 +553,8 @@ namespace Game.Hero
         {
             if (ability.Kind != HeroAbilityKind.Shockwave)
             {
-                Pulse(AbilityRingRadius, ability.Tint, RingSeconds);
+                // An Overclock's ring runs out to its reach, so one sees which guns it was for.
+                Pulse(ability.Kind == HeroAbilityKind.Overclock ? ability.Radius : AbilityRingRadius, ability.Tint, RingSeconds);
             }
             else if (!Services.TryGet(out VfxLibrary library) || library.Shockwave == null)
             {

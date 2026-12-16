@@ -19,6 +19,9 @@ namespace Game.Levels
     {
         private const float SpotHeight = 0.07f;
         private const float SpotAlpha = 0.16f;
+        /// <summary>The ability slot whose pad button is a held press of the next-post button.</summary>
+        public const int HeldPostSlot = 2;
+
         private const float SpotMargin = 0.1f;
         private const float SpotEmission = 0.35f;
         // The painted rails carry their own falloff, so they show stronger than the old flat strip.
@@ -74,15 +77,16 @@ namespace Game.Levels
             cells[blockades.Count] = StandCell(baseCell, baseAlong);
             names[blockades.Count] = Loc.Get("hero.post_base");
             CreateSpotMarker(baseStand, baseAlong, road.Width, grid.CellSize, parent);
+            int back = BaseFronts.FacingPath(context.Level.Paths, context.Level.RoadWidth);
             for (int a = 1; a < approaches.Count; a++)
             {
-                // The base's other door: the hero stands a rung before it on that road, facing the walkers coming down it.
+                // Another door of the base (the back, or the side on a three-door base): the hero stands a rung before it on that road, facing the walkers coming down it.
                 Vector2Int end = BaseFronts.EndOf(context.Level, approaches[a]);
                 Vector3 along = road.DirectionAt(end);
                 Vector3 stand = basePosition - along * grid.CellSize;
                 posts.Add(new HeroPost(context.Base, stand, -along));
                 cells[blockades.Count + a] = StandCell(end, along);
-                names[blockades.Count + a] = Loc.Get("hero.post_base_back");
+                names[blockades.Count + a] = Loc.Get(approaches[a] == back ? "hero.post_base_back" : "hero.post_base_side");
                 CreateSpotMarker(stand, along, road.Width, grid.CellSize, parent);
             }
 
@@ -107,7 +111,7 @@ namespace Game.Levels
             context.HeroPostCells = cells;
 
             _input.HeroPostPressed += OnNextPost;
-            _input.HeroAbilityPressed += OnAbility;
+            _input.HeroAbilityPressed += OnAbilityInput;
             _context.HeroSendRequested.Subscribe(OnSendHere);
             _context.HeroAbilityRequested.Subscribe(OnAbility);
             _context.HeroPostRequested.Subscribe(OnPostRequested);
@@ -121,7 +125,7 @@ namespace Game.Levels
             }
 
             _input.HeroPostPressed -= OnNextPost;
-            _input.HeroAbilityPressed -= OnAbility;
+            _input.HeroAbilityPressed -= OnAbilityInput;
             _context.HeroSendRequested.Unsubscribe(OnSendHere);
             _context.HeroAbilityRequested.Unsubscribe(OnAbility);
             _context.HeroPostRequested.Unsubscribe(OnPostRequested);
@@ -176,6 +180,25 @@ namespace Game.Levels
             hero.MoveTo(postIndex);
             return true;
         }
+
+        // The buttons of the device in use; the HUD's own buttons go to OnAbility at once.
+        private void OnAbilityInput(int slot)
+        {
+            if (IsLongPostPress(slot, _input.ActiveDevice, _hero.AbilityAt(slot) != null))
+            {
+                OnNextPost();
+                return;
+            }
+
+            OnAbility(slot);
+        }
+
+        /// <summary>
+        /// On the pad the third ability is a held press of the next-post button. Until that ability is his a slow press of
+        /// the button still means the next post, so nothing a player knew stops working.
+        /// </summary>
+        public static bool IsLongPostPress(int slot, InputDeviceKind device, bool hasAbility) =>
+            slot == HeldPostSlot && device == InputDeviceKind.Gamepad && !hasAbility;
 
         // Every way in (key, gamepad trigger, HUD button) comes through here, so pause, dialogue and the end of the level
         // gate them all alike, and a press during the cooldown costs nothing: the price is paid only when the ability fires.

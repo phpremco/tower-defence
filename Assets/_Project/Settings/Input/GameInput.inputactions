@@ -159,6 +159,15 @@
                                          "initialStateCheck":  false
                                      },
                                      {
+                                         "name":  "HeroAbility3",
+                                         "type":  "Button",
+                                         "id":  "5a0f6c1e-3b7d-4e21-8c52-0d9a41b7e304",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
                                          "name":  "Overview",
                                          "type":  "Button",
                                          "id":  "3d6e1b52-8f0a-4c47-9a1e-7b2c5d8e4f61",
@@ -633,7 +642,7 @@
                                           "name":  "",
                                           "id":  "7c1d2e90-4a5b-4f6c-9d01-1e2f3a4b5c12",
                                           "path":  "<Gamepad>/buttonWest",
-                                          "interactions":  "",
+                                          "interactions":  "tap(duration=0.25)",
                                           "processors":  "",
                                           "groups":  "Gamepad",
                                           "action":  "HeroPost",
@@ -681,6 +690,28 @@
                                           "processors":  "",
                                           "groups":  "Gamepad",
                                           "action":  "HeroAbility2",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "7c1d2e90-4a5b-4f6c-9d01-1e2f3a4b5c17",
+                                          "path":  "<Keyboard>/v",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Keyboard&Mouse",
+                                          "action":  "HeroAbility3",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "7c1d2e90-4a5b-4f6c-9d01-1e2f3a4b5c18",
+                                          "path":  "<Gamepad>/buttonWest",
+                                          "interactions":  "hold(duration=0.25)",
+                                          "processors":  "",
+                                          "groups":  "Gamepad",
+                                          "action":  "HeroAbility3",
                                           "isComposite":  false,
                                           "isPartOfComposite":  false
                                       },

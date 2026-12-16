@@ -39,7 +39,7 @@ namespace Game.Platform
         event Action RepairPressed;
         event Action SellPressed;
         event Action HeroPostPressed;
-        /// <summary>A hero ability button with its slot: 0 is the first (F, left trigger), 1 the second (G, right trigger).</summary>
+        /// <summary>A hero ability button with its slot: 0 is the first (F, left trigger), 1 the second (G, right trigger), 2 the third (V, a held X: the next-post button).</summary>
         event Action<int> HeroAbilityPressed;
 
         /// <summary>

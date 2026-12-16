@@ -30,6 +30,7 @@ MonoBehaviour:
   _abilities:
   - {fileID: 11400000, guid: 6c86719c76ccc674ea960667d9cd81b0, type: 2}
   - {fileID: 11400000, guid: 1bf102b7c64980b459f1d265e74692ee, type: 2}
+  - {fileID: 11400000, guid: dd4b38e5e7c77834dbebbe3a42f7809e, type: 2}
   _perks:
   - {fileID: 11400000, guid: 4924755077ca88e4ca26d1f55cbf6df4, type: 2}
   - {fileID: 11400000, guid: 946d6e5bab2a8f4489a42b2729f18a4a, type: 2}
@@ -39,5 +40,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0ae8c473a33731e43893edf215eb0dfc, type: 2}
   - {fileID: 11400000, guid: 9516c005320dcce4296ea5686ef88049, type: 2}
   - {fileID: 11400000, guid: 77eef0e257b9729468067975ed387379, type: 2}
+  - {fileID: 11400000, guid: dd210b9dbc2e92144b5b569c2aa02077, type: 2}
   _color: {r: 1, g: 0.85, b: 0.3, a: 1}
   _art: {fileID: 11400000, guid: 1a474b19c70ba1d43850e491a05fbb44, type: 2}

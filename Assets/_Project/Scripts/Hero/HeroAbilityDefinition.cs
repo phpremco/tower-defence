@@ -67,6 +67,12 @@ namespace Game.Hero
         [Tooltip("Dash: the jetpack flight's ground speed is multiplied by this while the dash carries him (above one).")]
         [SerializeField] [Min(1f)] private float _speedMultiplier = 1f;
 
+        [Tooltip("Overclock: how much faster the guns in reach fire (0.5: half as fast again).")]
+        [SerializeField] [Min(0f)] private float _rateBonus;
+
+        [Tooltip("Overclock: seconds the guns in reach fire faster. Shorter than the cooldown, or it never ends.")]
+        [SerializeField] [Min(0f)] private float _seconds;
+
         /// <summary>Optional button picture; without one the HUD draws its own icon for the kind.</summary>
         [SerializeField] private Sprite _icon;
 
@@ -110,6 +116,13 @@ namespace Game.Hero
 
         /// <summary>Dash: how many times faster than an ordinary flight the dash flies.</summary>
         public float SpeedMultiplier => _speedMultiplier;
+
+        /// <summary>Overclock: how much faster the guns in reach fire, as a share on top of their own rate.</summary>
+        public float RateBonus => _rateBonus;
+
+        /// <summary>Overclock: seconds the guns in reach fire faster.</summary>
+        public float Seconds => _seconds;
+
         public TargetLayers Targets => _targets;
         public DamageType DamageType => _damageType;
         /// <summary>What a hit is worth against armour and in the air, from the rule table (and its named exceptions).</summary>
@@ -138,6 +151,10 @@ namespace Game.Hero
                     return "is a charged slash without a hold or a charge time.";
                 case HeroAbilityKind.Dash when _speedMultiplier <= 1f:
                     return "is a dash no faster than an ordinary flight.";
+                case HeroAbilityKind.Overclock when _rateBonus <= 0f || _seconds <= 0f || _radius <= 0f:
+                    return "is an overclock without a rate, a time or a radius.";
+                case HeroAbilityKind.Overclock when _seconds >= _cooldown:
+                    return "is an overclock that is ready again before it ends.";
             }
 
             if (_held != null && (_held == this || _held.Kind != HeroAbilityKind.ChargedSlash || _held.Held != null))

@@ -72,6 +72,7 @@ namespace Game.Enemies
         private float _concealedShare = -1f;
         private float _pace = 1f;
         private float _damageScale = 1f;
+        private readonly SealedIce _ice = new SealedIce();
         private bool _warded;
         private float _bridgeLift;
 
@@ -147,6 +148,12 @@ namespace Game.Enemies
 
         /// <summary>True while a cold gun's hit holds it (<see cref="IChillable"/>): what the Shatter breaks.</summary>
         public bool IsChilled => _afflictions.IsChilled;
+
+        /// <summary>True while its clear ice holds (C3-F7, <see cref="SealedIce"/>): only a share of every hit comes through.</summary>
+        public bool IsSealed => _ice.Holds;
+
+        /// <summary>Raised when fire on the chilled creature breaks its ice, before that hit lands.</summary>
+        public event Action<Enemy> SealBroke;
 
         /// <summary>True while a film is on it (<see cref="IConditionable"/>): it takes the film's pulses and nothing heals it.</summary>
         public bool IsConditioned => _afflictions.IsConditioned;
@@ -349,6 +356,7 @@ namespace Game.Enemies
             _warded = false;
             _pace = 1f;
             _damageScale = 1f;
+            _ice.Reset(definition.Seal);
             _bridgeLift = 0f;
             SourceScale = null;
             BodyFit = 1f;
@@ -441,7 +449,7 @@ namespace Game.Enemies
         /// </summary>
         public float HitToKill(DamageProfile profile)
         {
-            float share = profile.Against(Layer, Family) * _damageScale;
+            float share = profile.Against(Layer, Family) * _damageScale * _ice.DamageShare;
             if (Health == null || !_active || _warded || IsConcealed || share <= 0f)
             {
                 return float.PositiveInfinity;
@@ -469,7 +477,13 @@ namespace Game.Enemies
                 amount *= _concealedShare;
             }
 
-            amount *= _damageScale;
+            // Broken before the hit is weighed, so the fire that breaks the ice lands in full.
+            if (_ice.Crack(source, IsChilled))
+            {
+                SealBroke?.Invoke(this);
+            }
+
+            amount *= _damageScale * _ice.DamageShare;
             if (SourceScale != null)
             {
                 amount *= SourceScale(source);
@@ -592,7 +606,7 @@ namespace Game.Enemies
         {
             if (_active)
             {
-                _afflictions.NoteChill(seconds);
+                _afflictions.NoteChill(_ice.ChillSeconds(seconds));
             }
         }
 

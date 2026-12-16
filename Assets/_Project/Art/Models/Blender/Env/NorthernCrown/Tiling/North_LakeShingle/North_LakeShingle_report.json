@@ -1,0 +1,20 @@
+{
+  "set": "North_LakeShingle",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 4.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.268,
+    0.28,
+    0.306
+  ],
+  "value_mean": 0.279,
+  "smoothness_mean": 0.296,
+  "height_range_m": 0.023
+}

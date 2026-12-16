@@ -250,6 +250,8 @@ namespace Game.Editor
             WriteDash(context.HeroPerks[LevelSpecs.AshenDashPerkId], context.Hero);
             AddArmorPiercing(context.HeroPerks);
             AddArcBlade(context.HeroPerks);
+            AddOverclock(context.HeroPerks);
+            WriteOverclock(context.HeroPerks[OverclockId], context.Hero);
             AssignHeroPerks(context);
         }
 

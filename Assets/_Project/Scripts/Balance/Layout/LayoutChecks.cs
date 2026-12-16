@@ -133,7 +133,7 @@ namespace Game.Balance
             if (layout.ThirdRoad != null)
             {
                 CheckLegs(layout.ThirdRoad, "third road", errors);
-                if (layout.ThirdRoad[0].X != entry)
+                if (layout.ThirdRoad[0].X != entry && !(layout.Approaches.Count > 2 && layout.ThirdRoad[0].X == end))
                 {
                     errors.Add("the third road must enter at the edge opposite the base");
                 }
@@ -244,7 +244,7 @@ namespace Game.Balance
             {
                 if (lengths[a] < SplitRoadShare * longest)
                 {
-                    errors.Add($"the {(a == 0 ? "road" : "second road")} to the split base is {lengths[a]} cells long, under {SplitRoadShare:P0} of the longest ({longest})");
+                    errors.Add($"the {(a == 0 ? "road" : a == 1 ? "second road" : "third road")} to the split base is {lengths[a]} cells long, under {SplitRoadShare:P0} of the longest ({longest})");
                 }
             }
 
@@ -297,11 +297,12 @@ namespace Game.Balance
             // C2-F1: the last legs of the roads of a split map meet at the base, end to end across its rung.
             int mainLast = layout.Road.Length - 2;
             int secondLast = layout.IsSplitBase && layout.SecondRoad != null ? mainLast + layout.SecondRoad.Length - 1 : -1;
+            int thirdLast = layout.Approaches.Count > 2 ? secondLast + layout.ThirdRoad.Length - 1 : -1;
             for (int a = 0; a < segments.Count; a++)
             {
                 for (int b = a + 1; b < segments.Count; b++)
                 {
-                    if (segments[a].Touches(segments[b]) || (a == mainLast && b == secondLast))
+                    if (segments[a].Touches(segments[b]) || (a == mainLast && b == secondLast) || (b == thirdLast && (a == mainLast || a == secondLast)))
                     {
                         continue;
                     }
@@ -580,7 +581,7 @@ namespace Game.Balance
         // A second road ends on a waypoint of the main road, past the middle of it, and does not join where gates stand.
         private static void CheckJunction(RoadLayout layout, LayoutSpec spec, List<Cell> walk, List<string> errors)
         {
-            if (layout.ThirdRoad != null && LayoutGeometry.IndexOf(layout.Road, layout.ThirdRoad[layout.ThirdRoad.Length - 1]) < 0)
+            if (layout.ThirdRoad != null && LayoutGeometry.IndexOf(layout.Road, layout.ThirdRoad[layout.ThirdRoad.Length - 1]) < 0 && layout.Approaches.Count < 3)
             {
                 errors.Add($"third road ends at {layout.ThirdRoad[layout.ThirdRoad.Length - 1]}, which is no waypoint of the main road");
             }
@@ -728,7 +729,7 @@ namespace Game.Balance
             {
                 roads.Add(("third road", LayoutGeometry.Walk(layout.ThirdRoad), LayoutGeometry.Walk(layout.ThirdRoadToBase)));
                 float junction = LayoutGeometry.IndexOf(walk, layout.ThirdRoad[layout.ThirdRoad.Length - 1]) / (float)Math.Max(1, walk.Count - 1);
-                if (junction < ForwardJunctionEarliest)
+                if (junction < ForwardJunctionEarliest && layout.Approaches.Count < 3)
                 {
                     errors.Add($"the third road meets the main road at {junction:P0} of it, a forward-defence map needs {ForwardJunctionEarliest:P0} or later");
                 }
@@ -863,7 +864,7 @@ namespace Game.Balance
                 float least = Math.Min(SecondLineLeast * zone, SecondLineEnough);
                 if (counts[a] < least || counts[a] > SecondLineMost * zone)
                 {
-                    string name = a == 0 ? "road" : "second road";
+                    string name = a == 0 ? "road" : a == 1 ? "second road" : "third road";
                     errors.Add($"the second line of the {name} holds {counts[a]} cells against its kill zone of {zone}: it takes {SecondLineLeast:P0} (at most {SecondLineEnough} cells are asked) to {SecondLineMost:P0} of it");
                 }
             }

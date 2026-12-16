@@ -15,8 +15,9 @@ namespace Game.UI
     /// </summary>
     public static class HeroAbilityHud
     {
-        // The ability slots in order: the first is F or the left trigger, the second G or the right trigger.
-        private static readonly GameAction[] SlotActions = { GameAction.HeroAbility1, GameAction.HeroAbility2 };
+        // The ability slots in order: the first is F or the left trigger, the second G or the right trigger, the third V or
+        // a held X, the button that sends him to the next post.
+        private static readonly GameAction[] SlotActions = { GameAction.HeroAbility1, GameAction.HeroAbility2, GameAction.HeroAbility3 };
 
         public static Sprite IconFor(HeroAbilityDefinition ability)
         {
@@ -25,8 +26,24 @@ namespace Game.UI
                 return ability.Icon;
             }
 
-            return IconFactory.Get(ability.Kind == HeroAbilityKind.GateRepair || ability.Kind == HeroAbilityKind.FieldRepair ? IconType.Repair : IconType.Shockwave);
+            switch (ability.Kind)
+            {
+                case HeroAbilityKind.GateRepair:
+                case HeroAbilityKind.FieldRepair:
+                    return IconFactory.Get(IconType.Repair);
+                case HeroAbilityKind.Overclock:
+                    return IconFactory.Get(IconType.Power);
+                default:
+                    return IconFactory.Get(IconType.Shockwave);
+            }
         }
+
+        /// <summary>The action of a slot's button, for its glyph.</summary>
+        public static GameAction ActionOf(int slot) => SlotActions[slot];
+
+        /// <summary>True when the slot's button on the device in use is held instead of pressed (it shares it with the next post).</summary>
+        public static bool IsHeldButton(int slot, IInputProvider input) =>
+            slot == HeroController.HeldPostSlot && input != null && input.ActiveDevice == InputDeviceKind.Gamepad;
 
         /// <summary>The key or pad button of a slot on the device in use ("F" or "LT"); empty without input or slot.</summary>
         public static string KeyFor(int slot, IInputProvider input)
@@ -35,7 +52,8 @@ namespace Game.UI
         }
 
         /// <summary>The ability's name and key when ready, its cooldown while cooling, its price when it costs money.</summary>
-        public static string Label(HeroAbilityState state, string key)
+        /// <param name="held">The button must be held: the label says so, or its glyph would read as the next post's.</param>
+        public static string Label(HeroAbilityState state, string key, bool held = false)
         {
             HeroAbilityDefinition ability = state.Definition;
             if (!state.Ready)
@@ -43,7 +61,8 @@ namespace Game.UI
                 return Loc.Format("hero.ability_cooldown", ability.DisplayName, state.SecondsLeft);
             }
 
-            return UiKit.Keyed(key, ability.MoneyCost > 0 ? Loc.Format("hero.ability_price", ability.DisplayName, ability.MoneyCost) : ability.DisplayName);
+            string name = ability.MoneyCost > 0 ? Loc.Format("hero.ability_price", ability.DisplayName, ability.MoneyCost) : ability.DisplayName;
+            return UiKit.Keyed(key, held ? Loc.Format("hero.ability_hold", name) : name);
         }
 
         public static bool Affordable(HeroAbilityState state, Wallet wallet) => wallet.CanAfford(state.Definition.MoneyCost);

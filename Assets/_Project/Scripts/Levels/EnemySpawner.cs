@@ -777,6 +777,11 @@ namespace Game.Levels
                 go.AddComponent<FrostThreadsView>();
             }
 
+            if (definition.Seal.Seals)
+            {
+                go.AddComponent<SealedIceView>();
+            }
+
             if (definition.Abilities.Length > 0)
             {
                 var abilities = go.AddComponent<BossAbilities>();

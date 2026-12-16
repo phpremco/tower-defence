@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_RoostTree",
+  "continent": "NorthernCrown",
+  "game_tris": 3154,
+  "source_tris": 644728,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 272,
+    "folded_fallback_faces": 314,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.487,
+    "world_per_uv": 13.384902898053287
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 167.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 111.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.883,
+    3.059,
+    5.451
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

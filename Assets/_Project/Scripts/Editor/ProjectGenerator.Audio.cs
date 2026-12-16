@@ -249,6 +249,8 @@ namespace Game.Editor
             new VoiceSpec { Enemy = HoarweaverId, Pitch = HoarweaverVoicePitch, Steps = "Monsters/Wolf/wolf_step", StepSpacing = 0.5f, Screech = "Monsters/Scorpion/scorpion_screech" },
             new VoiceSpec { Enemy = HoarMatronId, Pitch = HoarMatronVoicePitch, Steps = "Bosses/Wolf/wolf_step_boss", StepSpacing = 0.9f, Screech = "Bosses/Scorpion/scorpion_screech_boss", Growl = "Bosses/Scorpion/scorpion_screech_boss", Pulse = "Monsters/Shared/enemy_power_pulse", Spawn = "Bosses/Scorpion/scorpion_screech_boss" },
             new VoiceSpec { Enemy = FloebreakerId, Pitch = FloebreakerVoicePitch, Move = "Bosses/IceBeetle/ice_beetle_walk_loop_boss", Screech = "Bosses/IceBeetle/ice_beetle_screech_boss", Growl = "Bosses/IceBeetle/ice_beetle_screech_boss", Pulse = EnvironmentFolder + "earthquake", Spawn = "Bosses/IceBeetle/ice_beetle_screech_boss" },
+            // C3-F7, a stand-in: the ice beetle's own sounds, a little higher, as through glass.
+            new VoiceSpec { Enemy = GlazebackId, Pitch = GlazebackVoicePitch, Move = "Monsters/IceBeetle/ice_beetle_walk_loop", Screech = "Monsters/IceBeetle/ice_beetle_screech", Attack = "Monsters/IceBeetle/ice_beetle_icicle_shot", Impact = "Monsters/IceBeetle/icicle_impact" },
             new VoiceSpec { Enemy = SandreaverId, Pitch = SiftjawVoicePitch, Steps = "Bosses/Armadillo/armadillo_step_boss", StepSpacing = 0.9f, Screech = "Bosses/Armadillo/armadillo_death_boss", Growl = "Bosses/Armadillo/armadillo_death_boss", Pulse = EnvironmentFolder + "earthquake", Spawn = "Bosses/Armadillo/armadillo_step_boss" },
         };
 

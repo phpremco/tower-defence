@@ -136,6 +136,7 @@ namespace Game.Editor
             { "Hoarweaver", "Hoarweaver" },
             { "HoarMatron", "HoarMatron" },
             { "Floebreaker", "Floebreaker" },
+            { "Glazeback", "Glazeback" },
             { "Mireleech", "Mireleech" },
             // The continent bosses (Docs/BOSSES.md); only Gravemaw is placed so far, the others are Codex data.
             { "Gravemaw", "Gravemaw" },
@@ -328,6 +329,16 @@ namespace Game.Editor
                 {
                     ExtraParts = FaceClaws,
                     Emission = 2f,
+                    ShedBonesKey = "shard_bones_in_shed_order",
+                    Clips = new[] { new BlenderClipSpec("Shatter", ModelClipRole.Shatter, 3), strike },
+                },
+                // Round C3-F7: the Shardback under clear ice, until it has a shell of its own: the same body, pale, with a hard cold rim.
+                new BlenderArtEntry("Glazeback", "Shardback")
+                {
+                    ExtraParts = FaceClaws,
+                    Emission = 1f,
+                    Brightness = 1.7f,
+                    Rim = 1.6f,
                     ShedBonesKey = "shard_bones_in_shed_order",
                     Clips = new[] { new BlenderClipSpec("Shatter", ModelClipRole.Shatter, 3), strike },
                 },

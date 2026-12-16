@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8b67168339ad1c47b77ab1544b96093, type: 3}
+  m_Name: Ability_Overclock
+  m_EditorClassIdentifier: Game.Hero::Game.Hero.HeroAbilityDefinition
+  _displayName: data.heroAbility.Ability_Overclock.displayName
+  _kind: 5
+  _cooldown: 45
+  _moneyCost: 0
+  _damage: 0
+  _radius: 3.5
+  _fraction: 0
+  _structureFraction: 0
+  _targets: 3
+  _damageType: 0
+  _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
+  _requiresPerk: {fileID: 11400000, guid: dd210b9dbc2e92144b5b569c2aa02077, type: 2}
+  _upgradedBy: {fileID: 0}
+  _upgradedTo: {fileID: 0}
+  _held: {fileID: 0}
+  _holdSeconds: 0
+  _chargeSeconds: 0
+  _minChargeShare: 0
+  _arcDegrees: 0
+  _speedMultiplier: 1
+  _rateBonus: 0.5
+  _seconds: 8
+  _icon: {fileID: 0}
+  _tint: {r: 0.62, g: 0.86, b: 1, a: 1}
+  _sound:
+    _clips: []
+    _gain: 1
+    _pitch: 1
+    _impact: 0
+  _impactVfx: {fileID: 0}
+  _description: data.heroAbility.Ability_Overclock.description

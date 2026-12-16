@@ -25,6 +25,10 @@ namespace Game.Hero
                     // Done by hand like the gate repair, so he must stand at his post; and it is paid only when something
                     // is mended: the gate he guards or a standing gun in his reach.
                     return standing && FieldRepair.HasWork(structures, position, ability.Radius, guarded);
+                case HeroAbilityKind.Overclock:
+                    // Standing, so the guns round his post are the ones it counts on; without a gun in reach it would cool
+                    // down for nothing.
+                    return standing && Overclock.HasWork(structures, position, ability.Radius);
                 case HeroAbilityKind.GateRepair:
                     // The repair is done by hand at the gate, so the hero must stand at a post that has one, and a wreck or
                     // an unhurt gate would take the money and the cooldown for nothing.
@@ -63,6 +67,9 @@ namespace Game.Hero
                     break;
                 case HeroAbilityKind.GateRepair:
                     guarded?.Restore(ability.Fraction);
+                    break;
+                case HeroAbilityKind.Overclock:
+                    Overclock.Apply(structures, position, ability.Radius, ability.RateBonus, ability.Seconds);
                     break;
             }
         }

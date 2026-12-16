@@ -1,0 +1,20 @@
+{
+  "set": "North_BlackIce",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.121,
+    0.133,
+    0.159
+  ],
+  "value_mean": 0.133,
+  "smoothness_mean": 0.734,
+  "height_range_m": 0.0162
+}

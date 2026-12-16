@@ -310,27 +310,27 @@ MonoBehaviour:
     Longitude: 66.27
     Latitude: 68.73
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: a968e755b493a844482e1873d805355d, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.51.displayName
     Longitude: 39.55
     Latitude: 65.21
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: cc8b353047f35104c9bcf2bc5cea5b92, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.52.displayName
     Longitude: 24.79
     Latitude: 61.7
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 5d6b0d2d816e9ee42a7190932bae8931, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.53.displayName
     Longitude: 7.91
     Latitude: 62.4
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 34d8aa49fd2994c42a7c737b3fbf9a65, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.54.displayName
     Longitude: 2.29
     Latitude: 72.95
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 6979f4d62f668354f8423a9742d0e0cc, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.55.displayName
     Longitude: -2.64
     Latitude: 83.5

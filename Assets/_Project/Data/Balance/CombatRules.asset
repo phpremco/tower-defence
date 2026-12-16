@@ -89,6 +89,10 @@ MonoBehaviour:
     Trait: 1
     Factor: 0.5
     Reason: 'The Flak''s airburst is fragments, not a shell: it is the air specialist and no anti-armour gun (Remco 2026-11-15). No armoured flyer exists today.'
+  - Weapon: StormFlak
+    Trait: 2
+    Factor: 1
+    Reason: 'Lightning thins out on its way up, but the Storm Flak''s charge rides a shell and is let go at the flyer: a sky gun lands in full (C3-F5). On armour it stays an arc, a fifth.'
   _chill:
   - Weapon: Cryo
     Family: 2

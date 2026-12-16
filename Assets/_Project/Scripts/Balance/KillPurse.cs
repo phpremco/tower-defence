@@ -79,7 +79,7 @@ namespace Game.Balance
                 // C2-F3: a creature that hides holds the towers' time as WaveLoad prices it (HiddenRule), so the body it
                 // carries into a later wave's fight counts for that much more there too.
                 float hidden = enemy.HiddenShare > 0f ? HiddenRule.HealthFactor(enemy, _rules) : 1f;
-                float health = enemy.EffectiveHealth * scale * _difficulty.ShareFor(enemy) * hidden;
+                float health = enemy.EffectiveHealth * scale * _difficulty.ShareFor(enemy) * hidden * SealRule.HealthFactor(enemy, _level, _rules);
                 for (int k = 0; k < count; k++)
                 {
                     float spawn = group.Delay + (group.Stagger + k * group.Interval) * _difficulty.Interval;

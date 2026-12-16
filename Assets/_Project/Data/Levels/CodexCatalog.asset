@@ -19,6 +19,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 01c4156e560f6694991c6cf81083d4e4, type: 2}
   - {fileID: 11400000, guid: caa54abd74c1ef14c94795d4dc71e756, type: 2}
   - {fileID: 11400000, guid: 52319342ed3b5d641aa140ec2567d132, type: 2}
+  - {fileID: 11400000, guid: 1567e6906d9596f4182f0b25c0f2acc7, type: 2}
   _enemies:
   - {fileID: 11400000, guid: aadd168739ca7134a89b58949675efc3, type: 2}
   - {fileID: 11400000, guid: 8f3c0afb49037a14ea2496d54baaffde, type: 2}
@@ -63,3 +64,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 75d499798cc871b43b5a94d5ef7ab7f8, type: 2}
   - {fileID: 11400000, guid: d299259e1018c6340b064a269908dac9, type: 2}
   - {fileID: 11400000, guid: a8509e81b6b8ed04b93a3bb457b00c3b, type: 2}
+  - {fileID: 11400000, guid: 1290f3facf0741143830df01e57b0532, type: 2}

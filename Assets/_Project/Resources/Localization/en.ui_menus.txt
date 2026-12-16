@@ -168,6 +168,7 @@ codex.enemy_rolls = Curls up and rolls at {0}x speed.
 codex.enemy_trail = Leaves a trail for {0}s that hurries others{1}.
 codex.enemy_trail_burns =  and burns {0} and the gates
 codex.enemy_rages = Rages at {0}x speed when a pack mate dies nearby.
+codex.enemy_sealed = Sealed in clear ice: only {0}% of every hit comes through. Thermal Shock breaks it for good: chill it with a cold turret, then hit it with fire.
 codex.enemy_element = Element: {0}.
 codex.enemy_powers = Powers: {0}.
 

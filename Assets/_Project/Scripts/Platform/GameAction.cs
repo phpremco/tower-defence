@@ -21,5 +21,6 @@ namespace Game.Platform
         HeroAbility2 = 12,
         Overview = 13,
         Codex = 14,
+        HeroAbility3 = 15,
     }
 }

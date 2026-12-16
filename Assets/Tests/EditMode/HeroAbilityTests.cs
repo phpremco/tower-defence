@@ -264,7 +264,7 @@ namespace Game.Tests
             var hero = AssetDatabase.LoadAssetAtPath<HeroDefinition>(HeroPath);
             Assert.IsNotNull(hero, "run Tools/Generate/Scenes and Starter Data");
             Assert.AreEqual("Spencer", hero.DisplayName);
-            Assert.AreEqual(2, hero.Abilities.Length);
+            Assert.AreEqual(3, hero.Abilities.Length, "the third is the Overclock (RoundC3F8Tests)");
 
             HeroAbilityDefinition shockwave = hero.Abilities[0];
             Assert.AreEqual("Ability_Shockwave", shockwave.Id);

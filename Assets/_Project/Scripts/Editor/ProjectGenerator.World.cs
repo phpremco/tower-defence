@@ -73,10 +73,11 @@ namespace Game.Editor
             public TowerDefinition Shatter;
             public TowerDefinition ArcLaser;
             public TowerDefinition CorrosiveBlast;
+            public TowerDefinition StormFlak;
 
             public TowerDefinition[] Standard => new[] { Pulse, Cannon, Laser, Cryo, Rocket, Tesla, Railgun, Support };
             public TowerDefinition[] Hybrids => new[] { Artillery, StormRifle, CryoBeam };
-            public TowerDefinition[] Merged => new[] { Shatter, ArcLaser, CorrosiveBlast };
+            public TowerDefinition[] Merged => new[] { Shatter, ArcLaser, CorrosiveBlast, StormFlak };
         }
 
         // A beam pulse lands the frame it is fired (it crosses any tower's reach in one frame), so the beam knows at once
@@ -177,6 +178,7 @@ namespace Game.Editor
             roster.Shatter = CreateShatter();
             roster.ArcLaser = CreateArcLaser();
             roster.CorrosiveBlast = CreateCorrosiveBlast();
+            roster.StormFlak = CreateStormFlak();
             return roster;
         }
 

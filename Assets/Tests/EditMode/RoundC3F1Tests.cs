@@ -76,7 +76,7 @@ namespace Game.Tests
         [Test]
         public void TheNorthsCombinations_TakeGunsItSells_AndDebutOneLevelAfterTheirReward()
         {
-            Assert.AreEqual(3, LevelSpecs.NorthRecipes.Length, "Shatter, Arc Laser and Corrosive Blast; the last one joins in its own round");
+            Assert.AreEqual(4, LevelSpecs.NorthRecipes.Length, "Shatter, Arc Laser, Corrosive Blast and Storm Flak");
             foreach (RecipeSpec recipe in LevelSpecs.NorthRecipes)
             {
                 CollectionAssert.Contains(LevelSpecs.NorthRoster, recipe.First, recipe.Id);

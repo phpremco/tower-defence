@@ -535,6 +535,11 @@ namespace Game.Boot
             else if (shot.Style == ProjectileStyle.Flak)
             {
                 Shot(_flak, FlakShotVolume, BundleSeconds);
+                // A flak shell that does not burst carries a charge (the Storm Flak, C3): the coil is heard behind the bark.
+                if (shot.SplashRadius <= 0f)
+                {
+                    Shot(_tesla, ShotVolume, RapidCooldownSeconds);
+                }
             }
             else if (shot.Style == ProjectileStyle.Rail)
             {

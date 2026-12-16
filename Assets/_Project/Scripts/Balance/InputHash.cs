@@ -79,6 +79,12 @@ namespace Game.Balance
                     text.Append("m").Append(e.MendThreads).Append(F(e.MendRadius)).Append(F(e.MendSharePerSecond)).Append(F(e.MendLifeShare)).Append(F(e.MendSelfLifeShare)).Append(F(model.Rules.MendTakenShare));
                 }
 
+                // C3-F7: only a creature in clear ice adds it, with what the model makes of it.
+                if (e.IsSealed)
+                {
+                    text.Append("i").Append(F(e.SealShare)).Append(F(model.Rules.SealTakenShare));
+                }
+
                 if (e.Huddles)
                 {
                     text.Append("u").Append(e.HuddleMates).Append(F(e.HuddleRadius)).Append(F(e.HuddleBlastShare));
@@ -198,6 +204,11 @@ namespace Game.Balance
                     }
 
                     text.Append(F(merge.Result.ChilledFactor)).Append(F(merge.Result.ChillSeconds)).Append(F(merge.Result.JumpRadius)).Append(F(merge.Result.JumpShare));
+                    // C3-F5: a merged gun for the sky is an input through its air share too; only a level that offers one adds it.
+                    if (merge.Result.AimsUpOnly)
+                    {
+                        text.Append("sky").Append(F(merge.Result.AirFactor)).Append(F(merge.Result.ArmourFactor));
+                    }
                 }
 
                 foreach (GadgetStats g in facts.Gadgets)

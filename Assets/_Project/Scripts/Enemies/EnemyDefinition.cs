@@ -44,6 +44,10 @@ namespace Game.Enemies
         [Tooltip("Reach, threads at a time, the share of its body a tied creature gets back a second and the most it ever gets, and the weaver's own share per thread. All zero: it mends nobody. Bosses take no thread; a film blocks it.")]
         [SerializeField] private MendSpec _mend;
 
+        [Header("Sealed ice (C3): only a share of every hit comes through")]
+        [Tooltip("The share that lands while the ice holds, and how many times longer a cold hit counts as a chill on it. Fire on the chilled creature breaks the ice for good. All zero: it has no ice.")]
+        [SerializeField] private SealSpec _seal;
+
         [Header("Fire walker (C2)")]
         [Tooltip("Seconds its burning trail glows behind it. A view only: the trail hurts nothing. Zero: no trail.")]
         [SerializeField] [Min(0f)] private float _burnTrailSeconds;
@@ -173,6 +177,9 @@ namespace Game.Enemies
 
         /// <summary>How it mends the creatures beside it; <see cref="MendSpec.Mends"/> is false for most.</summary>
         public MendSpec Mend => _mend;
+
+        /// <summary>The clear ice it is sealed in; <see cref="SealSpec.Seals"/> is false for most.</summary>
+        public SealSpec Seal => _seal;
 
         /// <summary>Seconds its burning trail glows behind it (a view, it hurts nothing); zero for most.</summary>
         public float BurnTrailSeconds => _burnTrailSeconds;
@@ -472,6 +479,11 @@ namespace Game.Enemies
             if (!_mend.Mends && (_mend.Radius > 0f || _mend.Threads > 0 || _mend.SharePerSecond > 0f))
             {
                 Debug.LogWarning($"EnemyDefinition '{name}' has threads that mend nothing: they need a reach, a number, a share a second and a life share.", this);
+            }
+
+            if (!_seal.Seals && _seal.ChillFactor > 1f)
+            {
+                Debug.LogWarning($"EnemyDefinition '{name}' has sealed ice that stops nothing: its damage share must lie between 0 and 1.", this);
             }
 
             if (!_hidden.Hides && (_hidden.OpenSeconds > 0f || _hidden.WarnSeconds > 0f))

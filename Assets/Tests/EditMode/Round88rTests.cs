@@ -134,7 +134,7 @@ namespace Game.Tests
                 { "Stinger", StrikeTheme.Acid }, { "Skyray", StrikeTheme.Acid }, { "SkySovereign", StrikeTheme.Acid }, { "Mirebat", StrikeTheme.Acid },
                 { "Tidebat", StrikeTheme.Acid }, { "Mireleech", StrikeTheme.Acid }, { "Oozer", StrikeTheme.Acid }, { "SlimeMonarch", StrikeTheme.Acid },
                 { "AcidEmpress", StrikeTheme.Acid }, { "BroodMother", StrikeTheme.Acid },
-                { "Shardback", StrikeTheme.Crystal }, { "CrystalWarlord", StrikeTheme.Crystal }, { "ShardCrawler", StrikeTheme.Crystal },
+                { "Shardback", StrikeTheme.Crystal }, { "Glazeback", StrikeTheme.Crystal }, { "CrystalWarlord", StrikeTheme.Crystal }, { "ShardCrawler", StrikeTheme.Crystal },
                 { "ShardRunner", StrikeTheme.Crystal }, { "Shattered", StrikeTheme.Crystal },
                 { "Emberbat", StrikeTheme.Ember }, { "FireLarva", StrikeTheme.Ember }, { "CinderMatriarch", StrikeTheme.Ember }, { "Kilnstrider", StrikeTheme.Ember }, { "Slagstrider", StrikeTheme.Ember },
                 { "Frostbat", StrikeTheme.Frost }, { "FrostWarden", StrikeTheme.Frost }, { "Shiverling", StrikeTheme.Frost },

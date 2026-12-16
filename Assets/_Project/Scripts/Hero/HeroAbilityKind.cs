@@ -28,5 +28,11 @@ namespace Game.Hero
         /// take-off on the spot. Then it cools down, and the flights after it are ordinary until it is ready again.
         /// </summary>
         Dash = 4,
+
+        /// <summary>
+        /// C3-F8: every standing gun and base turret near the hero fires faster for some seconds
+        /// (<see cref="Hero.Overclock"/>).
+        /// </summary>
+        Overclock = 5,
     }
 }

@@ -419,6 +419,8 @@ namespace Game.Balance
 
                 // C2: fire at a creature that is hidden is fire lost; its body and its plate count for that much more.
                 float hidden = enemy.HiddenShare > 0f ? HiddenRule.HealthFactor(enemy, rules) : 1f;
+                // C3-F7: ice that lets a share of every hit through counts the same way.
+                hidden *= SealRule.HealthFactor(enemy, level, rules);
                 each *= hidden;
                 float health = each * count;
                 float armour = enemy.Armor * scale * own * share * hidden * count;

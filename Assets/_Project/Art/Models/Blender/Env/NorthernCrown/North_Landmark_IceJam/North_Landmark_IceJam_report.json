@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_IceJam",
+  "continent": "NorthernCrown",
+  "game_tris": 2996,
+  "source_tris": 676376,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 375,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.459,
+    "world_per_uv": 14.247972280107
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 203.5,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 118.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.407,
+    3.184,
+    3.795
+  ],
+  "loose_pieces": {
+    "grounded": 2,
+    "floating": 0
+  }
+}

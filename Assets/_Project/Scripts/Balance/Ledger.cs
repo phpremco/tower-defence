@@ -489,13 +489,15 @@ namespace Game.Balance
             stream *= ShotEffectRule.Break(tower, period, groundHit * load.StreamArmour.Share(tower.ArmourFactor), load.MeanHealth);
             single *= ShotEffectRule.Break(tower, period, groundHit * load.BossArmour.Share(tower.ArmourFactor), load.BossHealth / Math.Max(1, load.BossCount));
             sky *= ShotEffectRule.Break(tower, period, airHit * load.AirArmour.Share(tower.ArmourFactor), load.MeanAirHealth);
-            float chain = ShotEffectRule.Chain(tower, towerLevel, load.GroundDensity, load.GroundCount);
-            float queueChain = ShotEffectRule.Chain(tower, towerLevel, float.PositiveInfinity, load.GroundCount);
             float cap = SplashCap(tower, towerLevel, rules);
             // What of the ground the gun reaches at all: everything for a gun that aims at the ground, the creatures of both
             // layers for one that only aims up (WaveLoad.StreamShareFor, the game's CanHit).
             float streamShare = load.StreamShareFor(tower.Targets);
             float bossShare = load.BossShareFor(tower.Targets);
+            // C3-F5: a shot runs on only to what its gun can hit, so on the ground an air gun's chain counts the share it reaches.
+            float chain = ShotEffectRule.Chain(tower, towerLevel, load.GroundDensity * streamShare, load.GroundCount * streamShare);
+            float queueChain = ShotEffectRule.Chain(tower, towerLevel, float.PositiveInfinity, load.GroundCount * streamShare);
+            float skyChain = ShotEffectRule.Chain(tower, towerLevel, load.AirDensity, load.AirCount);
             float pass = cover.GroundPass / Math.Max(0.01f, load.GroundSpeed);
             float queue = cover.Gate ? load.GateSeconds : 0f;
             float bossQueue = cover.Gate ? load.BossWindow : 0f;
@@ -523,7 +525,7 @@ namespace Game.Balance
                 AirOnly = air && !ground,
                 Stream = (streamShare > 0f ? streamShare * stream * load.StreamOverkill(groundHit, tower.ArmourFactor) * ((load.Span + pass) * Splash(tower.Splash, load.GroundDensity, cap) * chain + queue * (tower.Splash > 0f ? cap : 1f) * queueChain) : 0f) + filmStream,
                 Single = (bossShare > 0f ? bossShare * single * load.BossSeconds(bossQueue + cover.GroundPass / Math.Max(0.01f, load.BossSpeed), rules) : 0f) + filmSingle,
-                Air = air ? sky * Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * Splash(tower.Splash, load.AirDensity, cap) * (load.AirWindow + cover.AirPass / Math.Max(0.01f, load.AirSpeed) + (cover.AirPass > 0f ? load.AirHover * rules.AirHoverCover : 0f)) : 0f,
+                Air = air ? sky * Overkill(airHit, load.AirArmour.MeanHitCeiling(load.MeanAirHealth, tower.ArmourFactor)) * Splash(tower.Splash, load.AirDensity, cap) * skyChain * (load.AirWindow + cover.AirPass / Math.Max(0.01f, load.AirSpeed) + (cover.AirPass > 0f ? load.AirHover * rules.AirHoverCover : 0f)) : 0f,
             };
         }
 

@@ -114,6 +114,7 @@ hero.fallback_name = Commander
 hero.post_gate = Blockade {0}
 hero.post_base = Base
 hero.post_base_back = Base, back door
+hero.post_base_side = Base, side door
 hero.next_post = Next post
 hero.move_here = Move {0} here
 hero.down_timer = Down  {0}:{1:00}
@@ -123,6 +124,7 @@ hero.at_post = At {0}
 hero.state = {0}    HP {1} / {2}
 hero.ability_cooldown = {0} {1}s
 hero.ability_price = {0} {1}
+hero.ability_hold = Hold: {0}
 hero.dash_ready = Dash: {0}
 hero.dash_cooldown = Dash in {0}s
 

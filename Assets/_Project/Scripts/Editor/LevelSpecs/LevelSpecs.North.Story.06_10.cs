@@ -55,7 +55,7 @@ namespace Game.Editor
                         new StorySpec { Kind = "LevelWon", Dialogue = "Dlg_C3_10_Won" },
                     };
                 default:
-                    return new StorySpec[0];
+                    return NorthStory11To15(key);
             }
         }
     }

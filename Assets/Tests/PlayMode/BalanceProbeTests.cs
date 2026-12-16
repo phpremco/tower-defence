@@ -1608,6 +1608,11 @@ namespace Game.Tests
                         context.Targets.FindInRadius(hero.transform.position, state.Definition.Radius, state.Definition.Targets, near);
                         wanted = near.Count >= ShockwaveCrowd || (context.BossesAlive > 0 && near.Count > 0);
                         break;
+                    case HeroAbilityKind.Overclock:
+                        // Like the pulse: for a crowd or a boss that the guns round him have in reach.
+                        context.Targets.FindInRadius(hero.transform.position, state.Definition.Radius, state.Definition.Targets, near);
+                        wanted = near.Count >= ShockwaveCrowd || (context.BossesAlive > 0 && near.Count > 0);
+                        break;
                     case HeroAbilityKind.GateRepair:
                         Tower guarded = Nearest(gates, hero.GuardedPosition);
                         wanted = guarded != null && guarded.HealthFraction < GateRepairBelow;

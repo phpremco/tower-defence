@@ -294,7 +294,8 @@ namespace Game.Levels
 
             if (!path.Flying)
             {
-                return PathOffset.Shift(world, (_width - 1) * 0.5f * _grid.CellSize);
+                Vector3[] centre = PathOffset.Shift(world, (_width - 1) * 0.5f * _grid.CellSize);
+                return BaseFronts.ComesFromTheSide(_paths, pathIndex, _width) ? ToTheSideDoor(centre, pathIndex) : centre;
             }
 
             Vector2Int baseCell = BaseCell();
@@ -304,6 +305,25 @@ namespace Game.Levels
             }
 
             return world;
+        }
+
+        // C3-F6: the corridor of a road from the side covers a base that stands half a rung off its centre line and a step
+        // further than from the other two roads. Its walkers take that last step, so they strike the base from as close by.
+        private Vector3[] ToTheSideDoor(Vector3[] centre, int pathIndex)
+        {
+            int facing = BaseFronts.FacingPath(_paths, _width);
+            if (facing < 0)
+            {
+                return centre;
+            }
+
+            Vector2Int[] own = _paths[pathIndex].Waypoints;
+            Vector2Int[] far = _paths[facing].Waypoints;
+            Vector3 home = (CentreOf(BaseCell()) + CentreOf(far[far.Length - 1])) * 0.5f;
+            var route = new Vector3[centre.Length + 1];
+            centre.CopyTo(route, 0);
+            route[centre.Length] = home - DirectionAt(own[own.Length - 1]) * _grid.CellSize;
+            return route;
         }
 
         private Vector2Int BaseCell()

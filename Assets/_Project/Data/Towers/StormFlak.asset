@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4195afed974a6db4bb0968bc3af5e766, type: 3}
+  m_Name: StormFlak
+  m_EditorClassIdentifier: Game.Towers::Game.Towers.TowerDefinition
+  _displayName: data.tower.StormFlak.displayName
+  _targets: 2
+  _levels:
+  - Cost: 0
+    Damage: 32
+    Range: 5.5
+    FireInterval: 0.5
+    HealthBonus: 0
+    SlowFactor: 0
+    SlowSeconds: 0
+    SupportScale: 0
+    StepName: 
+    Step: 0
+    SplashTargets: 0
+    ConditionShare: 0
+    ConditionSeconds: 0
+    ConditionCap: 0
+    Jumps: 4
+  - Cost: 155
+    Damage: 51
+    Range: 5.5
+    FireInterval: 0.5
+    HealthBonus: 40
+    SlowFactor: 0
+    SlowSeconds: 0
+    SupportScale: 0
+    StepName: data.tower.StormFlak.levels.1.stepName
+    Step: 1
+    SplashTargets: 0
+    ConditionShare: 0
+    ConditionSeconds: 0
+    ConditionCap: 0
+    Jumps: 5
+  - Cost: 210
+    Damage: 51
+    Range: 5.5
+    FireInterval: 0.3148148
+    HealthBonus: 40
+    SlowFactor: 0
+    SlowSeconds: 0
+    SupportScale: 0
+    StepName: data.tower.StormFlak.levels.2.stepName
+    Step: 2
+    SplashTargets: 0
+    ConditionShare: 0
+    ConditionSeconds: 0
+    ConditionCap: 0
+    Jumps: 6
+  _projectileSpeed: 14
+  _splashRadius: 0
+  _splashTargets: 0
+  _damageType: 4
+  _rules: {fileID: 11400000, guid: 5e7e1bfb4e392464eb9cbf1500dd74de, type: 2}
+  _roles: 04000000i
+  _roleLine: data.tower.StormFlak.roleLine
+  _retargetRadius: 1.5
+  _homing: 1
+  _fuseRadius: 0
+  _maxHealth: 200
+  _filmUpgradeShare: 1
+  _sellRefundFraction: 0.7
+  _scrapFraction: 0.3
+  _repairCostPerHealth: 0.3
+  _damagedPowerFloor: 0.75
+  _slowFactor: 1
+  _slowSeconds: 0
+  _chilledFactor: 1
+  _jumpRadius: 1.6
+  _jumpShare: 0.9
+  _isSupport: 0
+  _supportRangeBonus: 0
+  _supportRateBonus: 0
+  _blocksGroundEnemies: 0
+  _isBaseDefence: 0
+  _color: {r: 0.65, g: 0.7, b: 1, a: 1}
+  _shape: 13
+  _projectileStyle: 8
+  _beamLockSeconds: 0.35
+  _beamSweepSeconds: 0
+  _retargetSeconds: 0
+  _art: {fileID: 11400000, guid: 2102a3dfadfa31646ae2ae06a33d623f, type: 2}
+  _gateArt: {fileID: 0}

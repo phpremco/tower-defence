@@ -44,7 +44,7 @@ namespace Game.UI
         {
             GameAction.Confirm, GameAction.Cancel, GameAction.Pause, GameAction.Speed, GameAction.CallWave,
             GameAction.NextTower, GameAction.PreviousTower, GameAction.Upgrade, GameAction.Repair, GameAction.Sell, GameAction.HeroPost,
-            GameAction.HeroAbility1, GameAction.HeroAbility2, GameAction.Overview, GameAction.Codex,
+            GameAction.HeroAbility1, GameAction.HeroAbility2, GameAction.HeroAbility3, GameAction.Overview, GameAction.Codex,
         };
 
         private readonly List<Cell> _cells = new List<Cell>();
@@ -342,6 +342,7 @@ namespace Game.UI
                 case GameAction.HeroPost: return Loc.Get("controls.action.hero_post");
                 case GameAction.HeroAbility1: return Loc.Get("controls.action.hero_ability1");
                 case GameAction.HeroAbility2: return Loc.Get("controls.action.hero_ability2");
+                case GameAction.HeroAbility3: return Loc.Get("controls.action.hero_ability3");
                 case GameAction.Overview: return Loc.Get("controls.action.overview");
                 default: return Loc.Get("controls.action.codex");
             }

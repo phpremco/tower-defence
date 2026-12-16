@@ -5,6 +5,7 @@ using Game.Combat;
 using Game.Core;
 using Game.Enemies;
 using Game.Levels;
+using Game.PathObjects;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -54,7 +55,7 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator BothCreatures_AttackWhatBarsThem_AndDie([Values("Shiverling", "Shardback")] string creature)
+        public IEnumerator BothCreatures_AttackWhatBarsThem_AndDie([Values("Shiverling", "Shardback", "Glazeback")] string creature)
         {
             yield return Load(Wave(creature, 4, 0.6f, 1f));
             var biting = new HashSet<Enemy>();
@@ -80,6 +81,43 @@ namespace Game.Tests
             Assert.IsFalse(biter.IsAlive);
             yield return null;
             Assert.IsNotNull(Object.FindAnyObjectByType<ModelCorpse>(), "it leaves its own body, not a shape");
+        }
+
+        [UnityTest]
+        public IEnumerator TheGlazebacksIce_BreaksUnderColdThenFire_AndUnderNothingElse()
+        {
+            yield return Load(Wave("Glazeback", 1, 1f, 1f));
+            Enemy glazed = null;
+            yield return Until(() => (glazed = Find("Glazeback", _ => true)) != null, "the Glazeback");
+            var rules = AssetDatabase.LoadAssetAtPath<CombatRules>(Data + "Balance/CombatRules.asset");
+            var lava = AssetDatabase.LoadAssetAtPath<PathObjectDefinition>(Data + "PathObjects/LavaBall.asset");
+            Assert.IsNotNull(lava);
+            Assert.IsTrue(glazed.IsSealed);
+            DamageProfile shell = rules.ProfileOf(DamageType.Explosive, "Cannon");
+            float share = glazed.Definition.Seal.DamageShare;
+            Assert.AreEqual(Blast * shell.Against(glazed.Layer, glazed.Family) * share, Lost(glazed, () => Hits.Deal(glazed, Blast, shell)), 0.01f, "a shell on the ice");
+
+            int broke = 0;
+            glazed.SealBroke += _ => broke++;
+            Hits.Deal(glazed, Blast, lava.Profile, lava);
+            Assert.IsTrue(glazed.IsSealed, "fire alone only wets it");
+            glazed.NoteChill(1f);
+            Hits.Deal(glazed, Blast, shell);
+            Assert.IsTrue(glazed.IsSealed, "cold alone does nothing to it");
+            Hits.Deal(glazed, Blast, lava.Profile, lava);
+            Assert.IsFalse(glazed.IsSealed, "cold, then fire");
+            Assert.AreEqual(1, broke);
+            Assert.AreEqual(Blast * shell.Against(glazed.Layer, glazed.Family), Lost(glazed, () => Hits.Deal(glazed, Blast, shell)), 0.01f, "from here a Shardback like any other");
+            yield return null;
+            Assert.IsTrue(glazed.IsAlive);
+        }
+
+        // What a hit takes from the body and the plate together.
+        private static float Lost(Enemy enemy, Action hit)
+        {
+            float before = enemy.Health.Current + enemy.Health.Armor;
+            hit();
+            return before - enemy.Health.Current - enemy.Health.Armor;
         }
 
         [UnityTest]

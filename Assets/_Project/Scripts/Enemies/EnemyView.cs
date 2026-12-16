@@ -700,6 +700,9 @@ namespace Game.Enemies
         /// <summary>Which cycle the creature travels in (a boss's hunting stride, its enraged walk); Move is its own.</summary>
         public void UseMoveCycle(ModelClipRole role) => _clips?.UseMove(role);
 
+        /// <summary>Draws the armour line in this colour while its clear ice holds (C3-F7), or in the armour's own blue again.</summary>
+        public void ShowSealed(Color? line) => _worldBar?.SetArmourColour(line ?? ArmorBarColor);
+
         /// <summary>Keeps the health bar and a boss's ground mark out of sight, for creatures shown outside a fight (the menu, a cutscene).</summary>
         public void HideHealthBar()
         {

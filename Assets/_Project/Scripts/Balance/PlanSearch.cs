@@ -77,6 +77,10 @@ namespace Game.Balance
         private const int MinBuilds = 3;
         private const int MaxBuilds = 14;
         private const int MaxSkyGuns = 4;
+
+        // C3-F5, a merge plan for the sky: ground guns that stand first, and waves before the first flyers the pair is bought.
+        private const int OpenersUnderSkyPairs = 4;
+        private const int SkyPairLeadWaves = 2;
         private const float UpgradeShare = 0.5f;
         private const float MineChance = 0.5f;
         private const float FieldChance = 0.35f;
@@ -470,6 +474,12 @@ namespace Game.Balance
 
             foreach (MergeStats merge in context.Input.Level.Merges)
             {
+                // C3-F5: a combination for the sky is no plan on a level without flyers.
+                if (merge.Result.AimsUpOnly && !context.Air)
+                {
+                    continue;
+                }
+
                 foreach (TowerStats opener in context.Ground)
                 {
                     plans.Add(MergePlan(context, merge, opener));
@@ -483,8 +493,10 @@ namespace Game.Balance
         {
             var steps = new List<PlanStep>();
             var used = new HashSet<long>();
-            if (FirstFree(context.Spots[opener.Id], used, out Cell first))
+            bool forTheSky = merge.Result.AimsUpOnly;
+            for (int i = 0; i < (forTheSky ? OpenersUnderSkyPairs : 1) && FirstFree(context.Spots[opener.Id], used, out Cell first); i++)
             {
+                used.Add(Key(first));
                 steps.Add(new PlanStep { Kind = PlanStep.Build, Item = opener.Id, X = first.X, Y = first.Y });
             }
 
@@ -494,7 +506,8 @@ namespace Game.Balance
                 open.Add(Key(spot));
             }
 
-            int wave = 1;
+            // A pair for the sky is of no use before the flyers come: it stands just ahead of the first raid, behind more than one ground gun.
+            int wave = forTheSky ? Math.Max(1, context.FirstAirWave - SkyPairLeadWaves) : 1;
             int pairs = 0;
             foreach (Cell spot in context.Spots[merge.First])
             {

@@ -54,13 +54,14 @@ namespace Game.Editor
             public EnemyDefinition Hoarweaver;
             public EnemyDefinition HoarMatron;
             public EnemyDefinition Floebreaker;
+            public EnemyDefinition Glazeback;
 
             public EnemyDefinition[] All => new[]
             {
                 Skitter, Stinger, Emberbat, Tidebat, Mossbat, Dustbat, Bulwark, Prowler, Wisp, Skyray, Oozer, Roller, Frostbat, Mirebat,
                 Shardback, Mireleech, BroodMother, AcidEmpress, StormMatriarch, CrystalWarlord, PackAlpha, CoreWisp, SkySovereign,
                 SlimeMonarch, RollerKing, Queen, Cragback, Shalebat, Lichenhide, Slagstrider, Siftjaw, Kilnstrider, Sandreaver,
-                Shiverling, Hoarweaver, HoarMatron, Floebreaker,
+                Shiverling, Hoarweaver, HoarMatron, Floebreaker, Glazeback,
             };
 
             public EnemyDefinition ById(string id)
@@ -130,6 +131,9 @@ namespace Game.Editor
 
             /// <summary>C3: how it mends the creatures beside it (all zero: it mends nobody).</summary>
             public MendSpec Mend;
+
+            /// <summary>C3-F7: the clear ice it is sealed in (all zero: it has none).</summary>
+            public SealSpec Seal;
         }
 
         // Armour is a pool in front of the body (round 24, Remco): a shell strips it point for point, a light pulse works on it
@@ -454,6 +458,7 @@ namespace Game.Editor
         {
             ("Cragback", 1, 0f, 5f, 0f, 0f),
             ("Shardback", 1, 0f, 5f, 0f, 0f),
+            (GlazebackId, 1, 0f, 5f, 0f, 0f),
             ("Stinger", 1, 0f, 5f, 0f, 0f),
             ("Bulwark", 1, 0f, 5f, 0f, 0f),
             ("Lichenhide", 1, 0f, 5f, 0f, 0f),
@@ -527,6 +532,7 @@ namespace Game.Editor
             ("BroodMother", StrikeStyle.Lunge, StrikeTheme.Acid, Venom),
             // Crystal.
             ("Shardback", StrikeStyle.Volley, StrikeTheme.Crystal, CrystalRose),
+            (GlazebackId, StrikeStyle.Volley, StrikeTheme.Crystal, CrystalRose),
             ("CrystalWarlord", StrikeStyle.Volley, StrikeTheme.Crystal, CrystalRose),
             ("ShardCrawler", StrikeStyle.Lunge, StrikeTheme.Crystal, CrystalRose),
             ("ShardRunner", StrikeStyle.Lunge, StrikeTheme.Crystal, CrystalRose),
@@ -714,6 +720,7 @@ namespace Game.Editor
             huddle.FindPropertyRelative("Mates").intValue = c.Huddle.Mates;
             huddle.FindPropertyRelative("BlastShare").floatValue = c.Huddle.BlastShare;
             WriteMend(so.FindProperty("_mend"), c.Mend);
+            WriteSeal(so.FindProperty("_seal"), c.Seal);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(enemy);
             return enemy;

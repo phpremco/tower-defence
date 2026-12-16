@@ -762,6 +762,48 @@ Medium x1.25 / x1.4, Hard x1.12 / x1.4, Psycho x1.0 / x1.25.
   M 2.01 / H 2.12 / P 1.41; C1_14 M 2.01 / H 2.12 / P 2.19. C1_08 Hard and Psycho are in the window; Medium loses
   x1.0 (the plans open with a Rocket and a Cannon, and gate 4 falls by wave 3).
 
+### Northern Crown, third batch (C3-H4, levels C3_11 to C3_15, expected player, 2026-12-16)
+
+C3-P3 designed the levels (specs and patches F5 Storm Flak, F6 three-door base, F7 Glazeback, F8 Overclock); C3-H4 brought them in and tuned them for
+the expected player (dev mode). Same pass window as C3-H3. Verdict = best of pooled plans (every win of every earlier run) and a fresh search.
+
+| Level | Walkers E / M / H / P | Crowd | Last boss | Ladder E / M / H / P |
+| --- | --- | --- | --- | --- |
+| C3_11 Gale Shelf | 1.25 / 1.65 / 2.0 / 2.9 | Psycho 1.2 | Sky Sovereign (flies) | 5107 / 12296 / 12632 / 27061 |
+| C3_12 Flockfall Basin | 1.8 / 1.95 / 2.35 / 4.1 | - | Hive Queen | 5209 / 12538 / 12839 / 27476 |
+| C3_13 Kiln Cracks | 1.5 / 1.6 / 1.4 / 2.7 | - | Kilnstrider | 5292 / 12762 / 13033 / 27853 |
+| C3_14 Broken Ring | 2.15 / 2.8 / 3.5 / 4.2 | Medium 1.2, Hard 1.3 | Crystal Warlord | 5412 / 12934 / 13219 / 28283 |
+| C3_15 Black Ice Narrows | 0.77 / 1.0 / 2.15 / 3.0 | - | Floebreaker | 5483 / 13160 / 13415 / 28660 |
+
+- **Run the Unity validator before tuning.** P3's layout lab passed C3_15, but Unity's validator found the south road running under the base art past
+  its doorstep (x41). Side-road junctions must also be two build rows apart on the main road's last leg. Fix it in LayoutLab (`cover`, `stretch`), then
+  re-check the validator's silence rule (a Frostbat nest delay of 8 s left 16-17 s of silence after the small waves 17/18).
+- **The ladder test covers Easy too.** Set all four last-boss shares at import time, above the previous level on every difficulty (C3_10 E 4990).
+  Walker changes did not move the ladder on these levels.
+- **A killed feas run writes no records file.** `feas.py` copies the clone's `feasibility_records.txt` only at a clean end. Copy it before you stop a run.
+  Otherwise the next run deletes it. j0/j1 were rebuilt from the `.out` lines: "yes after N plans" means plan (N+1)/2, with `_script` when N is even.
+- **Pooled plans beat a fresh search by one or two rungs, and the pool keeps growing.** C3_14 Medium won x1.4 with v2 pools and x1.6 with v5 pools
+  on the same level. Judge the last data with the last pool, not with an old edge.
+- **When an early cliff decides the edge, walkers do little.** C3_12 loses at waves 8-10 (first roost plus the first raid; the base takes hits while
+  walkers are at 0.00 of the road). C3_14 loses at waves 11-21 (Roller burrow and stampedes). After the cliff, the base stays untouched. Raising C3_14 Medium walkers
+  1.6 -> 2.35 moved nothing. Crowd 1.2 / 1.3 plus walkers 2.8 / 3.5 brought Hard into the window, and Medium still sits one rung over (x1.4 won, x1.6 lost).
+- **Medium walkers above Hard's invert the level.** Medium has less money. At C3_12 Medium 2.3 against Hard 2.1, a fresh search lost Medium down to x0.8 while it won Hard at x1.4.
+- **The fresh search fails on some maps with coins in hand.** C3_12 Easy lost x1.25 with 1241 coins unspent, so do not read that as the level being hard.
+  The pooled plans win x1.4 there.
+- **Psycho seed 2 is again one rung lower on 3 of 5 levels** (C3_11 on older data, C3_15 x1.0/1.12; C3_12 x0.9/1.0). The data stays on seed 1.
+- **A two-front map's FrontGround must be its kill zones as built** (Round88mTests). P3 wrote 60/56 for C3_11, and the built map has 50/49. Read them with
+  `rC3H4/tools/lean11.cs` (the test's KillZone), which also lists leaning waves with no ground threat.
+- **An authored burrow can eat a whole wave.** With AuthoredShare 1 (the default), C3_11's 5-Siftjaw burrow at wave 10 took all of the Medium-to-Psycho budget,
+  so a leaning wave had no walkers (Round88m "0.0 of 0.0"). Higher walker shares make this likelier (a Siftjaw costs more). Use AuthoredShare = AuthoredEscortShare (0.6).
+- **Big packs broke the lean again (see C3-H3 above).** C3_11 Prowler packs of 5 (dealt 5/6/5/7/1) put 36.8 of 80.4 threat on the heavy road on Medium
+  wave 20, and Shardback pairs left Hard wave 31 at 0.62 against a 0.70 share. Packs Prowler 2, Shiverling 4, Shardback 1 fixed it (as C3-H3 did on C3_10).
+  Run tools/leanbad11.cs (kept in rC3H4) before the tests, not after. Smaller packs made C3_11 easier: Hard went x1.12 -> x1.25 won and Psycho
+  x1.0 -> x1.25 won (pooled), so re-measure after a pack change. Psycho came back to x1.0 / x1.12 with Crowd 1.2 and walkers 2.7 -> 2.9.
+- **A borrowed body brings its corrupted skin.** A catalog entry on another creature's export with a baked corrupted skin (Glazeback on Shardback) also
+  gets an `<Id>_Corrupted` row. Build both (`BlenderArtBuilder.RebuildOnly(id, id + "_Corrupted")`), or CreatureArtTests fails.
+- **Crowd above 1 on a long three-road level** (`Crowd(1, waves, Medium, Medium, 1.2f)`, C3_14) passed the validator and the lean tests. It brought Hard into the window together with
+  the walkers, but it did not move Medium. rC1A found the crowd a weak lever on short levels.
+
 ## 4. Process that saves time
 
 - **Bot games are cheap, regens are not.** Seven games on three clones take about 4 minutes; a regen of three
@@ -867,3 +909,8 @@ Medium x1.25 / x1.4, Hard x1.12 / x1.4, Psycho x1.0 / x1.25.
 | C3_08 Weaver's Hollow | won x1.25, lost x1.4 (boss 58 s) | won x1.25, lost x1.4 | won x1.12, lost x1.25 | C3-H3 (planner; Easy 2.0 / 2.5) |
 | C3_09 Veinway | won x1.25, lost x1.4 (boss 50 s) | won x1.25, lost x1.4 | won x1.0, lost x1.12 (seed 2 lost x1.0) | C3-H3 (planner; Easy 1.4 / 1.6) |
 | C3_10 Relay Nine | won x1.25, lost x1.4 (boss 114 s) | won x1.25, lost x1.4 | won x1.12, lost x1.25 | C3-H3 (planner; Easy 1.6 / 1.8) |
+| C3_11 Gale Shelf | won x1.25, lost x1.4 (Sky Sovereign 96 s) | won x1.25, lost x1.4 | won x1.0, lost x1.12 | C3-H4 (planner, expected upgrades; Easy 1.8 / 2.0; fresh search far weaker: Medium and Hard 0.9 / 1.0) |
+| C3_12 Flockfall Basin | won x1.25, lost x1.4 (Hive Queen 84 s) | won x1.25, lost x1.4 | won x1.12, lost x1.25 (seed 2 x0.9 / x1.0) | C3-H4 (planner; Easy 1.4 / 1.6) |
+| C3_13 Kiln Cracks | won x1.25, lost x1.4 (Kilnstrider 96 s) | won x1.12, lost x1.25 | won x1.0, lost x1.12 (seed 2 the same) | C3-H4 (planner; Easy 1.6 / 1.8) |
+| C3_14 Broken Ring | won x1.4, lost x1.6 (one rung easy; base untouched after wave 21) | won x1.25, lost x1.4 | won x1.12, lost x1.25 (seed 2 the same) | C3-H4 (planner; Easy 1.8 / 2.0) |
+| C3_15 Black Ice Narrows | won x1.25, lost x1.4 (Floebreaker 96 s) | won x1.12, lost x1.25 | won x1.12, lost x1.25 (seed 2 x1.0 / x1.12) | C3-H4 (planner; Easy 1.6 / 1.8) |

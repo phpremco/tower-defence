@@ -221,7 +221,9 @@ namespace Game.Tests
                 if (split)
                 {
                     Assert.AreEqual(BaseEdge.CentreSplit, layout.BaseEdge, level.Key);
-                    Assert.AreEqual(2, layout.Approaches.Count, level.Key);
+                    // C3-H4 (F6 three doors): a side road that ends beside the base has a door of its own.
+                    int doors = 2 + (SplitBase.EndsBeside(layout.Road, level.Layout.Forward.ThirdRoad, layout.RoadWidth) ? 1 : 0);
+                    Assert.AreEqual(doors, layout.Approaches.Count, level.Key);
                     continue;
                 }
 
