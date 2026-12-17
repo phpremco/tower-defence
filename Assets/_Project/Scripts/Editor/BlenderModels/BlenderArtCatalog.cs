@@ -20,6 +20,9 @@ namespace Game.Editor
         public const string CorruptedSkin = "Corrupted";
         public const string CorruptedSuffix = "_Corrupted";
 
+        /// <summary>Round F9: the Frost Warden's finale takes, a companion export on his rig (rC3ART2 IMPORT 5b).</summary>
+        public const string FrostWardenFinale = "FrostWarden_Finale";
+
         // A corrupted row's extra parts keep the export's own maps (the baked skins have none for them): their albedo and
         // glow lean towards the skins' violet (the corrupted bakes average about 0.2/0.1/0.3 albedo and 0.3/0.15/0.45 glow).
         private static readonly Color CorruptedPartTint = new Color(0.72f, 0.6f, 0.95f);
@@ -75,6 +78,8 @@ namespace Game.Editor
             "Jet_Fly", "Wave",
             // Spencer's acting pass (round 40): the nervous aim held while the brood glares.
             "Aim_Hold_Nervous_Loop",
+            // The Frost Warden's finale (round F9): asleep under the lake's ice, and his breath on his knees at the end.
+            "Submerged_Still", "Kneel_Loop",
         };
 
         // A shard's burst out of the giant and its flight back into it (README round 28).
@@ -157,16 +162,29 @@ namespace Game.Editor
 
         public static bool IsLoop(string clip) => LoopClips.Contains(clip);
 
-        /// <summary>Every export folder the creature rows read.</summary>
+        /// <summary>Every export folder the creature rows read, their clip companions included.</summary>
         public static IEnumerable<string> SyncedAssets()
         {
             var seen = new HashSet<string>();
             foreach (BlenderArtEntry entry in Creatures)
             {
-                if (seen.Add(entry.Asset))
+                foreach (string asset in AssetsOf(entry))
                 {
-                    yield return entry.Asset;
+                    if (seen.Add(asset))
+                    {
+                        yield return asset;
+                    }
                 }
+            }
+        }
+
+        /// <summary>The export folders one row reads: its model, then its clip companions.</summary>
+        public static IEnumerable<string> AssetsOf(BlenderArtEntry entry)
+        {
+            yield return entry.Asset;
+            foreach (string clipAsset in entry.ClipAssets)
+            {
+                yield return clipAsset;
             }
         }
 
@@ -488,7 +506,17 @@ namespace Game.Editor
                         new BlenderClipSpec("Freeze_Gate", ModelClipRole.FreezeGate, 0, string.Empty, "Socket_Breath"),
                         new BlenderClipSpec("Shatter_Through", ModelClipRole.ShatterThrough),
                         new BlenderClipSpec("Armour_Break", ModelClipRole.ArmourBreak),
+                        // Round F9, the finale on Warden's Lake (rC3ART2 IMPORT 5b), from the companion export: the roar's maw
+                        // opens on 31, the overarm blow lands on 16 (Strike_L is left out), the first knee touches on 36.
+                        new BlenderClipSpec("Roar", ModelClipRole.Roar, 31),
+                        new BlenderClipSpec("Strike", ModelClipRole.Attack, 16),
+                        new BlenderClipSpec("Submerged_Still", ModelClipRole.SubmergedStill),
+                        new BlenderClipSpec("Turn_Left", ModelClipRole.TurnLeft),
+                        new BlenderClipSpec("Turn_Right", ModelClipRole.TurnRight),
+                        new BlenderClipSpec("Kneel", ModelClipRole.Kneel, 36),
+                        new BlenderClipSpec("Kneel_Loop", ModelClipRole.KneelLoop),
                     },
+                    ClipAssets = new[] { FrostWardenFinale },
                 },
                 new BlenderArtEntry("Rotbloom", "Rotbloom")
                 {

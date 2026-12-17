@@ -22,6 +22,8 @@ namespace Game.Tests
         private const string BridgeLevel = "C3_07";
         private const string VeinLevel = "C3_09";
         private const string WhiteoutLevel = "C3_10";
+        // rF9: Long Night (C3_17) reuses the relay's whiteout for its four dark waves (LevelSpecs.North.16_20).
+        private const string LongNightLevel = "C3_17";
         private const int BlastPrice = 150;
 
         private static string[] Keys => ProjectGenerator.NorthBatchTwo;
@@ -116,7 +118,7 @@ namespace Game.Tests
 
                 foreach (LevelEvent squall in node.Level.Events.Where(e => e.Kind == LevelEventKind.Whiteout))
                 {
-                    bool relay = node.Level.name == "Level_" + WhiteoutLevel;
+                    bool relay = node.Level.name == "Level_" + WhiteoutLevel || node.Level.name == "Level_" + LongNightLevel;
                     Assert.AreEqual(relay ? LevelSpecs.RelayFogThinned : 0f, squall.FogThinned, 0.0001f, node.Level.name);
                     Assert.AreEqual(relay, squall.Snowfall > 0f, $"{node.Level.name}: snow");
                 }

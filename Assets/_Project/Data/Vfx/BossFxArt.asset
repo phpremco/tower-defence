@@ -84,6 +84,8 @@ MonoBehaviour:
   - SealCrystal_B
   - SealCrystal_C
   _iceBlock: {fileID: 11400000, guid: cbff37aeabc7c1248b86986f1e009f48, type: 2}
+  _gunIceShell: {fileID: 11400000, guid: 131427a85a887bb43a8230b571faad7a, type: 2}
+  _gunIceShellCracked: {fileID: 11400000, guid: e0149c2d81461db4c84f734912249caa, type: 2}
   _crackSlabs: {fileID: 11400000, guid: fe6d9ca8a4048c344a83be5b6e0c4eaf, type: 2}
   _crackSlabParts:
   - CrackSlab_A

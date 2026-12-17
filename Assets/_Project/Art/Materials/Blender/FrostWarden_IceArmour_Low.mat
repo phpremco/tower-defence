@@ -58,6 +58,7 @@ Material:
     - _DetailNormalScale: 0.8
     - _DetailNormalScale2: 0.8
     - _DstBlend: 0
+    - _EmissionHeat: 0
     - _Metallic: 0
     - _OcclusionStrength: 0.5
     - _RimAlpha: 0

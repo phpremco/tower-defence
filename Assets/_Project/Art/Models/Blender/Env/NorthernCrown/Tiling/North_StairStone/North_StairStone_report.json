@@ -1,0 +1,20 @@
+{
+  "set": "North_StairStone",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 6.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.486,
+    0.46,
+    0.415
+  ],
+  "value_mean": 0.462,
+  "smoothness_mean": 0.226,
+  "height_range_m": 0.0452
+}

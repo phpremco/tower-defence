@@ -50,7 +50,7 @@ namespace Game.Editor
                         Props = new[] { "Column", "Boulder", "Column", "Rock", "Reed", "Boulder" },
                         Landmark = NorthMark("Broken ring", "BrokenRing", landmark),
                     };
-                default:
+                case "C3_15":
                     // Black Ice Narrows: clear black ice between low shores, cold blue light.
                     return new LookSpec
                     {
@@ -59,6 +59,8 @@ namespace Game.Editor
                         Props = new[] { "IceShard", "Spire", "IceShard", "Snowdrift", "Rock", "Spire" },
                         Landmark = NorthMark("Ice jam", "IceJam", landmark),
                     };
+                default:
+                    return NorthLook16To20(key, landmark);
             }
         }
     }

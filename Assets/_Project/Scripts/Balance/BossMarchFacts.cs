@@ -17,11 +17,17 @@ namespace Game.Balance
         public float GateFactor = 1f;
         public float DamageTaken = 1f;
 
+        /// <summary>
+        /// Round F9 (the Frost Warden's freeze ring): the share of the fire of the guns near it that its ring takes over its
+        /// whole fight (ring share x freeze seconds / ring seconds), folded in as that much more health; 0 for a boss without one.
+        /// </summary>
+        public float FireTax;
+
         /// <summary>The waves with the last one's continent boss marching; the same list for a boss that does not.</summary>
         public IReadOnlyList<WaveSpec> Fought(IReadOnlyList<WaveSpec> waves, float wholeBar)
         {
             int at = waves.Count - 1;
-            if (Below <= 0f || wholeBar <= 0f || at < 0)
+            if ((Below <= 0f && FireTax <= 0f) || wholeBar <= 0f || at < 0)
             {
                 return waves;
             }
@@ -44,15 +50,18 @@ namespace Game.Balance
 
         private EnemyStats On(EnemyStats boss, float wholeBar)
         {
-            float marched = Math.Min(boss.Health, Below * wholeBar);
+            float marched = Math.Min(boss.Health, Math.Max(0f, Below) * wholeBar);
             float share = boss.EffectiveHealth > 0f ? marched / boss.EffectiveHealth : 0f;
             EnemyStats marching = boss.Copy();
-            marching.Health = boss.Health - marched + marched / Math.Max(1f, DamageTaken);
+            marching.Health = (boss.Health - marched + marched / Math.Max(1f, DamageTaken)) / (1f - Math.Min(MaxFireTax, Math.Max(0f, FireTax)));
             marching.Speed = boss.Speed * Mean(share, Pace);
             marching.FightSpeed = boss.FightSpeed * Mean(share, Pace);
             marching.BlockadeDamage = boss.BlockadeDamage * Mean(share, GateFactor);
             return marching;
         }
+
+        // A tax this high would mean the guns never fire; the rules keep a ring to a quarter of the guns.
+        private const float MaxFireTax = 0.5f;
 
         private static float Mean(float share, float factor) => 1f + share * (factor - 1f);
     }

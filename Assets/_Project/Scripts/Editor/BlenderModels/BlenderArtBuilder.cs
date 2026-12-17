@@ -117,7 +117,7 @@ namespace Game.Editor
                 if (wanted.Contains(entry.Id))
                 {
                     entries.Add(entry);
-                    assets.Add(entry.Asset);
+                    assets.UnionWith(BlenderArtCatalog.AssetsOf(entry));
                 }
             }
 
@@ -371,9 +371,33 @@ namespace Game.Editor
         }
 
         // Every take of the model, by role: the name says the role of the common ones, the row adds moments and powers.
+        // The row's clip companions follow (round F9); a take name already taken keeps the first, so the model's own wins.
         private static List<ClipRow> CollectClips(BlenderArtEntry entry, BlenderReport report, string modelPath, string farPath)
         {
             var clips = new List<ClipRow>();
+            var names = new HashSet<string>();
+            CollectClipsFrom(entry, report, modelPath, farPath, clips, names);
+            foreach (string clipAsset in entry.ClipAssets)
+            {
+                string folder = AssetFolder(clipAsset);
+                string companion = $"{folder}/{clipAsset}.fbx";
+                string companionFar = $"{folder}/{clipAsset}_LOD1.fbx";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(companion) == null)
+                {
+                    Debug.LogWarning($"Blender art '{entry.Id}': no clip companion at {companion}.");
+                    continue;
+                }
+
+                bool hasFar = AssetDatabase.LoadAssetAtPath<GameObject>(companionFar) != null;
+                CollectClipsFrom(entry, report, companion, hasFar ? companionFar : null, clips, names);
+            }
+
+            return clips;
+        }
+
+        // The takes of one FBX (the model or a clip companion of the same rig); travel facts come from that FBX's own report.
+        private static void CollectClipsFrom(BlenderArtEntry entry, BlenderReport report, string modelPath, string farPath, List<ClipRow> clips, HashSet<string> names)
+        {
             Dictionary<string, AnimationClip> far = ClipsByName(farPath);
             Dictionary<string, BlenderTravelClips.Facts> travel = BlenderTravelClips.Read(Path.ChangeExtension(modelPath, null) + "_report.json");
             foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
@@ -384,7 +408,7 @@ namespace Game.Editor
                 }
 
                 BlenderClipSpec? spec = SpecFor(entry, clip.name);
-                if (spec == null && !RolesByName.ContainsKey(clip.name))
+                if ((spec == null && !RolesByName.ContainsKey(clip.name)) || !names.Add(clip.name))
                 {
                     continue;
                 }
@@ -400,8 +424,6 @@ namespace Game.Editor
                 Vector3 offset = spec != null ? SocketOffset(modelPath, spec.Value, report) : Vector3.zero;
                 clips.Add(new ClipRow(role, clip, farClip, distance, eventSeconds, spec?.Trigger ?? string.Empty, spec?.Socket ?? string.Empty, weight, Sustain(spec), facts, offset));
             }
-
-            return clips;
         }
 
         /// <summary>

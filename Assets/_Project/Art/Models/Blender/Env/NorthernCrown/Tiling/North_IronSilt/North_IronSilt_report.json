@@ -1,0 +1,20 @@
+{
+  "set": "North_IronSilt",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.307,
+    0.126,
+    0.118
+  ],
+  "value_mean": 0.164,
+  "smoothness_mean": 0.196,
+  "height_range_m": 0.0419
+}

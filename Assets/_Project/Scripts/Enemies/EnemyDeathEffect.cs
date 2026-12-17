@@ -54,6 +54,9 @@ namespace Game.Enemies
 
             /// <summary>For a modelled creature: its clip player, whose pose the corpse falls out of (null starts from the idle).</summary>
             public ModelClipPlayer Pose;
+
+            /// <summary>Round F9: a beaten boss that kneels where it falls and stays there (its Kneel clip, then its loop), instead of the death clip.</summary>
+            public bool Kneel;
         }
 
         private const float CollapseSeconds = 0.26f;

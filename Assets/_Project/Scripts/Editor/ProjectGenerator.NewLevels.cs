@@ -66,6 +66,7 @@ namespace Game.Editor
             CreateNorthDialogues01To05(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             CreateNorthDialogues06To10(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"), Speaker("Nti"));
             CreateNorthDialogues11To15(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
+            CreateNorthDialogues16To20(Speaker("Ora"), Speaker("Voss"), Speaker("Mercer"));
             GenerateScanHints();
             foreach (LevelDefinition level in made)
             {

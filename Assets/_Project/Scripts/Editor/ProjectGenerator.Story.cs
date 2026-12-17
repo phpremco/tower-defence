@@ -84,6 +84,7 @@ namespace Game.Editor
             CreateNorthDialogues01To05(ora, voss, mercer);
             CreateNorthDialogues06To10(ora, voss, mercer, nti);
             CreateNorthDialogues11To15(ora, voss, mercer);
+            CreateNorthDialogues16To20(ora, voss, mercer);
 
             foreach (SpecLevel level in context.CampaignLevels)
             {

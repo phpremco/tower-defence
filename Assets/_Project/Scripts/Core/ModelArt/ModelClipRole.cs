@@ -276,5 +276,20 @@ namespace Game.Core
 
         /// <summary>The held part of <see cref="Exposed"/> alone, for a window that is extended. Loops.</summary>
         ExposedLoop = 89,
+
+        /// <summary>Round F9 (the Frost Warden's lake): lying still under the ice, breathing only; starts where the submerged cycle starts. Loops.</summary>
+        SubmergedStill = 90,
+
+        /// <summary>Round F9: a quarter turn on the spot to the owner's own left; the owner turns its transform on the last frame. Played once.</summary>
+        TurnLeft = 91,
+
+        /// <summary>Round F9: the mirror of <see cref="TurnLeft"/>. Played once.</summary>
+        TurnRight = 92,
+
+        /// <summary>Round F9: a beaten boss goes down on its knees where it falls, fists planted, head bowed; held on its last frame. Played once.</summary>
+        Kneel = 93,
+
+        /// <summary>Round F9: the breathing on <see cref="Kneel"/>'s last pose, until the level ends. Loops.</summary>
+        KneelLoop = 94,
     }
 }

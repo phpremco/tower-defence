@@ -91,6 +91,10 @@ namespace Game.Core
         [SerializeField] private string[] _sealCrystalParts = { "SealCrystal_A", "SealCrystal_B", "SealCrystal_C" };
         [Tooltip("The ice block round a frozen gate (alpha = opacity), sized to the largest gate.")]
         [SerializeField] private ModelArtDefinition _iceBlock;
+        [Tooltip("Round F9: the ice shell over a gun the Frost Warden's ring froze (pivot on the gun's centre, 1.0 high at scale 1).")]
+        [SerializeField] private ModelArtDefinition _gunIceShell;
+        [Tooltip("Round F9: the same shell cracking, for the last moments before it lets the gun go (same footprint).")]
+        [SerializeField] private ModelArtDefinition _gunIceShellCracked;
         [Tooltip("Gravemaw's crack slabs (README round 30): one model holding the variants, each pivoted on its hinge, rising and glowing towards the fissure.")]
         [SerializeField] private ModelArtDefinition _crackSlabs;
         [SerializeField] private string[] _crackSlabParts = { "CrackSlab_A", "CrackSlab_B", "CrackSlab_C", "CrackSlab_D" };
@@ -124,6 +128,8 @@ namespace Game.Core
         public ModelArtDefinition SealCrystals => _sealCrystals;
         public string[] SealCrystalParts => _sealCrystalParts;
         public ModelArtDefinition IceBlock => _iceBlock;
+        public ModelArtDefinition GunIceShell => _gunIceShell;
+        public ModelArtDefinition GunIceShellCracked => _gunIceShellCracked;
         public ModelArtDefinition CrackSlabs => _crackSlabs;
         public string[] CrackSlabParts => _crackSlabParts;
         public Texture2D Dampened => _dampened;

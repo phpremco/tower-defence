@@ -73,6 +73,8 @@ namespace Game.Editor
                 var all = new System.Collections.Generic.List<CampaignLevelSpec>(North01To05);
                 all.AddRange(North06To10);
                 all.AddRange(North11To15);
+                all.AddRange(North16To19);
+                all.AddRange(North20);
                 return all.ToArray();
             }
         }

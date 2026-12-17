@@ -42,7 +42,7 @@ namespace Game.Editor
                         new StorySpec { Kind = "WaveStart", Wave = BrokenRingFirstRaid - 2, Dialogue = "Dlg_C3_14_Air" },
                         new StorySpec { Kind = "WaveStart", Wave = BrokenRingThreeSides, Dialogue = "Dlg_C3_14_Sides" },
                     };
-                default:
+                case "C3_15":
                     return new[]
                     {
                         new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_C3_15_Start" },
@@ -51,6 +51,8 @@ namespace Game.Editor
                         new StorySpec { Kind = "FirstSighting", Enemy = ProjectGenerator.GlazebackId, Dialogue = NorthGlazeDialogue },
                         new StorySpec { Kind = "LevelWon", Dialogue = "Dlg_C3_15_Won" },
                     };
+                default:
+                    return NorthStory16To20(key);
             }
         }
     }

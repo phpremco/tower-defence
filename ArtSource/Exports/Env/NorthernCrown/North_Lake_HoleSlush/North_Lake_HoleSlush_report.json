@@ -1,0 +1,41 @@
+{
+  "asset": "North_Lake_HoleSlush",
+  "continent": "NorthernCrown",
+  "game_tris": 1500,
+  "source_tris": 208568,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 50,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.671,
+    "world_per_uv": 9.942516975729195
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 142.0,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 82.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.307,
+    6.319,
+    0.214
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

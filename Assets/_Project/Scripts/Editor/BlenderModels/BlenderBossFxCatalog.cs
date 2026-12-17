@@ -17,6 +17,10 @@ namespace Game.Editor
         public const string RuinGate = "RuinGate";
         public const string SealCrystal = "SealCrystal";
         public const string IceBlock = "Gate_IceBlock";
+
+        // Round F9: the shell the Frost Warden freezes over a gun, whole and in its last moments (rC3ART2 IMPORT 5c).
+        public const string GunIceShell = "Gun_IceShell";
+        public const string GunIceShellCracked = "Gun_IceShell_Cracked";
         public const string DrillWreck = "Cutscene_Drill_Wreck";
         public const string CrackSlabs = "Gravemaw_CrackSlabs";
         public const string Fissure = BlenderModelImporter.FissureAsset;

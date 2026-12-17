@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_SealLid",
+  "continent": "NorthernCrown",
+  "game_tris": 3200,
+  "source_tris": 632548,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 169,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.652,
+    "world_per_uv": 11.64349394331741
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 166.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 97.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.881,
+    4.43,
+    3.311
+  ],
+  "loose_pieces": {
+    "grounded": 2,
+    "floating": 0
+  }
+}

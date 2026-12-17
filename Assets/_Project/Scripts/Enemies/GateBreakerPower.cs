@@ -44,6 +44,32 @@ namespace Game.Enemies
         [Tooltip("Gates it is expected to freeze in one fight.")]
         [SerializeField] [Min(0)] private int _expectedGates = 3;
 
+        // Round F9 (the Frost Warden's finale, rC3P4 DESIGNS.md): zero means off, so every other appearance stays as it was.
+        // They act only in the fight of a wave that writes the boss its own bar (its level's finale), never on its raid.
+        [Header("Finale: freeze ring (zero = off)")]
+        [Tooltip("Seconds between two freeze rings in its finale.")]
+        [SerializeField] [Min(0f)] private float _ringSeconds;
+        [Tooltip("Seconds the blue haze runs out from it before the guns freeze.")]
+        [SerializeField] [Min(0f)] private float _ringWarnSeconds;
+        [Tooltip("Cells from its body within which a gun can be frozen.")]
+        [SerializeField] [Min(0f)] private float _ringReachCells;
+        [Tooltip("Share of the guns in reach one ring freezes (rounded down, at least one), the nearest first.")]
+        [SerializeField] [Range(0f, 1f)] private float _ringShare;
+        [Tooltip("The most guns one ring freezes.")]
+        [SerializeField] [Min(0)] private int _ringCap;
+        [Tooltip("Seconds a gun stays frozen.")]
+        [SerializeField] [Min(0f)] private float _ringFreezeSeconds;
+
+        [Header("Finale: pace and march (zero = off)")]
+        [Tooltip("Pace at the start of its exposed phase; it rises linearly to this from x1 at a full bar, and stays there below.")]
+        [SerializeField] [Min(0f)] private float _paceLow;
+        [Tooltip("Share of its bar below which it marches on the base.")]
+        [SerializeField] [Range(0f, 1f)] private float _marchBelow;
+        [Tooltip("Pace factor of the march, on top of the pace by health and the rage.")]
+        [SerializeField] [Min(0f)] private float _marchPace;
+        [Tooltip("Beaten in its finale, it kneels where it falls and stays there until the level ends.")]
+        [SerializeField] private bool _kneelOnDeath;
+
         public float FreezeSeconds => _freezeSeconds;
         public float WarnDistance => _warnDistance;
         public float RefreezeSeconds => _refreezeSeconds;
@@ -58,5 +84,18 @@ namespace Game.Enemies
         public int ExposedPhase => _exposedPhase;
         public float ExposedPace => _exposedPace;
         public int ExpectedGates => _expectedGates;
+        public float RingSeconds => _ringSeconds;
+        public float RingWarnSeconds => _ringWarnSeconds;
+        public float RingReachCells => _ringReachCells;
+        public float RingShare => _ringShare;
+        public int RingCap => _ringCap;
+        public float RingFreezeSeconds => _ringFreezeSeconds;
+        public float PaceLow => _paceLow;
+        public float MarchBelow => _marchBelow;
+        public float MarchPace => _marchPace;
+        public bool KneelOnDeath => _kneelOnDeath;
+
+        /// <summary>True when its finale freezes guns: every ring number set.</summary>
+        public bool HasRing => _ringSeconds > 0f && _ringReachCells > 0f && _ringShare > 0f && _ringCap > 0 && _ringFreezeSeconds > 0f;
     }
 }

@@ -1892,6 +1892,342 @@ MonoBehaviour:
       e33: 1
     _contact: 0
     _remains: 0
+  - _name: North_Landmark_LockTerraces
+    _mesh: {fileID: -9182772012454261832, guid: 8e4dd83fb39db944d870b9a951b5e487, type: 3}
+    _material: {fileID: 2100000, guid: eb0469938f9efed49acc5c61dc6695e0, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: a59b8974254303d40a7192cf568fcb3a, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_NightWatcher
+    _mesh: {fileID: 4613497919588455399, guid: b4694c33e6cbbe048b5c59f303b06087, type: 3}
+    _material: {fileID: 2100000, guid: 2ce2ffeaaed76a3419bf6f40c2b98a53, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 07522851bc890cf49a69e7adf56967b0, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_CrownStair
+    _mesh: {fileID: -1517390912147565125, guid: a23997809fbb0e24195352551a011ea5, type: 3}
+    _material: {fileID: 2100000, guid: cd090b3c46144c44b92204f3e285bf01, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 4e64601b694616143a8afa5455808e6c, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_ThreeGates
+    _mesh: {fileID: -551673013257372129, guid: bcad41e56be0bf3488dfa1f1a44305de, type: 3}
+    _material: {fileID: 2100000, guid: 4849c4ebe3f8d474395df307863b1a91, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: adf6524cd35c1da4b99d4982add5e8d1, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Landmark_SealLid
+    _mesh: {fileID: -7301126429952575149, guid: eef7bcaf93fce084999722a8abb1c169, type: 3}
+    _material: {fileID: 2100000, guid: 727f3b3baf439724896f7fd24b5b9596, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 1b8449c56d7e76940b2479b057be8f9f, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_Shadow
+    _mesh: {fileID: -1059032368683134777, guid: 6146759dd8429bb49909edf7ff1c5467, type: 3}
+    _material: {fileID: 2100000, guid: 40b5900bafb9ae34591fe5a0a9e5c7b3, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: acf6f27fd008ffe4086547d488de8b9f, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_Hole
+    _mesh: {fileID: -483335493570013651, guid: 18502c42745d9bc46b28c32c00dede3d, type: 3}
+    _material: {fileID: 2100000, guid: 6f93e39cf84c0a143899090091c8b04e, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 4424bafd6d46ef543a103dfcaf336ff6, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_HoleSlush
+    _mesh: {fileID: 8134689753261241250, guid: de9569aa48aa20c429518fb13db39ea7, type: 3}
+    _material: {fileID: 2100000, guid: d8e27037a49e43d469f3e7455eef0c8a, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 742f147d0fbd5834cb8aaa0576067bdd, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_HoleSkin
+    _mesh: {fileID: -6289258979202486936, guid: 02b213f877376f549b3383d375bff4d3, type: 3}
+    _material: {fileID: 2100000, guid: ef445bb47658d2a46be2274280f6af7b, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 7d35d9baf484c5048afd7b6b61eb1ac0, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_RoadSeal
+    _mesh: {fileID: -6427973264545315528, guid: 6e576ba0685ba17429a61184ca6b04b5, type: 3}
+    _material: {fileID: 2100000, guid: 75da092d715524c46b6d4fb09645a48c, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 0a2acb8c26c4f1f43bf1bf8edf60db4d, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_Shore_A
+    _mesh: {fileID: 3990489886416145191, guid: 77e35fceb8e27f441b91b9f288645fe2, type: 3}
+    _material: {fileID: 2100000, guid: 2d360350c13b2564cbbe5401f43a6687, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: e94d201d93db21e49844e498eb2943bc, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_Shore_B
+    _mesh: {fileID: 7038953100351677796, guid: b79483ce936a07c44b36e07bcf815d29, type: 3}
+    _material: {fileID: 2100000, guid: 94230d70bccadf340ac4269b0e50263b, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 6e25dbd17017c2243ba91df5e00acce5, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_Shore_OuterCorner
+    _mesh: {fileID: 7590521133025373400, guid: 5bc2bd2e140695d4098fc022f6309ad4, type: 3}
+    _material: {fileID: 2100000, guid: 6de4cb2dc145eb141ad6d586fe9fd63c, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 23ffed2c1da2aed41998f6147df01cf1, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Lake_Shore_InnerCorner
+    _mesh: {fileID: -2945172140211293918, guid: 1622bbb26d00ecb4991cf5174015c202, type: 3}
+    _material: {fileID: 2100000, guid: cbb393d71272eb64ba3c7caf5d2b16cb, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 03ed11c1cc1dc8b49a301d2baa897fbd, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
   _remains:
   - _name: Remains_Crystal
     _mesh: {fileID: 3707033296802642100, guid: 6db3a4136157e7d40a046ab9a4663989, type: 3}

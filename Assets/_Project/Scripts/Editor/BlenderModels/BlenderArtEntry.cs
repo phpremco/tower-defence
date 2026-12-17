@@ -80,6 +80,13 @@ namespace Game.Editor
 
         public BlenderClipSpec[] Clips { get; set; } = new BlenderClipSpec[0];
 
+        /// <summary>
+        /// Companion exports whose takes join this entry (round F9, the Frost Warden's finale clips): the same rig and nothing
+        /// else, so new clips need no rebuild of the model and its GUID stays. Only their clips are taken; a take the model's
+        /// own FBX already has wins.
+        /// </summary>
+        public string[] ClipAssets { get; set; } = System.Array.Empty<string>();
+
         /// <summary>The second material's name in the export (<c>Crystal</c> for <c>&lt;Asset&gt;_Crystal_*.png</c>), or null for one material.</summary>
         public string SecondMaterial { get; set; }
 
@@ -146,6 +153,7 @@ namespace Game.Editor
                 BeamSockets = BeamSockets,
                 BarCrestBones = BarCrestBones,
                 Clips = Clips,
+                ClipAssets = ClipAssets,
                 SecondMaterial = SecondMaterial,
                 ExtraParts = ExtraParts,
                 Ice = Ice,

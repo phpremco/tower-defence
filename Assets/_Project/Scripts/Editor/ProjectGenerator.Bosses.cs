@@ -207,7 +207,8 @@ namespace Game.Editor
                 BodyHalfWidth = 2.0f,
                 ArmourPart = "FrostWarden_IceArmour",
                 SummonMinion = "Cragback", SummonCount = 2, SummonInterval = 25f,
-                SignatureText = "A frost crust armours it until heavy fire has broken it, and it calls Cragbacks out of the frost around it as it walks. Every gate it reaches it breathes into an ice block: the gate keeps standing but holds its fire for eight seconds. It climbs onto the block, and the creatures behind it follow over, then it breaks down through it and the gate is a wreck you can rebuild. Each gate it breaks makes it angrier and faster. Its ice armour lets only half of every hit through; below 40% of its health the armour bursts off and it runs.",
+                SignatureText = WardenSignatureText,
+                RaidShareOn = WardenRaidShares,
                 TelegraphText = "It breaks out of a frozen lake. Frost creeps over the ground in front of it, the gate it heads for gets a blue haze and the ice cracks, and icicles grow on its back as its rage rises.",
                 CounterText = "Do not lean on gates: spread towers along the long road. A lava ball cracks its ice armour, and for five seconds every hit lands double. Spencer's repair thaws a frozen gate, and the Warden slips off without breaking it.",
                 Voice = new VoiceSpec { Enemy = "FrostWarden", Move = "Bosses/IceBeetle/ice_beetle_walk_loop_boss", Screech = "Bosses/IceBeetle/ice_beetle_screech_boss", Growl = "Bosses/IceBeetle/ice_beetle_screech_boss" },
@@ -537,6 +538,11 @@ namespace Game.Editor
             so.FindProperty("_counterText").stringValue = spec.CounterText;
             so.FindProperty("_overgrowth._clusterRadius").floatValue = spec.ClusterRadius;
             so.FindProperty("_resultHoldSeconds").floatValue = spec.HoldResultForDeath ? DeathSeconds(spec.Id) : 0f;
+            if (spec.Id == WardenBossId)
+            {
+                // Round F9: its finale (ring, pace, march, kneel) and the win screen held for its kneel.
+                WriteWardenFinale(so);
+            }
             WriteDifficultyHealth(so.FindProperty("_difficultyHealth"), spec.DifficultyHealth);
             // Written with the rest, so the boss validates whole.
             WriteOvergrowth(so, spec.Signature == BossSignature.Overgrowth ? pod : null);

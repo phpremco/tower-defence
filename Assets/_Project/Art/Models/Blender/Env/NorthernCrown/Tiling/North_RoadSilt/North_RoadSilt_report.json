@@ -1,0 +1,20 @@
+{
+  "set": "North_RoadSilt",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 4.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.471,
+    0.442,
+    0.482
+  ],
+  "value_mean": 0.451,
+  "smoothness_mean": 0.159,
+  "height_range_m": 0.0197
+}

@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_ThreeGates",
+  "continent": "NorthernCrown",
+  "game_tris": 2992,
+  "source_tris": 360084,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 219,
+    "folded_fallback_faces": 8,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.58,
+    "world_per_uv": 9.196193538013388
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 115.0,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 76.6,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.075,
+    4.462,
+    4.58
+  ],
+  "loose_pieces": {
+    "grounded": 6,
+    "floating": 0
+  }
+}

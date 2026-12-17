@@ -112,7 +112,7 @@ namespace Game.Editor.PlayLog
             }
 
             ProgressData progress = service?.Data;
-            _recorder.Start(level, difficulty, progress?.Upgrades, Application.version);
+            _recorder.Start(level, difficulty, progress?.Upgrades, Application.version, DataStamp.Of(context.Level));
         }
 
         private static void Close()

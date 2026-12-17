@@ -37,6 +37,12 @@ namespace Game.Enemies
         private bool _landed;
         private float _deathLookAt = -1f;
         private bool _deathLookShown;
+        // Round F9: a kneeling body holds its last pose and breathes on until the level ends; it never sinks or goes back to the pool.
+        private int _kneel = -1;
+        private int _kneelLoop = -1;
+        private float _kneelSeconds;
+        private bool _kneeling;
+        private bool _kneelLooping;
 
         public static ModelCorpse Create(Transform parent, ModelArtDefinition art, float scale, bool lowDetail)
         {
@@ -51,6 +57,9 @@ namespace Game.Enemies
             int death = art.IndexOf(ModelClipRole.Death);
             corpse._clipSeconds = death >= 0 ? art.Clips[death].Length : 0f;
             // A body that releases its glow at its death (the Sealed One's white) swaps to that look at the clip's moment.
+            corpse._kneel = art.IndexOf(ModelClipRole.Kneel);
+            corpse._kneelLoop = art.IndexOf(ModelClipRole.KneelLoop);
+            corpse._kneelSeconds = corpse._kneel >= 0 ? art.Clips[corpse._kneel].Length : 0f;
             corpse._deathLookAt = death >= 0 && art.EmissionSet(art.DeathEmissionSet) != null ? art.Clips[death].EventSeconds : -1f;
             return corpse;
         }
@@ -73,7 +82,18 @@ namespace Game.Enemies
             _clips.Restart();
             // The fall blends out of the pose the body died in (mid-stride, mid-flinch) rather than out of a fresh idle.
             _model.Player.CopyFrom(request.Pose);
-            _clips.Die();
+            _kneeling = request.Kneel && _kneel >= 0;
+            _kneelLooping = false;
+            _clips.Scripted = _kneeling;
+            if (_kneeling)
+            {
+                _model.Player.PlayOnce(_kneel, 0f, true);
+            }
+            else
+            {
+                _clips.Die();
+            }
+
             _model.Player.Wake();
             _shed?.SetShed(request.Shed);
             _vents?.Restart();
@@ -90,6 +110,12 @@ namespace Game.Enemies
             ShowDeathLook();
             FadeVents();
             Fall(dt);
+            if (_kneeling)
+            {
+                Kneel();
+                return;
+            }
+
             float lieUntil = _clipSeconds + RestSeconds;
             if (_age <= lieUntil)
             {
@@ -104,6 +130,19 @@ namespace Game.Enemies
             {
                 _release?.Invoke(this);
             }
+        }
+
+        // Down on its knees, then breathing on that pose for as long as the level lasts.
+        private void Kneel()
+        {
+            if (_kneelLooping || _age < _kneelSeconds || _kneelLoop < 0)
+            {
+                return;
+            }
+
+            _kneelLooping = true;
+            _model.Player.StopOnce();
+            _model.Player.Loop(_kneelLoop, 1f);
         }
 
         // The death clip keys the shed parts at full size; the ones the creature had lost stay off.

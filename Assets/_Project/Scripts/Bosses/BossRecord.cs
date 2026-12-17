@@ -49,6 +49,11 @@ namespace Game.Bosses
         /// </summary>
         public int RoadReturns { get; internal set; }
 
+        /// <summary>Round F9: the Frost Warden's freeze rings in its finale, the guns they froze, and whether it marched on the base.</summary>
+        public int Rings { get; internal set; }
+        public int GunsFrozen { get; internal set; }
+        public bool Marched { get; internal set; }
+
         /// <summary>Every tower type it learned, in order (one per phase change).</summary>
         public List<TowerDefinition> Learned { get; } = new List<TowerDefinition>();
 
@@ -74,7 +79,8 @@ namespace Game.Bosses
             GatesFrozen = GatesShattered = GatesThawed = ArmourCracks = Rage = 0;
             ArmourBroken = false;
             Volleys = PadsOvergrown = PadsCleaned = SporesShot = Splits = ShardsKilled = BaseCrushes = RoadReturns = 0;
-            Uprooted = Rejoined = RoseFromRift = false;
+            Uprooted = Rejoined = RoseFromRift = Marched = false;
+            Rings = GunsFrozen = 0;
             RejoinedShare = 0f;
             Learned.Clear();
             Drained.Clear();

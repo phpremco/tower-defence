@@ -335,27 +335,27 @@ MonoBehaviour:
     Longitude: -2.64
     Latitude: 83.5
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: c8816f59cea8ab0498a7159d045a868b, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.56.displayName
     Longitude: 85.25
     Latitude: 86.31
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 9c2e4ec997cc6994d9a4b7feb7bff0be, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.57.displayName
     Longitude: 118.3
     Latitude: 76.46
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 10563cea56b9aed49987ad4eb83981ee, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.58.displayName
     Longitude: 117.6
     Latitude: 68.73
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 330389425a642234da4d043789b0fddd, type: 2}
   - _displayName: data.campaignCatalog.CampaignCatalog.nodes.59.displayName
     Longitude: 100.02
     Latitude: 72.25
     Region: 2
-    Level: {fileID: 0}
+    Level: {fileID: 11400000, guid: 7ee9ea0eb5b4c1742bd93ef1dcb0d23a, type: 2}
   _difficulties:
   - {fileID: 11400000, guid: 0e05aedba53370946a70e2508e12c4e9, type: 2}
   - {fileID: 11400000, guid: 669feb29d624f344db8b9e64fd451a0e, type: 2}

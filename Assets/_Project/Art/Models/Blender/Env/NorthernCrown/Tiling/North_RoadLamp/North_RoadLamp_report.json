@@ -1,0 +1,20 @@
+{
+  "set": "North_RoadLamp",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 4.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.793,
+    0.803,
+    0.763
+  ],
+  "value_mean": 0.798,
+  "smoothness_mean": 0.22,
+  "height_range_m": 0.0161
+}

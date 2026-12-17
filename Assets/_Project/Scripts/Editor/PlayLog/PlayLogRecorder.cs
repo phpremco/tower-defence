@@ -34,7 +34,9 @@ namespace Game.Editor.PlayLog
 
         // 2 (S5 M8d): the hero's post, moves and abilities and the repairs in the wave line, and the timing lines.
         // 3 (S5 M8g): the hero's health in the wave line, and the tank and fronts lines.
-        private const int Format = 3;
+        // 4 (rHUM): the data the level was played on in the start line ("data", see DataStamp), and a "buy" line per gun built
+        // or raised (the wave, the time and the bank after it), so a replay knows when he bought and what he kept in hand.
+        private const int Format = 4;
 
         private sealed class Boss
         {
@@ -127,6 +129,8 @@ namespace Game.Editor.PlayLog
             context.TowerScrapped.Subscribe(OnSold);
             context.DroneLaunched.Subscribe(OnDroneLaunched);
             context.Changed.Subscribe(OnChanged);
+            context.TowerBuilt.Subscribe(OnBuilt);
+            context.TowerUpgraded.Subscribe(OnUpgraded);
             if (context.Events != null)
             {
                 context.Events.Landed += OnLanded;
@@ -141,7 +145,7 @@ namespace Game.Editor.PlayLog
         public bool Finished => _finished;
 
         /// <summary>The first line. <paramref name="upgrades"/> are the permanent upgrades in use and their levels.</summary>
-        public void Start(string level, string difficulty, IReadOnlyList<UpgradeLevel> upgrades, string version)
+        public void Start(string level, string difficulty, IReadOnlyList<UpgradeLevel> upgrades, string version, string data = "")
         {
             var bought = new JsonLine();
             for (int i = 0; upgrades != null && i < upgrades.Count; i++)
@@ -156,6 +160,7 @@ namespace Game.Editor.PlayLog
                 .Add("type", "start")
                 .Add("format", Format)
                 .Add("version", version)
+                .Add("data", data ?? string.Empty)
                 .Add("level", level)
                 .Add("difficulty", difficulty)
                 .Add("waves", _context.WaveCount)
@@ -282,6 +287,8 @@ namespace Game.Editor.PlayLog
             _context.TowerScrapped.Unsubscribe(OnSold);
             _context.DroneLaunched.Unsubscribe(OnDroneLaunched);
             _context.Changed.Unsubscribe(OnChanged);
+            _context.TowerBuilt.Unsubscribe(OnBuilt);
+            _context.TowerUpgraded.Unsubscribe(OnUpgraded);
             if (_context.Events != null)
             {
                 _context.Events.Landed -= OnLanded;
@@ -454,6 +461,19 @@ namespace Game.Editor.PlayLog
         private void OnDelivered(int value) => Safely(() => _harvest += Claim());
 
         private void OnSold() => Safely(() => _sold += Claim());
+
+        private void OnBuilt() => Safely(() => Bought("build"));
+
+        private void OnUpgraded() => Safely(() => Bought("upgrade"));
+
+        // The guns' cells stay in the wave line; this line only dates the purchase and shows the bank it left.
+        private void Bought(string what) => _write(new JsonLine()
+            .Add("type", "buy")
+            .Add("wave", _context.WaveNumber)
+            .Add("t", _clock())
+            .Add("what", what)
+            .Add("bank", _context.Wallet.Money)
+            .ToString());
 
         private void OnCalledEarly(int bonus) => Safely(() => _earlyCall += Claim());
 

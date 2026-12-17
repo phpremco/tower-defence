@@ -11,7 +11,7 @@ namespace Game.Editor
     /// <summary>
     /// Imports the round-29 boss art (ArtSource README round 29) without touching any other art: syncs <c>Boss_FX</c>, the
     /// ruin gate, the seal crystals, the gate ice block, the drill-rig wreck, the drained gate maps and the dampened icon
-    /// (and since round 30 Gravemaw's crack slabs);
+    /// (and since round 30 Gravemaw's crack slabs, since round F9 the gun ice shells);
     /// builds the ground-mark materials (<c>Game/BossDecal</c>), the flipbook materials (<c>Game/VfxParticle</c>) and the
     /// props' art, writes them into <see cref="BossFxArt"/>, hangs that on the <see cref="VfxLibrary"/> and the wreck on
     /// the colony rig. Re-running updates the same assets in place.
@@ -38,6 +38,7 @@ namespace Game.Editor
         // README round 29: the gate is 8.7 m wide. Round 55: 0.9, so its opening (4.0 x 4.83 m at 1) clears the Shattered's
         // body (about 2.8 m wide, 2.75 m tall walking, 3.6 m at its roar) with margin; the hidden-cell probe found no road under it.
         private const float RuinGateScale = 0.9f;
+        private const float IceEmission = 1.2f;
         private const float IceSmoothness = 0.92f;
         private const float IceRimAlpha = 0.7f;
         private const float SoftDistance = 0.4f;
@@ -79,7 +80,8 @@ namespace Game.Editor
             WriteSheets(so.FindProperty("_sheets"));
             WriteRuinGate(so);
             so.FindProperty("_sealCrystals").objectReferenceValue = BuildProp(BlenderBossFxCatalog.SealCrystal, SealCrystalEmission, null);
-            so.FindProperty("_iceBlock").objectReferenceValue = BuildIceBlock();
+            so.FindProperty("_iceBlock").objectReferenceValue = BuildIce(BlenderBossFxCatalog.IceBlock);
+            WriteGunIceShells(so);
             so.FindProperty("_crackSlabs").objectReferenceValue = BuildProp(BlenderBossFxCatalog.CrackSlabs, CrackSlabEmission, null);
             WriteDrained(so.FindProperty("_drainedMaps"));
             WriteFissure(so);
@@ -123,6 +125,36 @@ namespace Game.Editor
             return art.RuinGate;
         }
 
+        /// <summary>
+        /// Round F9: syncs and builds the two gun ice shells alone and writes them on the existing <see cref="BossFxArt"/>,
+        /// leaving every other boss effect and prop as it is. Returns which shells were built, or why nothing was.
+        /// </summary>
+        public static string SyncAndBuildGunIceShells()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<BossFxArt>(ArtPath);
+            if (art == null)
+            {
+                return "gun ice shells: no BossFxArt yet; run the full boss FX step first";
+            }
+
+            BlenderSync.Sync(new[] { BlenderBossFxCatalog.GunIceShell, BlenderBossFxCatalog.GunIceShellCracked });
+            EnsureFolder(PropArtFolder);
+            var so = new SerializedObject(art);
+            WriteGunIceShells(so);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(art);
+            return $"gun ice shells: {Built(BlenderBossFxCatalog.GunIceShell, art.GunIceShell)}, {Built(BlenderBossFxCatalog.GunIceShellCracked, art.GunIceShellCracked)}";
+        }
+
+        private static string Built(string asset, ModelArtDefinition art) => art != null ? $"{asset} built" : $"{asset} missing";
+
+        // Same footprint in both states, so the owner swaps the whole for the cracked one in its last moments.
+        private static void WriteGunIceShells(SerializedObject so)
+        {
+            so.FindProperty("_gunIceShell").objectReferenceValue = BuildIce(BlenderBossFxCatalog.GunIceShell);
+            so.FindProperty("_gunIceShellCracked").objectReferenceValue = BuildIce(BlenderBossFxCatalog.GunIceShellCracked);
+        }
+
         private static void WriteRuinGate(SerializedObject so)
         {
             so.FindProperty("_ruinGate").objectReferenceValue = BuildProp(BlenderBossFxCatalog.RuinGate, RuinGateEmission, RuinGateRoles);
@@ -147,7 +179,7 @@ namespace Game.Editor
             BlenderSync.Sync(new[]
             {
                 BlenderBossFxCatalog.RuinGate, BlenderBossFxCatalog.SealCrystal, BlenderBossFxCatalog.IceBlock, BlenderBossFxCatalog.DrillWreck,
-                BlenderBossFxCatalog.CrackSlabs, BlenderBossFxCatalog.Fissure,
+                BlenderBossFxCatalog.CrackSlabs, BlenderBossFxCatalog.Fissure, BlenderBossFxCatalog.GunIceShell, BlenderBossFxCatalog.GunIceShellCracked,
             });
             foreach ((string folder, string _, string drained) in BlenderBossFxCatalog.DrainedMaps)
             {
@@ -301,10 +333,11 @@ namespace Game.Editor
             return art;
         }
 
-        // The ice block: the prop's lit material made see-through (albedo alpha), glossy, its silhouette dense like real ice.
-        private static ModelArtDefinition BuildIceBlock()
+        // An ice prop (the gate's block, since round F9 the gun shells): the prop's lit material made see-through (albedo
+        // alpha), glossy, its silhouette dense like real ice.
+        private static ModelArtDefinition BuildIce(string asset)
         {
-            ModelArtDefinition art = BuildProp(BlenderBossFxCatalog.IceBlock, 1.2f, null);
+            ModelArtDefinition art = BuildProp(asset, IceEmission, null);
             if (art == null)
             {
                 return null;

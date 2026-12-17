@@ -411,6 +411,12 @@ namespace Game.Enemies
         private ModelArtDefinition ArtOf(EnemyDefinition definition) => _coat != null ? _coat : definition.Art;
 
         /// <summary>
+        /// Round F9: set by a boss whose finale ends on its knees (the Frost Warden): its corpse kneels where it fell and stays
+        /// until the level ends. Whoever sets it sets it afresh for every fight.
+        /// </summary>
+        public bool KneelOnDeath { get; set; }
+
+        /// <summary>
         /// Shows the creature as if it climbed out long ago: for a cutscene that re-places a creature already on its way
         /// (a seek), so it does not climb out of the ground a second time.
         /// </summary>
@@ -2536,6 +2542,7 @@ namespace Game.Enemies
                     Style = enemy.Definition.DeathStyle,
                     Shed = _shed != null ? _shed.Shed : 0,
                     Pose = _model.Player,
+                    Kneel = KneelOnDeath && _model.Art.IndexOf(ModelClipRole.Kneel) >= 0,
                 });
                 return;
             }

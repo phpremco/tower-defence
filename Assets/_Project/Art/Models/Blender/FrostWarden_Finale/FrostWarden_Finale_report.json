@@ -1,0 +1,275 @@
+{
+  "asset": "FrostWarden_Finale",
+  "rig_of": "FrostWarden",
+  "actions": {
+    "Submerged_Still": 150,
+    "Roar": 96,
+    "Turn_Left": 84,
+    "Turn_Right": 84,
+    "Strike": 42,
+    "Strike_L": 42,
+    "Kneel": 110,
+    "Kneel_Loop": 120
+  },
+  "bones": 37,
+  "lod1": {
+    "bones": 36
+  },
+  "checks": {
+    "Submerged_Still": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 0.1,
+      "start_off_join": [
+        0.0001,
+        "IK_Leg_L"
+      ],
+      "end_off_join": [
+        0.0001,
+        "IK_Leg_L"
+      ],
+      "lowest_skin": -4.719,
+      "lowest_at": [
+        0,
+        [
+          1.17,
+          1.1,
+          -4.72
+        ],
+        "Leg_R_Lower"
+      ],
+      "largest_turn_at": [
+        "Jaw",
+        26
+      ]
+    },
+    "Roar": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 16.3,
+      "start_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "end_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "lowest_skin": -0.318,
+      "lowest_at": [
+        5,
+        [
+          1.1,
+          1.59,
+          -0.32
+        ],
+        "Leg_R_Foot"
+      ],
+      "largest_turn_at": [
+        "Arm_L_Upper",
+        23
+      ]
+    },
+    "Turn_Left": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 11.2,
+      "start_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "end_off_join": [
+        0.0052,
+        "Socket_Breath"
+      ],
+      "lowest_skin": -0.318,
+      "lowest_at": [
+        80,
+        [
+          -1.59,
+          1.1,
+          -0.32
+        ],
+        "Leg_R_Foot"
+      ],
+      "largest_turn_at": [
+        "Leg_R_Lower",
+        68
+      ]
+    },
+    "Turn_Right": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 11.2,
+      "start_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "end_off_join": [
+        0.0052,
+        "Socket_Breath"
+      ],
+      "lowest_skin": -0.318,
+      "lowest_at": [
+        80,
+        [
+          1.59,
+          1.1,
+          -0.32
+        ],
+        "Leg_L_Foot"
+      ],
+      "largest_turn_at": [
+        "Leg_L_Lower",
+        68
+      ]
+    },
+    "Strike": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 45.2,
+      "start_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "end_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "lowest_skin": -0.318,
+      "lowest_at": [
+        35,
+        [
+          1.1,
+          1.59,
+          -0.32
+        ],
+        "Leg_R_Foot"
+      ],
+      "largest_turn_at": [
+        "Arm_R_Fist",
+        11
+      ]
+    },
+    "Strike_L": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 44.6,
+      "start_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "end_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "lowest_skin": -0.318,
+      "lowest_at": [
+        35,
+        [
+          1.1,
+          1.59,
+          -0.32
+        ],
+        "Leg_R_Foot"
+      ],
+      "largest_turn_at": [
+        "Arm_L_Upper",
+        15
+      ]
+    },
+    "Kneel": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 3.6,
+      "start_off_join": [
+        0.0,
+        "IK_Arm_R"
+      ],
+      "end_off_join": null,
+      "lowest_skin": -0.318,
+      "lowest_at": [
+        5,
+        [
+          1.1,
+          1.59,
+          -0.32
+        ],
+        "Leg_R_Foot"
+      ],
+      "largest_turn_at": [
+        "Leg_L_Upper",
+        24
+      ]
+    },
+    "Kneel_Loop": {
+      "slide_per_frame": 0.0,
+      "largest_bone_turn_deg": 0.0,
+      "start_off_join": [
+        0.0,
+        "Root"
+      ],
+      "end_off_join": null,
+      "lowest_skin": -0.305,
+      "lowest_at": [
+        60,
+        [
+          1.19,
+          2.55,
+          -0.31
+        ],
+        "Leg_R_Foot"
+      ],
+      "largest_turn_at": [
+        "Spine",
+        23
+      ]
+    }
+  },
+  "round28": {
+    "clips": {
+      "Submerged_Still": {
+        "depth_m": 4.897,
+        "note": "pivot on the ice surface; frame 0 is Submerged_Loop frame 0, where Surface_Burst starts",
+        "frames": 150,
+        "loop": true
+      },
+      "Roar": {
+        "impact_frame": 31,
+        "note": "maw open from 31 to 60; starts and ends on Idle frame 0",
+        "frames": 96,
+        "loop": false
+      },
+      "Turn_Left": {
+        "turn_degrees": 90,
+        "note": "to his own left, about the pivot; turn the transform by it on the last frame and go on with Idle or Walk",
+        "frames": 84,
+        "loop": false
+      },
+      "Turn_Right": {
+        "turn_degrees": -90,
+        "note": "to his own right, the mirror of Turn_Left",
+        "frames": 84,
+        "loop": false
+      },
+      "Strike": {
+        "impact_frame": 16,
+        "target_forward_m": 3.1,
+        "note": "fist 1.15 up at the hit; starts and ends on Idle frame 0, so it repeats",
+        "frames": 42,
+        "loop": false
+      },
+      "Strike_L": {
+        "impact_frame": 16,
+        "target_forward_m": 3.1,
+        "note": "the other fist",
+        "frames": 42,
+        "loop": false
+      },
+      "Kneel": {
+        "impact_frame": 36,
+        "note": "knees land on 36 and 62; hold the last frame or go on with Kneel_Loop",
+        "frames": 110,
+        "loop": false
+      },
+      "Kneel_Loop": {
+        "note": "breathing on the last pose of Kneel",
+        "frames": 120,
+        "loop": true
+      }
+    }
+  }
+}

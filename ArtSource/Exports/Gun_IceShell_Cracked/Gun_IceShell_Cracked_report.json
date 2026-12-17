@@ -1,0 +1,25 @@
+{
+  "asset": "Gun_IceShell_Cracked",
+  "game_tris": 1600,
+  "source_tris": 583552,
+  "size_m": [
+    1.609,
+    1.605,
+    1.255
+  ],
+  "texture_size": 512,
+  "low_texture_size": 256,
+  "material": "Gun_IceShell_Cracked_Mat",
+  "maps": [
+    "Albedo (RGBA: alpha = opacity)",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "pivot": "the gun's centre on the ground",
+  "inner_clear_radius_m": 0.42,
+  "height_m": 1.0,
+  "fit": "x and z: the gun's footprint (0.74 for every gun pad) / 0.74, y: gun height x 1.08; clamp 0.55-1.6 as Gate_IceBlock",
+  "material_note": "as Gate_IceBlock: alpha blend, depth write on, drawn after the gun; emission x 1.2",
+  "use": "Gun_IceShell while a gun is frozen (snap in from 0.9 scale in 0.3 s); swap to Gun_IceShell_Cracked for the last 0.8 s; then the ice shard burst"
+}

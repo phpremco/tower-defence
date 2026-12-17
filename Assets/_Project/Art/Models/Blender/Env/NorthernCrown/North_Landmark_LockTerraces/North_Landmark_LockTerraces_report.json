@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_LockTerraces",
+  "continent": "NorthernCrown",
+  "game_tris": 3132,
+  "source_tris": 408252,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 187,
+    "folded_fallback_faces": 68,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.592,
+    "world_per_uv": 10.001400787993513
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 142.9,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 83.3,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.602,
+    3.616,
+    4.239
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

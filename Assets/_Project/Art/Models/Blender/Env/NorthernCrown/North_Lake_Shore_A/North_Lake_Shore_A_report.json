@@ -1,0 +1,41 @@
+{
+  "asset": "North_Lake_Shore_A",
+  "continent": "NorthernCrown",
+  "game_tris": 800,
+  "source_tris": 127520,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 115,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.615,
+    "world_per_uv": 3.0939953761133165
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 44.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 25.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    2.495,
+    0.953,
+    0.604
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

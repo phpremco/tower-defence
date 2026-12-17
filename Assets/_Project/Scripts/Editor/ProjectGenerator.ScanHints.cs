@@ -105,6 +105,8 @@ namespace Game.Editor
                 ScanOn(HoarweaverId, LevelSpecs.NorthWeaverDialogue),
                 // C3-H4: the sealed Shardback, on Black Ice Narrows' own row.
                 ScanOn(GlazebackId, LevelSpecs.NorthGlazeDialogue),
+                // F9: the Frost Warden, first seen under the ice of its own lake.
+                ScanOn(WardenBossId, LevelSpecs.NorthWardenDialogue),
             };
 
             var story = AssetDatabase.LoadAssetAtPath<StoryDefinition>(StoryAssetPath);
@@ -199,6 +201,11 @@ namespace Game.Editor
             ("Dlg_C3_13_Split", "Fire creatures do not care about a Lava Ball, and ice creatures hardly notice a blast. Mix your guns on every road."),
             ("Dlg_C3_14_Sides", "A base with three doors has no back. Three modest groups of guns hold longer than one strong one."),
             ("Dlg_C3_15_Ice", "The edge of the ice glows before a road closes. Guns sold before it breaks pay for guns where the next road opens."),
+            ("Dlg_C3_16_Glaze", "A Glazeback chilled by a Cryo loses its seal for good when a Lava Ball rolls over it. Put the two side by side on the same stretch of road."),
+            ("Dlg_C3_17_Dark", "In the whiteout your guns keep firing. Spend before the snow comes; you will not see where the gaps are."),
+            ("Dlg_C3_18_Lake", "Guns on a terrace reach about a tenth further. A spot that covers two roads is worth more than a spot on one."),
+            ("Dlg_C3_19_Still", "Every road gets its turn, and later the turns come faster. Keep a little money back for the door that is quiet now."),
+            ("Dlg_C3_20_Stir", "The Frost Warden freezes the guns around him for a few seconds. Spread your guns along the road, and keep a Lava Ball ready for his armour."),
             ("Dlg_L17_Larva", "Fire Larvae come in long files, nose to tail. A Laser Turret keeps up; a Lava Ball rolls through the whole file."),
             ("Dlg_Scan_Emberbat", "Emberbats rise out of lava vents and spit at turrets. A Flak Turret near the vent catches them as they rise."),
             (GateUpgradeTipId, "A gate under attack can be upgraded during the level: it gets tougher and grows a turret of its own."),

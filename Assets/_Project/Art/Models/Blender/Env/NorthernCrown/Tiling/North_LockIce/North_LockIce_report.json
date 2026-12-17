@@ -1,0 +1,20 @@
+{
+  "set": "North_LockIce",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 6.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.255,
+    0.441,
+    0.436
+  ],
+  "value_mean": 0.401,
+  "smoothness_mean": 0.375,
+  "height_range_m": 0.015
+}

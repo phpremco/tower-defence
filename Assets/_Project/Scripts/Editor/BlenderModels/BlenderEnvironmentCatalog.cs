@@ -135,21 +135,24 @@ namespace Game.Editor
         /// <summary>Batch C2-L2: the span pieces Kiln Run's two river crossings are laid from, shared with Crystal Plains (Kestrel Drop).</summary>
         public static readonly string[] AshenSharedLandmarks = { "Env/Span_Intact", "Env/Span_Cracking", "Env/Span_Collapsed" };
 
-        /// <summary>C3-A2: the tiling sets Northern Crown's levels 1 to 15 wear (rC3ART; 6 to 10 since C3-B1; 11 to 15 from rC3ART2 since C3-H4), kit names.</summary>
+        /// <summary>C3-A2: the tiling sets Northern Crown's levels 1 to 20 wear (rC3ART; 6 to 10 since C3-B1; 11 to 15 from rC3ART2 since C3-H4; 16 to 20 since F9), kit names.</summary>
         public static readonly string[] NorthLevelLayers =
         {
             "SnowField", "Sastrugi", "RoadFrost", "GullySnow", "SlateBed", "RoadGully", "FloeIce", "ClearIce", "RoadIce", "RoadScree",
             "CairnTundra", "BlueIce", "ThreadSnow", "VeinRock", "StormSnow", "RoadPeat", "RoadShale", "RoadPlate",
             "RoseShelf", "SageFrost", "KilnSnow", "KilnAsh", "RingStone", "BlackIce", "LakeShingle", "RoadGale", "RoadAsh", "RoadCobble", "RoadRime",
+            "LockIce", "LockSlush", "MeltGravel", "NightSnow", "StairStone", "IronSilt", "WardenIce", "RoadSilt", "RoadStair", "RoadLamp", "RoadWarden",
         };
 
-        /// <summary>C3-A2: the landmarks of Northern Crown's levels 1 to 15, kit names in level order, with the ice spans and the vein lines (C3-B1); 11 to 15 since C3-H4.</summary>
+        /// <summary>C3-A2: the landmarks of Northern Crown's levels 1 to 20, kit names in level order, with the ice spans and the vein lines (C3-B1); 11 to 15 since C3-H4; 16 to 20 and Warden's Lake set (level 20) since F9.</summary>
         public static readonly string[] NorthLandmarks =
         {
             "Landmark_FrozenFall", "Landmark_SnowRibs", "Landmark_GlassSpire", "Landmark_WindArch", "Landmark_TwinFang",
             "Landmark_CairnKings", "Landmark_SeracMaw", "Landmark_Loom", "Landmark_VeinPit", "Landmark_RelayMast",
             "Causeway_Span", "Causeway_Head", "Vein_Tip", "Vein_Line_A", "Vein_Line_B", "Vein_Join",
             "Landmark_PageStone", "Landmark_RoostTree", "Landmark_SplitKiln", "Landmark_BrokenRing", "Landmark_IceJam",
+            "Landmark_LockTerraces", "Landmark_NightWatcher", "Landmark_CrownStair", "Landmark_ThreeGates", "Landmark_SealLid",
+            "Lake_Shadow", "Lake_Hole", "Lake_HoleSlush", "Lake_HoleSkin", "Lake_RoadSeal", "Lake_Shore_A", "Lake_Shore_B", "Lake_Shore_OuterCorner", "Lake_Shore_InnerCorner",
         };
 
         public static readonly ContinentRow[] Continents =

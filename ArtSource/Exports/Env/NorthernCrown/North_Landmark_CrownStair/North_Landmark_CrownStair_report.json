@@ -1,0 +1,41 @@
+{
+  "asset": "North_Landmark_CrownStair",
+  "continent": "NorthernCrown",
+  "game_tris": 3198,
+  "source_tris": 442876,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 313,
+    "folded_fallback_faces": 2,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.486,
+    "world_per_uv": 11.941399800865344
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 149.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 99.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    5.406,
+    3.681,
+    4.432
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

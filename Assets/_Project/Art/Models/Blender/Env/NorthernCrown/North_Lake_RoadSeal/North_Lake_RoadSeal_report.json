@@ -1,0 +1,41 @@
+{
+  "asset": "North_Lake_RoadSeal",
+  "continent": "NorthernCrown",
+  "game_tris": 1386,
+  "source_tris": 302380,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 192,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.472,
+    "world_per_uv": 6.546226430128069
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 93.5,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 54.6,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.012,
+    1.463,
+    1.637
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

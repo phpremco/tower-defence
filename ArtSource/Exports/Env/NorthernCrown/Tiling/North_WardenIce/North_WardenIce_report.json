@@ -1,0 +1,20 @@
+{
+  "set": "North_WardenIce",
+  "continent": "NorthernCrown",
+  "size": 1024,
+  "low_size": 512,
+  "tile_world": 8.0,
+  "maps": [
+    "Albedo",
+    "Mask",
+    "Normal"
+  ],
+  "albedo_mean_srgb": [
+    0.059,
+    0.16,
+    0.162
+  ],
+  "value_mean": 0.138,
+  "smoothness_mean": 0.796,
+  "height_range_m": 0.0121
+}

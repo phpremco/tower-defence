@@ -804,6 +804,27 @@ the expected player (dev mode). Same pass window as C3-H3. Verdict = best of poo
 - **Crowd above 1 on a long three-road level** (`Crowd(1, waves, Medium, Medium, 1.2f)`, C3_14) passed the validator and the lean tests. It brought Hard into the window together with
   the walkers, but it did not move Medium. rC1A found the crowd a weak lever on short levels.
 
+### Northern Crown, fourth batch and the Frost Warden finale (rF9, levels C3_16 to C3_20, 2026-12-17)
+
+rF9 built F9 (the Warden's lake raid, freeze ring, pace by health, march and kneel) and imported C3-P4's levels 16-20. It did not calibrate them.
+The planner checks are fresh searches on Medium (`feas.py`, bs1 only).
+
+- **Give the search more spots on three-road split maps.** With the default `spots=14`, the fresh search lost C3_16 down to x0.5, and C3_18 left 1743
+  coins unspent while losing. With `spots=20`, C3_17 won x1.0, C3_16 won x0.8 and C3_18 won x0.8. Use spots=20 (or more) for every split three-road level.
+- **On a split base a stray flyer is a leak, not a chip.** A flyer reaches a door without passing a gate, and one that lives hits the base again and
+  again: 60-80 base hits a wave from two or three single Skyrays, which lost the base by itself. 16/18/19 now carry no sprinkle on Easy and Medium
+  (`AirSprinkleFrom = 2`). The raids stay.
+- **A pool boss comes up at the pool cell furthest from the pool's middle that lands on a road** (`ContinentBossBrain.TryExit`: distance from the middle
+  minus 4 x road distance). On C3_20 that put the Warden one cell past the shore gate, and he walked to the door unopposed. `rF9/scripts/exitsim.py <map dump>`
+  reproduces the choice from a LayoutLab map. Run it whenever a lake or a gate moves on a pool-boss level.
+- **An armoured raider needs a smaller raid share.** At 0.15 of his bar with a 0.5 armour soak, no plan drove the Warden off. His shares are now the
+  Matriarch's times what his armour lets through (0.06 E/M, 0.075 H/P). Even so, at x0.8 to x1.0 the raid (wave 30 to 34) still decides C3_20 in most plans.
+  The walkers that follow him over the frozen shore gate do the base damage. Tune the raid first in the calibration round.
+- **Validator traps in the P4 specs:** a Fire creature (Slagstrider) out of an Ice sinkhole, and a burrow surprise from a nest that opens later.
+  LayoutLab does not catch them; the Unity validator does.
+- **Look band:** with the default light the start shots of 17-20 were 49/49/44/34. The light needed 1.12 / 1.08 / 1.6 / 1.85
+  (`ApplyThemeLooks`, themes only) to reach 52/52/50/44 (whole map 46/51/56/58).
+
 ## 4. Process that saves time
 
 - **Bot games are cheap, regens are not.** Seven games on three clones take about 4 minutes; a regen of three

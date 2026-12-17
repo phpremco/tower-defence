@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Game.Combat;
 using Game.Core;
 using Game.Enemies;
+using Game.Levels;
 using Game.Towers;
 using UnityEngine;
 
@@ -16,8 +17,13 @@ namespace Game.Bosses
     /// its back grow). The hero's repair thaws a frozen gate: the Warden slips off over the far side and the gate is saved.
     /// Its ice armour lets only a share of each hit through; fire cracks it for double damage for a few seconds; in its
     /// exposed phase the armour bursts off for good and it runs.
+    /// Round F9 (its finale on Warden's Lake, rC3P4 DESIGNS.md): it can raid (ruling 196) and dives back into the lake once it
+    /// has lost its share of the bar it came up with. In the fight of a wave that writes it its own bar, and only there, the
+    /// finale numbers of its data act: every so often a blue haze runs out from it and freezes the nearest guns (a share of
+    /// those in reach, never more than a cap), it walks faster as it weakens, below its march share it roars and marches on
+    /// the base, and beaten it kneels where it falls. With those numbers zero it is the Gate Breaker it always was.
     /// </summary>
-    public sealed class GateBreakerSignature : IBossSignature
+    public sealed class GateBreakerSignature : IBossSignature, IRaidingSignature
     {
         private const float FreezeReachMargin = 0.35f;
         private const float AheadDot = 0.5f;
@@ -36,6 +42,13 @@ namespace Game.Bosses
         private static readonly Color Haze = new Color(0.5f, 0.82f, 1f);
         private static readonly Color Creep = new Color(0.62f, 0.9f, 1f);
         private static readonly Color IceShards = new Color(0.8f, 0.95f, 1f);
+        private const float RingHazeIntensity = 7f;
+        private const float RingBurstRadius = 2.6f;
+        private const float RingRimeSize = 1.6f;
+        // Driven off its raid it walks this far at most to the lake, leaps over the last of it, and otherwise goes down where it stands.
+        private const float LeaveWalkCells = 14f;
+        private const float LeapCells = 4f;
+        private static readonly Color RingHaze = new Color(0.45f, 0.8f, 1f);
 
         private readonly ContinentBossBrain _brain;
         private readonly Dictionary<Tower, float> _refreeze = new Dictionary<Tower, float>();
@@ -49,8 +62,17 @@ namespace Game.Bosses
         private readonly BoneScaleView _icicles;
         private GateRage _rage = new GateRage(0f, 1);
         private IceArmour _armour = new IceArmour(1f, 1f, 1f);
+        private readonly List<(int Id, float Distance)> _ringGuns = new List<(int Id, float Distance)>(32);
+        private readonly List<Tower> _ringTowers = new List<Tower>(32);
+        private readonly TowerAuraView _ringHaze;
         private Tower _warned;
         private bool _exposed;
+        private RaidClock _raid;
+        private bool _entered;
+        private bool _finale;
+        private bool _marching;
+        private bool _roarDue;
+        private float _sinceRing;
 
         public GateBreakerSignature(ContinentBossBrain brain)
         {
@@ -58,6 +80,7 @@ namespace Game.Bosses
             _haze = TowerAuraView.Create(brain.Field.Effects, "GateHaze");
             _creep = TowerAuraView.Create(brain.Field.Effects, "FrostCreep");
             _frost = FrostCreepView.Create(brain.Field.Effects);
+            _ringHaze = TowerAuraView.Create(brain.Field.Effects, "FreezeRing");
             // Cold rolls off it: a low mist round its feet and a pale light on its chest, so it reads as ice from above.
             _chill = ParticleKit.UseSmoke(ParticleKit.Create(brain.transform, "ColdMist", Vector3.up * ChillMistHeight, ChillMist, 1.6f, 2.6f, 0.7f, 1.4f, 0.05f, 0.25f, -0.01f, 90, ChillMistRadius));
             ParticleKit.SetRate(_chill, ChillMistRate);
@@ -86,7 +109,31 @@ namespace Game.Bosses
 
         public IceArmour Armour => _armour;
 
-        public bool WantsOffStructure => false;
+        /// <summary>True in the fight where its finale numbers act (round F9).</summary>
+        public bool Finale => _finale;
+
+        /// <summary>True once it marches on the base in its finale (round F9).</summary>
+        public bool Marching => _marching;
+
+        // Its raid ends at its share of the bar and at nothing else (ruling 205).
+        private bool RaidOver => _raid != null && _raid.IsOver(Enemy.Health.BarFraction);
+
+        public bool LeavingRaid { get; private set; }
+
+        public float RaidSecondsUp => _raid != null ? _raid.Up : 0f;
+
+        public float RaidProgress => _raid != null ? _raid.Progress(Enemy.Health.BarFraction) : -1f;
+
+        // Ruling 207: kept for its own wave, the raider is that wave's boss from here on, finale and all.
+        public void EndRaid()
+        {
+            _raid = null;
+            _finale = FinaleOn();
+            View.KneelOnDeath = _finale && Power.KneelOnDeath;
+        }
+
+        // A raid that is over gets off the block or the roof it stands on and leaves.
+        public bool WantsOffStructure => RaidOver;
 
         public bool TryLeaveGate(Vector3 land) => true;
 
@@ -99,6 +146,14 @@ namespace Game.Bosses
             _exposed = false;
             _warned = null;
             _refreeze.Clear();
+            _raid = _brain.IsRaid ? new RaidClock(_brain.RaidShare, Enemy.Health.BarFraction) : null;
+            _entered = false;
+            LeavingRaid = false;
+            _finale = FinaleOn();
+            _marching = false;
+            _roarDue = false;
+            _sinceRing = 0f;
+            View.KneelOnDeath = _finale && Power.KneelOnDeath;
             Enemy.SetDamageScale(_armour.DamageFactor);
             if (!string.IsNullOrEmpty(Power.ArmourPart))
             {
@@ -121,9 +176,27 @@ namespace Game.Bosses
 
         public IEnumerator NextAct()
         {
+            // The brain asks for its first act once it stands on the bank after its rise: from here a raid's seconds count.
+            _entered = true;
+            LookForTheMarch();
+            if (RaidOver)
+            {
+                return RaidLeave();
+            }
+
+            if (_roarDue)
+            {
+                return MarchRoar();
+            }
+
             if (!_exposed && Boss.PhaseAt(Enemy.Health.BarFraction) >= Power.ExposedPhase)
             {
                 return BreakArmour();
+            }
+
+            if (RingDue())
+            {
+                return Ring();
             }
 
             Tower gate = GateAhead(FreezeReach());
@@ -155,6 +228,19 @@ namespace Game.Bosses
 
         public void Always(float deltaTime)
         {
+            if (_raid != null && _entered && !_brain.Hidden)
+            {
+                _raid.Tick(deltaTime);
+            }
+
+            if (_finale)
+            {
+                LookForTheMarch();
+                _sinceRing += _brain.Hidden ? 0f : deltaTime;
+                // Its pace follows its bar from moment to moment, not only at a broken gate.
+                Enemy.SetPace(Pace());
+            }
+
             if (_armour.Step(deltaTime))
             {
                 // The crack froze over again.
@@ -189,6 +275,7 @@ namespace Game.Bosses
             _chillLight.enabled = false;
             _haze.Hide();
             _creep.Hide();
+            _ringHaze.Hide();
             _warned = null;
         }
 
@@ -254,7 +341,195 @@ namespace Game.Bosses
             _brain.JoinRoad();
         }
 
-        private float Pace() => _rage.Pace * (_exposed ? Power.ExposedPace : 1f);
+        private float Pace() => PaceOf(_rage.Pace, _exposed, Power.ExposedPace, _finale, Enemy.Health.BarFraction, Power.PaceLow, ExposedBar, Power.MarchBelow, Power.MarchPace);
+
+        /// <summary>
+        /// Its pace (pure, for the tests): the rage times, outside its finale, the exposed pace once exposed (as always); in its
+        /// finale the pace by health (<see cref="WardenPace"/>, which reaches its low pace where the exposed phase starts)
+        /// and the march factor. A finale without a low pace keeps the exposed pace.
+        /// </summary>
+        public static float PaceOf(float rage, bool exposed, float exposedPace, bool finale, float bar, float paceLow, float exposedBar, float marchBelow, float marchPace)
+        {
+            float byHealth = finale && paceLow > 0f ? WardenPace.ByHealth(bar, paceLow, exposedBar) : (exposed ? exposedPace : 1f);
+            float march = finale ? WardenPace.March(bar, marchBelow, marchPace) : 1f;
+            return rage * byHealth * march;
+        }
+
+        // Where its exposed phase starts on its bar.
+        private float ExposedBar => Power.ExposedPhase >= 0 && Power.ExposedPhase < Boss.Phases.Length ? Boss.Phases[Power.ExposedPhase].StartsAt : 0f;
+
+        // Round F9: its finale numbers act in the fight of a wave that writes it its own bar (its level's finale, the same
+        // mark the spawner reads for its health), and never on its raid.
+        private bool FinaleOn() => !_brain.IsRaid && Field.Spawner != null && Field.Spawner.WaveContinentBossHealth > 0f;
+
+        // ---------------------------------------------------------------- the finale: the march
+
+        private void LookForTheMarch()
+        {
+            if (_marching || !_finale || !WardenPace.Marching(Enemy.Health.BarFraction, Power.MarchBelow))
+            {
+                return;
+            }
+
+            _marching = true;
+            _roarDue = true;
+            _brain.Record.Marched = true;
+        }
+
+        // It rears and roars where it stands; from here it is the road to the base, faster, on its enraged stride.
+        private IEnumerator MarchRoar()
+        {
+            _roarDue = false;
+            _brain.State = "March";
+            Enemy.SetDirected(true);
+            _creep.Hide();
+            _brain.Impact(Position, ShardBurstRadius, IceShards);
+            Field.Context.BossImpact.Raise(Boss.ImpactKick);
+            yield return _brain.Roar();
+            View.UseMoveCycle(ModelClipRole.EnragedMove);
+            Enemy.SetPace(Pace());
+            if (_brain.Alive)
+            {
+                _brain.JoinRoad();
+            }
+        }
+
+        // ---------------------------------------------------------------- the finale: the freeze ring
+
+        private bool RingDue() => _finale && Power.HasRing && _sinceRing >= Power.RingSeconds && !_brain.Hidden;
+
+        // A blue haze runs out from it while it rears (the pulse's moment lands as the warning ends), then the nearest guns freeze.
+        private IEnumerator Ring()
+        {
+            _sinceRing = 0f;
+            _brain.State = "FreezeRing";
+            Enemy.SetDirected(true);
+            _creep.Hide();
+            _ringHaze.Show(Position, RingHaze, RingHazeIntensity, true);
+            BossClip pulse = BossClip.Of(View, ModelClipRole.Power, Boss.MechanicClipRate);
+            float lead = pulse.Exists ? Mathf.Min(pulse.Moment, Power.RingWarnSeconds) : 0f;
+            yield return _brain.Wait(Power.RingWarnSeconds - lead);
+            if (pulse.Exists && _brain.Alive)
+            {
+                View.PlayScripted(ModelClipRole.Power, pulse.Rate, true);
+            }
+
+            yield return _brain.Wait(lead);
+            _ringHaze.Hide();
+            if (!_brain.Alive)
+            {
+                yield break;
+            }
+
+            _brain.Impact(Position, RingBurstRadius, IceShards, false);
+            FreezeNearestGuns();
+            if (pulse.Exists)
+            {
+                yield return _brain.Wait(pulse.Seconds - lead);
+                View.ReleaseScript();
+            }
+
+            _brain.JoinRoad();
+        }
+
+        // The guns (never a gate or a base turret) within its reach that are not frozen yet, the nearest first.
+        private void FreezeNearestGuns()
+        {
+            Field.Refresh();
+            _ringGuns.Clear();
+            _ringTowers.Clear();
+            foreach (Tower tower in Field.Towers)
+            {
+                if (tower != null && tower.IsAlive && !tower.IsWrecked && !tower.IsFrozen && tower.CanBeSold && !tower.Definition.BlocksGroundEnemies)
+                {
+                    _ringGuns.Add((_ringTowers.Count, BossGeometry.FlatDistance(tower.Position, Position)));
+                    _ringTowers.Add(tower);
+                }
+            }
+
+            int[] picked = FreezeRing.Pick(_ringGuns, Power.RingReachCells * Field.Grid.CellSize, Power.RingShare, Power.RingCap);
+            foreach (int id in picked)
+            {
+                Tower gun = _ringTowers[id];
+                gun.Freeze(Power.RingFreezeSeconds);
+                GunIceShellView.Create(gun, Field.Context.Projectiles, _frost, RingRimeSize);
+                _brain.Record.GunsFrozen++;
+            }
+
+            _brain.Record.Rings++;
+            RecordShare();
+        }
+
+        // ---------------------------------------------------------------- the raid's end
+
+        // Driven off (ruling 205): to the lake within its walk, over the last of the bank, and down through the ice; with no
+        // ice that near it goes down where it stands. The brain then tells whoever runs the raid, who takes it off the field.
+        private IEnumerator RaidLeave()
+        {
+            LeavingRaid = true;
+            _brain.State = "Leaving";
+            Enemy.SetDirected(true);
+            _creep.Hide();
+            _haze.Hide();
+            _ringHaze.Hide();
+            _warned = null;
+            Field.Refresh();
+            Vector3 heading = Enemy.Heading;
+            TerrainKind kind = TerrainKind.Ice;
+            float cell = Field.Grid.CellSize;
+            if (NearestLiquid(out TerrainKind near, out Vector3 liquid) && BossGeometry.FlatDistance(liquid, Position) <= LeaveWalkCells * cell)
+            {
+                kind = near;
+                heading = BossGeometry.Flat(liquid - Position);
+                Vector3 takeOff = liquid - heading * _brain.DiveTravel;
+                bool arrived = false;
+                yield return _brain.WalkTo(Field.Grid.WorldToCell(takeOff), false, null, value => arrived = value, "Leaving");
+                if (!_brain.Alive)
+                {
+                    yield break;
+                }
+
+                heading = BossGeometry.Flat(liquid - Position);
+                takeOff = liquid - heading * _brain.DiveTravel;
+                if (!arrived && BossGeometry.FlatDistance(takeOff, Position) <= LeapCells * cell && Vector3.Dot(takeOff - Position, heading) > 0f)
+                {
+                    yield return _brain.LeapTo(takeOff, heading);
+                }
+            }
+
+            yield return _brain.SinkAway(heading, kind);
+            if (_brain.Alive)
+            {
+                _brain.LeaveRaid();
+            }
+        }
+
+        // The nearest liquid cell of any of its pools, wherever it stands.
+        private bool NearestLiquid(out TerrainKind kind, out Vector3 at)
+        {
+            kind = TerrainKind.Ice;
+            at = Vector3.zero;
+            float bestDistance = float.PositiveInfinity;
+            foreach (TerrainKind candidate in PoolEntrance.KindsOf(Boss.Dive.Pools))
+            {
+                for (int p = 0; p < Field.Pools.Count(candidate); p++)
+                {
+                    foreach (Vector2Int cell in Field.Pools.Pool(candidate, p))
+                    {
+                        Vector3 world = Field.Grid.CellToWorld(cell);
+                        float distance = BossGeometry.FlatDistance(world, Position);
+                        if (distance < bestDistance)
+                        {
+                            bestDistance = distance;
+                            kind = candidate;
+                            at = world;
+                        }
+                    }
+                }
+            }
+
+            return !float.IsPositiveInfinity(bestDistance);
+        }
 
         // ---------------------------------------------------------------- the gates
 
