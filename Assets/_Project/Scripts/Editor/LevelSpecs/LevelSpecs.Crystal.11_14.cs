@@ -267,6 +267,8 @@ namespace Game.Editor
                     // four waves clear of the Pack Alpha (it was 23, one wave before a boss at speed 1.3); Psycho's
                     // third is wave 14, the wave after its Brood Mother.
                     AirWaves = new[] { 17, 20, 14 },
+                    // rTUN: the lost Medium run kept its gates whole and lost the base to Skyrays alone (waves 21-24): lighter raids on Medium.
+                    AirRaidScale = new[] { 1f, 0.6f, 1f },
                     AirWavesPerDifficulty = new[] { 1, 2, 2, 3 },
                     AirSprinkleFrom = Hard,
                     // Build-up to a heavy wave at 6, the first Bulwark at 10, a peak at 11, the Brood Mother at 13

@@ -52,7 +52,7 @@ namespace Game.Editor
         // C3-H4: the last bosses stand above level 10's on the test's ladder (Easy 4990, Medium 12130, Hard 12458, Psycho 26635) and rise each level.
         private static readonly HealthSlot GaleHealth = new HealthSlot(new[] { 1.25f, 1.65f, 2.0f, 2.9f }, 1.81f, 3.05f, 2.57f, 3.73f);
         private static readonly HealthSlot FlockfallHealth = new HealthSlot(new[] { 1.8f, 1.95f, 2.35f, 4.1f }, 1.74f, 2.93f, 2.46f, 3.57f);
-        private static readonly HealthSlot KilnHealth = new HealthSlot(new[] { 1.5f, 1.6f, 1.4f, 2.7f }, 1.67f, 2.82f, 2.36f, 3.42f);
+        private static readonly HealthSlot KilnHealth = new HealthSlot(new[] { 1.44f, 1.44f, 1.47f, 2.7f }, 1.67f, 2.82f, 2.36f, 3.42f);
         private static readonly HealthSlot BrokenRingHealth = new HealthSlot(new[] { 2.15f, 2.8f, 3.5f, 4.2f }, 1.62f, 2.71f, 2.27f, 3.29f);
         private static readonly HealthSlot BlackIceHealth = new HealthSlot(new[] { 0.77f, 1.0f, 2.15f, 3.0f }, 1.56f, 2.62f, 2.19f, 3.17f);
 
@@ -84,7 +84,7 @@ namespace Game.Editor
         private const float GalePsychoCrowd = 1.2f;
 
         // Flocks of small flyers: larger raids than a raid of Skyrays, because each flyer is light.
-        private static readonly float[] FlockRaids = { 1.2f, 1.9f, 1.6f, 1.4f };
+        private static readonly float[] FlockRaids = { 0.8f, 0.8f, 1.6f, 1.4f };
 
         // Level 12: the west road loops over the north-west roost and runs east into the base; the low gap joins it there.
         private static readonly Cell[] FlockfallWest =
@@ -137,7 +137,9 @@ namespace Game.Editor
                     {
                         // Plate under the flocks from the third wave on; then the diggers, the stampede, and huddles for the last quarter. Packs stay small so a leaning wave sends its share down the heavy road (Round88m lean).
                         Join("Prowler", 1, 2f, 0.9f, pack: 2), Join("Skitter", 1, 1f, 0.34f, pack: 8, lastWave: 16), Join(ProjectGenerator.ShardbackId, 3, 5f, 2.4f, pack: 1),
-                        Join("Frostbat", GaleFirstFlyers, 1.2f, DenseFlock, pack: 6), Join(ProjectGenerator.SiftjawId, 11, 2f, 1f), Join("Roller", 19, 2.2f, 1.1f, pack: 3, lastWave: 34),
+                        // rTUN: Frostbats did all the base damage of the lost Medium run (wave 11): on Easy and Medium the flock joins three
+                        // waves later, smaller and lighter.
+                        Join("Frostbat", GaleFirstFlyers + 3, 0.5f, DenseFlock, pack: 4, maxDifficulty: Medium), Join("Frostbat", GaleFirstFlyers, 1.2f, DenseFlock, pack: 6, minDifficulty: Hard), Join(ProjectGenerator.SiftjawId, 11, 2f, 1f), Join("Roller", 19, 2.2f, 1.1f, pack: 3, lastWave: 34),
                         Join(ProjectGenerator.ShiverlingId, 26, 3f, 0.22f, pack: 4),
                     },
                     Flyer = "Frostbat", FlyerInterval = DenseFlock, AirWaves = new[] { GaleFirstRaid, 15, 24, GaleFlockWave, 12 }, AirWavesPerDifficulty = new[] { 3, 4, 4, 5 }, AirSprinkleFrom = 1, AirRaidScale = FlockRaids,
@@ -208,6 +210,11 @@ namespace Game.Editor
                     // A roost empties all at once on the wave it wakes; near the end all three do.
                     Surprises = new[]
                     {
+                        // rTUN: Easy and Medium, about 0.6 of each roost's flock (Frostbats did most of the lost Medium run's base damage).
+                        Surprise(FlockfallFirstRoost, 0, Medium, FromNest(1, "Frostbat", 5, interval: DenseFlock, delay: 4f)),
+                        Surprise(FlockfallSecondRoost, 0, Medium, FromNest(2, "Frostbat", 8, interval: DenseFlock, delay: 4f)),
+                        Surprise(FlockfallThirdRoost, 0, Medium, FromNest(3, "Frostbat", 10, interval: DenseFlock, delay: 4f)),
+                        Surprise(39, 0, Medium, FromNest(1, "Frostbat", 6, interval: DenseFlock, delay: 4f), FromNest(2, "Frostbat", 6, interval: DenseFlock, delay: 8f), FromNest(3, "Frostbat", 6, interval: DenseFlock, delay: 12f)),
                         Surprise(FlockfallFirstRoost, FromNest(1, "Frostbat", 8, interval: DenseFlock, delay: 4f)),
                         Surprise(FlockfallSecondRoost, FromNest(2, "Frostbat", 14, interval: DenseFlock, delay: 4f)),
                         Surprise(FlockfallThirdRoost, FromNest(3, "Frostbat", 16, interval: DenseFlock, delay: 4f)),
@@ -412,7 +419,7 @@ namespace Game.Editor
             },
         };
         // Level 12 has its roosts as well, and on levels 12 and 14 the two flight lanes end on opposite sides of the base, so each needs a Flak Turret of its own: smaller raids.
-        private static readonly float[] RoostRaids = { 0.8f, 1f, 1.1f, 1.1f };
+        private static readonly float[] RoostRaids = { 0.8f, 0.8f, 1.1f, 1.1f };
 
         // Raids of Skyrays that a single Rocket does not hold (level 10's first raid was two flyers, a walkover).
         private static readonly float[] HeavyRaids = { 1f, 1.5f, 1.4f, 1.3f };

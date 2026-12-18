@@ -60,7 +60,7 @@ namespace Game.Editor
         // Medium cell there; the shares below brought each cell nearest its band over two seeds (rC3T/REPORT.md), with
         // Easy kept at or under Medium. 19 Medium still falls at its last wave (the Hive Queen's) there.
         private static readonly HealthSlot LocksHealth = new HealthSlot(new[] { 1.05f, 1.3f, 2.0f, 3.1f }, 1.61f, 2.71f, 2.27f, 3.27f);
-        private static readonly HealthSlot LongNightHealth = new HealthSlot(new[] { 1.15f, 1.2f, 1.6f, 2.9f }, 1.6f, 2.68f, 2.25f, 3.24f);
+        private static readonly HealthSlot LongNightHealth = new HealthSlot(new[] { 1.15f, 1.2f, 1.71f, 2.9f }, 1.6f, 2.68f, 2.25f, 3.24f);
         private static readonly HealthSlot CrownStairHealth = new HealthSlot(new[] { 1.5f, 1.7f, 2.1f, 3.6f }, 1.58f, 2.66f, 2.23f, 3.21f);
         private static readonly HealthSlot ThreeGatesHealth = new HealthSlot(new[] { 1.1f, 1.1f, 1.8f, 3.1f }, 1.6f, 2.69f, 2.25f, 3.25f);
 

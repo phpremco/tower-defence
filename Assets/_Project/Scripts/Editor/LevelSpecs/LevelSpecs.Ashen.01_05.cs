@@ -38,6 +38,10 @@ namespace Game.Editor
         public const int GlassduneSandRollers = 17;
         public const int GlassduneSecondBatRaid = 23;
         public const int GlassduneMediumSwarm = 18;
+
+        // rTUN (pressure judge): the Easy/Medium Roller weight at the gate and the Rollers in the Medium swarm (was 1.2 and 4).
+        public const float GlassduneLightRollers = 0.7f;
+        public const int GlassduneSwarmRollers = 2;
         private const int GlassduneSandSea = 1;
 
         public const int CinderwallWaves = 30;
@@ -304,7 +308,9 @@ namespace Game.Editor
                     Troops = new[]
                     {
                         Join("Skitter", 1, 2.4f, 0.4f, pack: 8), Join("Prowler", 2, 1.8f, 1f, pack: 5), Join("Skitter", 3, 1.4f, LooseRunners, loose: true),
-                        Join("Cragback", 5, 1.5f, 2.2f, pack: 3), Join("Roller", 6, 1.2f, 1.6f),
+                        // rTUN: Rollers did all the base damage of the lost Medium runs, and lighter walkers did not move the
+                        // loss, so Easy and Medium meet fewer of them (their share goes to the other troops).
+                        Join("Cragback", 5, 1.5f, 2.2f, pack: 3), Join("Roller", 6, GlassduneLightRollers, 1.6f, maxDifficulty: Medium), Join("Roller", 6, 1.2f, 1.6f, minDifficulty: Hard),
                         Join("Dustbat", 7, 1.3f, 1.4f, Nest, 8f, nest: GlassduneSandSea),
                         // Round FB1 (Remco won it on Medium without a walker passing the first gate): from mid-level the
                         // sand sea sends walkers too, inside the nest's share of the wave's budget. They reach the road
@@ -339,7 +345,7 @@ namespace Game.Editor
                         Surprise(GlassduneFirstBatRaid, 0, 0, FromNest(GlassduneSandSea, "Dustbat", 8, interval: 0.6f, delay: 6f)),
                         Surprise(GlassduneFirstBatRaid, Medium, Medium, FromNest(GlassduneSandSea, "Dustbat", 8, interval: 0.6f, delay: 6f), FromNest(GlassduneSandSea, "Prowler", 5, interval: 0.8f, delay: 9f)),
                         Surprise(GlassduneFirstBatRaid, Hard, Psycho, FromNest(GlassduneSandSea, "Dustbat", 6, interval: 0.6f, delay: 6f)),
-                        Surprise(GlassduneMediumSwarm, Medium, Medium, FromNest(GlassduneSandSea, "Roller", 4, WavePattern.Swarm, interval: 0.6f, delay: 4f), FromNest(GlassduneSandSea, "Skitter", 8, interval: 0.4f, delay: 6f)),
+                        Surprise(GlassduneMediumSwarm, Medium, Medium, FromNest(GlassduneSandSea, "Roller", GlassduneSwarmRollers, WavePattern.Swarm, interval: 0.6f, delay: 4f), FromNest(GlassduneSandSea, "Skitter", 8, interval: 0.4f, delay: 6f)),
                         Surprise(GlassduneSecondBatRaid, 0, 0, FromNest(GlassduneSandSea, "Dustbat", 12, interval: 0.6f, delay: 6f)),
                         Surprise(GlassduneSecondBatRaid, Medium, Medium, FromNest(GlassduneSandSea, "Dustbat", 12, interval: 0.6f, delay: 6f), FromNest(GlassduneSandSea, "Roller", 3, interval: 1f, delay: 8f), FromNest(GlassduneSandSea, "Prowler", 5, interval: 0.8f, delay: 11f)),
                         Surprise(GlassduneSecondBatRaid, Hard, Psycho, FromNest(GlassduneSandSea, "Dustbat", 9, interval: 0.6f, delay: 6f)),

@@ -1274,8 +1274,8 @@ MonoBehaviour:
   _enemyHealthMultiplier: 1
   _expectedUpgradeBonus: 0.69
   _balanceTargetScale:
-  - 2.744
-  - 2.9399998
+  - 2.52
+  - 2.52
   - 3.9199998
   - 6.4399996
   _baseTurret: {fileID: 11400000, guid: dcb0d44c348a74f4ca381bfdc547b2f6, type: 2}

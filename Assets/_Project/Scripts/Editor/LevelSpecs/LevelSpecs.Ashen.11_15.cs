@@ -69,11 +69,11 @@ namespace Game.Editor
         /// <summary>The walkers per difficulty (Easy to Psycho), measured for the expected player (rUPG3): each difficulty's
         /// share times the planner's edge over its window middle (Medium x1.32, Hard x1.25, Psycho x1.12); Easy takes
         /// Medium's. The last boss's share moved by the same factor.</summary>
-        public static readonly float[] QuotaWalkers = { 3.3f, 3.3f, 4.31f, 4.2f };
+        public static readonly float[] QuotaWalkers = { 3.3f, 3.8f, 4.31f, 4.2f };
         public static readonly float[] FurnaceWalkers = { 1.59f, 1.59f, 2.35f, 4.11f };
         public static readonly float[] DuneSeaWalkers = { 1.42f, 1.42f, 2.01f, 2.83f };
-        public static readonly float[] CalderaWalkers = { 2.37f, 2.37f, 3.33f, 5.58f };
-        public static readonly float[] GlassWalkers = { 2.37f, 2.37f, 3.04f, 4.19f };
+        public static readonly float[] CalderaWalkers = { 1.66f, 1.66f, 3.33f, 5.58f };
+        public static readonly float[] GlassWalkers = { 1.45f, 1.45f, 3.04f, 4.19f };
 
         /// <summary>The last boss's share of its formula bar per difficulty: the boss ladder's lever (WaveFormulaTests).</summary>
         public static readonly float[] QuotaLastBoss = { 3.6f, 4.78f, 4.04f, 2.82f };
@@ -366,7 +366,9 @@ namespace Game.Editor
                     // Prowler packs and Rollers, Cragbacks, Dustbats out of the sand pit. Seven kinds with the Skyray.
                     Troops = new[]
                     {
-                        Join("Skitter", 1, 2.2f, 0.4f, pack: 8), Join("Prowler", 2, 1.6f, 1f, pack: 5), Join("Siftjaw", 3, 2.6f, 1.2f),
+                        Join("Skitter", 1, 2.2f, 0.4f, pack: 8), Join("Prowler", 2, 1.6f, 1f, pack: 5),
+                        // rTUN: as on Sinkhole Basin, Easy and Medium meet fewer diggers (Siftjaws did most of the lost runs' base damage).
+                        Join("Siftjaw", 3, 1.6f, 1.2f, maxDifficulty: Medium), Join("Siftjaw", 3, 2.6f, 1.2f, minDifficulty: Hard),
                         Join("Roller", 4, 1.2f, 1.6f), Join("Skitter", 5, 1f, LooseRunners, loose: true), Join("Cragback", 7, 1.2f, 2.2f),
                         Join("Dustbat", 8, 1.2f, 1.4f, Nest, 8f, nest: DuneSeaSandPit),
                     },
@@ -375,6 +377,16 @@ namespace Game.Editor
                     // raids, the heavy waves and both bosses.
                     Surprises = new[]
                     {
+                        // rTUN: Easy and Medium, about 0.6 of the diggers (first entry that applies wins).
+                        Surprise(DuneSeaFirstSinkhole, 0, Medium, FromNest(DuneSeaWestHole, "Siftjaw", 2, interval: 1f, delay: 5f)),
+                        Surprise(12, 0, Medium, FromNest(DuneSeaWestHole, "Siftjaw", 3, interval: 1f, delay: 5f)),
+                        Surprise(DuneSeaSecondSinkhole, 0, Medium, FromNest(DuneSeaNorthHole, "Siftjaw", 3, interval: 1f, delay: 5f)),
+                        Surprise(19, 0, Medium, FromNest(DuneSeaWestHole, "Siftjaw", 3, interval: 1f, delay: 5f), FromNest(DuneSeaNorthHole, "Skitter", 8, interval: 0.4f, delay: 8f)),
+                        Surprise(DuneSeaThirdSinkhole, 0, Medium, FromNest(DuneSeaEastHole, "Siftjaw", 4, interval: 1f, delay: 5f)),
+                        Surprise(26, 0, Medium, FromNest(DuneSeaNorthHole, "Siftjaw", 4, interval: 1f, delay: 5f), FromNest(DuneSeaWestHole, "Prowler", 5, interval: 1f, delay: 8f)),
+                        Surprise(31, 0, Medium, FromNest(DuneSeaEastHole, "Siftjaw", 4, interval: 1f, delay: 5f), FromNest(DuneSeaWestHole, "Siftjaw", 3, interval: 1f, delay: 8f)),
+                        Surprise(34, 0, Medium, FromNest(DuneSeaNorthHole, "Siftjaw", 4, interval: 1f, delay: 5f), FromNest(DuneSeaEastHole, "Siftjaw", 4, interval: 1f, delay: 8f)),
+                        Surprise(37, 0, Medium, FromNest(DuneSeaWestHole, "Siftjaw", 4, interval: 1f, delay: 5f), FromNest(DuneSeaEastHole, "Siftjaw", 4, interval: 1f, delay: 8f)),
                         Surprise(DuneSeaFirstSinkhole, FromNest(DuneSeaWestHole, "Siftjaw", 4, interval: 1f, delay: 5f)),
                         Surprise(12, FromNest(DuneSeaWestHole, "Siftjaw", 5, interval: 1f, delay: 5f)),
                         Surprise(DuneSeaSecondSinkhole, FromNest(DuneSeaNorthHole, "Siftjaw", 5, interval: 1f, delay: 5f)),

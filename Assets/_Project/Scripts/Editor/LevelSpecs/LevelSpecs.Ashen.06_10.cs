@@ -59,9 +59,9 @@ namespace Game.Editor
         /// road to an early swarm (lowered).</summary>
         public static readonly float[] KilnWalkers = { 2.21f, 2.21f, 3.63f, 3.16f };
         public static readonly float[] HearthWalkers = { 1.6f, 1.76f, 2.08f, 2.52f };
-        public static readonly float[] ShiftingWalkers = { 3.36f, 3.36f, 3.1f, 3.46f };
-        public static readonly float[] SinkWalkers = { 1.07f, 1.07f, 1.85f, 1.93f };
-        public static readonly float[] CrossroadsWalkers = { 1.61f, 1.61f, 1.71f, 3.65f };
+        public static readonly float[] ShiftingWalkers = { 3.36f, 3.36f, 3.6f, 3.46f };
+        public static readonly float[] SinkWalkers = { 0.86f, 0.86f, 1.85f, 1.93f };
+        public static readonly float[] CrossroadsWalkers = { 1.61f, 1.61f, 1.88f, 3.65f };
 
         /// <summary>Round rUPG stage 2 (2026-12-15): Hearthbreak measured for a player with the expected upgrades (see
         /// LevelSpecs.AshfallRaids); Medium was measured with its raids as they were, so they are thinned back.</summary>
@@ -77,7 +77,7 @@ namespace Game.Editor
         /// <summary>Sinkhole Basin, round T9 (Remco's win of 2026-12-13): the two roads run side by side, so one cluster of
         /// guns holds both and only the sky asked for more. From Medium on the raids are larger, and the Sandreaver comes
         /// down the short track with a larger bar (SinkLastBoss) and reaches its second gate. Easy stays as it was.</summary>
-        public static readonly float[] SinkRaids = { 1f, 1.35f, 1.55f, 1.6f };
+        public static readonly float[] SinkRaids = { 1f, 1f, 1.55f, 1.6f };
         private static readonly BossRoute[] SinkBossRoutes = { BossRoute.MainGate, BossRoute.SecondRoad };
 
         // Ashen Crossroads: until its last third a plain wave walks two of the three roads, and the pair changes wave by
@@ -439,7 +439,9 @@ namespace Game.Editor
                     Troops = new[]
                     {
                         Join("Skitter", 1, 2.2f, 0.4f, pack: 8), Join("Prowler", 2, 1.6f, 1f, pack: 5), Join("Roller", 3, 1.2f, 1.6f),
-                        Join("Siftjaw", 4, 2.8f, 1.2f), Join("Cragback", 6, 1.3f, 2.2f),
+                        // rTUN: Siftjaws did most of the base damage of the lost Medium runs and lighter walkers did not move the loss:
+                        // Easy and Medium meet fewer diggers at the gate and out of the sinkholes (their share goes to the other troops).
+                        Join("Siftjaw", 4, 1f, 1.2f, maxDifficulty: Medium), Join("Siftjaw", 4, 2.8f, 1.2f, minDifficulty: Hard), Join("Cragback", 6, 1.3f, 2.2f),
                         // Loose runners make up on one front what a whole pack puts on the other (a leaning wave is dealt by threat).
                         Join("Skitter", 5, 0.6f, LooseRunners, loose: true),
                         Join("Dustbat", 8, 1.2f, 1.4f, Nest, 8f, nest: SinkSandPit),
@@ -449,6 +451,16 @@ namespace Game.Editor
                     // together near the end. Off the raids, the swarms and both boss waves.
                     Surprises = new[]
                     {
+                        // rTUN: Easy and Medium, about 0.6 of the diggers (first entry that applies wins).
+                        Surprise(SinkFirstSinkhole, 0, Medium, FromNest(SinkWestHole, "Siftjaw", 2, interval: 1.2f, delay: 5f)),
+                        Surprise(18, 0, Medium, FromNest(SinkWestHole, "Siftjaw", 2, interval: 1.2f, delay: 5f)),
+                        Surprise(21, 0, Medium, FromNest(SinkWestHole, "Siftjaw", 3, interval: 1.2f, delay: 5f)),
+                        Surprise(SinkSecondSinkhole, 0, Medium, FromNest(SinkEastHole, "Siftjaw", 2, interval: 1.2f, delay: 5f)),
+                        Surprise(24, 0, Medium, FromNest(SinkWestHole, "Siftjaw", 3, interval: 1.2f, delay: 5f), FromNest(SinkEastHole, "Prowler", 5, interval: 1f, delay: 8f)),
+                        Surprise(26, 0, Medium, FromNest(SinkEastHole, "Siftjaw", 3, interval: 1.2f, delay: 5f)),
+                        Surprise(30, 0, Medium, FromNest(SinkWestHole, "Siftjaw", 3, interval: 1.2f, delay: 5f), FromNest(SinkEastHole, "Siftjaw", 3, interval: 1.2f, delay: 8f)),
+                        Surprise(31, 0, Medium, FromNest(SinkEastHole, "Siftjaw", 4, interval: 1.2f, delay: 5f), FromNest(SinkWestHole, "Prowler", 6, interval: 1f, delay: 8f)),
+                        Surprise(33, 0, Medium, FromNest(SinkWestHole, "Siftjaw", 4, interval: 1.2f, delay: 5f), FromNest(SinkEastHole, "Siftjaw", 4, interval: 1.2f, delay: 8f)),
                         Surprise(SinkFirstSinkhole, FromNest(SinkWestHole, "Siftjaw", 4, interval: 1.2f, delay: 5f)),
                         Surprise(15, FromNest(SinkWestHole, "Skitter", 8, interval: 0.4f, delay: 5f)),
                         Surprise(18, FromNest(SinkWestHole, "Siftjaw", 4, interval: 1.2f, delay: 5f)),
@@ -466,7 +478,8 @@ namespace Game.Editor
                     AirWaves = new[] { 10, 20, 28, 7, 25, 16 },
                     AirWavesPerDifficulty = new[] { 2, 3, 4, 5 },
                     AirRaidScale = SinkRaids,
-                    AirSprinkleFrom = 1,
+                    // rTUN: no loose Skyrays between the raids on Easy and Medium (Skyrays did 45 % of the lost Medium run's base damage).
+                    AirSprinkleFrom = Hard,
                     // Build-up, a heavy wave at 5, a peak at 11, the first sinkhole at 13, the Roller King at 19 (Hard
                     // and Psycho), the second sinkhole at 22, heavy waves at 23 and 29 and the Sandreaver on a plain
                     // last wave.

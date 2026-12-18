@@ -693,7 +693,7 @@ MonoBehaviour:
   _expectedUpgradeBonus: 0.49
   _balanceTargetScale:
   - 5.9399996
-  - 5.9399996
+  - 6.8399997
   - 7.758
   - 7.5599995
   _baseTurret: {fileID: 11400000, guid: dcb0d44c348a74f4ca381bfdc547b2f6, type: 2}

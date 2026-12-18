@@ -57,7 +57,7 @@ namespace Game.Editor
         /// <summary>The walkers per difficulty (Easy to Psycho), measured for the expected player (rUPG3, as
         /// LevelSpecs.QuotaWalkers); the last boss's share moved by the same factor.</summary>
         public static readonly float[] RingWalkers = { 2.9f, 2.9f, 4.19f, 6.47f };
-        public static readonly float[] DeltaWalkers = { 1.75f, 1.75f, 4.9f, 5.03f };
+        public static readonly float[] DeltaWalkers = { 1.75f, 2.45f, 5.2f, 5.03f };
         public static readonly float[] HollowWalkers = { 1.88f, 1.88f, 2.68f, 4.71f };
         public static readonly float[] MesaGlassWalkers = { 1.42f, 1.42f, 3.55f, 4.15f };
 

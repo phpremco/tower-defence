@@ -94,7 +94,7 @@ namespace Game.Tests
             float now = 0f;
             var recorder = new PlayLogRecorder(context, () => now, lines.Add);
             recorder.Start(level.name, "Medium", null, "0.1");
-            StringAssert.Contains("\"format\":3", lines[0]);
+            StringAssert.Contains("\"format\":4", lines[0]);
             context.WaveNumber = 1;
             context.WaveStarted.Raise();
 

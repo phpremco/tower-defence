@@ -58,10 +58,10 @@ namespace Game.Editor
         private static readonly float[] OpenRoadRaids = { 1f, 1.6f, 1.3f, 1.2f };
         // C3-H3 (rulings 284, 285 and 287): each level's own walker shares, set so that the expected player wins the difficulty's
         // bound and loses one or two rungs above it. Easy stays at or under Medium; Psycho pays every gun, so its walkers go highest.
-        private static readonly float[] CairnfieldWalkers = { 1.43f, 1.43f, 1.6f, 3.3f };
+        private static readonly float[] CairnfieldWalkers = { 1f, 1f, 1.6f, 3.3f };
         private static readonly float[] CrevasseWalkers = { 1.95f, 2.55f, 3.3f, 4.8f };
         private static readonly float[] WeaverHollowWalkers = { 1.43f, 1.43f, 2.0f, 3.85f };
-        private static readonly float[] VeinwayWalkers = { 0.8f, 1.4f, 1.1f, 3.3f };
+        private static readonly float[] VeinwayWalkers = { 0.8f, 1.4f, 1.25f, 3.3f };
         private static readonly float[] RelayWalkers = { 1.8f, 2.24f, 2.28f, 3.0f };
         // The last boss of a level is never smaller than the one before it, per difficulty (C3_07's Sky Sovereign stands apart, see
         // its reason): C3-H3 holds levels 6, 8, 9 and 10 a few percent over C3_05's Roller King and over each other, and Hard over Medium.
@@ -120,10 +120,12 @@ namespace Game.Editor
                     Troops = new[]
                     {
                         Join("Skitter", 1, 1.2f, 0.34f, pack: 8, lastWave: 21), Join("Prowler", 2, 1f, 0.9f, pack: 4), Join("Cragback", 3, 1f, 2f, lastWave: 8),
-                        Join("Skitter", 4, 0.5f, LooseRunners, loose: true), Join("Slagstrider", 6, 1.2f, 1f), Join(ProjectGenerator.ShardbackId, 6, 8f, 2.4f, pack: 2),
+                        Join("Skitter", 4, 0.5f, LooseRunners, loose: true),
+                        // rTUN: Slagstriders did 75 % of the lost Medium run's base damage and lighter walkers did not move it: fewer on Easy and Medium.
+                        Join("Slagstrider", 6, 0.5f, 1f, maxDifficulty: Medium), Join("Slagstrider", 6, 1.2f, 1f, minDifficulty: Hard), Join(ProjectGenerator.ShardbackId, 6, 8f, 2.4f, pack: 2),
                         Join("Frostbat", 9, 1.1f, 1.5f, Nest, 8f, nest: 1), Join(ProjectGenerator.HoarweaverId, CairnfieldWeaverWave + 1, 3f, 1.6f, pack: 2),
                         // Huddles in place of the runners: a blast takes little of a huddle, and from wave 26 the weavers mend what it left.
-                        Join(ProjectGenerator.ShiverlingId, 22, 4f, 0.22f, pack: 10),
+                        Join(ProjectGenerator.ShiverlingId, 22, 2.8f, 0.22f, pack: 7, maxDifficulty: Medium), Join(ProjectGenerator.ShiverlingId, 22, 4f, 0.22f, pack: 10, minDifficulty: Hard),
                     },
                     Flyer = "Skyray", FlyerInterval = LooseFlyers, AirWaves = new[] { CairnfieldFirstRaid, 20, 27, 14, 32 }, AirWavesPerDifficulty = new[] { 2, 3, 4, 5 }, AirSprinkleFrom = 1, AirRaidScale = OpenRoadRaids,
                     Rhythm = "PPRPHP" + "PRPPHP" + "PRPPHP" + "RPPPHP" + "PPPRHP" + "RPPP",
@@ -237,9 +239,12 @@ namespace Game.Editor
                     Budget = 17f, FinalBudget = 285f,
                     Troops = new[]
                     {
-                        Join(ProjectGenerator.ShiverlingId, 1, 4f, 0.2f, pack: 10, lastWave: 16), Join("Prowler", 2, 2f, 0.9f, pack: 4), Join(ProjectGenerator.HoarweaverId, 4, 1.8f, 1.6f, pack: 2),
+                        Join(ProjectGenerator.ShiverlingId, 1, 2.8f, 0.2f, pack: 7, lastWave: 16, maxDifficulty: Medium), Join(ProjectGenerator.ShiverlingId, 1, 4f, 0.2f, pack: 10, lastWave: 16, minDifficulty: Hard),
+                        // rTUN: Prowlers (and, with lighter walkers, Shiverlings) did the lost Medium runs' base damage: fewer on Easy and Medium.
+                        Join("Prowler", 2, 1.3f, 0.9f, pack: 4, maxDifficulty: Medium), Join("Prowler", 2, 2f, 0.9f, pack: 4, minDifficulty: Hard), Join(ProjectGenerator.HoarweaverId, 4, 1.8f, 1.6f, pack: 2),
                         Join("Slagstrider", 6, 1.4f, 1f, lastWave: 22), Join(ProjectGenerator.ShardbackId, 9, 5f, 2.4f), Join("Skitter", 3, 0.6f, LooseRunners, loose: true),
-                        Join("Roller", 18, 1.4f, 1.2f, lastWave: 28), Join(ProjectGenerator.ShiverlingId, 26, 4f, 0.2f, pack: 10),
+                        Join("Roller", 18, 0.9f, 1.2f, lastWave: 28, maxDifficulty: Medium), Join("Roller", 18, 1.4f, 1.2f, lastWave: 28, minDifficulty: Hard),
+                        Join(ProjectGenerator.ShiverlingId, 26, 1.8f, 0.2f, pack: 5, maxDifficulty: Medium), Join(ProjectGenerator.ShiverlingId, 26, 4f, 0.2f, pack: 10, minDifficulty: Hard),
                     },
                     Flyer = "Skyray", FlyerInterval = LooseFlyers, AirWaves = new[] { HollowFirstRaid, 21, 28, 14, 33 }, AirWavesPerDifficulty = new[] { 2, 3, 4, 5 }, AirSprinkleFrom = 1,
                     Rhythm = "PPRPHP" + "PPRPHP" + "PRPPHP" + "PRPPHP" + "PRPPHP" + "PRPPHP",

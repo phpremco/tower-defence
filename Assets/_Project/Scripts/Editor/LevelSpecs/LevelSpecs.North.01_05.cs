@@ -30,8 +30,8 @@ namespace Game.Editor
         // C3-H2 (rulings 285 and 287): each level's own walker shares, set so that the expected player wins the difficulty's bound
         // and loses one or two rungs above it. Psycho income outgrew the old shared row most. Steps of 0.1 can move an edge by two
         // rungs on these maps (a road opening late, a boss that rolls through), so each value is measured, not interpolated.
-        private static readonly float[] GlasswaterWalkers = { 0.98f, 1.05f, 1.4f, 2.3f };
-        private static readonly float[] GulliesWalkers = { 1.3f, 1.55f, 1.75f, 2.3f };
+        private static readonly float[] GlasswaterWalkers = { 0.9f, 0.9f, 1.4f, 2.3f };
+        private static readonly float[] GulliesWalkers = { 1.2f, 1.2f, 1.9f, 2.3f };
         private static readonly float[] FlatsWalkers = { 1f, 1f, 1.2f, 2.15f };
         private static readonly float[] SplitfangWalkers = { 1f, 1.2f, 1.36f, 2.75f };
 
@@ -46,7 +46,7 @@ namespace Game.Editor
         // Level 2's Sandreaver sits on its floor (its toughest walkers), so its Hard share is high only to stay over its Medium one.
         // Level 3's Psycho walkers lift its boss through the floor, and levels 4 and 5 are held above that rung.
         private static readonly float[] RimefallLastBoss = { 1.5f, 3.74f, 3.1f, 1.1f };
-        private static readonly float[] RimefallWalkers = { 1.1f, 1.3f, 1.4f, 2f };
+        private static readonly float[] RimefallWalkers = { 1.05f, 1.05f, 1.4f, 2f };
         private static readonly float[] GulliesLastBoss = { 1f, 1f, 6.85f, 1f };
         private static readonly float[] GlasswaterLastBoss = { 1f, 2.85f, 2.36f, 1f };
         private static readonly float[] FlatsLastBoss = { 1.57f, 2.85f, 2.35f, 5.35f };
@@ -158,7 +158,9 @@ namespace Game.Editor
                     Budget = 15f, FinalBudget = 250f,
                     Troops = new[]
                     {
-                        Join("Skitter", 1, 2.4f, 0.36f, pack: 8), Join("Prowler", 2, 1.8f, 0.9f, pack: 5), Join(ProjectGenerator.SiftjawId, 4, 2f, 1f),
+                        Join("Skitter", 1, 2.4f, 0.36f, pack: 8), Join(ProjectGenerator.SiftjawId, 4, 2f, 1f),
+                        // rTUN: Prowler packs did most of the base damage of the lost Medium run: smaller and fewer on Easy and Medium.
+                        Join("Prowler", 2, 0.9f, 0.9f, pack: 4, maxDifficulty: Medium), Join("Prowler", 2, 1.8f, 0.9f, pack: 5, minDifficulty: Hard),
                         Join("Skitter", 3, 0.8f, LooseRunners, loose: true), Join("Roller", 6, 1.2f, 1.5f), Join("Cragback", 8, 1.3f, 2f), Join("Frostbat", 9, 1.1f, 1.3f, Nest, 8f, nest: 1),
                     },
                     Flyer = "Skyray", FlyerInterval = LooseFlyers, AirWaves = new[] { GulliesFirstRaid, 20, 27, 14, 24 }, AirWavesPerDifficulty = new[] { 2, 3, 4, 5 }, AirSprinkleFrom = 1,
@@ -170,6 +172,10 @@ namespace Game.Editor
                     Surprises = new[]
                     {
                         Surprise(11, FromNest(2, "Prowler", 3, interval: 1f, delay: 6f)),
+                        // rTUN: Easy and Medium, fewer diggers out of the burrows (first entry that applies wins).
+                        Surprise(13, 0, Medium, FromNest(2, ProjectGenerator.SiftjawId, 2, interval: 1f, delay: 5f)),
+                        Surprise(21, 0, Medium, FromNest(3, ProjectGenerator.SiftjawId, 3, interval: 1f, delay: 5f)),
+                        Surprise(28, 0, Medium, FromNest(2, ProjectGenerator.SiftjawId, 2, interval: 1f, delay: 4f), FromNest(3, ProjectGenerator.SiftjawId, 2, interval: 1f, delay: 8f)),
                         Surprise(13, FromNest(2, ProjectGenerator.SiftjawId, 4, interval: 1f, delay: 5f)),
                         Surprise(16, FromNest(2, "Skitter", 8, interval: 0.4f, delay: 5f)),
                         Surprise(19, FromNest(3, "Prowler", 3, interval: 1f, delay: 6f)),
@@ -228,7 +234,9 @@ namespace Game.Editor
                     Troops = new[]
                     {
                         Join("Skitter", 1, 1f, 0.36f, pack: 8), Join(ProjectGenerator.ShardbackId, 3, 6f, 2.4f), Join("Prowler", 2, 1f, 0.9f, pack: 5),
-                        Join("Skitter", 4, 0.6f, LooseRunners, loose: true), Join("Roller", 7, 1.1f, 1.5f), Join("Frostbat", 8, 1.2f, 1.3f, Nest, 8f, nest: 1),
+                        Join("Skitter", 4, 0.6f, LooseRunners, loose: true), Join("Frostbat", 8, 1.2f, 1.3f, Nest, 8f, nest: 1),
+                        // rTUN: Rollers did 90 % of the lost Medium run's base damage and lighter walkers did not move it: fewer on Easy and Medium.
+                        Join("Roller", 7, 0.6f, 1.5f, maxDifficulty: Medium), Join("Roller", 7, 1.1f, 1.5f, minDifficulty: Hard),
                     },
                     Flyer = "Skyray", FlyerInterval = LooseFlyers, AirWaves = new[] { GlasswaterFirstRaid, 20, 27, 14, 25 }, AirWavesPerDifficulty = new[] { 2, 3, 4, 5 }, AirSprinkleFrom = 1,
                     Rhythm = "PPRPHP" + "PRPPHP" + "RPPPHP" + "PRPPHP" + "PPRPHP" + "PP",
