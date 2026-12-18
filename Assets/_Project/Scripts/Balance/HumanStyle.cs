@@ -132,6 +132,51 @@ namespace Game.Balance
         /// <summary>Air pressure a route's sky guns may face before he adds another (1 = exactly what they can take).</summary>
         public float SkyCeiling = 0.6f;
 
+        /// <summary>
+        /// Round rJDG2: a flyer stops to bite the base this many cells short of its route's end (its bite reach, 2.2-2.8 for
+        /// the flyers), so on a split base two routes that end on one door stop on opposite sides of it.
+        /// </summary>
+        public float StrikeStandoffCells = 2.5f;
+
+        /// <summary>
+        /// Round rJDG2, the sensible player's "flyers bite the base out of reach of every sky gun": once flyers have shown
+        /// on a route, a sky gun must reach the spot where they stop at the base, else he adds one there before anything else.
+        /// </summary>
+        public bool CoverEveryStrike = true;
+
+        /// <summary>The same for the gates a flyer that strikes on its way hovers over (off: only the base).</summary>
+        public bool SkyGuardsGates;
+
+        /// <summary>
+        /// Round rJDG2: he sets a Decoy Beacon (when the level sells one) for a pack of hidden diggers of at least this many
+        /// that walks past a pad his guns reach while the beacon stands; 0 never sets one. Two set a beacon for every pair of
+        /// diggers and cost Remco's games (C2_20: a side gate bitten, one lost game 19 waves sooner); three leave them as
+        /// they were and still set 2-13 beacons on the digger levels.
+        /// </summary>
+        public int DecoyDiggers = 3;
+
+        /// <summary>Ground guns that must reach the beacon's pad: he sets it where his guns overlap.</summary>
+        public int DecoyMinGuns = 2;
+
+        /// <summary>Seconds between two beacons: the beacon's own cooldown (30 s) and a second for the click.</summary>
+        public float DecoySpacingSeconds = 31f;
+
+        /// <summary>A digger counts as caught when it reaches the beacon's call this long after it is set and this long before it ends.</summary>
+        public float DecoyLeadSeconds = 2f;
+        public float DecoyHoldSeconds = 6f;
+
+        /// <summary>
+        /// Round rJDG2: waves after a road's gate fell (as the replay saw it) before he answers with a gun in front of the
+        /// next gate or the base on that road; below 0 he does not react.
+        /// </summary>
+        public int FallReactLag = 1;
+
+        /// <summary>
+        /// When the purse is short of that gun, he moves one: sells the ground gun that does least from then on. Off: on
+        /// Remco's games it only made lost replays last longer (C2_09 wave 25 for 19), which the gate error counts against it.
+        /// </summary>
+        public bool RallySells;
+
         /// <summary>The wave he buys the harvest drone in (0: never).</summary>
         public int HarvestWave = 6;
 

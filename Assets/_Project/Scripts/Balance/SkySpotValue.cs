@@ -130,6 +130,26 @@ namespace Game.Balance
             return flights;
         }
 
+        /// <summary>
+        /// Where a route's flyers stop to bite a target (round rJDG2): the first cell of the route within the standoff of it, as a
+        /// flyer stops once the target is in its bite reach. The target itself when the route never comes that close.
+        /// </summary>
+        public static Cell StopCell(LevelGeometry.Route route, Cell target, float standoffCells)
+        {
+            foreach (Cell cell in route.Cells)
+            {
+                if (Distance(cell, target) <= standoffCells)
+                {
+                    return cell;
+                }
+            }
+
+            return target;
+        }
+
+        /// <summary>Whether a gate lies under a flight route (<see cref="UnderRouteCells"/>).</summary>
+        public static bool IsUnderRoute(Cell gate, LevelGeometry.Route route) => UnderRoute(gate, route);
+
         private static bool UnderRoute(Cell gate, LevelGeometry.Route route)
         {
             foreach (Cell cell in route.Cells)

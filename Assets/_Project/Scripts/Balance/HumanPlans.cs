@@ -74,13 +74,47 @@ namespace Game.Balance
 
             /// <summary>Per ground route: the index in its cells of the first gate on it (int.MaxValue = no gate).</summary>
             public int[] FirstGate;
+
+            /// <summary>Seconds of the game clock at which each wave starts to spawn (index 0 = wave 1), its groups' own spans summed.</summary>
+            public float[] Spawn;
+
+            /// <summary>The level's Decoy Beacon (null when the bar has none), the pads he sets it on and when he last set one.</summary>
+            public GadgetStats Decoy;
+            public readonly HashSet<long> BeaconPads = new HashSet<long>();
+            public float LastDecoy = float.MinValue;
+            public List<DiggerPack> Diggers;
+
+            /// <summary>Per road, pad and first gate: the first road cell in front of the gate within the beacon's call (-1: none).</summary>
+            public readonly Dictionary<(int, long, int), int> CallIndex = new Dictionary<(int, long, int), int>();
+
+            /// <summary>Per flight route: the first wave with flyers on it (0: none).</summary>
+            public Dictionary<LevelGeometry.Route, int> FirstFlyersOn;
+
+            /// <summary>The gates that fell in the replay (as he saw them), the ones he has reacted to, and the roads still owed a gun.</summary>
+            public IReadOnlyList<(Cell Gate, int Wave)> Falls;
+            public readonly HashSet<int> Fallen = new HashSet<int>();
+            public readonly List<List<Cell>> Rallies = new List<List<Cell>>();
+        }
+
+        /// <summary>A group of hidden diggers on its way: its road, when its first one sets off from the mouth, the gap between them.</summary>
+        private struct DiggerPack
+        {
+            public int Route;
+            public float Start;
+            public float Gap;
+            public int Count;
+            public float Speed;
         }
 
         /// <summary>The plan of a player with these habits on this level and difficulty.</summary>
         /// <param name="trace">When given, one line per wave: the purse the paper expects and what was bought, for the fit.</param>
-        public static PlanSpec For(PlanSearchInput input, HumanStyle style, List<string> trace = null)
+        /// <param name="falls">
+        /// Round rJDG2: the gates a replay of this plan saw fall, with the wave they fell in. He reacts to each
+        /// <see cref="HumanStyle.FallReactLag"/> waves later; the plan up to then is the plan without them. Null: nothing fell.
+        /// </param>
+        public static PlanSpec For(PlanSearchInput input, HumanStyle style, List<string> trace = null, IReadOnlyList<(Cell Gate, int Wave)> falls = null)
         {
-            var context = new Context { Input = input, Style = style, Level = input.Level, Geometry = input.Level.Geometry, Purse = input.Level.StartingMoney };
+            var context = new Context { Input = input, Style = style, Level = input.Level, Geometry = input.Level.Geometry, Purse = input.Level.StartingMoney, Falls = falls };
             var plan = new PlanSpec { Level = input.LevelKey, Difficulty = input.Difficulty, Name = $"{Family}_{style.Name}", Family = Family, SpendsAhead = false };
             if (context.Geometry == null)
             {
@@ -98,6 +132,10 @@ namespace Game.Balance
             context.RouteGuards = new int[context.OwnCells.Count];
             context.GateQueues = GateQueues(context.Geometry);
             context.GateGuards = new int[context.GateQueues.Count];
+            context.Spawn = SpawnClock(input);
+            context.Decoy = context.Level.Gadgets.Find(g => g.Kind == GadgetKind.Decoy);
+            context.Diggers = Diggers(context);
+            context.FirstFlyersOn = FirstFlyersOn(context);
             int gateWave = style.GateUpgradeShare > 0f && context.Level.HasGateUpgrades ? Math.Max(2, (int)Math.Round(waves * style.GateUpgradeShare)) : -1;
             DroneStats harvester = context.Level.Drones.Find(d => d.Role == DroneRole.Harvest);
             for (int wave = 1; wave <= waves; wave++)
@@ -124,13 +162,17 @@ namespace Game.Balance
 
                 int before = context.Steps.Count;
                 float purse = context.Purse;
+                React(context, wave);
+                PlaceDecoy(context, wave);
                 bool sky = ArmSky(context, wave, during);
-                if (sky)
+                bool rally = sky && Rally(context, wave, during);
+                if (rally)
                 {
                     BuyGround(context, wave, during);
                 }
 
-                trace?.Add($"w{wave} purse {purse:0} +{during:0} -> {context.Purse:0}{(sky ? string.Empty : " saving for the sky")}: {string.Join("; ", context.Steps.GetRange(before, context.Steps.Count - before))}");
+                string saving = !sky ? " saving for the sky" : !rally ? " saving for a gun behind a fallen gate" : string.Empty;
+                trace?.Add($"w{wave} purse {purse:0} +{during:0} -> {context.Purse:0}{saving}: {string.Join("; ", context.Steps.GetRange(before, context.Steps.Count - before))}");
             }
 
             plan.Steps = context.Steps.ToArray();
@@ -222,31 +264,7 @@ namespace Game.Balance
                     continue;
                 }
 
-                TowerStats stats = context.Level.Towers[tower];
-                float variety = style.KindWeight(context.Level.Towers[tower].Id) / (1f + style.VarietyPenalty * Count(context, tower));
-                int cost = stats.Levels[0].Cost;
-                Choice best = default;
-                foreach (Cell spot in context.Geometry.Spots)
-                {
-                    if (context.Used.Contains(Key(spot)))
-                    {
-                        continue;
-                    }
-
-                    float road = RoadWorth(context, spot, Range(context, tower, 0), null);
-                    if (road <= 0f)
-                    {
-                        continue;
-                    }
-
-                    float worth = Horizon(context, tower, 0, spot, wave) * road * variety * Guard(context, spot, Range(context, tower, 0))
-                        * Busy(context, spot, Range(context, tower, 0), wave) / Math.Max(1, cost);
-                    if (worth > best.Worth)
-                    {
-                        best = new Choice { Worth = worth, Cost = cost, Tower = tower, Cell = spot };
-                    }
-                }
-
+                Choice best = BestSpot(context, wave, tower, null);
                 if (best.Worth > 0f)
                 {
                     yield return best;
@@ -276,6 +294,38 @@ namespace Game.Balance
                     yield return new Choice { Worth = worth, Cost = cost, Tower = gun.Tower, Cell = gun.Cell, Raise = gun };
                 }
             }
+        }
+
+        // The free spot where a new gun of this kind does the most per coin, among the spots the filter lets through (null: all).
+        private static Choice BestSpot(Context context, int wave, int tower, Predicate<Cell> filter)
+        {
+            HumanStyle style = context.Style;
+            TowerStats stats = context.Level.Towers[tower];
+            float variety = style.KindWeight(stats.Id) / (1f + style.VarietyPenalty * Count(context, tower));
+            int cost = stats.Levels[0].Cost;
+            float range = Range(context, tower, 0);
+            Choice best = default;
+            foreach (Cell spot in context.Geometry.Spots)
+            {
+                if (context.Used.Contains(Key(spot)) || (filter != null && !filter(spot)))
+                {
+                    continue;
+                }
+
+                float road = RoadWorth(context, spot, range, null);
+                if (road <= 0f)
+                {
+                    continue;
+                }
+
+                float worth = Horizon(context, tower, 0, spot, wave) * road * variety * Guard(context, spot, range) * Busy(context, spot, range, wave) / Math.Max(1, cost);
+                if (worth > best.Worth)
+                {
+                    best = new Choice { Worth = worth, Cost = cost, Tower = tower, Cell = spot };
+                }
+            }
+
+            return best;
         }
 
         private static void Take(Context context, Choice choice, int wave)
@@ -672,6 +722,11 @@ namespace Game.Balance
                 }
             }
 
+            if (!CoverStrikes(context, wave, during))
+            {
+                return false;
+            }
+
             int from = Math.Max(1, wave - 1);
             int to = Math.Min(context.Loads.Count, wave + context.Style.SkyLookahead);
             for (int seen = from; seen <= to; seen++)
@@ -780,12 +835,7 @@ namespace Game.Balance
                 return true;
             }
 
-            int sky = context.SkyGuns[0];
-            foreach (int candidate in context.SkyGuns)
-            {
-                sky = context.Level.Towers[candidate].Levels[0].Cost < context.Level.Towers[sky].Levels[0].Cost ? candidate : sky;
-            }
-
+            int sky = CheapestSky(context);
             int price = context.Level.Towers[sky].Levels[0].Cost;
             full = !SkySpot(context, sky, route, out Cell spot);
             if (full || price > purse)
@@ -874,6 +924,522 @@ namespace Game.Balance
             }
 
             return flights;
+        }
+
+        private static int CheapestSky(Context context)
+        {
+            int sky = context.SkyGuns[0];
+            foreach (int candidate in context.SkyGuns)
+            {
+                sky = context.Level.Towers[candidate].Levels[0].Cost < context.Level.Towers[sky].Levels[0].Cost ? candidate : sky;
+            }
+
+            return sky;
+        }
+
+        // ---- round rJDG2: a sky gun over every strike (the sensible bot's CoverBaseSky, on paper) ----
+
+        // Per flight route, the first wave with flyers on it.
+        private static Dictionary<LevelGeometry.Route, int> FirstFlyersOn(Context context)
+        {
+            var first = new Dictionary<LevelGeometry.Route, int>();
+            for (int w = 0; w < context.Input.Waves.Count; w++)
+            {
+                foreach ((LevelGeometry.Route route, float _) in WaveFlights(context, context.Input.Waves[w]))
+                {
+                    if (!first.ContainsKey(route))
+                    {
+                        first[route] = w + 1;
+                    }
+                }
+            }
+
+            return first;
+        }
+
+        /// <summary>
+        /// Once a route's flyers have shown (<see cref="HumanStyle.AirLag"/> as for the first sky gun) and a sky gun stands,
+        /// every place they stop to bite (the base, and with <see cref="HumanStyle.SkyGuardsGates"/> the gates under the route
+        /// for flyers that strike on their way) must be in reach of a sky gun; else one goes on the free spot that reaches it
+        /// with the most flyer-seconds on that route. False while the purse is short of it: the ground waits, as for the first.
+        /// </summary>
+        private static bool CoverStrikes(Context context, int wave, float during)
+        {
+            if (!context.Style.CoverEveryStrike || !context.Standing.Exists(g => context.SkyGuns.Contains(g.Tower)))
+            {
+                return true;
+            }
+
+            foreach (KeyValuePair<LevelGeometry.Route, int> flown in context.FirstFlyersOn)
+            {
+                if (wave < flown.Value + context.Style.AirLag)
+                {
+                    continue;
+                }
+
+                foreach (Cell stop in Stops(context, flown.Key))
+                {
+                    if (!SkyCovers(context, stop) && !CoverStrike(context, flown.Key, stop, wave, during))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        // Where a route's flyers stop: short of the base by their bite reach, and short of each gate under the route they strike.
+        private static IEnumerable<Cell> Stops(Context context, LevelGeometry.Route route)
+        {
+            float standoff = context.Style.StrikeStandoffCells / context.Geometry.CellSize;
+            yield return SkySpotValue.StopCell(route, route.Cells[route.Cells.Count - 1], standoff);
+            if (!context.Style.SkyGuardsGates || !StrikesOnTheWay(context, route))
+            {
+                yield break;
+            }
+
+            foreach (Cell gate in context.Geometry.Gates)
+            {
+                if (SkySpotValue.IsUnderRoute(gate, route))
+                {
+                    yield return SkySpotValue.StopCell(route, gate, standoff);
+                }
+            }
+        }
+
+        private static bool StrikesOnTheWay(Context context, LevelGeometry.Route route)
+        {
+            foreach (WaveSpec wave in context.Input.Waves)
+            {
+                foreach (GroupSpec group in wave.Groups)
+                {
+                    if (group.Enemy != null && group.Enemy.StrikeSeconds > 0f && Layer.Has(group.Enemy.Layer, Layer.Air) && context.Geometry.AirRouteFor(group.Path) == route)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool SkyCovers(Context context, Cell stop)
+        {
+            foreach (Gun gun in context.Standing)
+            {
+                if (context.SkyGuns.Contains(gun.Tower) && context.Geometry.Reaches(gun.Cell, Range(context, gun.Tower, gun.Level), stop))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // True when the gun was bought or no free spot reaches the stop (nothing to save for); false while the purse is short.
+        private static bool CoverStrike(Context context, LevelGeometry.Route route, Cell stop, int wave, float during)
+        {
+            int sky = CheapestSky(context);
+            float range = Range(context, sky, 0);
+            Dictionary<LevelGeometry.Route, (float Share, float Speed)> flights = SkySpotValue.Flights(context.Geometry, context.Input.Waves);
+            Cell best = default;
+            float most = -1f;
+            foreach (Cell spot in context.Geometry.Spots)
+            {
+                if (context.Used.Contains(Key(spot)) || !context.Geometry.Reaches(spot, range, stop))
+                {
+                    continue;
+                }
+
+                float worth = 0f;
+                foreach (KeyValuePair<LevelGeometry.Route, (float Share, float Speed)> flight in flights)
+                {
+                    float seconds = SkySpotValue.Seconds(context.Geometry, spot, range, flight.Key, flight.Value.Speed, context.Style);
+                    worth += flight.Key == route ? seconds : OtherRoutesWeight * flight.Value.Share * seconds;
+                }
+
+                if (worth > most)
+                {
+                    most = worth;
+                    best = spot;
+                }
+            }
+
+            if (most < 0f)
+            {
+                return true;
+            }
+
+            int price = context.Level.Towers[sky].Levels[0].Cost;
+            if (price > context.Purse + during)
+            {
+                return false;
+            }
+
+            context.Purse -= price;
+            context.Standing.Add(new Gun { Tower = sky, Level = 0, Cell = best });
+            context.Used.Add(Key(best));
+            context.Steps.Add(new PlanStep { Kind = PlanStep.Build, Item = context.Level.Towers[sky].Id, X = best.X, Y = best.Y, Wave = wave });
+            return true;
+        }
+
+        // ---- round rJDG2: the Decoy Beacon where his guns overlap, when a pack of hidden diggers walks past ----
+
+        // When each wave starts to spawn: its delay after the previous one has spawned all its groups (matches the game's
+        // clock within a few seconds over twenty waves; the ledger's span runs short where groups are staggered).
+        private static float[] SpawnClock(PlanSearchInput input)
+        {
+            var spawn = new float[input.Waves.Count];
+            float t = 0f;
+            for (int w = 0; w < input.Waves.Count; w++)
+            {
+                spawn[w] = t + input.Waves[w].StartDelay;
+                float span = 0f;
+                foreach (GroupSpec group in input.Waves[w].Groups)
+                {
+                    span = group.Enemy != null ? Math.Max(span, group.Delay + group.Stagger + Math.Max(0, group.Count - 1) * group.Interval) : span;
+                }
+
+                t = spawn[w] + span;
+            }
+
+            return spawn;
+        }
+
+        // The packs of hidden diggers (not bosses) that walk in from a road's mouth; those a nest sends rise where the paper cannot say.
+        private static List<DiggerPack> Diggers(Context context)
+        {
+            var packs = new List<DiggerPack>();
+            for (int w = 0; w < context.Input.Waves.Count; w++)
+            {
+                foreach (GroupSpec group in context.Input.Waves[w].Groups)
+                {
+                    EnemyStats enemy = group.Enemy;
+                    LevelGeometry.Route route = enemy != null ? context.Geometry.GroundRouteFor(group.Path) : null;
+                    if (route == null || enemy.IsBoss || enemy.HiddenShare <= 0f || Layer.Has(enemy.Layer, Layer.Air) || group.Source != 0 || enemy.Speed <= 0f)
+                    {
+                        continue;
+                    }
+
+                    packs.Add(new DiggerPack
+                    {
+                        Route = context.Geometry.GroundRoutes.IndexOf(route),
+                        Start = context.Spawn[w] + group.Delay + group.Stagger,
+                        Gap = group.Interval,
+                        Count = group.Count,
+                        Speed = enemy.Speed,
+                    });
+                }
+            }
+
+            return packs;
+        }
+
+        /// <summary>
+        /// At the start of a wave (before the first wave: at once), one beacon on the pad where the most of his ground guns
+        /// overlap times the diggers that come within its call while it stands, in front of the first gate on their road;
+        /// at least <see cref="HumanStyle.DecoyDiggers"/> and <see cref="HumanStyle.DecoyMinGuns"/>. Not before its cooldown,
+        /// not on credit. A pad once used is kept for beacons, so no later gun waits for a beacon to go.
+        /// </summary>
+        private static void PlaceDecoy(Context context, int wave)
+        {
+            HumanStyle style = context.Style;
+            GadgetStats decoy = context.Decoy;
+            float set = wave == 1 ? 0f : context.Spawn[wave - 1];
+            if (decoy == null || style.DecoyDiggers <= 0 || context.Diggers.Count == 0 || decoy.Cost > context.Purse || set - context.LastDecoy < style.DecoySpacingSeconds)
+            {
+                return;
+            }
+
+            float from = set + style.DecoyLeadSeconds;
+            float to = decoy.Lifetime > 0f ? set + decoy.Lifetime - style.DecoyHoldSeconds : float.MaxValue;
+            float call = decoy.Radius / context.Geometry.CellSize;
+            Cell best = default;
+            float most = 0f;
+            foreach (Cell pad in context.Geometry.Spots)
+            {
+                long key = Key(pad);
+                if (context.Used.Contains(key) && !context.BeaconPads.Contains(key))
+                {
+                    continue;
+                }
+
+                int guns = GroundGunsReaching(context, pad);
+                int caught = guns >= Math.Max(1, style.DecoyMinGuns) ? Caught(context, pad, call, from, to) : 0;
+                float worth = caught >= style.DecoyDiggers ? caught * guns * (context.BeaconPads.Contains(key) ? KnownPadBonus : 1f) : 0f;
+                if (worth > most)
+                {
+                    most = worth;
+                    best = pad;
+                }
+            }
+
+            if (most <= 0f)
+            {
+                return;
+            }
+
+            context.Purse -= decoy.Cost;
+            context.LastDecoy = set;
+            context.BeaconPads.Add(Key(best));
+            context.Used.Add(Key(best));
+            context.Steps.Add(new PlanStep { Kind = PlanStep.Decoy, Item = decoy.Id, X = best.X, Y = best.Y, Wave = wave });
+        }
+
+        /// <summary>A pad he already set a beacon on wins a tie: he uses the same pad again.</summary>
+        private const float KnownPadBonus = 1.01f;
+
+        private static int GroundGunsReaching(Context context, Cell pad)
+        {
+            int n = 0;
+            foreach (Gun gun in context.Standing)
+            {
+                n += context.GroundGuns.Contains(gun.Tower) && Reaches(context, gun, pad) ? 1 : 0;
+            }
+
+            return n;
+        }
+
+        // Diggers that walk into the beacon's call between the two times: at the first cell of their road within the call, in
+        // front of the road's first gate, at their own speed from the mouth.
+        private static int Caught(Context context, Cell pad, float call, float from, float to)
+        {
+            int caught = 0;
+            foreach (DiggerPack pack in context.Diggers)
+            {
+                if (pack.Start + Math.Max(0, pack.Count - 1) * pack.Gap < from - context.Geometry.GroundRoutes[pack.Route].Cells.Count * context.Geometry.CellSize / pack.Speed || pack.Start > to)
+                {
+                    continue;
+                }
+
+                int at = FirstInCall(context, pack.Route, pad, call);
+                if (at < 0)
+                {
+                    continue;
+                }
+
+                for (int k = 0; k < pack.Count; k++)
+                {
+                    float arrives = pack.Start + k * pack.Gap + at * context.Geometry.CellSize / pack.Speed;
+                    caught += arrives >= from && arrives <= to ? 1 : 0;
+                }
+            }
+
+            return caught;
+        }
+
+        private static int FirstInCall(Context context, int route, Cell pad, float call)
+        {
+            (int, long, int) key = (route, Key(pad), context.FirstGate[route]);
+            if (!context.CallIndex.TryGetValue(key, out int index))
+            {
+                index = FirstInCall(context.Geometry.GroundRoutes[route].Cells, Math.Min(context.Geometry.GroundRoutes[route].Cells.Count - 1, context.FirstGate[route]), pad, call);
+                context.CallIndex[key] = index;
+            }
+
+            return index;
+        }
+
+        private static int FirstInCall(List<Cell> cells, int last, Cell pad, float call)
+        {
+            for (int i = 0; i <= last; i++)
+            {
+                float dx = cells[i].X - pad.X;
+                float dy = cells[i].Y - pad.Y;
+                if (dx * dx + dy * dy <= call * call)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        // ---- round rJDG2: a gun in front of the next gate or the base when a road's gate falls (GuardBesiegedBase, on paper) ----
+
+        /// <summary>
+        /// A gate the replay saw fall is gone for him <see cref="HumanStyle.FallReactLag"/> waves later: on every road it was
+        /// the first gate of, the road up to the next gate (or the base) now counts as the front, that stop's queue earns the
+        /// gate bonus, and the road is owed one gun that reaches that queue (<see cref="Rally"/>).
+        /// </summary>
+        private static void React(Context context, int wave)
+        {
+            if (context.Falls == null || context.Style.FallReactLag < 0)
+            {
+                return;
+            }
+
+            foreach ((Cell gate, int fell) in context.Falls)
+            {
+                int index = GateNear(context.Geometry, gate);
+                if (fell + context.Style.FallReactLag != wave || index < 0 || !context.Fallen.Add(index))
+                {
+                    continue;
+                }
+
+                Cell fallen = context.Geometry.Gates[index];
+                context.GateQueues[index] = new List<Cell>();
+                List<LevelGeometry.Route> routes = context.Geometry.GroundRoutes;
+                for (int r = 0; r < routes.Count; r++)
+                {
+                    // A gate behind the first one on a road falls only once the walkers are past the first: the front moves on too.
+                    int at = routes[r].Cells.FindIndex(c => c.X == fallen.X && c.Y == fallen.Y);
+                    if (at < 0 || at < context.FirstGate[r])
+                    {
+                        continue;
+                    }
+
+                    context.FirstGate[r] = NextGate(context, r, at);
+                    int stop = Math.Min(routes[r].Cells.Count - 1, context.FirstGate[r]);
+                    List<Cell> queue = routes[r].Cells.GetRange(Math.Max(at + 1, stop - (int)LevelGeometry.QueueCells), stop - Math.Max(at + 1, stop - (int)LevelGeometry.QueueCells) + 1);
+                    if (context.FirstGate[r] == int.MaxValue)
+                    {
+                        // The base is the next stop: its doorstep on this road earns the gate bonus as a gate's queue does.
+                        context.GateQueues.Add(queue);
+                        Array.Resize(ref context.GateGuards, context.GateQueues.Count);
+                        context.GateGuards[context.GateGuards.Length - 1] = GroundGunsReachingAny(context, queue);
+                    }
+
+                    context.Rallies.Add(queue);
+                }
+            }
+        }
+
+        /// <summary>A fallen gate as the play log places it may sit a cell off the geometry's gate cell.</summary>
+        private const float GateMatchCells = 1.5f;
+
+        private static int GateNear(LevelGeometry geometry, Cell gate)
+        {
+            int best = -1;
+            float nearest = GateMatchCells * GateMatchCells;
+            for (int g = 0; g < geometry.Gates.Count; g++)
+            {
+                float dx = geometry.Gates[g].X - gate.X;
+                float dy = geometry.Gates[g].Y - gate.Y;
+                if (dx * dx + dy * dy <= nearest)
+                {
+                    nearest = dx * dx + dy * dy;
+                    best = g;
+                }
+            }
+
+            return best;
+        }
+
+        private static int NextGate(Context context, int route, int after)
+        {
+            List<Cell> cells = context.Geometry.GroundRoutes[route].Cells;
+            int next = int.MaxValue;
+            for (int g = 0; g < context.Geometry.Gates.Count; g++)
+            {
+                Cell gate = context.Geometry.Gates[g];
+                int at = context.Fallen.Contains(g) ? -1 : cells.FindIndex(c => c.X == gate.X && c.Y == gate.Y);
+                next = at > after && at < next ? at : next;
+            }
+
+            return next;
+        }
+
+        /// <summary>
+        /// The gun a road is owed after its gate fell: when no ground gun reaches the queue of its next stop, the best new gun
+        /// per coin among the spots that reach it, before any other ground purchase. False while the purse is short of it.
+        /// </summary>
+        private static bool Rally(Context context, int wave, float during)
+        {
+            while (context.Rallies.Count > 0)
+            {
+                List<Cell> queue = context.Rallies[0];
+                if (GroundGunsReachingAny(context, queue) == 0)
+                {
+                    Choice best = default;
+                    foreach (int tower in context.GroundGuns)
+                    {
+                        float range = Range(context, tower, 0);
+                        Choice choice = BestSpot(context, wave, tower, spot => ReachesAny(context, spot, range, queue));
+                        best = choice.Worth > best.Worth ? choice : best;
+                    }
+
+                    if (best.Worth > 0f && best.Cost > context.Purse + during && !(context.Style.RallySells && SellFor(context, best, queue, wave, during)))
+                    {
+                        return false;
+                    }
+
+                    if (best.Worth > 0f)
+                    {
+                        Take(context, best, wave);
+                    }
+                }
+
+                context.Rallies.RemoveAt(0);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// With <see cref="HumanStyle.RallySells"/>: the gun is moved rather than waited for. The ground gun that does least from
+        /// here on (its gain over the horizon times its road worth) among those whose sale closes the gap and that do not
+        /// already guard the queue is sold; never the last ground gun. False when no sale closes the gap.
+        /// </summary>
+        private static bool SellFor(Context context, Choice wanted, List<Cell> queue, int wave, float during)
+        {
+            Gun sold = null;
+            float least = float.MaxValue;
+            int refund = 0;
+            if (GroundCount(context) <= 1)
+            {
+                return false;
+            }
+
+            foreach (Gun gun in context.Standing)
+            {
+                TowerStats stats = context.Level.Towers[gun.Tower];
+                float range = Range(context, gun.Tower, gun.Level);
+                if (!context.GroundGuns.Contains(gun.Tower) || ReachesAny(context, gun.Cell, range, queue))
+                {
+                    continue;
+                }
+
+                int spent = 0;
+                for (int level = 0; level <= gun.Level; level++)
+                {
+                    spent += stats.Levels[level].Cost;
+                }
+
+                int back = (int)Math.Round(spent * stats.SellRefund);
+                float worth = Horizon(context, gun.Tower, gun.Level, gun.Cell, wave) * RoadWorth(context, gun.Cell, range, gun);
+                if (context.Purse + during + back >= wanted.Cost && worth < least)
+                {
+                    least = worth;
+                    sold = gun;
+                    refund = back;
+                }
+            }
+
+            if (sold == null)
+            {
+                return false;
+            }
+
+            Cover(context, sold, -1);
+            Guards(context, sold.Cell, Range(context, sold.Tower, sold.Level), -1);
+            context.Standing.Remove(sold);
+            context.Used.Remove(Key(sold.Cell));
+            context.Purse += refund;
+            context.Steps.Add(new PlanStep { Kind = PlanStep.Sell, X = sold.Cell.X, Y = sold.Cell.Y, Wave = wave });
+            return true;
+        }
+
+        private static int GroundGunsReachingAny(Context context, List<Cell> cells)
+        {
+            int n = 0;
+            foreach (Gun gun in context.Standing)
+            {
+                n += context.GroundGuns.Contains(gun.Tower) && ReachesAny(context, gun.Cell, Range(context, gun.Tower, gun.Level), cells) ? 1 : 0;
+            }
+
+            return n;
         }
 
         // ---- helpers ----
