@@ -857,6 +857,40 @@ worker lab (`RoundUPG2LabTests.Play`, about 45-90 s per unit, so a 20-cell table
 - **The gate band (3-10 waves below 0.69) does not fit continent 3.** Won cells sit at 16-49 such waves, and the accepted C3_15 has
   39. Gates in the north stay low once hit. Read the base, the walkers past half and the last boss instead.
 
+### Landfall 8 to 20 on the pressure judge (rC1B, 2026-12-18)
+
+rC1B calibrated C1_08-20 on all four difficulties with HumanPlans (Average on Easy and Medium, Skilled on Hard and Psycho,
+expected player, x1.0) in the worker lab, using the walker share and the last-boss share only. Results: rC1B/REPORT.md.
+
+- **The outcome moves with the plan, not with the seed.** Seeds 1 and 2 gave the same result on 17 of 19 cells. Even a 0.05
+  step in a walker share changes what HumanPlans builds, and that flips the result: C1_13 Hard won with the base whole at 1.1
+  and 1.15 but lost at wave 19-20 at 1.2 and 1.3. C1_09 Hard won with base 100 at 1.3 and lost at wave 22 at 1.38. C1_15 Psycho
+  won with 99 at 2.3 and lost at wave 25 at 2.4. A second seed does not tell you whether a cell is on the edge. A neighbouring
+  share does: measure x and x+0.05 before you call a cell right.
+- **Lower walkers can lose a cell.** C1_19 Medium lost at wave 28 with walkers at 0.9 and won (base 30) at 1.0. Bodies that die
+  sooner pay out earlier, so HumanPlans buys a different order. On this judge, health is not a monotonic lever.
+- **Hard and Psycho need far more walker health than Medium for the expected player.** Their expected upgrades are about twice
+  Medium's (C1_08: 18 / 33 / 53 points; C1_20: 43 / 76 / 103). Skilled won most Hard and Psycho cells on main with the base
+  whole. Shares of 2 to 2.5 are normal here (Basalt, Steps, Lichen, Stair Hard).
+- **The last-boss ladder is a chain, and the flags choose where it breaks.** Every walker raise lifts that level's boss floor
+  (`BossYardstick`), and every later level on the same difficulty has to follow. Flagging C1_13 instead of C1_15 pushed the
+  Psycho bosses of 16-19 up by 30-50 % (17 Psycho 1.94 to 2.92, 19 Psycho to 3.2). Put the flag on the level whose raise
+  would otherwise climb furthest (here C1_15, Psycho 2.35). `ladfix.py` only raises shares, so start from main's values each
+  time you move a flag.
+- **The air artifacts are still in HumanPlans.** It buys one Rocket and keeps 150-300 coins while flyers chip the base:
+  C1_11 Medium lost at its last wave with 173 coins unspent, C1_15 Easy lost at wave 21 with 290, C1_17 Hard lost at wave 15.
+  C1_17 Medium lost at the flying Sky Sovereign (the last wave) on main as well as here. These cells are not read as "too hard".
+- **One upgrade step down flips most Medium cells.** With every expected upgrade one level lower (lab player `um1`), Medium
+  09, 11, 13, 14, 17, 19 and 20 were lost. With one level higher (`up1`), all of them were won. Only 10, 12, 15, 16 and 18 just
+  moved the margin. The neighbouring level's upgrades (`udn` / `uup`) differ by 1 to 4 points and moved nothing. Landfall
+  Medium therefore assumes the expected upgrades. A player one full step behind will lose, which is the "upgrades matter"
+  rule, but the drop is steep.
+- **Not met, not fixable with these levers:** C1_08 Easy and Medium (lost at wave 13-15 on main and on every share down to
+  x0.6: the opening economy against the island causeway; start money and bounty are economy rules) and C1_14 Easy (lost at
+  wave 14: the third road gets one Cannon).
+- **The money float says nothing about HumanPlans here either.** The money in hand at each wave start, divided by the income
+  so far, ended at 0.00-0.10 on every cell (0.23 on C1_15 Easy, the air artifact) and never rose in the last third.
+
 ## 4. Process that saves time
 
 - **Bot games are cheap, regens are not.** Seven games on three clones take about 4 minutes; a regen of three
@@ -922,16 +956,16 @@ worker lab (`RoundUPG2LabTests.Play`, about 45-90 s per unit, so a 20-cell table
 
 | Level | Medium | Hard | Psycho s1 | Round |
 | --- | --- | --- | --- | --- |
-| 11 Basalt Gate | right / step easy | step easy | right | M5b |
-| 12 Ironback Pass | right | right | right (lost w30/30) | M5b |
-| 13 Longshot Mesa | too easy for the bot (3 seeds, 800/800 each; w24 has 10 Rollers) | right (900 / 516 / 581.6 of 900, 3 seeds) | right, just past half (lost w16/28, seed 1) | Medium M7b-5; Hard M7c, M7c-2; Psycho M7c |
-| 14 Hollow Strata | right | right | hard (lost w19/34) | M5b |
-| 15 Lichen Terraces | step easy | step easy (cliff) | right (lost w30/32 at 1.85), cliff | M5c |
-| 16 Corroded Basin | step easy | step easy (cliff) | right (lost w28/38) | M5c |
-| 17 Ember Shelf | right (554.3/800, seed 1) | right, tight | right (lost w34/34) | Medium M7c; Hard, Psycho M5c, not replayed |
-| 18 Molten Stair | base whole on 3 seeds (800/800, M6d's waves); Remco won, no verdict | a step easy (900/900, 3 seeds) | right (lost w28/40, walkers, seed 1) | Medium M7b-4; Hard M7c, M7c-2; Psycho M7c |
-| 19 Kestrel Drop | bot: right (426.5 / 638 / 398.6 of 800, 3 seeds); Remco, before the lift: fairly easy, fine for Medium | right so far (764/900, seed 1) | **too hard (lost w6, w6 and w5 of 50, 3 seeds)** | Medium M7b-5; Hard M7c; Psycho M7c, M7c-2 |
-| 20 Drillhead Prime | bot: too easy (800/800, 3 seeds; x1.5 still wins seed 1 with 756.8); Remco, before M7b: far too easy; new version not played yet | too easy for the bot (900/900, seed 1) | right over 3 seeds, near the edge at the boss (won 966.4, lost w60, won 966.4 of 1000); seed 1 alone is a step easy | Medium M7b-3, M7b-5, M7c, M7c-2; Hard M7b-5; Psycho M7c, M7c-2 |
+| 11 Basalt Gate | lost at w24/24 to Skyrays, 173 coins unspent (sky artifact) | easy side (base 100 at 2.3; 2.42 lost w21) | right (lost w21/24) | rC1B |
+| 12 Ironback Pass | right (7 gate-low waves, base 93, boss 99 s) | right (base 84) | right (lost w28/30) | rC1B |
+| 13 Longshot Mesa | right (4 gate-low waves, base 75, boss 98 s) | easy side (base 100 at 1.15; 1.2 lost w20) | easy (base 100 at 1.8; 1.89 lost w19) | rC1B |
+| 14 Hollow Strata | won, base 98, 5 waves with a walker past half | right (base 73) | early loss (w23/34 at 1.08; 1.06 won 99) | rC1B |
+| 15 Lichen Terraces | won, base 72, no gate low | easy side (base 100 at 2.1; 2.25 lost w24) | right (lost w30/32) | rC1B |
+| 16 Corroded Basin | won, base 88, no gate low (cliff: 1.0 loses) | right (base 73) | easy (base 98 at 1.12) | rC1B |
+| 17 Ember Shelf | lost at w34/34 to the flying Sky Sovereign (main too) | lost w15 to flyers (sky artifact) | right (won, base 59) | rC1B |
+| 18 Molten Stair | easy (base 99; more walkers lift its boss over 19's) | easy side (base 95) | early loss (w30/40) | rC1B |
+| 19 Kestrel Drop | pressed (won, base 30, 33 gate-low waves) | lost at w50/50 to the Storm Matriarch (main too) | right (lost w50/50) | rC1B |
+| 20 Drillhead Prime | right (7 gate-low waves, base 93, Gravemaw 90 s) | easy (base 100; walkers do not move it) | right (lost w60/60) | rC1B |
 | C2_01 Ashfall Landing | his order wins (gate 0.59 with all stars, 0.88 as played); planner wins x1.4 (upper bound not met: his order falls at a tenth more) | won x1.12, lost x1.4 | won x1.0, lost x1.25 | rUPG2 (expected upgrades) |
 | C2_02 Pumice Flats | his order wins (gate 0.24, boss 89 s); planner wins x1.25, x1.4 with a gate at 0 | won x1.12, lost x1.4 | won x1.0, lost x1.25 | rUPG2 (expected upgrades) |
 | C2_03 Glassdune Pass | feasible to x1.25, lost x1.4 | feasible to x1.25, lost x1.6 | feasible to x1.4 (top rung, flag) | C2-B (planner) |

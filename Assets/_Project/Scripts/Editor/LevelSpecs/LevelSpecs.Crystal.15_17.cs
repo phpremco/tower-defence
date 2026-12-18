@@ -67,13 +67,13 @@ namespace Game.Editor
         // S5 M5c (curator: raise the Psycho last bosses of 16 and 17 so the ladder opens, then the walkers): Psycho seed 1
         // is swept at 1.7 and 1.8 too, lost on wave 30 of 32 at 1.85 and on wave 27 at 1.9. Another cliff; 1.85 is the
         // rung that dies latest (Tools/PlayTest/rM5c_status_section.md).
-        public static readonly float[] LichenWalkers = { 1f, 1f, 0.75f, 1.85f };
+        public static readonly float[] LichenWalkers = { 1f, 1f, 2.1f, 2.35f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 0.75 / 1.85): see Docs/BALANCE_PLAYBOOK.md, rC1B.
         // S5 M5: Corroded Basin's Hard was won with the base whole on seeds 1 to 3 at 1.
         // S5 M5b: and lost on seeds 1 and 2 (waves 28, 29) at 1.15, on seed 1 at 1.07: back to 1.
-        public static readonly float[] BasinWalkers = { 1f, 1f, 1f, 1.25f };
+        public static readonly float[] BasinWalkers = { 0.9f, 0.95f, 1f, 1.12f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 1 / 1.25): see Docs/BALANCE_PLAYBOOK.md, rC1B.
         // S5 M5b: Ember Shelf's Hard is decided at the Sky Sovereign (one seed of three lost there at 1, 0.93 and
         // 0.85); at 0.93 with a Hard start of 600 (Level_C1_17.asset, r88e_start_money_arg.txt) all three are won.
-        public static readonly float[] EmberWalkers = { 1f, 1f, 0.93f, 1.3f };
+        public static readonly float[] EmberWalkers = { 0.8f, 0.8f, 0.93f, 2.2f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 0.93 / 1.3): see Docs/BALANCE_PLAYBOOK.md, rC1B.
 
         /// <summary>
         /// S5 M5, as Ironback Pass's (IronbackLeanGroundFloor): the least share of the difficulty's lean a front takes.
@@ -91,9 +91,9 @@ namespace Game.Editor
         /// S5 M5c: the Psycho shares of Corroded Basin and Ember Shelf follow Lichen Terraces' Psycho floor (19046 at
         /// walkers 1.85), which they were 1.59 and 1.53 under.
         /// </summary>
-        public static readonly float[] LichenLastBoss = { 1f, 1f, 1.25f, 1.66f };
-        public static readonly float[] BasinLastBoss = { 1.07f, 1.46f, 1.2f, 2.02f };
-        public static readonly float[] EmberLastBoss = { 1.03f, 1.4f, 1.15f, 1.94f };
+        public static readonly float[] LichenLastBoss = { 1f, 1.86f, 1.25f, 1.66f }; // Round rC1B (were 1 / 1 / 1.25 / 1.66): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
+        public static readonly float[] BasinLastBoss = { 1.07f, 1.77f, 1.6f, 2.02f }; // Round rC1B (were 1.07 / 1.46 / 1.2 / 2.02): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
+        public static readonly float[] EmberLastBoss = { 1.03f, 1.72f, 1.56f, 1.94f }; // Round rC1B (were 1.03 / 1.4 / 1.15 / 1.94): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
 
         /// <summary>Ember Shelf: air heavy (S5 2), a step per difficulty; raids never ride on a heavy wave.</summary>
         public static readonly float[] EmberRaids = { 1f, 1.2f, 1.3f, 1.3f };
@@ -126,6 +126,8 @@ namespace Game.Editor
             {
                 Key = "C1_15",
                 Name = "Lichen Terraces",
+                LastBossRaisedOnPurpose = true,
+                LastBossRaisedReason = "Round rC1B: the walkers are raised for the expected player (the defence of this map stands before the first gate and the judge left the gates whole), and the boss stays the toughest thing its level sends, so its floor follows them.",
                 Area = "Lichen terraces",
                 Briefing = "Old steps under gold lichen, bog in every hollow. Two pairs of gates with a long bare road between. The stingers will hurt our guns here: Field Repair is yours, use it where you stand.",
                 Tint = "Lichen",

@@ -94,22 +94,22 @@ namespace Game.Editor
         // Roller King reached the first; the King was not what beat it) and keeps its base whole at 0.95 and 0.9: a
         // cliff. Hard keeps its base whole at 1.35 and 1.55 and loses it on wave 36 at 1.6, wave 33 at 1.65, wave 31
         // at 1.75 and wave 30 at 2: a cliff too, held on the winning side (a step easy).
-        public static readonly float[] StairWalkers = { 1f, 0.95f, 1.55f, 1.4f };
-        public static readonly float[] KestrelWalkers = { 1f, 1f, 1f, 1.3f };
+        public static readonly float[] StairWalkers = { 1f, 1.3f, 2.05f, 2.55f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 0.95 / 1.55 / 1.4): see Docs/BALANCE_PLAYBOOK.md, rC1B.
+        public static readonly float[] KestrelWalkers = { 1f, 1f, 0.75f, 1.95f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 1 / 1.3): see Docs/BALANCE_PLAYBOOK.md, rC1B.
         // S5 M6c: Drillhead Prime's Hard keeps its base whole at 0.85, 0.92 and 0.97 (a step easy; it lost at 1 in M6).
         // S5 M7b-2 (first tries, written before any game on them): the length lift makes Hard's wave 33 x1.26 tougher,
         // where it lost at 1 in M6, so Hard 0.97 -> 0.8; Psycho 1.25 -> 1.1 keeps the level's total creature health.
-        public static readonly float[] DrillWalkers = { 1f, 1f, 0.8f, 1.1f };
+        public static readonly float[] DrillWalkers = { 0.94f, 0.94f, 1.6f, 1.27f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 0.8 / 1.1): see Docs/BALANCE_PLAYBOOK.md, rC1B.
 
         /// <summary>
         /// S5 M6: the last boss's share of its formula bar, the boss ladder's lever as on levels 11 to 17
         /// (WaveFormulaTests). Molten Stair's Roller King is raised to Ember Shelf's Sky Sovereign on Medium and
         /// Psycho (read as the walking boss she stands for); Kestrel Drop's Storm Matriarch follows the Roller King.
         /// </summary>
-        public static readonly float[] StairLastBoss = { 1f, 1.345f, 1f, 1.86f };
+        public static readonly float[] StairLastBoss = { 1f, 1.68f, 1f, 1.86f }; // Round rC1B (were 1 / 1.345 / 1 / 1.86): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
         // S5 M6c: Hard 1.07 -> 1.22, behind Molten Stair's Roller King (8982 on Hard, on its floor, now its walkers
         // stand at 1.55). Hard won with 820 of 900 at 1.22, 780 at 1.26, 608 at 1.3, 504 at 1.37 and 22 at 1.57.
-        public static readonly float[] KestrelLastBoss = { 1f, 1.3f, 1.22f, 1.79f };
+        public static readonly float[] KestrelLastBoss = { 1f, 1.7f, 1.62f, 2.72f }; // Round rC1B (were 1 / 1.3 / 1.22 / 1.79): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
 
         /// <summary>
         /// S5 M6c: the Gravemaw's own health multiplier at Drillhead Prime, per difficulty, in place of wave 60's

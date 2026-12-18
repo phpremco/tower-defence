@@ -72,7 +72,7 @@ namespace Game.Editor
         /// still wins no seed (waves 17-21), one searched plan every seed with 89 to 95 % of the base.
         /// </summary>
         public static readonly float[] NarrowsWalkers = { 1.13f, 1.13f, 1.78f, 1.5f }; // Round rC1A, the expected player (were 1 / 1 / 1.33 / 1.38): see NarrowsMediumCrowd.
-        public static readonly float[] CausewayWalkers = { 1f, 1f, 0.85f, 1.1f };
+        public static readonly float[] CausewayWalkers = { 1f, 1f, 0.65f, 0.78f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 0.85 / 1.1): see Docs/BALANCE_PLAYBOOK.md, rC1B.
 
         /// <summary>
         /// Round rC1A (2026-12-16, the expected player, measured by the planner window): Whistling Narrows' Medium gets more
@@ -124,10 +124,10 @@ namespace Game.Editor
         /// S5 round C4 (2026-11-27, Remco played Thousand Steps Medium: "pretty easy, the enemies don't do much damage;
         /// don't increase a lot, a small fraction"): Medium's walkers a small step above the level's scalar.
         /// </summary>
-        public const float StepsMediumNudge = 1.08f;
+        public const float StepsMediumNudge = 1.3f; // Round rC1B (was 1.08): Medium in the band for the expected player (3 waves with a gate low, base 94 %).
 
-        public static readonly float[] SparkfieldWalkers = { 1f, 1f, 1f, 1.6f };
-        public static readonly float[] StepsWalkers = { 1f, StepsMediumNudge, 1.5f, 2.6f };
+        public static readonly float[] SparkfieldWalkers = { 1f, 1f, 1.3f, 1.49f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 1 / 1.6): see Docs/BALANCE_PLAYBOOK.md, rC1B.
+        public static readonly float[] StepsWalkers = { 1f, StepsMediumNudge, 2.4f, 2.4f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / nudge / 1.5 / 2.6): see Docs/BALANCE_PLAYBOOK.md, rC1B.
 
         /// <summary>
         /// S5 round C2: the Roller King of wave 11 on Thousand Steps, Hard and Psycho, above its formula bar

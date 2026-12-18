@@ -89,7 +89,7 @@ namespace Game.Editor
         // Specs v2 (critique, ruling 4): every Hard starts at 1 and the ladder raises it; Psycho keeps its first value.
         // S5 M4e: Basalt Gate's Hard one notch up (it was a step easy at 1). 1.2 and 1.4 were tried too: the sensible bot
         // keeps the base whole on seeds 1-3 at each, so the walkers' share is not the lever that makes this Hard bite.
-        public static readonly float[] BasaltWalkers = { 1f, 1f, 1.1f, 2.05f };
+        public static readonly float[] BasaltWalkers = { 1f, 1.8f, 2.3f, 2.97f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 1.1 / 2.05): see Docs/BALANCE_PLAYBOOK.md, rC1B.
         // S5 M4c (curator, 2026-11-28): Hard on 12, 13 and 14 was lost by the sensible bot in the middle of the level
         // at 1; lowered until it wins seeds 1 to 3 (the rungs are in Tools/PlayTest/rM4c_status_section.md). Basalt
         // Gate's Psycho went 1.4 to 2.05: the sensible bot won it with the base untouched, and 2.05 is the most its
@@ -97,9 +97,9 @@ namespace Game.Editor
         // S5 M4d (curator, 2026-11-28): Longshot Mesa's scalar went 1.7 to 1.3 (wave_tuning.txt), so its Hard walkers
         // are back at 0.7 (were 0.45) and its early boss at 0.8 (was 0.65): the sensible bot wins seeds 1 to 3 with
         // the base hurt on two. Basalt Gate's scalar went 1.2 to 1.3.
-        public static readonly float[] IronbackWalkers = { 1f, 1f, 0.7f, 1.25f };
-        public static readonly float[] MesaWalkers = { 1f, 1f, 0.7f, 1.4f };
-        public static readonly float[] StrataWalkers = { 1f, 1f, 0.56f, 1.25f };
+        public static readonly float[] IronbackWalkers = { 0.65f, 0.65f, 0.53f, 1.75f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 0.7 / 1.25): see Docs/BALANCE_PLAYBOOK.md, rC1B.
+        public static readonly float[] MesaWalkers = { 1f, 1.45f, 1.15f, 1.8f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 0.7 / 1.4): see Docs/BALANCE_PLAYBOOK.md, rC1B.
+        public static readonly float[] StrataWalkers = { 1f, 1f, 0.45f, 1.08f }; // Round rC1B, the pressure judge on the expected player (HumanPlans Average on Easy/Medium, Skilled on Hard/Psycho; were 1 / 1 / 0.56 / 1.25): see Docs/BALANCE_PLAYBOOK.md, rC1B.
 
         /// <summary>
         /// S5 M4c (curator, 2026-11-28): the last boss's share of its formula bar (WaveScriptSpec.LastBossShare), the
@@ -120,10 +120,10 @@ namespace Game.Editor
         // Hard (1.07) and the Psycho of Ironback (1.94) and the Mesa (1.83) follow it up the ladder.
         // S5 M4f: Hard has no room here: at 1.45 its last boss (7130) stood over Ironback Pass's (5375,
         // WaveFormulaTests.TheLastBoss_GrowsWithTheLevel); 1.09 is the most the ladder allows without raising 12 to 14.
-        public static readonly float[] BasaltLastBoss = { 1f, 1f, 1.07f, 1.92f };
-        public static readonly float[] IronbackLastBoss = { 1f, 1f, 1.03f, 1.94f };
-        public static readonly float[] MesaLastBoss = { 1f, 1f, 1.12f, 1.83f };
-        public static readonly float[] StrataLastBoss = { 1f, 1.29f, 1.07f, 1.74f };
+        public static readonly float[] BasaltLastBoss = { 1f, 1f, 1.96f, 1.92f }; // Round rC1B (were 1 / 1 / 1.07 / 1.92): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
+        public static readonly float[] IronbackLastBoss = { 1f, 1.15f, 1.36f, 1.94f }; // Round rC1B (were 1 / 1 / 1.03 / 1.94): the floors the last-boss ladder needs after the rC1B walkers (Thousand Steps, level 10, is the step before: Basalt Gate is flagged).
+        public static readonly float[] MesaLastBoss = { 1f, 1f, 1.65f, 1.92f }; // Round rC1B (were 1 / 1 / 1.12 / 1.83): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
+        public static readonly float[] StrataLastBoss = { 1f, 1.91f, 1.6f, 1.86f }; // Round rC1B (were 1 / 1.29 / 1.07 / 1.74): the floors the last-boss ladder needs after the rC1B walkers (each level's last boss at least the one before on its difficulty, and above the difficulty below).
 
         /// <summary>DRAFT first values: the second boss of Hard and Psycho walks in a little under its bar on Hard (rounds B to C4: the cell is lost on it first).</summary>
         public static readonly float[] DraftEarlyBoss = { 1f, 1f, 0.9f, 1.1f };
@@ -189,6 +189,8 @@ namespace Game.Editor
             {
                 Key = "C1_11",
                 Name = "Basalt Gate",
+                LastBossRaisedOnPurpose = true,
+                LastBossRaisedReason = "Round rC1B: the walkers are raised for the expected player (the defence of this one-road map stands before the first gate and the judge left the gates whole), and the boss stays the toughest thing its level sends, so its floor follows them.",
                 Area = "Basalt gate",
                 Briefing = "Black basalt columns and five gates in a row, one behind the other. No gate's guns reach the next: hold them in depth. Something heavy is far back in the column.",
                 Tint = "Basalt",
