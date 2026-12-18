@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_PipeWreck",
+  "continent": "NorthernCrown",
+  "game_tris": 1000,
+  "source_tris": 133172,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 90,
+    "folded_fallback_faces": 43,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.607,
+    "world_per_uv": 2.6038733935565355
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 37.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 21.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.921,
+    0.948,
+    0.856
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

@@ -25,6 +25,9 @@ namespace Game.Levels
         private const int SpireChancePercent = 9;
         private const float LiquidAvoid = 0.12f;
         private const float SinkIntoGround = 0.03f;
+
+        // Round ART: how much of a loose piece's own reach must stay clear of a dressing piece's footprint (half: they may touch).
+        private const float DressingReachShare = 0.5f;
         // Closed ground's rubble: how far from the middle of its cell a piece may lie, and how far it keeps from a side that is road.
         private const float ClosedSpreadCells = 0.8f;
         private const float ClosedRoadGapCells = 0.1f;
@@ -82,7 +85,7 @@ namespace Game.Levels
             var root = new GameObject("Props").transform;
             root.SetParent(parent, false);
 
-            var placer = new Placer(theme, field, root, instancer, new StructureClearance(level));
+            var placer = new Placer(theme, field, root, instancer, new StructureClearance(level), SetPieceBuilder.Footprints(level, theme.Environment));
             GridMap grid = level.Grid;
             TerrainMap terrain = level.ViewTerrain;
             var road = new HashSet<Vector2Int>(level.Road.Cells);
@@ -300,6 +303,7 @@ namespace Game.Levels
             private readonly EnvironmentSet _set;
             private readonly EnvironmentInstancer _instancer;
             private readonly StructureClearance _clearance;
+            private readonly List<(Vector3 Centre, float Radius)> _dressing;
             private readonly bool _low;
             private readonly Dictionary<Material, Material> _dimmed = new Dictionary<Material, Material>();
             private readonly Dictionary<Material, Material> _glowing = new Dictionary<Material, Material>();
@@ -309,9 +313,10 @@ namespace Game.Levels
             private readonly Dictionary<(PropKind, int), Mesh> _meshes = new Dictionary<(PropKind, int), Mesh>();
             private readonly List<(Transform Prop, PropKind Kind, float Scale, int Hash, Color Colour)> _lit = new List<(Transform, PropKind, float, int, Color)>();
 
-            public Placer(VisualTheme theme, TerrainField field, Transform root, EnvironmentInstancer instancer, StructureClearance clearance)
+            public Placer(VisualTheme theme, TerrainField field, Transform root, EnvironmentInstancer instancer, StructureClearance clearance, List<(Vector3, float)> dressing)
             {
                 _clearance = clearance;
+                _dressing = dressing;
                 _theme = theme;
                 _field = field;
                 _root = root;
@@ -358,7 +363,8 @@ namespace Game.Levels
                     _meshes[(kind, variant)] = mesh;
                 }
 
-                if (_clearance.Blocks(new Vector3(x, 0f, z), StructureClearance.Reach(mesh, Matrix4x4.Scale(Vector3.one * scale))))
+                float reach = StructureClearance.Reach(mesh, Matrix4x4.Scale(Vector3.one * scale));
+                if (_clearance.Blocks(new Vector3(x, 0f, z), reach) || (!formation && UnderDressing(x, z, reach)))
                 {
                     return;
                 }
@@ -392,6 +398,24 @@ namespace Game.Levels
                 }
             }
 
+            // Round ART: loose decoration (never a formation, which the climb layer reads) gives way to the level's dressing, so a
+            // hand-placed piece is not lost in rubble or grown through by a crystal.
+            private bool UnderDressing(float x, float z, float reach)
+            {
+                foreach ((Vector3 centre, float radius) in _dressing)
+                {
+                    float dx = x - centre.x;
+                    float dz = z - centre.z;
+                    float keep = radius + reach * DressingReachShare;
+                    if (dx * dx + dz * dz < keep * keep)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
             // The imported stand-in, drawn instanced (plants sway in its shader). Glowing kinds still pool light on the
             // ground and the formations among them may get a light, so they need a small holder object.
             private void PlaceImported(EnvironmentDecor decor, PropKind kind, int hash, float x, float z, float scale, bool formation)
@@ -407,7 +431,8 @@ namespace Game.Levels
                 }
 
                 Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, Vector3.one * (scale * decor.Scale));
-                if (_clearance.Blocks(position, StructureClearance.Reach(variant.Mesh, matrix * variant.Node)))
+                float reach = StructureClearance.Reach(variant.Mesh, matrix * variant.Node);
+                if (_clearance.Blocks(position, reach) || (!formation && UnderDressing(x, z, reach)))
                 {
                     return;
                 }

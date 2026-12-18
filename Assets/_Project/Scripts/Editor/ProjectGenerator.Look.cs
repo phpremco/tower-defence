@@ -140,7 +140,7 @@ namespace Game.Editor
                 return "environment as the continent's";
             }
 
-            if (look.MossCoverage < 0f && look.Silhouettes == null && !layers)
+            if (look.MossCoverage < 0f && look.Silhouettes == null && !layers && look.SetPieces.Length == 0)
             {
                 // S5 M6b (2026-11-29): a new theme is copied from an earlier sibling and may wear that sibling's
                 // variant (Kestrel Drop came out in Ember Shelf's ground); a look that varies nothing wears the set.
@@ -182,10 +182,30 @@ namespace Game.Editor
                 }
             }
 
+            WriteSetPieces(so.FindProperty("_setPieces"), look.SetPieces);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(variant);
             SetReference(theme, "_environment", variant);
             return $"environment variant (moss {look.MossCoverage:0.##}, silhouettes {(look.Silhouettes == null ? "kept" : string.Join("/", look.Silhouettes))})";
+        }
+
+        // Round ART: the level's dressing, in the look's order (the continent's set the variant is copied from has none).
+        private static void WriteSetPieces(SerializedProperty list, SetPieceSpec[] pieces)
+        {
+            list.arraySize = pieces.Length;
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                SetPieceSpec piece = pieces[i];
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.Mesh)).stringValue = piece.Mesh;
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.Cell)).vector2Value = new Vector2(piece.X, piece.Y);
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.Yaw)).floatValue = piece.Yaw;
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.Scale)).floatValue = piece.Scale;
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.Lift)).floatValue = piece.Lift;
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.FromWave)).intValue = piece.FromWave;
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.UntilWave)).intValue = piece.UntilWave;
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.SealsRoad)).boolValue = piece.SealsRoad;
+            }
         }
 
         // The variant stands beside the theme that wears it: a campaign level's in Levels, a proof map's in TestLevels.

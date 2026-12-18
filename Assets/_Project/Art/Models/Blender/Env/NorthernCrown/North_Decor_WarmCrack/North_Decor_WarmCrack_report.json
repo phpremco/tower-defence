@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_WarmCrack",
+  "continent": "NorthernCrown",
+  "game_tris": 900,
+  "source_tris": 78888,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 165,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.485,
+    "world_per_uv": 2.3216463486979326
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 19.3,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 33.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.47,
+    0.944,
+    0.347
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

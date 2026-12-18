@@ -125,6 +125,10 @@ namespace Game.Levels
         [Tooltip("The continent's story set pieces (a seal in its states, a wreck), by mesh name; placed only by the level code that asks for one.")]
         [SerializeField] private EnvironmentMesh[] _landmarks = new EnvironmentMesh[0];
 
+        [Header("Set pieces")]
+        [Tooltip("Round ART: a level variant's hand-placed dressing (landmark pieces by name, some only between two waves); the continent's own set has none.")]
+        [SerializeField] private EnvironmentSetPiece[] _setPieces = new EnvironmentSetPiece[0];
+
         [Header("Boss contact")]
         [Tooltip("What a smashed decoration piece leaves (Blender round 38), in DecorRemains order from Crystal: crystal, flora, stone.")]
         [SerializeField] private EnvironmentMesh[] _remains = new EnvironmentMesh[0];
@@ -212,6 +216,7 @@ namespace Game.Levels
         public float PlacingGlow => _placingGlow;
         public float PlacingRadiusCells => _placingRadiusCells;
         public EnvironmentMesh[] Landmarks => _landmarks;
+        public EnvironmentSetPiece[] SetPieces => _setPieces ?? new EnvironmentSetPiece[0];
         public Vector3 WindDirection => _windDirection.sqrMagnitude > 0f ? _windDirection.normalized : Vector3.right;
         public float SwayAmplitude => _swayAmplitude;
         public float SwaySpeed => _swaySpeed;

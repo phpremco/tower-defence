@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_LakeFang",
+  "continent": "NorthernCrown",
+  "game_tris": 892,
+  "source_tris": 65004,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 91,
+    "folded_fallback_faces": 8,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.594,
+    "world_per_uv": 1.9974413635902089
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 28.5,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 16.6,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.151,
+    0.71,
+    1.316
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

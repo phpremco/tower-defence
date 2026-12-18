@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_CrateStack",
+  "continent": "NorthernCrown",
+  "game_tris": 1000,
+  "source_tris": 135464,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 180,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.498,
+    "world_per_uv": 2.88371009435465
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 41.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 24.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.544,
+    1.02,
+    0.884
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

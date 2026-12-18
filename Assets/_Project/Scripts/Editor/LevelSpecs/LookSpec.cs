@@ -106,5 +106,8 @@ namespace Game.Editor
 
         /// <summary>Small code (brief C10): the level's landmark, or null.</summary>
         public LandmarkSpec Landmark;
+
+        /// <summary>Round ART: the level's hand-placed dressing, written onto its environment variant (view only); none: no dressing.</summary>
+        public SetPieceSpec[] SetPieces = new SetPieceSpec[0];
     }
 }

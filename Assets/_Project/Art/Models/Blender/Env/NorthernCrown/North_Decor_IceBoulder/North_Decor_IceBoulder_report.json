@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_IceBoulder",
+  "continent": "NorthernCrown",
+  "game_tris": 700,
+  "source_tris": 67408,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 68,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.613,
+    "world_per_uv": 2.018368573910028
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 28.8,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 16.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.102,
+    0.935,
+    0.638
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

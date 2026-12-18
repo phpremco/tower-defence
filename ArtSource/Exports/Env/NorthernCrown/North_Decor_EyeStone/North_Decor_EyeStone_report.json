@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_EyeStone",
+  "continent": "NorthernCrown",
+  "game_tris": 1098,
+  "source_tris": 155188,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 110,
+    "folded_fallback_faces": 2,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.592,
+    "world_per_uv": 2.7467581839696944
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 22.9,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 39.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.094,
+    0.827,
+    1.313
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_CrownHorn",
+  "continent": "NorthernCrown",
+  "game_tris": 900,
+  "source_tris": 91564,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 40,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.514,
+    "world_per_uv": 2.3815195203646877
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 29.8,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 19.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.092,
+    0.765,
+    1.546
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

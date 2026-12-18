@@ -141,6 +141,8 @@ namespace Game.Levels
                 EnvironmentKitBuilder.Build(level, set, field, instancer, ModelQuality.IsLow);
                 CausewayBuilder.Build(level, set, instancer, ModelQuality.IsLow);
                 LandmarkBuilder.Build(level, set, field, instancer, parent, ModelQuality.IsLow);
+                // Before the buried check, so a crystal the dressing stands on is left out like one in a boulder.
+                SetPieceBuilder.Build(level, set, field, instancer, ModelQuality.IsLow);
                 VeinLineBuilder.Build(level, set, field, instancer, ModelQuality.IsLow);
                 // Round 39: no crystal, plant or small rock standing buried in a boulder, spire, cliff or terrace.
                 instancer.LeaveOutBuriedBrittle();

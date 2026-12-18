@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_SteamVent",
+  "continent": "NorthernCrown",
+  "game_tris": 896,
+  "source_tris": 79840,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 42,
+    "folded_fallback_faces": 4,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.623,
+    "world_per_uv": 2.11656709765201
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 17.6,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 30.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.082,
+    0.829,
+    0.832
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "floating": 0
+  }
+}

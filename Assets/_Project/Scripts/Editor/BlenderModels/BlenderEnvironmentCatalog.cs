@@ -153,6 +153,10 @@ namespace Game.Editor
             "Landmark_PageStone", "Landmark_RoostTree", "Landmark_SplitKiln", "Landmark_BrokenRing", "Landmark_IceJam",
             "Landmark_LockTerraces", "Landmark_NightWatcher", "Landmark_CrownStair", "Landmark_ThreeGates", "Landmark_SealLid",
             "Lake_Shadow", "Lake_Hole", "Lake_HoleSlush", "Lake_HoleSkin", "Lake_RoadSeal", "Lake_Shore_A", "Lake_Shore_B", "Lake_Shore_OuterCorner", "Lake_Shore_InnerCorner",
+            // Round ART: rC3ART2's signature props of levels 16 to 20, placed by hand as level dressing (LookSpec.SetPieces).
+            "Decor_CrownHorn", "Decor_FrostPillar", "Decor_SlateHeap", "Flora_ShardBulb", "Decor_WarmCrack",
+            "Decor_LakeFang", "Decor_IceBoulder", "Decor_IceTeeth", "Decor_PipeWreck", "Decor_SledWreck",
+            "Decor_MeltBowl", "Flora_DripReed", "Decor_SteamVent", "Decor_EyeStone", "Decor_WarStake", "Decor_CrateStack", "Decor_RimeCrack",
         };
 
         public static readonly ContinentRow[] Continents =

@@ -276,6 +276,7 @@ namespace Game.Boot
             controllers.AddComponent<SupplyDropView>().Initialize(context);
             controllers.AddComponent<RouteSealView>().Initialize(context);
             controllers.AddComponent<RouteCrustView>().Initialize(context);
+            controllers.AddComponent<SetPieceStageView>().Initialize(context);
             controllers.AddComponent<RouteSpanView>().Initialize(context);
             controllers.AddComponent<FilmNumbersView>().Initialize(context, _camera, UiKit.DefaultFont);
             var placement = controllers.AddComponent<PlacementController>();

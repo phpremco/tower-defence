@@ -1,0 +1,41 @@
+{
+  "asset": "North_Flora_ShardBulb",
+  "continent": "NorthernCrown",
+  "game_tris": 996,
+  "source_tris": 136448,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 54,
+    "folded_fallback_faces": 4,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.634,
+    "world_per_uv": 2.1844276618371654
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 27.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 18.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.029,
+    0.772,
+    0.727
+  ],
+  "loose_pieces": {
+    "grounded": 2,
+    "floating": 0
+  }
+}
