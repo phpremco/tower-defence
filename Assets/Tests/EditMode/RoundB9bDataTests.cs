@@ -81,11 +81,22 @@ namespace Game.Tests
             Assert.AreEqual(caldera.BossRaid.Wave, calderaSpec.BossRaid.Wave);
             Assert.AreEqual(caldera.BossRaid.PathIndex, calderaSpec.BossRaid.PathIndex);
 
+            // (round rRED, after round F9): Warden's Lake is the third finale with a raid (the Frost Warden's, wave
+            // WardenRaidWave, on the ground road his spec names); it holds its spec, and every other level still has none.
+            LevelDefinition lake = AssetDatabase.LoadAssetAtPath<LevelDefinition>(DataRoot + "/Levels/Level_C3_20.asset");
+            Assert.IsNotNull(lake, "Warden's Lake exists");
+            Assert.AreEqual(LevelSpecs.WardenRaidWave, lake.BossRaid.Wave);
+            Assert.IsFalse(lake.Paths[lake.BossRaid.PathIndex].Flying, "the Warden's raid road is a ground road");
+            Assert.IsNull(lake.RaidProblem());
+            CampaignLevelSpec lakeSpec = LevelSpecs.All.First(s => s.Key == "C3_20");
+            Assert.AreEqual(lake.BossRaid.Wave, lakeSpec.BossRaid.Wave);
+            Assert.AreEqual(lake.BossRaid.PathIndex, lakeSpec.BossRaid.PathIndex);
+
             int others = 0;
             foreach (string guid in AssetDatabase.FindAssets("t:LevelDefinition", new[] { DataRoot + "/Levels" }))
             {
                 var other = AssetDatabase.LoadAssetAtPath<LevelDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (other != level && other != caldera)
+                if (other != level && other != caldera && other != lake)
                 {
                     others++;
                     Assert.IsFalse(other.BossRaid.Exists, other.name + " has a raid");
@@ -93,7 +104,7 @@ namespace Game.Tests
             }
 
             Assert.Greater(others, 0, "no other level was looked at");
-            foreach (CampaignLevelSpec otherSpec in LevelSpecs.All.Where(s => s.Key != "C1_20" && s.Key != "C2_20"))
+            foreach (CampaignLevelSpec otherSpec in LevelSpecs.All.Where(s => s.Key != "C1_20" && s.Key != "C2_20" && s.Key != "C3_20"))
             {
                 Assert.IsFalse(otherSpec.BossRaid.Exists, otherSpec.Key + " has a raid in its spec");
             }

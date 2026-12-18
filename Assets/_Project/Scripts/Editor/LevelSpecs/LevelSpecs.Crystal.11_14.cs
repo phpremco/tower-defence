@@ -73,6 +73,9 @@ namespace Game.Editor
         public const int StrataFirstBulwark = 9;
         public const int StrataFirstStinger = 13;
         public const float StrataAllNestsCrowd = 0.6f;
+        // rRED: on Easy (the slowest spawn tempo) the loose Skitters walk a little closer: wave 27's ground stream ran
+        // 60.8 s, past the Chrono Field (ProjectGenerator.ChronoFieldSeconds, Round88aFeelTests). Medium to Psycho keep LooseRunners.
+        private const float StrataEasyRunners = 0.95f;
         private const int StrataRift = 1;
         private const int StrataSand = 2;
         private const int StrataPool = 3;
@@ -611,7 +614,8 @@ namespace Game.Editor
                     // eight kinds and no wave more.
                     Troops = new[]
                     {
-                        Join("Skitter", 1, 2.6f, 0.38f, pack: 8), Join("Skitter", 2, 1.4f, LooseRunners, loose: true), Join("Prowler", 3, 1.8f, 1f, pack: 5),
+                        Join("Skitter", 1, 2.6f, 0.38f, pack: 8), Join("Skitter", 2, 1.4f, StrataEasyRunners, loose: true, maxDifficulty: 0), Join("Skitter", 2, 1.4f, LooseRunners, loose: true, minDifficulty: Medium),
+                        Join("Prowler", 3, 1.8f, 1f, pack: 5),
                         Join("Bulwark", StrataFirstBulwark, 1.4f, LooseBulwarks, loose: true), Join("Stinger", StrataFirstStinger, 1.1f, 2.6f),
                     },
                     // A kind debuts when its share of the budget buys a head, which on three thin fronts is wave 15

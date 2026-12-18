@@ -75,6 +75,11 @@ namespace Game.Editor
         private const float BrokenRingMediumCrowd = 1.2f;
         private const float BrokenRingHardCrowd = 1.3f;
 
+        // rRED: the loose Skitters of the quick waves (16-31) walk closer together than LooseRunners. At one a second the
+        // stream of 2.6 weight, with the crowd, made ground waves of up to 76 s, longer than the Chrono Field lasts
+        // (ProjectGenerator.ChronoFieldSeconds, Round88aFeelTests). The same bodies, a shorter wave.
+        private const float BrokenRingRunners = 0.7f;
+
         // C3-H4: Gale Shelf's Psycho waves, once their packs were small, need more bodies, not only more health.
         private const float GalePsychoCrowd = 1.2f;
 
@@ -308,7 +313,7 @@ namespace Game.Editor
                         // The plate tests each door, then goes; from wave 16 to 31 everything that comes is quick, and the side it comes from changes
                         // every other wave. The last act brings plate, weavers and huddles to all three doors.
                         Join("Prowler", 1, 2f, 0.9f, pack: 6), Join("Skitter", 1, 1.2f, 0.34f, pack: 8, lastWave: 15), Join(ProjectGenerator.ShardbackId, 3, 5f, 2.4f, pack: 2, lastWave: 15),
-                        Join("Slagstrider", 7, 1.8f, 1f, lastWave: 15), Join("Roller", 12, 3f, 0.8f, pack: 6), Join("Skitter", 16, 2.6f, LooseRunners, loose: true, lastWave: BrokenRingPlateReturns - 1),
+                        Join("Slagstrider", 7, 1.8f, 1f, lastWave: 15), Join("Roller", 12, 3f, 0.8f, pack: 6), Join("Skitter", 16, 2.6f, BrokenRingRunners, loose: true, lastWave: BrokenRingPlateReturns - 1),
                         Join(ProjectGenerator.ShardbackId, BrokenRingPlateReturns, 6f, 2.4f, pack: 2), Join(ProjectGenerator.HoarweaverId, BrokenRingPlateReturns, 2f, 1.6f, pack: 2),
                         Join(ProjectGenerator.ShiverlingId, 36, 4f, 0.2f, pack: 10),
                     },

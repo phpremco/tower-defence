@@ -183,7 +183,9 @@ namespace Game.Editor
                         MainGateShares = new[] { 0.45, 0.62 },
                         SecondGateShares = new[] { 0.42, 0.66 },
                         ThirdGateShares = new[] { 0.45 },
-                        SecondLine = new[] { new Cell(32, 18), new Cell(34, 19), new Cell(41, 10), new Cell(41, 11) },
+                        // rRED: the south pocket stands within a gun's reach of the stretch from the join to the base (Round88lTests: 8
+                        // cells there, room for two sky guns); at (32,18)-(34,19) it was a cell out of reach.
+                        SecondLine = new[] { new Cell(35, 17), new Cell(36, 19), new Cell(41, 10), new Cell(41, 11) },
                         ApproachFlats = string.Empty, MinGateGroups = 3,
                     },
                     Terrain = new TerrainShare[0],

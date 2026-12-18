@@ -207,10 +207,18 @@ namespace Game.Tests
                     || level.name == "Level_C1_15" || level.name == "Level_C1_16" || level.name == "Level_C1_17";
                 // S5 M6 (2026-11-28): Drillhead Prime carries its tremor (four quakes and the Gravemaw's cameo).
                 // TEST FIX (ruling 198 c): the cameo is dropped in data (the raid on wave 30 is the first meeting): four quakes.
-                int expected = level.name == "Level_C1_20" ? 4 : carries ? 1 : 0;
+                int expected = level.name == "Level_C1_20" ? 4 : carries ? 1 : NorthernCrownEvents.TryGetValue(level.name, out int north) ? north : 0;
                 Assert.AreEqual(expected, level.Events.Length, level.name);
             }
         }
+
+        // (round rRED): Northern Crown writes its own events in its specs: Veinway's surge (C3_09), Relay Nine's
+        // whiteout (C3_10), Kiln Cracks' quake (C3_13), Meltwater Locks' three thaws (C3_16) and Long Night's dark (C3_17).
+        // Every other level of continents 2 and 3 still carries none.
+        private static readonly Dictionary<string, int> NorthernCrownEvents = new Dictionary<string, int>
+        {
+            { "Level_C3_09", 1 }, { "Level_C3_10", 1 }, { "Level_C3_13", 1 }, { "Level_C3_16", 3 }, { "Level_C3_17", 1 },
+        };
 
         // ---- the family table in a searched plan --------------------------------------------------------------------
 

@@ -28,6 +28,8 @@ namespace Game.Editor
         public const int VeinwaySingleRoadWaves = 10;
         public const int VeinwaySurgeFrom = 29;
         public const int VeinwaySurgeTo = 31;
+        private const int VeinwayLongWave = 33;
+        private const float VeinwayLongWaveCrowd = 0.95f;
 
         /// <summary>The first raids of levels 6 to 10 on Medium, Hard and Psycho; the crew warns two waves before.</summary>
         public const int CairnfieldFirstRaid = 8;
@@ -306,6 +308,8 @@ namespace Game.Editor
                         Surprise(34, FromNest(VeinwayBurrow, ProjectGenerator.ShardbackId, 4, interval: 2f, delay: 4f), FromNest(VeinwayBurrow, ProjectGenerator.HoarweaverId, 3, interval: 1f, delay: 7f)),
                     },
                     WalkerShare = VeinwayWalkers, LastBossShare = VeinwayLastBoss, EarlyBossShare = DraftEarlyBoss,
+                    // rRED: wave 33's ground stream ran 61.5 s on Medium and Hard, past the Chrono Field (60 s, Round88aFeelTests).
+                    Crowd = new[] { Crowd(VeinwayLongWave, VeinwayLongWave, Medium, Hard, VeinwayLongWaveCrowd) },
                 },
                 Events = new[] { new LevelEvent(LevelEventKind.Surge, VeinwaySurgeFrom, VeinwaySurgeTo) },
                 Look = VeinwayLook(),
