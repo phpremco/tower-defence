@@ -825,6 +825,38 @@ The planner checks are fresh searches on Medium (`feas.py`, bs1 only).
 - **Look band:** with the default light the start shots of 17-20 were 49/49/44/34. The light needed 1.12 / 1.08 / 1.6 / 1.85
   (`ApplyThemeLooks`, themes only) to reach 52/52/50/44 (whole map 46/51/56/58).
 
+### Northern Crown 16 to 20 on the pressure judge (rC3T, 2026-12-18)
+
+rC3T calibrated C3_16-20 with HumanPlans (Average on Easy and Medium, Skilled on Hard and Psycho, expected player, x1.0) in the
+worker lab (`RoundUPG2LabTests.Play`, about 45-90 s per unit, so a 20-cell table takes 15-30 minutes). Results: rC3T/REPORT.md.
+
+- **The pressure judge fails most of continent 3 as built.** On the draft data it lost every Medium cell of 16, 17, 19 and 20.
+  A reference run on C3_10 to C3_15 Medium (planner-calibrated in C3-H3/H4) lost 10, 11, 12, 13 and 14 as well, and only 15 won.
+  The planner bands (won x1.25, lost x1.4) and this judge do not agree on continent 3. Re-judge 1-15 before continent 4.
+- **Ice glass against the expected player's gun mix.** Glazeback (Ice family: blast at 0.25, armour that grows with the walker
+  share) did 56-98 % of the base damage in lost Medium runs. Lowering the walkers to 0.6 did not save those runs. The troop
+  weight did (`GlazeWeight` 1 on Hard and Psycho, `GlazeLightWeight` 0.4 on Easy and Medium), and so did a smaller nest surprise
+  per difficulty (`Surprise(wave, min, max, ...)`). Move the composition first; the walker share is the wrong lever for one species.
+- **Armour makes upgrade cliffs.** With every upgrade one step lower (lab player `expected-1`), C3_16 Medium went from base 93 %
+  to lost at wave 25 (a Glazeback wall). On 17 and 18 the same step only moved the margin (base 59 to lost at 50/50, 88 to 34).
+  Check one step down on every level with an armoured species.
+- **A split base needs its first sky gun near where the flyers strike, not near any door.** Both flight routes end at the west
+  door (21,13). HumanPlans keeps its first Rocket within `BaseSkyCells` of the nearest door cell (`SkySpotValue.BaseDistance`,
+  HumanPlans.cs:818). On 16 and 20 that was (19,19), 6.3 cells from (21,13); on 19 it is (23,7), 2.8 cells from the third door and
+  6.3 from (21,13). One Skyray then chipped the base from wave 11 to the end, and Pressure() never added a second sky gun because a
+  route counts as held when any gun reaches any of its cells. `BaseSkyCells` 4.5 fixed 16 and 20; nothing in the style fixes 19.
+  Fix the bot (measure from the routes' last cells) before reading split-base Hard and Medium cells.
+- **The Warden's finale is a cliff, not a slope.** Below half his bar he marches to the door, where the expected player's guns do
+  about 17 damage a second. He either dies to the lake guns before the march or breaks the base: Medium lost at 1.0, 0.5 and 0.35
+  of his bar and won at 0.25 (he died in 20 s); Easy lost at 0.6 (434 health left) and won at 0.5 (25 s). Easy is now 0.5
+  (`WardenEasyFinale`). Medium and Hard are left on the bar rule and flagged: a cut to 0.25 makes him a 20-second non-event.
+- **One-seed outcomes flip on small changes.** C3_20 Hard lost at wave 14 with walkers 1.5 and reached wave 60 with 1.7;
+  C3_17 Hard won with base 91 at 1.6 and lost at wave 23 at 1.75 (two seeds). Read two seeds before you move a share.
+- **The money float says nothing about HumanPlans.** It spends what it has (0.00-0.03 of all money in hand in the last third on
+  every cell, won or lost). Use the float on human logs and on the planner.
+- **The gate band (3-10 waves below 0.69) does not fit continent 3.** Won cells sit at 16-49 such waves, and the accepted C3_15 has
+  39. Gates in the north stay low once hit. Read the base, the walkers past half and the last boss instead.
+
 ## 4. Process that saves time
 
 - **Bot games are cheap, regens are not.** Seven games on three clones take about 4 minutes; a regen of three
@@ -935,3 +967,8 @@ The planner checks are fresh searches on Medium (`feas.py`, bs1 only).
 | C3_13 Kiln Cracks | won x1.25, lost x1.4 (Kilnstrider 96 s) | won x1.12, lost x1.25 | won x1.0, lost x1.12 (seed 2 the same) | C3-H4 (planner; Easy 1.6 / 1.8) |
 | C3_14 Broken Ring | won x1.4, lost x1.6 (one rung easy; base untouched after wave 21) | won x1.25, lost x1.4 | won x1.12, lost x1.25 (seed 2 the same) | C3-H4 (planner; Easy 1.8 / 2.0) |
 | C3_15 Black Ice Narrows | won x1.25, lost x1.4 (Floebreaker 96 s) | won x1.12, lost x1.25 | won x1.12, lost x1.25 (seed 2 x1.0 / x1.12) | C3-H4 (planner; Easy 1.6 / 1.8) |
+| C3_16 Meltwater Locks | won, base 91-93 % (2 seeds; one upgrade step lower loses at w25) | won, base 72-81 % | won by a hair (base 19-22 %) | rC3T (pressure judge, sky gun in reach of the strike door; the pure judge loses Medium to a lone Skyray) |
+| C3_17 Long Night | won, base 50-59 % | won, base 65-91 % (lost w23 at walkers 1.75) | won 78 % / lost 50/50 (2 seeds) | rC3T (pressure judge) |
+| C3_18 Crown Stair | won, base 88-94 % | won, base 31-65 % | won, base 25-40 % | rC3T (pressure judge) |
+| C3_19 Three Gates | lost at the last wave (base 60 % before the Hive Queen's wave, 2 seeds) | lost w44 to one Skyray (the bot's first sky gun is out of reach: a bot defect) | won, base 22-39 % | rC3T (pressure judge; Easy won 28 %) |
+| C3_20 Warden's Lake | lost at the finale (the Warden marches to the door; won at 0.25 of his bar) | lost at the finale | lost late (60/60; one seed w33 at his raid) | rC3T (pressure judge; Easy won 99 % with his Easy bar at 0.5) |

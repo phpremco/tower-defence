@@ -42,14 +42,27 @@ namespace Game.Editor
         // carry no stray flyers on Easy and Medium; the raids stay, and Hard and Psycho keep their sprinkle.
         public const int SplitBaseSprinkleFrom = 2;
 
+        // rC3T: the Glazeback's weight in the troops of 16, 17, 19 and 20 (was 1.8 to 2). Ice-family glass takes a blast at a
+        // quarter and needs cold and fire together; at weight 2 it was a quarter of the walkers' health on 16 and 19 and did
+        // 75-90 % of the base damage in every lost Medium run even at 0.6 of the walkers. The nest surprises keep theirs.
+        public const float GlazeWeight = 1f;
+
+        // rC3T: on Easy and Medium the troops carry glass at under half that weight. At weight 1 the Glazeback still did 56-98 %
+        // of the base damage in the Medium runs of 16, 19 and 20 (the expected player builds blast guns first); Hard and Psycho keep 1.
+        public const float GlazeLightWeight = 0.4f;
+
         // ---- HEALTH, one line per level (as LevelSpecs.North.11_15.cs) ------------------------------------------------
         // Walkers, last boss, early boss; Easy to Psycho. The scalar is the level's line in Tools/PlayTest/wave_tuning.txt
         // (rC3P4/specs/wave_tuning_16_20.txt). Walkers start from C3-H4's measured shares (Medium 1.0 to 2.8 on 11-15) and
         // are a draft: the import round measures them, as C3-H4 did for 11-15.
-        private static readonly HealthSlot LocksHealth = new HealthSlot(new[] { 1.5f, 1.9f, 2.4f, 3.4f }, 1.61f, 2.71f, 2.27f, 3.27f);
-        private static readonly HealthSlot LongNightHealth = new HealthSlot(new[] { 1.6f, 2.0f, 2.5f, 3.5f }, 1.6f, 2.68f, 2.25f, 3.24f);
-        private static readonly HealthSlot CrownStairHealth = new HealthSlot(new[] { 1.6f, 2.1f, 2.6f, 3.6f }, 1.58f, 2.66f, 2.23f, 3.21f);
-        private static readonly HealthSlot ThreeGatesHealth = new HealthSlot(new[] { 1.9f, 2.4f, 3.0f, 3.9f }, 1.6f, 2.69f, 2.25f, 3.25f);
+        // rC3T: walkers calibrated on the pressure judge (HumanPlans, expected player, x1.0; Average on Easy and Medium,
+        // Skilled on Hard and Psycho, first sky gun within reach of where the flyers strike the base). The draft lost every
+        // Medium cell there; the shares below brought each cell nearest its band over two seeds (rC3T/REPORT.md), with
+        // Easy kept at or under Medium. 19 Medium still falls at its last wave (the Hive Queen's) there.
+        private static readonly HealthSlot LocksHealth = new HealthSlot(new[] { 1.05f, 1.3f, 2.0f, 3.1f }, 1.61f, 2.71f, 2.27f, 3.27f);
+        private static readonly HealthSlot LongNightHealth = new HealthSlot(new[] { 1.15f, 1.2f, 1.6f, 2.9f }, 1.6f, 2.68f, 2.25f, 3.24f);
+        private static readonly HealthSlot CrownStairHealth = new HealthSlot(new[] { 1.5f, 1.7f, 2.1f, 3.6f }, 1.58f, 2.66f, 2.23f, 3.21f);
+        private static readonly HealthSlot ThreeGatesHealth = new HealthSlot(new[] { 1.1f, 1.1f, 1.8f, 3.1f }, 1.6f, 2.69f, 2.25f, 3.25f);
 
         // Level 19 holds three doors, as 14 does: more bodies on Medium and Hard, as C3-H4 found for 14.
         private const float ThreeGatesMediumCrowd = 1.2f;
@@ -61,8 +74,12 @@ namespace Game.Editor
         /// <summary>Crown Stair's flocks: lighter than Flockfall's (FlockRaids), the first one comes on wave 8 (draft C3-P4, planner).</summary>
         private static readonly float[] StairRaids = { 1f, 1.4f, 1.3f, 1.2f };
 
-        /// <summary>Three Gates' rays: lighter than Broken Ring's (RingRaids); the first one on wave 9 felled every plan (draft C3-P4).</summary>
-        private static readonly float[] GateRaids = { 1.1f, 1.6f, 1.5f, 1.4f };
+        /// <summary>
+        /// Three Gates' rays: lighter than Broken Ring's (RingRaids); the first one on wave 9 felled every plan (draft C3-P4).
+        /// rC3T: Medium down to Easy's 1.1 and Hard to 0.9; with three doors a ray that lives strikes a door no sky gun by the others
+        /// reaches, and Skyrays did half the base damage of every lost Medium and Hard run.
+        /// </summary>
+        private static readonly float[] GateRaids = { 1.1f, 1.1f, 0.9f, 1.4f };
 
         // Level 16: the west road winds through the south-west and comes in at the west door; the lock road joins its last leg.
         private static readonly Cell[] LocksWest =
@@ -119,7 +136,7 @@ namespace Game.Editor
                         // Huddles and packs at the doors, the plate from wave 4; Glazebacks from wave 6, one or two at a time, so the
                         // Cryo and the Lava Ball are learnt on a few before they matter. Weavers from the first thaw, rollers after the drain.
                         Join("Prowler", 1, 2f, 0.9f, pack: 5, lastWave: 30), Join(ProjectGenerator.ShiverlingId, 2, 3.5f, 0.2f, pack: 8),
-                        Join(ProjectGenerator.ShardbackId, 4, 4f, 2.4f, pack: 2, lastWave: LocksMiddleDrains), Join(ProjectGenerator.GlazebackId, LocksGlazeFrom, 2f, 2.6f, pack: 1),
+                        Join(ProjectGenerator.ShardbackId, 4, 4f, 2.4f, pack: 2, lastWave: LocksMiddleDrains), Join(ProjectGenerator.GlazebackId, LocksGlazeFrom, GlazeWeight, 2.6f, minDifficulty: Hard, pack: 1), Join(ProjectGenerator.GlazebackId, LocksGlazeFrom, GlazeLightWeight, 2.6f, maxDifficulty: Medium, pack: 1),
                         Join(ProjectGenerator.HoarweaverId, LocksUpperThaw + 2, 2f, 1.6f, pack: 2), Join("Roller", LocksMiddleDrains + 3, 2f, 0.9f, pack: 4),
                         Join(ProjectGenerator.SiftjawId, LocksLowerThaw, 2f, 1f, pack: 2),
                     },
@@ -182,7 +199,7 @@ namespace Game.Editor
                         // The heaviest mix so far: runners and packs in the dusk, plate and glass from the first hours, fire walkers in the
                         // middle of the night, weavers and huddles behind them, stampedes towards morning.
                         Join("Skitter", 1, 1f, LooseRunners, loose: true, lastWave: 20), Join("Prowler", 1, 2f, 0.9f, pack: 5, lastWave: 26),
-                        Join(ProjectGenerator.ShardbackId, 3, 4.5f, 2.4f, pack: 2), Join(ProjectGenerator.GlazebackId, 9, 1.8f, 2.6f, pack: 1),
+                        Join(ProjectGenerator.ShardbackId, 3, 4.5f, 2.4f, pack: 2), Join(ProjectGenerator.GlazebackId, 9, GlazeWeight, 2.6f, minDifficulty: Hard, pack: 1), Join(ProjectGenerator.GlazebackId, 9, GlazeLightWeight, 2.6f, maxDifficulty: Medium, pack: 1),
                         Join("Slagstrider", 12, 2.4f, 1.1f, pack: 3, lastWave: 32), Join(ProjectGenerator.HoarweaverId, 17, 2f, 1.6f, pack: 2),
                         Join(ProjectGenerator.ShiverlingId, 21, 3.5f, 0.2f, pack: 10), Join("Roller", 33, 2.4f, 0.9f, pack: 5),
                         Join("Frostbat", 10, 1.2f, DenseFlock, Nest, 5f, pack: 5, nest: 1, lastWave: 44),
@@ -299,7 +316,7 @@ namespace Game.Editor
                         // Everything the continent has, one family at a time on the road that has its turn: packs and runners, then
                         // plate and glass, then huddles behind weavers, fire and stampedes for the last third.
                         Join("Prowler", 1, 2f, 0.9f, pack: 6, lastWave: 29), Join("Skitter", 1, 1.2f, 0.34f, pack: 8, lastWave: 18), Join(ProjectGenerator.ShardbackId, 3, 5f, 2.4f, pack: 2, lastWave: 35),
-                        Join(ProjectGenerator.GlazebackId, 10, 2f, 2.6f, pack: 1), Join(ProjectGenerator.HoarweaverId, 16, 2f, 1.6f, pack: 2), Join(ProjectGenerator.ShiverlingId, 16, 3.5f, 0.2f, pack: 10),
+                        Join(ProjectGenerator.GlazebackId, 10, GlazeWeight, 2.6f, minDifficulty: Hard, pack: 1), Join(ProjectGenerator.GlazebackId, 10, GlazeLightWeight, 2.6f, maxDifficulty: Medium, pack: 1), Join(ProjectGenerator.HoarweaverId, 16, 2f, 1.6f, pack: 2), Join(ProjectGenerator.ShiverlingId, 16, 3.5f, 0.2f, pack: 10),
                         Join("Slagstrider", 30, 2.4f, 1.1f, pack: 3), Join("Roller", 30, 2.6f, 0.8f, pack: 6), Join(ProjectGenerator.SiftjawId, 36, 2f, 1f, pack: 2),
                     },
                     Flyer = "Skyray", FlyerInterval = LooseFlyers, AirWaves = new[] { ThreeGatesFirstRaid, 18, 28, 39, 15, 46 }, AirWavesPerDifficulty = new[] { 3, 4, 5, 6 }, AirSprinkleFrom = SplitBaseSprinkleFrom, AirRaidScale = GateRaids,
@@ -310,8 +327,14 @@ namespace Game.Editor
                     Surprises = new[]
                     {
                         Surprise(ThreeGatesFirstBurrow, FromNest(1, "Roller", 6, interval: 0.8f, delay: 4f)),
-                        Surprise(ThreeGatesSecondBurrow, FromNest(2, ProjectGenerator.GlazebackId, 3, interval: 2f, delay: 4f)),
-                        Surprise(44, FromNest(1, ProjectGenerator.HoarweaverId, 4, interval: 0.9f, delay: 4f), FromNest(2, "Roller", 8, interval: 0.7f, delay: 8f)),
+                        // rC3T: two glass on Easy and Medium. The three of the nest lived ten waves at the door and broke the base in the
+                        // expected player's Medium run (78 % of its base damage); Hard and Psycho keep three.
+                        Surprise(ThreeGatesSecondBurrow, 0, Medium, FromNest(2, ProjectGenerator.GlazebackId, 2, interval: 2f, delay: 4f)),
+                        Surprise(ThreeGatesSecondBurrow, Hard, Psycho, FromNest(2, ProjectGenerator.GlazebackId, 3, interval: 2f, delay: 4f)),
+                        // rC3T: a lighter burrow on Easy and Medium. Its eight Rollers out of the second nest did 57 % of the base damage in
+                        // the expected player's lost Medium runs (with one upgrade step more, too); Hard and Psycho keep the full one.
+                        Surprise(44, 0, Medium, FromNest(1, ProjectGenerator.HoarweaverId, 3, interval: 0.9f, delay: 4f), FromNest(2, "Roller", 5, interval: 0.7f, delay: 8f)),
+                        Surprise(44, Hard, Psycho, FromNest(1, ProjectGenerator.HoarweaverId, 4, interval: 0.9f, delay: 4f), FromNest(2, "Roller", 8, interval: 0.7f, delay: 8f)),
                     },
                     WalkerShare = ThreeGatesHealth.Walkers, LastBossShare = ThreeGatesHealth.LastBoss, EarlyBossShare = ThreeGatesHealth.EarlyBoss,
                 },

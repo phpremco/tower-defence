@@ -36,16 +36,25 @@ namespace Game.Editor
         /// </summary>
         public const float WardenOverMatriarch = 1.15f / 1.6f;
 
-        /// <summary>The walkers per difficulty (Easy to Psycho): a step above C2_20's (1.3 / 1.64 / 2.5 / 3), draft.</summary>
-        public static readonly float[] WardenWalkers = { 1.5f, 1.9f, 2.8f, 3.4f };
+        /// <summary>
+        /// rC3T: his Easy finale bar on top of the rule above. On Easy the expected player won the 59 waves before him
+        /// with the base whole and then lost the base to him alone (at 0.6 and 0.7 of the bar he still broke it, at 0.6 with 434 health left; at 0.5 he fell after 25 s).
+        /// </summary>
+        private const float WardenEasyFinale = 0.5f;
+
+        /// <summary>
+        /// The walkers per difficulty (Easy to Psycho). The draft was a step above C2_20's (1.3 / 1.64 / 2.5 / 3); rC3T calibrated
+        /// them on the pressure judge, where the draft lost every cell (Hard and Psycho at his raid, Medium late).
+        /// </summary>
+        public static readonly float[] WardenWalkers = { 1.05f, 1.15f, 1.6f, 2.4f };
 
         /// <summary>The raids' crowd against the walkers' health, as C2_20 (a flyer is as tough as a walker; only the sky guns meet it).</summary>
         public static readonly float[] WardenRaids = { 0.7f, 0.65f, 0.6f, 0.6f };
 
         /// <summary>
         /// The bar rule (as <see cref="AshenFinaleBoss"/>, Docs/COMBAT_RULES.md): his bar on each difficulty is the
-        /// Matriarch's times <see cref="WardenOverMatriarch"/>, written in the Gravemaw's form (book bars). Easy 11.7k,
-        /// Medium 25.2k, Hard 49.4k, Psycho 124k shown (calculated). A fresh array each read, for the same reason as hers.
+        /// Matriarch's times <see cref="WardenOverMatriarch"/>, written in the Gravemaw's form (book bars). Easy 11.7k (times
+        /// <see cref="WardenEasyFinale"/>: 5.9k), Medium 25.2k, Hard 49.4k, Psycho 124k shown (calculated). A fresh array each read, for the same reason as hers.
         /// </summary>
         public static float[] WardenFinaleBoss
         {
@@ -55,7 +64,7 @@ namespace Game.Editor
                 var bar = new float[hers.Length];
                 for (int i = 0; i < bar.Length; i++)
                 {
-                    bar[i] = hers[i] * MatriarchBookBar / WardenBookBar * WardenOverMatriarch;
+                    bar[i] = hers[i] * MatriarchBookBar / WardenBookBar * WardenOverMatriarch * (i < Medium ? WardenEasyFinale : 1f);
                 }
 
                 return bar;
@@ -117,7 +126,8 @@ namespace Game.Editor
                         Join("Prowler", 1, 2f, 0.9f, pack: 5, lastWave: 3 * WardenClimb), Join("Skitter", 4, 0.6f, LooseRunners, loose: true, lastWave: 3 * WardenClimb),
                         Join(ProjectGenerator.ShardbackId, 2, 3.5f, 2.4f, pack: 2, lastWave: 4 * WardenClimb),
                         Join(ProjectGenerator.ShiverlingId, WardenClimb + 1, 3f, 0.2f, pack: 10), Join(ProjectGenerator.HoarweaverId, WardenClimb + 1, 2f, 1.6f, pack: 2),
-                        Join(ProjectGenerator.GlazebackId, 2 * WardenClimb + 2, 2f, 2.6f, pack: 1),
+                        Join(ProjectGenerator.GlazebackId, 2 * WardenClimb + 2, GlazeWeight, 2.6f, minDifficulty: Hard, pack: 1),
+                        Join(ProjectGenerator.GlazebackId, 2 * WardenClimb + 2, GlazeLightWeight, 2.6f, maxDifficulty: Medium, pack: 1),
                         Join("Slagstrider", 3 * WardenClimb + 2, 2.2f, 1.1f, pack: 3, lastWave: 5 * WardenClimb),
                         Join(ProjectGenerator.SiftjawId, 3 * WardenClimb + 2, 1.6f, 1f, pack: 2),
                         Join("Roller", 4 * WardenClimb + 1, 2.4f, 0.9f, pack: 5), Join(ProjectGenerator.ShardbackId, 5 * WardenClimb + 1, 4f, 2.2f, pack: 2),

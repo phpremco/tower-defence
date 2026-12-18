@@ -124,7 +124,13 @@ namespace Game.Tests
             never.UpgradeBias = 0f;
             HumanStyle eager = HumanStyle.Average();
             eager.UpgradeBias = 3f;
-            int Stars(HumanStyle style) => HumanPlans.For(input, style).Steps.Count(s => s.Kind == PlanStep.Upgrade && !SkyOnlyAt(input, HumanPlans.For(input, style), s));
+            // One plan per style (the plan is deterministic): planning again for every upgrade step made this test plan about
+            // 140 times, 185 s in a quiet batch run, past the test runner's 180 s limit.
+            int Stars(HumanStyle style)
+            {
+                PlanSpec plan = HumanPlans.For(input, style);
+                return plan.Steps.Count(s => s.Kind == PlanStep.Upgrade && !SkyOnlyAt(input, plan, s));
+            }
             Assert.AreEqual(0, Stars(never), "no ground star without weight on stars");
             Assert.Greater(Stars(eager), Stars(HumanStyle.Average()));
         }
