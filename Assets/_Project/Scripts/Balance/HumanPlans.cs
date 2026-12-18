@@ -801,8 +801,9 @@ namespace Game.Balance
         }
 
         /// <summary>
-        /// The first sky gun: the free spot near the base with the most flyer-seconds over every route. Later ones: the free
-        /// spot with the most seconds on this route (stops at gates and the base included), a quarter weight for the others.
+        /// The first sky gun: the free spot that covers where the flown routes strike the base, with the most flyer-seconds
+        /// over every route. Later ones: the free spot with the most seconds on this route (stops at gates and the base
+        /// included), a quarter weight for the others.
         /// </summary>
         private static bool SkySpot(Context context, int sky, LevelGeometry.Route route, out Cell best)
         {
@@ -815,7 +816,7 @@ namespace Game.Balance
             {
                 foreach (Cell spot in context.Geometry.Spots)
                 {
-                    if (context.Used.Contains(Key(spot)) || (first && pass == 0 && SkySpotValue.BaseDistance(context.Geometry, spot) > context.Style.BaseSkyCells))
+                    if (context.Used.Contains(Key(spot)) || (first && pass == 0 && !GuardsTheStrike(context, spot, range, flights.Keys)))
                     {
                         continue;
                     }
@@ -840,6 +841,12 @@ namespace Game.Balance
 
             return most > 0f;
         }
+
+        // Remco's first sky gun stands beside where the flyers strike the base and covers it (round rJDG): measured from the
+        // flown routes' ends, not the nearest door, which on a split base may be a door no flyer goes to.
+        private static bool GuardsTheStrike(Context context, Cell spot, float range, IEnumerable<LevelGeometry.Route> flown) =>
+            SkySpotValue.BaseDistance(context.Geometry, spot, flown) <= context.Style.BaseSkyCells &&
+            SkySpotValue.ReachesStrike(context.Geometry, spot, range, flown);
 
         // The flight routes a wave's flyers take and the share of its flying health on each.
         private static List<(LevelGeometry.Route Route, float Share)> WaveFlights(Context context, WaveSpec wave)

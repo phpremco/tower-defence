@@ -44,24 +44,51 @@ namespace Game.Balance
             return seconds + (Distance(spot, end) <= reach ? style.BaseDwellSeconds : 0f);
         }
 
-        /// <summary>Distance in cells from a spot to the base: the nearest doorstep cell or end of a flight route.</summary>
-        public static float BaseDistance(LevelGeometry geometry, Cell spot)
+        /// <summary>Distance in cells from a spot to where the flyers strike the base: the nearest end of a flight route.</summary>
+        public static float BaseDistance(LevelGeometry geometry, Cell spot) => BaseDistance(geometry, spot, geometry.AirRoutes);
+
+        /// <summary>
+        /// Distance in cells from a spot to the nearest end of the given flight routes (round rJDG). Not to the nearest door: on a
+        /// split base the flyers strike one door, and a spot beside another door never sees them stop. Only with no route end
+        /// to measure from does the nearest doorstep cell stand in.
+        /// </summary>
+        public static float BaseDistance(LevelGeometry geometry, Cell spot, IEnumerable<LevelGeometry.Route> flown)
         {
             float best = float.MaxValue;
-            foreach (Cell door in geometry.Doorstep())
+            foreach (LevelGeometry.Route route in flown)
             {
-                best = Math.Min(best, Distance(spot, door));
-            }
-
-            foreach (LevelGeometry.Route route in geometry.AirRoutes)
-            {
-                if (route.Cells.Count > 0)
+                if (route != null && route.Cells.Count > 0)
                 {
                     best = Math.Min(best, Distance(spot, route.Cells[route.Cells.Count - 1]));
                 }
             }
 
+            if (best < float.MaxValue)
+            {
+                return best;
+            }
+
+            foreach (Cell door in geometry.Doorstep())
+            {
+                best = Math.Min(best, Distance(spot, door));
+            }
+
             return best;
+        }
+
+        /// <summary>Whether a gun at the spot reaches the end of one of the given flight routes: the flyers' stop at the base.</summary>
+        public static bool ReachesStrike(LevelGeometry geometry, Cell spot, float range, IEnumerable<LevelGeometry.Route> flown)
+        {
+            float reach = geometry.ReachAt(spot, range) / geometry.CellSize;
+            foreach (LevelGeometry.Route route in flown)
+            {
+                if (route != null && route.Cells.Count > 0 && Distance(spot, route.Cells[route.Cells.Count - 1]) <= reach)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The share of the level's flying health per flight route and its health-weighted mean speed.</summary>

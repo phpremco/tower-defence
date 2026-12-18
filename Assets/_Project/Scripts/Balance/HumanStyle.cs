@@ -116,7 +116,7 @@ namespace Game.Balance
         /// </summary>
         public int AirLag = 1;
 
-        /// <summary>The first sky gun stands within this many cells of the base (Remco's own rule).</summary>
+        /// <summary>The first sky gun stands within this many cells of where the flyers strike the base (Remco's own rule).</summary>
         public float BaseSkyCells = 6f;
 
         /// <summary>Seconds a flyer stops at a gate under its route to bite it, and at the base: time in reach of a sky gun there.</summary>
