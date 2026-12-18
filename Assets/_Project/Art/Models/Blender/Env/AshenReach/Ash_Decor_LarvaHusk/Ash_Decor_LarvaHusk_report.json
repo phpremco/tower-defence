@@ -1,0 +1,41 @@
+{
+  "asset": "Ash_Decor_LarvaHusk",
+  "continent": "AshenReach",
+  "game_tris": 1100,
+  "source_tris": 58256,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 191,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.501,
+    "world_per_uv": 1.8816387156625738
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 23.5,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 15.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.001,
+    0.98,
+    0.481
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

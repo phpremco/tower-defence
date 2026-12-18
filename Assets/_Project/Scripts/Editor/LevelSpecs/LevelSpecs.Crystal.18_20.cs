@@ -235,7 +235,7 @@ namespace Game.Editor
                         Surprise(StairRollersWave, Hard, Psycho, FromNest(StairChannel, "Roller", 8, WavePattern.Swarm, interval: 0.5f, delay: 3f)),
                     },
                 },
-                Look = new LookSpec
+                Look = Dressed("C1_18", new LookSpec
                 {
                     Background = "#0C0204", Ground = "#3A0C10", Rock = "#4A1A1C", Accent = "#FFD060", Liquid = "#FFD060", LiquidElement = "Fire", Rift = "#FF7A30",
                     Light = "#FFB090", LightIntensity = 1.5f, SunPitch = 38f, SunYaw = -90f, Sky = "#705650", Fog = "#200608", FogDensity = 0.009f,
@@ -255,7 +255,7 @@ namespace Game.Editor
                     // streaks and crust bands show, and a brighter, tighter pool of light is the splash at the foot.
                     // S5 M7a: the streams flow (they are painted in the lower left of the piece's sheet).
                     Landmark = new LandmarkSpec { Name = "Lava fall into the north channel", Mesh = "LavaFall", Cell = new Cell(27, 16), Scale = 1.2f, ClearCells = 2.5f, Glow = "#FFB040", GlowStrength = 1.4f, GlowRadius = 3.2f, EmissionGain = 1.5f, FlowAtlas = new[] { 0f, 0f, 0.45f, 0.38f }, FlowSpeed = 1.5f },
-                },
+                }),
                 RewardGadgets = new[] { "GroundDrone" },
                 Source = "HomePlanetIntel",
                 Credit = "Dropped from the mothership",
@@ -405,7 +405,7 @@ namespace Game.Editor
                     new SpanSpec { Road = 1, From = new Cell(7, 24), To = new Cell(9, 24), Focus = true },
                 },
                 Routes = new[] { new RouteScheduleSpec { Road = 1, ClosesAtWave = new[] { KestrelSpanFalls }, WarnWaves = KestrelSpanFalls - KestrelSpanGroans, Colour = "#FFA040" } },
-                Look = new LookSpec
+                Look = Dressed("C1_19", new LookSpec
                 {
                     Background = "#140C1E", Ground = "#5C487E", Rock = "#5A4870", Accent = "#FFA040", Liquid = "#2A6A8A", LiquidElement = "Water", Rift = "#FF8A30",
                     Light = "#FFD6A8", LightIntensity = 1.85f, SunPitch = 40f, SunYaw = -72f, Sky = "#8C84B4", Rim = "#DCEBFF", Fog = "#4A4058", FogDensity = 0.006f,
@@ -422,7 +422,7 @@ namespace Game.Editor
                     GroundTint = "#BCA4D4", RoadTint = "#B4A8A4", RoadLift = 1.3f, DecorGlow = "#FFA040",
                     // S5 M6: the dusk sky; the two spans are what the level is known by (Spans above), no piece beside them.
                     SkyMap = "C1_Dusk", SkyExposure = 1.3f,
-                },
+                }),
                 Story = new[]
                 {
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L19_Start" },
@@ -566,7 +566,7 @@ namespace Game.Editor
                 // the closed ground east of the last leg. S5 P2: the third now lies just past the field's north edge
                 // outside the road's corner by (18, 20), closing cells (17, 23) and (18, 23) only.
                 BossRocks = new[] { new[] { 4f, 14.5f }, new[] { 8.3f, 24.3f }, new[] { 17.5f, 24f } },
-                Look = new LookSpec
+                Look = Dressed("C1_20", new LookSpec
                 {
                     Background = "#020203", Ground = "#0C0C0E", Rock = "#1C1C20", Accent = "#FFD21E", Rift = "#FF6A1A",
                     Light = "#F4F8FF", LightIntensity = 0.9f, SunPitch = 75f, SunYaw = 0f, Sky = "#22283A", Rim = "#F4F8FF", Fog = "#040406", FogDensity = 0.006f,
@@ -581,7 +581,7 @@ namespace Game.Editor
                     // S5 M6: the night sky and the drill pan. The level is known by its pit, the surfacing rocks with
                     // their stakes and the beacons round the colony rig (BurrowSpotView): no piece beside them.
                     SkyMap = "C1_Night", SkyExposure = 1.5f, GroundLayer = "Drillpan", AltLayer = "Drillpan",
-                },
+                }),
                 Story = new[]
                 {
                     // Dlg_L20_Boss is dropped (S5 decisions: Intro_Gravemaw already plays on the boss's entrance).

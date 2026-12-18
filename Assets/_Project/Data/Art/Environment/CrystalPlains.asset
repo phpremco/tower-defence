@@ -2290,6 +2290,631 @@ MonoBehaviour:
       e33: 1
     _contact: 0
     _remains: 0
+  - _name: Landmark_BurnScar
+    _mesh: {fileID: -4420856909287535604, guid: 25b1d344030875442b32e78310f23357, type: 3}
+    _material: {fileID: 2100000, guid: 394b79a1e44b6114ba68f50358d8f37b, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 2ae9eeb674247c548b78efbb3c90d45f, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_GlassReeds
+    _mesh: {fileID: 4940419541973153303, guid: 6df1f1fe5cddbe4489a68f86eb8dcf55, type: 3}
+    _material: {fileID: 2100000, guid: 0c61ee2617cc71f4690e2cd40a6e8221, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 434c86a2b389ccf4090ac60608229e87, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_ShardCrest
+    _mesh: {fileID: -3515155301329839333, guid: 760d525278b61a4438c53a6118f84362, type: 3}
+    _material: {fileID: 2100000, guid: 7345da9720f3ac94ab7e6126786fd286, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 006f2c6b05eac7149829217d646d78cb, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_FaultStep
+    _mesh: {fileID: -935405412179447775, guid: def0e851173abff4f8f5f3ec0f3ba842, type: 3}
+    _material: {fileID: 2100000, guid: 6e5b381e8c3bee34d95485d4e738737e, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 36c9a1edfa329e349b60ea047214adb6, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_Geode
+    _mesh: {fileID: -1397962813835944064, guid: edf32f527a743ce4b86e149f95902543, type: 3}
+    _material: {fileID: 2100000, guid: 43d0cd41512f27c44adfc878df894a3d, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 909739e70f5077540987d554230d3c07, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_VeinKnot
+    _mesh: {fileID: -2826559933202622863, guid: 5efe0a591538b0249a138aee401c523c, type: 3}
+    _material: {fileID: 2100000, guid: 0f19d701aac001941a6f15ac72176d16, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: f7934937ba315e643b6608ad6acc6489, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_WindPipes
+    _mesh: {fileID: 951051421208256791, guid: 422b0d26efe0d014094bbce3a0c9767d, type: 3}
+    _material: {fileID: 2100000, guid: 793a8e1da7c50244fb96885990e1a7e0, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 54ac01991ee989f4c9d898b048009fdf, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_SparkCoil
+    _mesh: {fileID: -7605978325020271147, guid: 74f52e42b160b61468cbe57a448ca4d4, type: 3}
+    _material: {fileID: 2100000, guid: 8aaa99626116fcb48b60f7b753cb5bdc, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: f7b1a0c150187b347a5ae200f5dc6e6c, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_SlateStair
+    _mesh: {fileID: -7817259499921616471, guid: 29cb486e11fea5945b3b2238be884341, type: 3}
+    _material: {fileID: 2100000, guid: a43b7e7c9ce407847a5711afdf62baf0, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 247cc764e1569a740b6eff917cffc12b, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Landmark_EmberLedge
+    _mesh: {fileID: -3785293073878363510, guid: ccd391ce6dbb4144cbd3052680488f7d, type: 3}
+    _material: {fileID: 2100000, guid: f674afc39e2d3f147b80be100f33ce67, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 0ab18bd6aa24a9447a2949cd247cbd5b, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_LanderScrap
+    _mesh: {fileID: -5506247944479694024, guid: edbc8fbebc470974cb96a42d686cd209, type: 3}
+    _material: {fileID: 2100000, guid: 27f2d064ecafa8a4a81240f3ac69bcc8, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 2897eea844f23cb44b5f468f71d6d873, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_ScorchGlass
+    _mesh: {fileID: 1326203280343537038, guid: 4cb9a6632ab3ba94eb413ae3d6040ab8, type: 3}
+    _material: {fileID: 2100000, guid: 6ce00f5cd73212d4b9e06d20cdec9852, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: b9a0e27ef5c488c48ac1f4c4a4667641, type: 2}
+    _castShadows: 0
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Flora_GlassReed
+    _mesh: {fileID: 2310559130690808151, guid: 4a27a6caf3fde0b4c87aaae3842f384a, type: 3}
+    _material: {fileID: 2100000, guid: 2248c6202792363448bbe3a9db0d5c5c, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 8e084addbc3a0ba40a59930edcb9304d, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Flora_BellCap
+    _mesh: {fileID: -2562350122705134853, guid: aecce42d74e84b14bafac6b67c1d033f, type: 3}
+    _material: {fileID: 2100000, guid: d1c74b2ee43639b40a5101e641627db0, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: a5e7d5ddbc97fb64fa8adb7c0369113c, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_ShardTilt
+    _mesh: {fileID: 4260396672005489987, guid: 73f0693a12d50af46ac08f08b2e95081, type: 3}
+    _material: {fileID: 2100000, guid: 0b8a31cc682fa7b48bb34d3563e9ec51, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: f0d89a6a8d881db41aeb048195a1faf7, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_FaultLip
+    _mesh: {fileID: 4160718369593130003, guid: 3d898120461b15348955dfb484599f49, type: 3}
+    _material: {fileID: 2100000, guid: 9d3e9507e5692d242a23761ec578467a, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 5ba33ee736d50d340ba6de758513e97a, type: 2}
+    _castShadows: 0
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_Geode
+    _mesh: {fileID: 3330709574587189214, guid: 12f9ce348fa83e14b97d2c62f35d9f06, type: 3}
+    _material: {fileID: 2100000, guid: a2ffebff2329bb54dbe319848970e6d2, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 27efcecbbd5ba2644bdb8bbce92c04e4, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_CrysiumClamp
+    _mesh: {fileID: 7231246949894675029, guid: f85b854d55744fe42890d68a80eb7f70, type: 3}
+    _material: {fileID: 2100000, guid: cb4029031b7a04f4eb074b07ecef0f27, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: bd6784fc47737284ca8dc10ff3bb462e, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_WindHole
+    _mesh: {fileID: -3562429301286708175, guid: 0d0ec0393236e9e44bd6094f98dc5ba2, type: 3}
+    _material: {fileID: 2100000, guid: 2873069ea931a2f41a58a1a55801c339, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 8a33fef3b2fff0c48aa25c13b454e655, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_SparkRod
+    _mesh: {fileID: 1785922145804954417, guid: 3c26b485804f9cc41956ab4da33f1847, type: 3}
+    _material: {fileID: 2100000, guid: 111595475b266474f873f154b3b7a81d, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: a74e4ff110d4ef640b519326faa78620, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_SlateStack
+    _mesh: {fileID: -564984061264546770, guid: 44437df468a068448a7cfdfd0879e959, type: 3}
+    _material: {fileID: 2100000, guid: 5f242101f0ad16d40ac410c225d26a1e, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: f64b21d6dfde4c24f930e231e04db737, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_BasaltDrip
+    _mesh: {fileID: -2993520669342282486, guid: 754bb1a273bb9754098d5e2a83d583eb, type: 3}
+    _material: {fileID: 2100000, guid: 3ff01220376dd0645baddd3466dc0963, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: f19576627a55ccd4299ce4b6b5484394, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_CrystalStump
+    _mesh: {fileID: 6819337639034927757, guid: 71e64072b8587ba41acd052205aa9281, type: 3}
+    _material: {fileID: 2100000, guid: 1cbe576d35231ea429b70cd55b0076aa, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: be86cdb8d91745141a26cc94f2cc19a7, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Flora_SpineFan
+    _mesh: {fileID: 2047428429113033050, guid: c97358c78ddb96145b13f887ebd8cb4d, type: 3}
+    _material: {fileID: 2100000, guid: 7244cf395fcacda4eab87e5dbf51d904, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 1caf3da897cb00449962c0553d74d35a, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_BurrowMound
+    _mesh: {fileID: -3133328406405281119, guid: 553601fc409bb9343b29c81318c24b95, type: 3}
+    _material: {fileID: 2100000, guid: 30c5d6fbb696b4d46a4707316453d889, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: c3179ab44d2468e40957e82d1c2a1ef7, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: Decor_SurveyWreck
+    _mesh: {fileID: 1297780754488489299, guid: 84688fc586639484289246894efd5d32, type: 3}
+    _material: {fileID: 2100000, guid: bdfa3943ee0463b4cb68974ea0c4a455, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 73175b6aa75930d4ab82aef619c14272, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  _setPieces: []
   _remains:
   - _name: Remains_Crystal
     _mesh: {fileID: 3707033296802642100, guid: 6db3a4136157e7d40a046ab9a4663989, type: 3}
@@ -2363,6 +2988,13 @@ MonoBehaviour:
       e33: 1
     _contact: 0
     _remains: 0
+  _creatureCoats: []
+  _diggerWake:
+    _spray: {r: 0.45, g: 0.36, b: 0.25, a: 0.55}
+    _clod: {r: 0.95, g: 0.84, b: 0.6, a: 1}
+    _lip: {r: 0.9, g: 0.82, b: 0.66, a: 0.7}
+    _mound: {r: 0.62, g: 0.5, b: 0.35, a: 1}
+    _moundRim: {r: 1, g: 0.9, b: 0.7, a: 1}
   _windDirection: {x: 1, y: 0, z: 0.4}
   _swayAmplitude: 0.05
   _swaySpeed: 1

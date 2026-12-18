@@ -162,6 +162,7 @@ namespace Game.Editor
                 Area = "Whistling narrows",
                 Briefing = "A canyon the wind sings through. Everything on the scans is fast, and the walls funnel it straight at us. Slow them at the bends.",
                 Tint = "Canyon",
+                Look = CrystalLook("C1_07"),
                 Layout = new LayoutSpec
                 {
                     // S5 round A: one road in an S, written with the base in the east and mirrored (Flip), so the
@@ -344,7 +345,7 @@ namespace Game.Editor
                     },
                 },
                 // S5 M2: the islands are fused glass (the continent's violet ground stays everywhere else).
-                Look = new LookSpec { GroundLayer = "Glass" },
+                Look = Dressed("C1_08", new LookSpec { GroundLayer = "Glass" }),
                 RewardTower = "Tesla",
                 // Remco, 2026-11-28: it runs on the planet's own crystal.
                 Source = "StolenAlienTech",
@@ -366,6 +367,7 @@ namespace Game.Editor
                 Area = "Spark field",
                 Briefing = "A plain under a storm that never moves on. They come in tight packs and they come running. The Tesla is yours: put it where they bunch. And watch the sky, it strikes down here too.",
                 Tint = "Storm",
+                Look = CrystalLook("C1_09"),
                 Layout = new LayoutSpec
                 {
                     // S5 round C: one road from the south-west to the base in the north-east over two tight hairpins
@@ -433,7 +435,7 @@ namespace Game.Editor
             {
                 Key = "C1_10",
                 // S5 M2: the tops of the terraces are blue-black slate (the second layer lies on raised ground).
-                Look = new LookSpec { AltLayer = "Slate" },
+                Look = Dressed("C1_10", new LookSpec { AltLayer = "Slate" }),
                 Name = "Thousand Steps",
                 Area = "Thousand steps",
                 Briefing = "Terraces cut into the mountain, and more contacts than we have ever counted. The road comes down three steps. A gun on a terrace's edge sees the step above and the step below: take the high ground.",

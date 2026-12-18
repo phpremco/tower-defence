@@ -1,0 +1,46 @@
+{
+  "asset": "Decor_WindHole",
+  "continent": "CrystalPlains",
+  "game_tris": 1074,
+  "source_tris": 152500,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 133,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.539,
+    "world_per_uv": 2.7553700948748125
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 23.0,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 39.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.206,
+    0.672,
+    1.219
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        26,
+        0.457
+      ]
+    ]
+  }
+}

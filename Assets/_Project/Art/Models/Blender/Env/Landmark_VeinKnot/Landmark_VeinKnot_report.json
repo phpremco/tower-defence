@@ -1,0 +1,70 @@
+{
+  "asset": "Landmark_VeinKnot",
+  "continent": "CrystalPlains",
+  "game_tris": 2786,
+  "source_tris": 287944,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 282,
+    "folded_fallback_faces": 8,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.526,
+    "world_per_uv": 8.76849505858302
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 125.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 73.1,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.715,
+    4.329,
+    2.886
+  ],
+  "loose_pieces": {
+    "grounded": 5,
+    "dropped": [
+      [
+        2,
+        1.7
+      ],
+      [
+        2,
+        1.68
+      ],
+      [
+        2,
+        1.676
+      ],
+      [
+        2,
+        0.278
+      ],
+      [
+        2,
+        0.278
+      ],
+      [
+        2,
+        1.798
+      ],
+      [
+        2,
+        0.26
+      ]
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_IceRib",
+  "continent": "NorthernCrown",
+  "game_tris": 1100,
+  "source_tris": 205016,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 31,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.458,
+    "world_per_uv": 3.800229930726663
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 54.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 31.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.516,
+    1.889,
+    1.53
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

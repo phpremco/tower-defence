@@ -187,7 +187,7 @@ namespace Game.Editor
                 },
                 // Ruling 196 (the Gravemaw's raid) for her: she breaks out of her pool half-way and rejoins the road nearest it.
                 BossRaid = new Game.Levels.BossRaidSpot(AshenFinaleRaidWave, 0),
-                Look = AshenLook("C2_20", new Cell(5, 9)),
+                Look = Dressed("C2_20", AshenLook("C2_20", new Cell(5, 9))),
                 Story = AshenStory("C2_20"),
                 Money = AshenMoney + CrystalMoneyStep * 19,
                 StartEnergy = FirstDroneByWaveThree,

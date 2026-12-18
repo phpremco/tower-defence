@@ -22,6 +22,9 @@ namespace Game.Editor
         /// <summary>A seal across a road that is closed while it shows (the only piece allowed on road cells).</summary>
         public bool SealsRoad;
 
+        /// <summary>Round ART2: cells round the piece the loose decoration keeps clear, beyond its own footprint.</summary>
+        public float Clearing;
+
         public SetPieceSpec(string mesh, float x, float y, float yaw = 0f, float scale = 1f)
         {
             Mesh = mesh;

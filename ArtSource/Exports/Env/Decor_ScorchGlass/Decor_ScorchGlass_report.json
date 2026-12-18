@@ -1,0 +1,41 @@
+{
+  "asset": "Decor_ScorchGlass",
+  "continent": "CrystalPlains",
+  "game_tris": 1100,
+  "source_tris": 77028,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 184,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.57,
+    "world_per_uv": 1.996101059850545
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 16.6,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 28.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.586,
+    1.529,
+    0.216
+  ],
+  "loose_pieces": {
+    "grounded": 9,
+    "dropped": []
+  }
+}

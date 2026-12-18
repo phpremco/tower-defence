@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_FrozenNest",
+  "continent": "NorthernCrown",
+  "game_tris": 1100,
+  "source_tris": 68072,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 107,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.498,
+    "world_per_uv": 2.099048437948555
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 26.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 17.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.046,
+    1.234,
+    0.392
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

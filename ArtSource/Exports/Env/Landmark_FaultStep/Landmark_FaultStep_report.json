@@ -1,0 +1,46 @@
+{
+  "asset": "Landmark_FaultStep",
+  "continent": "CrystalPlains",
+  "game_tris": 2798,
+  "source_tris": 389192,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 297,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.552,
+    "world_per_uv": 10.05399674203592
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 83.8,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 143.6,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    6.339,
+    3.813,
+    2.561
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        0.319
+      ]
+    ]
+  }
+}

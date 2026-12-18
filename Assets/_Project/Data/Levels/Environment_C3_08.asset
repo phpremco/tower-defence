@@ -2636,7 +2636,349 @@ MonoBehaviour:
       e33: 1
     _contact: 0
     _remains: 0
-  _setPieces: []
+  - _name: North_Decor_FrostCairn
+    _mesh: {fileID: -147914168278388404, guid: 970877ba31cfffe40a29ad2ae63a2bfc, type: 3}
+    _material: {fileID: 2100000, guid: 68413cc41f683b245bb05cc6b5e2b11a, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 434f9ec6e730a374597a9590a41ea1a3, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Flora_IceBloom
+    _mesh: {fileID: -7835712197985861538, guid: 52e0b14fdd10a944badf47da4074a00a, type: 3}
+    _material: {fileID: 2100000, guid: f821c80ec3e4c2c429ebfad5d2d1f4dd, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: aa2ff7ed741abb249bd9a4ae8bc30964, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_FrozenHusk
+    _mesh: {fileID: -787394997594329471, guid: 692333fc6f30cc14d89c4b65d543f1b9, type: 3}
+    _material: {fileID: 2100000, guid: 76a1ee2293348664da7d9a0a2de5be6e, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 5218c6a985222724e9af3c9b918297cd, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_RimeNeedle
+    _mesh: {fileID: -5700264131057504337, guid: d40fae6903b359441a6b7028954d31f7, type: 3}
+    _material: {fileID: 2100000, guid: e8d762d8d2945764cbc00e242e785f07, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 522e6d528cc93d94b96f3b0e5677d8e6, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_SnowCrater
+    _mesh: {fileID: -509879240440247187, guid: 259819d810cea234f976b72e60b8501a, type: 3}
+    _material: {fileID: 2100000, guid: 469b6d9394f88e14abf7b507ec88c22b, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 704d4a016f6a9be40a3e14b791ad2eb7, type: 2}
+    _castShadows: 0
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_IceRib
+    _mesh: {fileID: 6308157991163707757, guid: 0f4f79c42e2c06644981a0b0332af6f9, type: 3}
+    _material: {fileID: 2100000, guid: 63bf9d991d1110241bb55a4e6ddd6d41, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: ada2bfcc6844c484fb300ef5cf0c4094, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Flora_FrostKelp
+    _mesh: {fileID: 4934906345915601058, guid: 884080e1efe1601439f33b99713df06f, type: 3}
+    _material: {fileID: 2100000, guid: a486aa695578a054fb664f5eadd4babf, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: a58780b108d366b48a925ce2c7f25e44, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_CoreDrill
+    _mesh: {fileID: -6219864609292451208, guid: d12b2c1554649a5498538d953e2a53db, type: 3}
+    _material: {fileID: 2100000, guid: e0125fc597209b24885d28fb6ae0767b, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: ee64df9e6cd0c6240a02325a3a477b51, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_GlacierBoulder
+    _mesh: {fileID: 3387420882868654472, guid: 2b72215cd47bdbb4dad15e04cc916a49, type: 3}
+    _material: {fileID: 2100000, guid: 8abfbfd64602417478bfe1e21786cbd3, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: b0ec1abb1fcbb2e428d2befdbce63811, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_AuroraShard
+    _mesh: {fileID: 1483303939041559571, guid: e50b609d3546f7847b4ad2be0855b468, type: 3}
+    _material: {fileID: 2100000, guid: 9edea42c01c3f4a459306d37e7be7e82, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: f5e70fc00c52c5e4d87d057d5b1be09f, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_FrozenNest
+    _mesh: {fileID: 3210110780589779913, guid: ca5e576cf7ad3d34b985a68ec24427e9, type: 3}
+    _material: {fileID: 2100000, guid: 4246ca6fd23c80a4493dc255665aa9fd, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 0ae0bd3984d29d04dbd1a0ef3e440d19, type: 2}
+    _castShadows: 1
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  - _name: North_Decor_WindIce
+    _mesh: {fileID: 5565353958904104438, guid: 0103002d465374e419f229d6e4a43a1d, type: 3}
+    _material: {fileID: 2100000, guid: e918519eff8be8845a3f20a3732784a6, type: 2}
+    _lowMaterial: {fileID: 2100000, guid: 14ffac7d9f7b5bf4694943e877a8d001, type: 2}
+    _castShadows: 0
+    _node:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: -0.00000011920929
+      e12: -0.99999994
+      e13: 0
+      e20: 0
+      e21: 0.99999994
+      e22: -0.00000011920929
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _contact: 0
+    _remains: 0
+  _setPieces:
+  - Mesh: Decor_FrozenNest
+    Cell: {x: 11, y: 16.5}
+    Yaw: 15
+    Scale: 1.25
+    Lift: 0
+    FromWave: 0
+    UntilWave: 0
+    SealsRoad: 0
+    Clearing: 0
+  - Mesh: Decor_FrozenNest
+    Cell: {x: 11, y: 14.5}
+    Yaw: 0
+    Scale: 1.25
+    Lift: 0
+    FromWave: 0
+    UntilWave: 0
+    SealsRoad: 0
+    Clearing: 0
+  - Mesh: Decor_FrozenNest
+    Cell: {x: 13, y: 14.5}
+    Yaw: 0
+    Scale: 1.25
+    Lift: 0
+    FromWave: 0
+    UntilWave: 0
+    SealsRoad: 0
+    Clearing: 0
+  - Mesh: Decor_FrozenHusk
+    Cell: {x: 31.5, y: 12}
+    Yaw: 0
+    Scale: 1.25
+    Lift: 0
+    FromWave: 0
+    UntilWave: 0
+    SealsRoad: 0
+    Clearing: 0
+  - Mesh: Decor_FrozenHusk
+    Cell: {x: 32, y: 10}
+    Yaw: 0
+    Scale: 0.9
+    Lift: 0
+    FromWave: 0
+    UntilWave: 0
+    SealsRoad: 0
+    Clearing: 0
+  - Mesh: Flora_IceBloom
+    Cell: {x: 19, y: 7}
+    Yaw: 0
+    Scale: 1.1
+    Lift: 0
+    FromWave: 0
+    UntilWave: 0
+    SealsRoad: 0
+    Clearing: 0
   _remains:
   - _name: Remains_Crystal
     _mesh: {fileID: 3707033296802642100, guid: 6db3a4136157e7d40a046ab9a4663989, type: 3}

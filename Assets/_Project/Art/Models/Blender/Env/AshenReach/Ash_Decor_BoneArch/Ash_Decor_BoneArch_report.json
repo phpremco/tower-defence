@@ -1,0 +1,46 @@
+{
+  "asset": "Ash_Decor_BoneArch",
+  "continent": "AshenReach",
+  "game_tris": 1098,
+  "source_tris": 183828,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 28,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.562,
+    "world_per_uv": 3.2197210566950734
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 40.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 26.8,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.553,
+    1.427,
+    1.724
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        -0.016
+      ]
+    ]
+  }
+}

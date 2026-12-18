@@ -1,0 +1,62 @@
+{
+  "asset": "Decor_CrystalStump",
+  "continent": "CrystalPlains",
+  "game_tris": 1090,
+  "source_tris": 56460,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 49,
+    "folded_fallback_faces": 10,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.566,
+    "world_per_uv": 1.667785140187472
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 23.8,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 13.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.892,
+    1.092,
+    0.731
+  ],
+  "loose_pieces": {
+    "grounded": 5,
+    "dropped": [
+      [
+        2,
+        0.314
+      ],
+      [
+        2,
+        0.124
+      ],
+      [
+        2,
+        0.134
+      ],
+      [
+        2,
+        0.143
+      ],
+      [
+        2,
+        0.071
+      ]
+    ]
+  }
+}

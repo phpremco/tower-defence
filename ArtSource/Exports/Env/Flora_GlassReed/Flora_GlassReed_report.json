@@ -1,0 +1,175 @@
+{
+  "asset": "Flora_GlassReed",
+  "continent": "CrystalPlains",
+  "game_tris": 1036,
+  "source_tris": 53316,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 66,
+    "folded_fallback_faces": 64,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.578,
+    "world_per_uv": 1.5650403564883342
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 22.4,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 13.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.701,
+    0.629,
+    1.449
+  ],
+  "sway": {
+    "attribute": "Sway",
+    "height": 1.4,
+    "channels": "R bend weight (root 0, top 1), G phase 0..1, B flutter"
+  },
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        0.774
+      ],
+      [
+        2,
+        0.765
+      ],
+      [
+        2,
+        0.747
+      ],
+      [
+        2,
+        0.728
+      ],
+      [
+        2,
+        0.403
+      ],
+      [
+        2,
+        0.448
+      ],
+      [
+        2,
+        0.35
+      ],
+      [
+        2,
+        1.116
+      ],
+      [
+        2,
+        1.052
+      ],
+      [
+        2,
+        1.079
+      ],
+      [
+        2,
+        1.088
+      ],
+      [
+        2,
+        1.098
+      ],
+      [
+        2,
+        1.125
+      ],
+      [
+        2,
+        0.378
+      ],
+      [
+        2,
+        1.161
+      ],
+      [
+        2,
+        0.549
+      ],
+      [
+        2,
+        0.953
+      ],
+      [
+        2,
+        0.971
+      ],
+      [
+        2,
+        0.989
+      ],
+      [
+        2,
+        1.007
+      ],
+      [
+        2,
+        1.025
+      ],
+      [
+        2,
+        1.043
+      ],
+      [
+        2,
+        1.071
+      ],
+      [
+        2,
+        0.971
+      ],
+      [
+        2,
+        0.98
+      ],
+      [
+        2,
+        1.242
+      ],
+      [
+        2,
+        1.249
+      ],
+      [
+        2,
+        1.259
+      ],
+      [
+        2,
+        1.269
+      ],
+      [
+        2,
+        1.287
+      ],
+      [
+        2,
+        1.314
+      ],
+      [
+        2,
+        1.368
+      ]
+    ]
+  }
+}

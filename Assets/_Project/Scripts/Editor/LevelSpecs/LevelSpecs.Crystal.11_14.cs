@@ -297,7 +297,7 @@ namespace Game.Editor
                         Surprise(BasaltBulwarkTrioWave, Hard, Psycho, FromNest(BasaltRift, "Bulwark", 2, interval: ProcessionGap, delay: 2f)),
                     },
                 },
-                Look = new LookSpec
+                Look = Dressed("C1_11", new LookSpec
                 {
                     // S5 M4e: warm charcoal under a warm white light (it was blue-grey under a cold one): the frame stood too
                     // close to Thousand Steps, the blue level before it.
@@ -314,7 +314,7 @@ namespace Game.Editor
                     // Specs v2: the colonnade stands in the gap between the lead-in's U-turn and the foot of the last
                     // column, so the two bottom roads read as two roads.
                     Landmark = new LandmarkSpec { Name = "Colonnade between the lead-in and the last leg", Mesh = "Landmark_Colonnade", Cell = new Cell(16, 7), Scale = 0.9f, Glow = "#FFB04A", GlowStrength = 0.6f, GlowRadius = 3.5f, EmissionGain = 1.6f },
-                },
+                }),
                 Story = new[]
                 {
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L11_Start" },
@@ -409,7 +409,7 @@ namespace Game.Editor
                 },
                 // The squall: the preview, the split per road and the lean call are blank for the span (WhiteoutView draws it).
                 Events = new[] { LevelEvent.Whiteout(IronbackWhiteoutFrom, IronbackWhiteoutTo) },
-                Look = new LookSpec
+                Look = Dressed("C1_12", new LookSpec
                 {
                     Background = "#1A1E24", Ground = "#8E98A6", Rock = "#4A505A", Accent = "#CFE8FF", Liquid = "#CFE8FF", LiquidElement = "Ice",
                     Light = "#E6F0FF", LightIntensity = 1.5f, SunPitch = 30f, SunYaw = 150f, Sky = "#6A7686", Rim = "#E6F2FF", Fog = "#5A6878", FogDensity = 0.02f,
@@ -421,7 +421,7 @@ namespace Game.Editor
                     // TODO(unity): a still with a Gun Turret and Spencer at a gate before the look is called done.
                     GroundTint = "#AEB8C4", RoadTint = "#4A4F5A", DecorGlow = "#CFE8FF", MistStrength = 0.3f,
                     Landmark = new LandmarkSpec { Name = "Frozen fall on the north wall", Mesh = "FrozenFall", Cell = new Cell(22, 25), Scale = 1.4f, Glow = "#CFE8FF", GlowStrength = 0.35f, GlowRadius = 3.5f, EmissionGain = 1.5f },
-                },
+                }),
                 RewardTower = "Railgun",
                 Source = "HomePlanetIntel",
                 Credit = "Dr. Voss's answer to the plate",
@@ -527,7 +527,7 @@ namespace Game.Editor
                         Surprise(MesaTwoLegsWave, Psycho, Psycho, FromNest(MesaRift, "Roller", 6, WavePattern.Swarm, interval: 0.5f), FromNest(MesaRift, "Bulwark", 3, interval: LooseBulwarks, delay: 8f)),
                     },
                 },
-                Look = new LookSpec
+                Look = Dressed("C1_13", new LookSpec
                 {
                     Background = "#2A1820", Ground = "#B07A78", Rock = "#8A5A5E", Accent = "#FFF4E0", Rift = "#FF9060",
                     Light = "#FFD8B8", LightIntensity = 3.2f, SunPitch = 20f, SunYaw = 80f, Sky = "#D09088", Fog = "#2A1C2C", FogDensity = 0.006f,
@@ -540,7 +540,7 @@ namespace Game.Editor
                     GroundTint = "#F2CFC4", RoadTint = "#D0CCC8", DecorGlow = "#FFF4E0", PlainProps = new[] { "Boulder" },
                     // S5 M4: at the mesa's south end, so the middle of the mesa stays the Railgun's.
                     Landmark = new LandmarkSpec { Name = "Needle rock on the west mesa", Mesh = "Landmark_NeedleRock", Cell = new Cell(13, 8), Scale = 1.1f, Glow = "#FFF4E0", ClearCells = 2.5f, GlowStrength = 0.3f, GlowRadius = 2.5f, EmissionGain = 1.5f },
-                },
+                }),
                 Story = new[]
                 {
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L13_Start" },
@@ -659,7 +659,7 @@ namespace Game.Editor
                         Surprise(30, FromNest(StrataPool, "Tidebat", 5, interval: 1.2f, delay: 4f), FromNest(StrataRift, "Shalebat", 4, interval: 1.4f, delay: 7f)),
                     },
                 },
-                Look = new LookSpec
+                Look = Dressed("C1_14", new LookSpec
                 {
                     Background = "#040C0E", Ground = "#0E2A2E", Rock = "#1C4046", Accent = "#A66BFF", Liquid = "#1E5A66", LiquidElement = "Water", Rift = "#A66BFF",
                     Light = "#9AD8D0", LightIntensity = 2.3f, SunPitch = 72f, SunYaw = -35f, Sky = "#24484E", Fog = "#0A2024", FogDensity = 0.022f,
@@ -669,7 +669,7 @@ namespace Game.Editor
                     MossCoverage = 0.3f, Mist = "#1A6A70", MistStrength = 0.5f, GroundLayer = "Hollow",
                     GroundTint = "#9ADADA", DecorGlow = "#A66BFF",
                     Landmark = new LandmarkSpec { Name = "Sinkhole with burrows", Mesh = "Landmark_Sinkhole", Cell = new Cell(40, 19), Scale = 1f, Glow = "#A66BFF", GlowStrength = 2.4f, GlowRing = 2.2f, GlowRadius = 4.6f, EmissionGain = 3f },
-                },
+                }),
                 RewardHeroPerk = "Perk_FieldRepair",
                 Credit = "Field kit from engineering",
                 RewardStory = "Engineering packed Spencer a field kit: one press mends his gate and every turret within reach.",

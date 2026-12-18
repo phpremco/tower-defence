@@ -158,7 +158,7 @@ namespace Game.Editor
                 Routes = new[] { new RouteScheduleSpec { Road = 2, OpensAtWave = new[] { WardenRaidWave }, WarnWaves = 3, CountdownWaves = 0, Colour = "#52F0CF" } },
                 // Ruling 196 for him: he breaks out of the lake at the head of the lake road and raids down it (C3-F9).
                 BossRaid = new BossRaidSpot(WardenRaidWave, LayoutChecks.ThirdRoadPath),
-                Look = NorthLook("C3_20", new Cell(24, 18)),
+                Look = Dressed("C3_20", NorthLook("C3_20", new Cell(24, 18))),
                 Story = NorthStory("C3_20"),
                 Money = NorthMoney + CrystalMoneyStep * 19, StartEnergy = FirstDroneByWaveThree,
             },

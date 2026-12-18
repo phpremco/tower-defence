@@ -205,6 +205,7 @@ namespace Game.Editor
                 entry.FindPropertyRelative(nameof(EnvironmentSetPiece.FromWave)).intValue = piece.FromWave;
                 entry.FindPropertyRelative(nameof(EnvironmentSetPiece.UntilWave)).intValue = piece.UntilWave;
                 entry.FindPropertyRelative(nameof(EnvironmentSetPiece.SealsRoad)).boolValue = piece.SealsRoad;
+                entry.FindPropertyRelative(nameof(EnvironmentSetPiece.Clearing)).floatValue = piece.Clearing;
             }
         }
 

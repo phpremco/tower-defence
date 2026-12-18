@@ -1,0 +1,62 @@
+{
+  "asset": "Decor_CrysiumClamp",
+  "continent": "CrystalPlains",
+  "game_tris": 1076,
+  "source_tris": 105664,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 62,
+    "folded_fallback_faces": 8,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.528,
+    "world_per_uv": 2.3282561062089284
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 33.3,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 19.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.255,
+    1.021,
+    1.142
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        0.79
+      ],
+      [
+        2,
+        0.945
+      ],
+      [
+        2,
+        0.954
+      ],
+      [
+        2,
+        0.981
+      ],
+      [
+        16,
+        0.318
+      ]
+    ]
+  }
+}

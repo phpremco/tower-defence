@@ -30,7 +30,8 @@ namespace Game.Levels
                 EnvironmentMesh mesh = piece != null ? set.Piece(piece.Mesh) : null;
                 if (mesh != null)
                 {
-                    footprints.Add((piece.FlatPosition(level), StructureClearance.Reach(mesh.Mesh, piece.Placement(level, 0f) * mesh.Node) * FootprintShare));
+                    float reach = StructureClearance.Reach(mesh.Mesh, piece.Placement(level, 0f) * mesh.Node) * FootprintShare;
+                    footprints.Add((piece.FlatPosition(level), reach + piece.Clearing * level.CellSize));
                 }
             }
 

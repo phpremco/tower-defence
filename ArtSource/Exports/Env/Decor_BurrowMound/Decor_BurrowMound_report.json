@@ -1,0 +1,46 @@
+{
+  "asset": "Decor_BurrowMound",
+  "continent": "CrystalPlains",
+  "game_tris": 1098,
+  "source_tris": 173700,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 141,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.536,
+    "world_per_uv": 2.9374230300169506
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 24.5,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 42.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.628,
+    1.534,
+    1.128
+  ],
+  "loose_pieces": {
+    "grounded": 10,
+    "dropped": [
+      [
+        2,
+        0.126
+      ]
+    ]
+  }
+}

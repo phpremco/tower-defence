@@ -1,0 +1,41 @@
+{
+  "asset": "Decor_BasaltDrip",
+  "continent": "CrystalPlains",
+  "game_tris": 1100,
+  "source_tris": 102476,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 164,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.577,
+    "world_per_uv": 2.3234121011797533
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 19.4,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 33.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.011,
+    0.915,
+    1.111
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

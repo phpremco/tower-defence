@@ -1,0 +1,58 @@
+{
+  "asset": "Ash_Decor_GlassBlister",
+  "continent": "AshenReach",
+  "game_tris": 1092,
+  "source_tris": 99588,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 163,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.59,
+    "world_per_uv": 2.1807573389449093
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 31.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 18.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.008,
+    0.865,
+    0.486
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        0.055
+      ],
+      [
+        2,
+        0.278
+      ],
+      [
+        2,
+        0.396
+      ],
+      [
+        2,
+        0.062
+      ]
+    ]
+  }
+}

@@ -37,6 +37,7 @@ namespace Game.Editor
                 Area = "South-west coast",
                 Briefing = "The landing site on the south-west coast. Something is climbing out of the cracks in the plain and coming up the road. Hold the gates.",
                 Tint = "Crystal",
+                Look = CrystalLook("C1_01"),
                 Layout = new LayoutSpec
                 {
                     Key = "C1_01", Template = RoadTemplate.Serpentine, Seed = 101, Width = 36, Height = 20, Legs = 3, Gates = 3,
@@ -95,6 +96,7 @@ namespace Game.Editor
                 Area = "Glass meadows",
                 Briefing = "Crystal grass to the horizon. The swarms come in numbers now, many and weak: fast guns will count more than heavy ones.",
                 Tint = "Wood",
+                Look = CrystalLook("C1_02"),
                 Layout = new LayoutSpec
                 {
                     // Round 88l: forward defence on one road (Docs/LEVEL_GUIDE.md). The road is the hook the seed drew.
@@ -176,6 +178,7 @@ namespace Game.Editor
                 Area = "Shard ridge",
                 Briefing = "A ridge of crystal shards, and a second track comes up out of the south. Keep an eye on the sky.",
                 Tint = "Sand",
+                Look = CrystalLook("C1_03"),
                 Layout = new LayoutSpec
                 {
                     // Round 88i, experimental (Remco: the gates here were decoys and every gun stood in one block before
@@ -262,6 +265,7 @@ namespace Game.Editor
                 Area = "Fault line",
                 Briefing = "The plain splits open here. Rifts run beside the road and things climb out of them, on foot and on wings.",
                 Tint = "Stone",
+                Look = CrystalLook("C1_04"),
                 Layout = new LayoutSpec
                 {
                     // Round 88l: forward defence (Docs/LEVEL_GUIDE.md). The gates left the spawn (a decoy at 10 %) and the
@@ -342,6 +346,7 @@ namespace Game.Editor
                 Area = "Quartz flats",
                 Briefing = "The quartz flats, open and wide. The road winds through the dig sites; keep an eye on the cracks.",
                 Tint = "Water",
+                Look = CrystalLook("C1_05"),
                 Layout = new LayoutSpec
                 {
                     // Round 88l: forward defence on one road (Docs/LEVEL_GUIDE.md). The road is the hook the seed drew.
@@ -426,6 +431,7 @@ namespace Game.Editor
                 Area = "Crysium vein",
                 Briefing = "Down to the vein. The crystals here never run dry. Voss has something new for the road: a mine, and a field that slows time.",
                 Tint = "Vein",
+                Look = CrystalLook("C1_06"),
                 Layout = new LayoutSpec
                 {
                     // Round 88l: forward defence (Docs/LEVEL_GUIDE.md). The fork joined at 70 % of the long road and three

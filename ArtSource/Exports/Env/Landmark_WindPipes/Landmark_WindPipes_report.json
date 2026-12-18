@@ -1,0 +1,41 @@
+{
+  "asset": "Landmark_WindPipes",
+  "continent": "CrystalPlains",
+  "game_tris": 2800,
+  "source_tris": 357692,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 293,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.512,
+    "world_per_uv": 9.934894942388963
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 82.8,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 141.9,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    4.415,
+    4.102,
+    4.858
+  ],
+  "loose_pieces": {
+    "grounded": 6,
+    "dropped": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "asset": "North_Decor_AuroraShard",
+  "continent": "NorthernCrown",
+  "game_tris": 1090,
+  "source_tris": 51492,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 39,
+    "folded_fallback_faces": 10,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.538,
+    "world_per_uv": 1.7386746626301062
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 24.8,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 14.5,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.944,
+    0.844,
+    0.83
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        0.773
+      ],
+      [
+        2,
+        0.764
+      ],
+      [
+        2,
+        0.756
+      ],
+      [
+        2,
+        0.764
+      ],
+      [
+        2,
+        0.567
+      ]
+    ]
+  }
+}

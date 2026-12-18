@@ -1,0 +1,54 @@
+{
+  "asset": "Decor_ShardTilt",
+  "continent": "CrystalPlains",
+  "game_tris": 1094,
+  "source_tris": 89744,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 63,
+    "folded_fallback_faces": 6,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.544,
+    "world_per_uv": 2.1269405444898024
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 30.4,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 17.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.231,
+    0.904,
+    1.481
+  ],
+  "loose_pieces": {
+    "grounded": 2,
+    "dropped": [
+      [
+        2,
+        0.862
+      ],
+      [
+        2,
+        0.881
+      ],
+      [
+        2,
+        0.108
+      ]
+    ]
+  }
+}

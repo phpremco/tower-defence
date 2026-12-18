@@ -1,0 +1,46 @@
+{
+  "asset": "North_Flora_FrostKelp",
+  "continent": "NorthernCrown",
+  "game_tris": 1100,
+  "source_tris": 64116,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 29,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.586,
+    "world_per_uv": 1.9214347751345795
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 24.0,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 16.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.985,
+    0.847,
+    1.417
+  ],
+  "sway": {
+    "attribute": "Sway",
+    "height": 1.2,
+    "channels": "R bend weight (root 0, top 1), G phase 0..1, B flutter"
+  },
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "asset": "Ash_Decor_SandSkull",
+  "continent": "AshenReach",
+  "game_tris": 1100,
+  "source_tris": 146340,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 85,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.551,
+    "world_per_uv": 2.776019350995028
+  },
+  "detail": {
+    "membrane": {
+      "map": "Detail_Membrane_Normal.png",
+      "tiling": 34.7,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 23.1,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.375,
+    1.96,
+    0.803
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

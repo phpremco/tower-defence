@@ -210,7 +210,7 @@ namespace Game.Editor
                 // TODO(unity): the pod's coins per difficulty are a new field of LevelEvent (CoinsFor); the payout
                 // and the generator's writer read it in the import round.
                 Events = new[] { LevelEvent.SupplyDrop(LichenSupplyWave, new Vector2Int(10, 18), LichenSupplyCoins, LichenSupplyEnergy) },
-                Look = new LookSpec
+                Look = Dressed("C1_15", new LookSpec
                 {
                     Background = "#14140C", Ground = "#5F6B4E", Rock = "#6E7460", Accent = "#FFC84A", Plant = "#8A9A40", Liquid = "#4A5A2A", LiquidElement = "Bog",
                     Light = "#F2F0B4", LightIntensity = 1.5f, SunPitch = 34f, SunYaw = -120f, Sky = "#6A6040", Fog = "#3A3020", FogDensity = 0.018f,
@@ -223,7 +223,7 @@ namespace Game.Editor
                     GroundTint = "#A8B070", DecorGlow = "#FFC84A",
                     // S5 M5: the elder tree built for this level (ArtSource/S5_model_inventory.md 13) replaces the enlarged decor trees.
                     Landmark = new LandmarkSpec { Name = "Elder tree on the top step", Mesh = "Landmark_ElderTree", Cell = new Cell(3, 22), Scale = 1.2f, Glow = "#FFC84A", GlowStrength = 0.7f, GlowRadius = 3.5f, EmissionGain = 2f },
-                },
+                }),
                 RewardTower = "AcidSprayer",
                 Source = "HomePlanetIntel",
                 Credit = "Mixed in Dr. Voss's crystal lab",
@@ -340,7 +340,7 @@ namespace Game.Editor
                 // The level's surprise (S5 1.5; specs v2): the surge. Waves 30 to 32 run as one, each starting the
                 // moment the one before has sent its last creature out.
                 Events = new[] { new LevelEvent(LevelEventKind.Surge, BasinSurgeFrom, BasinSurgeTo) },
-                Look = new LookSpec
+                Look = Dressed("C1_16", new LookSpec
                 {
                     Background = "#0E1614", Ground = "#7FB5A6", Rock = "#5E8A80", Accent = "#35E0D0", Liquid = "#35E0D0", LiquidElement = "Bog",
                     Light = "#E4F0EA", LightIntensity = 1.3f, SunPitch = 64f, SunYaw = 40f, Sky = "#5A7A72", Fog = "#2A3A36", FogDensity = 0.016f,
@@ -353,7 +353,7 @@ namespace Game.Editor
                     GroundTint = "#7FB0A6", RoadTint = "#8A8E8C", DecorGlow = "#35E0D0",
                     // S5 M5: the salt trees built for this level replace the enlarged dead trees.
                     Landmark = new LandmarkSpec { Name = "Salt trees on the crater rim", Mesh = "Landmark_SaltTree", Cell = new Cell(41, 22), Scale = 1.2f, Glow = "#35E0D0", GlowStrength = 0.5f, GlowRadius = 3.5f, EmissionGain = 2f },
-                },
+                }),
                 Story = new[]
                 {
                     new StorySpec { Kind = "LevelStart", Dialogue = "Dlg_L16_Start" },
@@ -487,7 +487,7 @@ namespace Game.Editor
                 },
                 // A quake (camera shake, a rumble; no damage): the finale's foreshadowing.
                 Events = new[] { LevelEvent.Quake(EmberQuakeWave) },
-                Look = new LookSpec
+                Look = Dressed("C1_17", new LookSpec
                 {
                     Background = "#060405", Ground = "#40282A", Rock = "#2A2426", Accent = "#FF7A1E", Liquid = "#FF7A1E", LiquidElement = "Fire", Rift = "#FF7A1E",
                     Light = "#E8C0A0", LightIntensity = 1.5f, SunPitch = 50f, SunYaw = -35f, Sky = "#80581E", Rim = "#FF8A3A", Fog = "#2A140A", FogDensity = 0.008f,
@@ -499,7 +499,7 @@ namespace Game.Editor
                     MossCoverage = 0.95f, Mist = "#E0901C", MistStrength = 0.8f, GroundLayer = "Ember", AltLayer = "Ember",
                     GroundTint = "#E0C040", RoadTint = "#C4B4A8", RoadLift = 2.2f, DecorGlow = "#FF7A1E",
                     // S5 M5: the level's landmark is the crust over its second road (Routes below), not a piece beside it.
-                },
+                }),
                 RewardGadgets = new[] { "LavaBall" },
                 Source = "StolenAlienTech",
                 Credit = "Drawn from the shelf's own vents",

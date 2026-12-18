@@ -1,0 +1,41 @@
+{
+  "asset": "Ash_Decor_EmberMound",
+  "continent": "AshenReach",
+  "game_tris": 1100,
+  "source_tris": 127660,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 37,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.797,
+    "world_per_uv": 2.214779626829118
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 18.5,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 31.6,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.201,
+    1.292,
+    0.696
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

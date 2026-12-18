@@ -93,6 +93,10 @@ namespace Game.Editor
             // crystals did on continent 1.
             { "Ash_Flora_EmberBloom", 1.6f }, { "Ash_Decor_LavaRock", 1.6f }, { "North_Decor_FrozenCrystal", 1.4f },
             { "South_Decor_UnstableCrystal", 1.5f }, { "Core_Decor_CorruptedCrystal", 1f }, { "Core_Decor_CrystalPillar", 1.6f },
+            // Round ART2 (rBLD's import note): the crystal landmarks and the molten pieces burn as the kit crystals and the lava rock do.
+            { "Landmark_BurnScar", 1.3f }, { "Landmark_GlassReeds", 1.4f }, { "Landmark_ShardCrest", 1.3f }, { "Landmark_Geode", 1.4f },
+            { "Landmark_VeinKnot", 1.4f }, { "Landmark_SparkCoil", 1.6f }, { "Landmark_FaultStep", 1.4f }, { "Landmark_SlateStair", 1.2f },
+            { "Landmark_EmberLedge", 1.6f }, { "Decor_BasaltDrip", 1.6f },
         };
 
         // Flat or tiny pieces that would only add shadow passes.
@@ -103,6 +107,8 @@ namespace Game.Editor
             // Round 17: the flat veins and the scatter of continents 2-6.
             "Decor_CrackedVein", "SealVein_Straight", "SealVein_Branch", "Scatter_Cinders", "Scatter_IceChips", "Scatter_Twigs",
             "Scatter_Shards", "Scatter_CrystalGrit",
+            // Round ART2: rBLD's flat dressing.
+            "Decor_ScorchGlass", "Decor_FaultLip", "Decor_SnowCrater", "Decor_WindIce", "Decor_LarvaHusk", "Decor_SlagHeap",
         };
 
         private static readonly Color CrystalPink = new Color(1f, 0.5f, 0.9f);
@@ -130,6 +136,9 @@ namespace Game.Editor
             "Landmark_KilnStacks", "Landmark_BrokenHearth", "Landmark_DuneSails", "Landmark_SinkRing", "Landmark_Waystones",
             "Landmark_QuotaRig", "Landmark_FurnaceCrown", "Landmark_DuneRibs", "Landmark_CraterRim", "Landmark_GlassStair",
             "Landmark_AshRing", "Landmark_EmberFan", "Landmark_Crucible", "Landmark_GlassMonolith", "Landmark_BroodSpire",
+            // Round ART2: rBLD's ash dressing, placed by hand per level (LookSpec.SetPieces).
+            "Decor_SlagHeap", "Decor_AshCairn", "Flora_CinderWhip", "Flora_AshCoral", "Decor_GlassBlister", "Decor_LarvaHusk",
+            "Decor_EmberMound", "Decor_BoneArch", "Decor_PumiceBoulder", "Decor_RustMarker", "Decor_TuffFin", "Decor_SandSkull",
         };
 
         /// <summary>Batch C2-L2: the span pieces Kiln Run's two river crossings are laid from, shared with Crystal Plains (Kestrel Drop).</summary>
@@ -157,6 +166,9 @@ namespace Game.Editor
             "Decor_CrownHorn", "Decor_FrostPillar", "Decor_SlateHeap", "Flora_ShardBulb", "Decor_WarmCrack",
             "Decor_LakeFang", "Decor_IceBoulder", "Decor_IceTeeth", "Decor_PipeWreck", "Decor_SledWreck",
             "Decor_MeltBowl", "Flora_DripReed", "Decor_SteamVent", "Decor_EyeStone", "Decor_WarStake", "Decor_CrateStack", "Decor_RimeCrack",
+            // Round ART2: rBLD's ice dressing for levels 1 to 17 and 19.
+            "Decor_FrostCairn", "Flora_IceBloom", "Decor_FrozenHusk", "Decor_RimeNeedle", "Decor_SnowCrater", "Decor_IceRib",
+            "Flora_FrostKelp", "Decor_CoreDrill", "Decor_GlacierBoulder", "Decor_AuroraShard", "Decor_FrozenNest", "Decor_WindIce",
         };
 
         public static readonly ContinentRow[] Continents =
@@ -233,6 +245,14 @@ namespace Game.Editor
                     "Env/FrozenFall", "Env/LavaFall", "Env/RigBeacon", "Env/SurveyStake",
                     "Env/LavaCrust_Sealed", "Env/LavaCrust_Broken", "Env/Span_Intact", "Env/Span_Cracking", "Env/Span_Collapsed",
                     "Env/SurfaceRock_Dormant", "Env/SurfaceRock_Telegraph", "Env/SurfaceRock_Burst",
+                    // Round ART2 (rBLD): the signature pieces of levels 1 to 7, 9, 10 and 17 and the continent's dressing, placed as
+                    // view-only set pieces (LookSpec.SetPieces), so they close no ground.
+                    "Env/Landmark_BurnScar", "Env/Landmark_GlassReeds", "Env/Landmark_ShardCrest", "Env/Landmark_FaultStep", "Env/Landmark_Geode",
+                    "Env/Landmark_VeinKnot", "Env/Landmark_WindPipes", "Env/Landmark_SparkCoil", "Env/Landmark_SlateStair", "Env/Landmark_EmberLedge",
+                    "Env/Decor_LanderScrap", "Env/Decor_ScorchGlass", "Env/Flora_GlassReed", "Env/Flora_BellCap", "Env/Decor_ShardTilt",
+                    "Env/Decor_FaultLip", "Env/Decor_Geode", "Env/Decor_CrysiumClamp", "Env/Decor_WindHole", "Env/Decor_SparkRod",
+                    "Env/Decor_SlateStack", "Env/Decor_BasaltDrip", "Env/Decor_CrystalStump", "Env/Flora_SpineFan", "Env/Decor_BurrowMound",
+                    "Env/Decor_SurveyWreck",
                 },
                 Origins = new[]
                 {

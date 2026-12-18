@@ -15,6 +15,11 @@ MonoBehaviour:
   _backgroundColor: {r: 0.02, g: 0.02, b: 0.07, a: 1}
   _groundColor: {r: 0.1, g: 0.12, b: 0.34, a: 1}
   _groundLift: 1.35
+  _groundTint: {r: 0.89725494, g: 0.9231373, b: 1.1, a: 1.1}
+  _roadTint: {r: 1, g: 1, b: 1, a: 1}
+  _decorGlow: {r: 1, g: 0.9098039, b: 0.4392157, a: 1}
+  _plainProps: 
+  _ambientDrift: {x: 0, y: 0}
   _pathColor: {r: 0.8, g: 0.84, b: 0.96, a: 1}
   _slotColor: {r: 0.3, g: 0.55, b: 1, a: 1}
   _baseColor: {r: 0.35, g: 0.85, b: 1, a: 1}
@@ -52,9 +57,9 @@ MonoBehaviour:
   _highlightTint: {r: 1, g: 1, b: 0.95121956, a: 1}
   _baseArt: {fileID: 11400000, guid: 8f160802a7716274998a14b5df1a541c, type: 2}
   _resourceNodeArt: {fileID: 11400000, guid: 7b534e1491bb60944b460f60568749c0, type: 2}
-  _environment: {fileID: 11400000, guid: cd4471894553b104597e1e19a4646f95, type: 2}
+  _environment: {fileID: 11400000, guid: 52360b5babd4c6c49bda881b7633b50b, type: 2}
   _liquids: {fileID: 11400000, guid: 3a1f91f500f66f941b2468fc5a0e346b, type: 2}
-  _mist: {fileID: 11400000, guid: 35ec1f5673d72fc4fb8cb06fce3f615c, type: 2}
+  _mist: {fileID: 11400000, guid: f4b5c8755918133439b5b8f3b97e9c93, type: 2}
   _decorClearance: 0.5
   _clearedTint: {r: 0.16, g: 0.13, b: 0.2, a: 1}
   _clearedDarkening: 0.35

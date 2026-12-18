@@ -1,0 +1,41 @@
+{
+  "asset": "Decor_LanderScrap",
+  "continent": "CrystalPlains",
+  "game_tris": 1100,
+  "source_tris": 77524,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 61,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.657,
+    "world_per_uv": 1.9033361065474916
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 15.9,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 27.2,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.151,
+    1.05,
+    0.768
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

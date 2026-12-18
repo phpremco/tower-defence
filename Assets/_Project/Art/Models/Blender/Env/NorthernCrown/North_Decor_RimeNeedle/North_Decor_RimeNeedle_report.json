@@ -1,0 +1,50 @@
+{
+  "asset": "North_Decor_RimeNeedle",
+  "continent": "NorthernCrown",
+  "game_tris": 1032,
+  "source_tris": 83060,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 119,
+    "folded_fallback_faces": 2,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.594,
+    "world_per_uv": 2.0405622791092575
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 29.2,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 17.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.415,
+    0.818,
+    0.643
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        0.306
+      ],
+      [
+        66,
+        0.436
+      ]
+    ]
+  }
+}

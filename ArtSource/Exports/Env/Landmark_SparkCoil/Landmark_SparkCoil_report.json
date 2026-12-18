@@ -1,0 +1,62 @@
+{
+  "asset": "Landmark_SparkCoil",
+  "continent": "CrystalPlains",
+  "game_tris": 2790,
+  "source_tris": 267484,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 113,
+    "folded_fallback_faces": 10,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.617,
+    "world_per_uv": 7.766033469672587
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 110.9,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 64.7,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    3.72,
+    3.84,
+    5.714
+  ],
+  "loose_pieces": {
+    "grounded": 3,
+    "dropped": [
+      [
+        2,
+        0.797
+      ],
+      [
+        2,
+        0.979
+      ],
+      [
+        2,
+        1.24
+      ],
+      [
+        2,
+        1.2
+      ],
+      [
+        2,
+        1.178
+      ]
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "asset": "Decor_SparkRod",
+  "continent": "CrystalPlains",
+  "game_tris": 1052,
+  "source_tris": 60352,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 65,
+    "folded_fallback_faces": 14,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.575,
+    "world_per_uv": 1.7251272435453266
+  },
+  "detail": {
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 24.6,
+      "mask": "B"
+    },
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 14.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.803,
+    1.131,
+    1.575
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": [
+      [
+        2,
+        0.032
+      ],
+      [
+        34,
+        0.886
+      ],
+      [
+        2,
+        1.107
+      ],
+      [
+        2,
+        1.097
+      ],
+      [
+        2,
+        0.431
+      ],
+      [
+        2,
+        0.486
+      ],
+      [
+        2,
+        0.503
+      ],
+      [
+        2,
+        1.197
+      ]
+    ]
+  }
+}

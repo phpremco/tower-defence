@@ -1,0 +1,41 @@
+{
+  "asset": "Ash_Decor_PumiceBoulder",
+  "continent": "AshenReach",
+  "game_tris": 1100,
+  "source_tris": 123428,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 176,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.594,
+    "world_per_uv": 2.448933134134293
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 20.4,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 35.0,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    1.217,
+    0.997,
+    0.815
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "asset": "North_Decor_FrostCairn",
+  "continent": "NorthernCrown",
+  "game_tris": 1100,
+  "source_tris": 114096,
+  "texture_size": 512,
+  "maps": [
+    "Albedo",
+    "Normal",
+    "Emission",
+    "Mask"
+  ],
+  "uv": {
+    "islands": 176,
+    "folded_fallback_faces": 0,
+    "mirrored_faces": 0,
+    "uv_coverage": 0.5,
+    "world_per_uv": 2.6162913704724295
+  },
+  "detail": {
+    "rock": {
+      "map": "Detail_Rock_Normal.png",
+      "tiling": 21.8,
+      "mask": "B"
+    },
+    "crystal": {
+      "map": "Detail_Crystal_Normal.png",
+      "tiling": 37.4,
+      "mask": "A"
+    }
+  },
+  "size_m": [
+    0.977,
+    1.021,
+    1.62
+  ],
+  "loose_pieces": {
+    "grounded": 1,
+    "dropped": []
+  }
+}

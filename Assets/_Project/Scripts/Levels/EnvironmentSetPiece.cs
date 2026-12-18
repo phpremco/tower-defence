@@ -35,6 +35,9 @@ namespace Game.Levels
         [Tooltip("A seal laid across a road that is closed while it shows; the dressing check lets only such a piece stand on road cells.")]
         public bool SealsRoad;
 
+        [Tooltip("Cells beyond its own footprint the loose decoration keeps clear (a landmark in the wilderness stands in an open patch).")]
+        [Min(0f)] public float Clearing;
+
         /// <summary>True when the piece comes or goes during the level (it is drawn as an object of its own, not instanced).</summary>
         public bool IsStaged => FromWave > 1 || UntilWave > 0;
 
