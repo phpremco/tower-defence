@@ -177,13 +177,14 @@ namespace Game.Tests
         }
 
         [Test]
-        public void TheShuttle_ShrinksAwayOnItsClimb_AndRoars()
+        public void TheShuttle_FliesOutOfThePicture_AndRoars()
         {
+            // Round rSHT: the shrink read as 2D; it now turns away from the camera and boosts out over the far edge.
             var art = AssetDatabase.LoadAssetAtPath<BaseArtDefinition>(BaseArtPath);
             Assert.IsNotNull(art.ShuttleRoar, "the shuttle launches in silence");
             Assert.Greater(art.ShuttleSpoolSeconds, 0f, "no spool-up before lift-off");
-            Assert.Greater(Mathf.Abs(art.ShuttleTurnDegrees), 0f, "it climbs straight up instead of turning away");
-            Assert.Greater(art.ShuttleShrinkShare, 0.3f, "a shrink over a short share of the climb reads as vanishing");
+            Assert.Greater(art.ShuttleBankDegrees, 0f, "it turns away without banking");
+            Assert.Greater(art.ShuttleDrift, 80f, "its run away from the camera is too short to leave the picture zoomed out");
             Assert.Greater(art.ShuttleClimb, 10f, "it never gets far enough to leave");
             Assert.Greater(art.ShuttleFlightSeconds, 5f, "the climb is too quick to read as a launch");
         }

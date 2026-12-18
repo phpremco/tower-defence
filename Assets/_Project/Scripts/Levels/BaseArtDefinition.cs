@@ -46,21 +46,17 @@ namespace Game.Levels
         [SerializeField] [Min(1f)] private float _shuttleAwaySeconds = 12f;
         [Tooltip("Seconds the climb and the descent each take, eased at both ends.")]
         [SerializeField] [Min(0.5f)] private float _shuttleFlightSeconds = 8f;
-        [Tooltip("How high the shuttle climbs before it leaves the picture (it shrinks away up there).")]
-        [SerializeField] [Min(0.5f)] private float _shuttleClimb = 22f;
-        [Tooltip("How far it drifts along its nose while it climbs, so it leaves on a slant.")]
-        [SerializeField] private float _shuttleDrift = 10f;
+        [Tooltip("How high the shuttle climbs over its departure (metres); with the run away from the camera it carries it out of the picture.")]
+        [SerializeField] [Min(0.5f)] private float _shuttleClimb = 45f;
+        [Tooltip("How far it flies away from the camera over its departure (metres along the ground), slow at first and boosting at the end, so it leaves the picture at the far edge instead of shrinking in view.")]
+        [SerializeField] [Min(0f)] private float _shuttleDrift = 130f;
         [SerializeField] private Color _engineColor = new Color(0.55f, 0.8f, 1f);
         [Tooltip("Round 63 (Remco: \"it literally disappears as it starts to fly\"): seconds the engines spool up on the pad before lift-off, and spool down after touch-down.")]
         [SerializeField] [Min(0.1f)] private float _shuttleSpoolSeconds = 1.8f;
-        [Tooltip("How far its heading turns over the climb (degrees, sign = side): a climbing, banking turn away from the base.")]
-        [SerializeField] private float _shuttleTurnDegrees = 75f;
         [Tooltip("How far it banks into that turn at its height.")]
-        [SerializeField] [Range(0f, 60f)] private float _shuttleBankDegrees = 26f;
+        [SerializeField] [Range(0f, 60f)] private float _shuttleBankDegrees = 32f;
         [Tooltip("How far its nose comes up as it gathers speed.")]
-        [SerializeField] [Range(0f, 45f)] private float _shuttleClimbPitch = 14f;
-        [Tooltip("The last share of the climb over which it shrinks into the sky (an orthographic camera shows no distance); it reaches nothing as the climb ends, so it never vanishes in view.")]
-        [SerializeField] [Range(0.1f, 0.9f)] private float _shuttleShrinkShare = 0.55f;
+        [SerializeField] [Range(0f, 45f)] private float _shuttleClimbPitch = 22f;
         [Tooltip("The main engine's plume: mouth radius and full length in metres (the ExhaustPlume style).")]
         [SerializeField] [Min(0.01f)] private float _shuttlePlumeRadius = 0.07f;
         [SerializeField] [Min(0.05f)] private float _shuttlePlumeLength = 0.8f;
@@ -166,10 +162,8 @@ namespace Game.Levels
         public float ShuttleClimb => _shuttleClimb;
         public float ShuttleDrift => _shuttleDrift;
         public float ShuttleSpoolSeconds => _shuttleSpoolSeconds;
-        public float ShuttleTurnDegrees => _shuttleTurnDegrees;
         public float ShuttleBankDegrees => _shuttleBankDegrees;
         public float ShuttleClimbPitch => _shuttleClimbPitch;
-        public float ShuttleShrinkShare => _shuttleShrinkShare;
         public float ShuttlePlumeRadius => _shuttlePlumeRadius;
         public float ShuttlePlumeLength => _shuttlePlumeLength;
         public float ShuttleLiftPlumeRadius => _shuttleLiftPlumeRadius;
